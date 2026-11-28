@@ -10,13 +10,9 @@ import (
 )
 
 // repeat is a key one table of data.db holds in more than one row, which
-// only damage or an edit writes: projects.id, workspaces.id and
-// workspace_session_aliases.session_id each name one row, the one the rows
-// joined through the key are placed by. Its rows are a group
-// (timeline.Group): each stored row of the key is a parent, with a
-// `parser:` row saying so, and the rows that take their project path
-// through the key are members, shown once with the path of the stored row
-// the group goes with.
+// only damage or an edit writes. Its rows are a group (timeline.Group):
+// each stored row of the key is a parent with a `parser:` row, and the rows
+// joined through the key are members.
 type repeat struct {
 	group   *timeline.Group
 	table   string
@@ -70,9 +66,8 @@ func (r *repeat) notice(parent *timeline.Parent, row *timeline.Row) {
 		timeline.RowText{Text: prefix + "another of them"})
 }
 
-// start makes row, the row of one stored row of the key, a new parent of
-// the group and returns the parent's `parser:` row, a copy of row saying
-// that the key repeats. A nil repeat makes no parent and returns nothing.
+// start makes row a new parent of the group and returns its `parser:` row;
+// a nil repeat makes no parent and returns nothing.
 func (r *repeat) start(row *timeline.Row) []timeline.Row {
 	if r == nil {
 		return nil
@@ -93,9 +88,7 @@ func (r *repeat) member(row *timeline.Row) {
 
 // links is how the rows of data.db reach a project path: the projects by
 // id, each workspace's project and each session's workspace, every key by
-// its first stored row, with the repeat of each key that more than one
-// stored row holds. A value naming a key is keyed as the key's own column
-// compares it, and a NULL one names nothing.
+// its first stored row, with the repeat of each repeated key.
 type links struct {
 	projects         projectIndex
 	workspaces       keyed
@@ -147,9 +140,8 @@ func (l links) projectPlace(projectID sqlitefile.Value) (string, *repeat) {
 
 // sessionPlace returns the project path of a session's rows, through its
 // alias, the alias's workspace and the workspace's project, and the repeat
-// whose group the rows are members of: that of the first link of the
-// chain whose key repeats. A row holds one place in one group, so the
-// links after that one give their first stored row's path.
+// of the first link of that chain whose key repeats, since a row is a
+// member of one group only.
 func (l links) sessionPlace(sessionID sqlitefile.Value) (string, *repeat) {
 	key := l.aliases.key(sessionID)
 	if key == "" {

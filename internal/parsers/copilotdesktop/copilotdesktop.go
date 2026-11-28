@@ -88,7 +88,7 @@ func newProjectIndex(projects keyed) projectIndex {
 	return index
 }
 
-// flag returns "false" for NULL or empty text and "true" for anything else.
+// flag returns "false" for an absent column and "true" for anything else.
 func flag(value sqlitefile.Value) string {
 	if parserkit.ColumnAbsent(value) {
 		return "false"
@@ -117,10 +117,8 @@ func (p *Parser) accountRows(artifact *input.Artifact, reader *parserkit.TableRe
 }
 
 // projectIndex is the stored rows of the projects table in reading order,
-// with each row's main repository path, made into a string once, since
-// every workspace, worktree and session row of the project carries it and
-// the rows are held until the parse ends. An id names its first stored
-// row; an id more than one row holds has a repeat.
+// with each row's main repository path made into a string once, since
+// every row of the project carries it. An id names its first stored row.
 type projectIndex struct {
 	stored  keyed
 	paths   []string
@@ -129,7 +127,8 @@ type projectIndex struct {
 }
 
 // dash returns a column as text (parserkit.ColumnText), "-" when that is
-// empty.
+// empty. It stays apart from parserkit.ColumnOrDash, which writes an
+// infinite float as +Inf where this parser's rows write Infinity.
 func dash(value sqlitefile.Value) string {
 	return cmp.Or(parserkit.ColumnText(value), "-")
 }

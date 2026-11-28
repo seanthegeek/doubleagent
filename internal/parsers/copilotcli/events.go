@@ -39,13 +39,10 @@ type eventWalk struct {
 	timestamp string
 	names     map[string]string
 	requested map[string]bool
-	// permission is the tracked permission mode, and mode its two halves
-	// as pieces of the text "<permissionMode> agent=<agentMode>", which
-	// tells a change from the halves an event sets.
+	// permission is the tracked mode, mode its text, which tells a change.
 	permission permissionMode
 	mode       *parserkit.Composite
-	// stored is the permission mode last recorded, and cuts cuts its
-	// halves where a later event's row repeats them.
+	// stored is the mode last recorded; cuts cuts what later rows repeat.
 	stored permissionMode
 	cuts   *parserkit.Carried
 }
@@ -62,7 +59,7 @@ func (w *eventWalk) row(turn, text, toolName, toolUseID, model string) timeline.
 		model: cmp.Or(model, w.model), toolName: toolName, toolUseID: toolUseID})
 }
 
-// system emits a system row of the event being read.
+// system emits a system row.
 func (w *eventWalk) system(text string) {
 	w.emit(w.row(timeline.TurnSystem, text, "", "", ""))
 }
@@ -305,11 +302,8 @@ func (m permissionMode) text(shown func(name, value string) string) string {
 }
 
 // modeChange emits the "permission mode:" row when a request changes the
-// tracked mode. Every half of the earlier mode, and each half of the new
-// one the request did not set, came from an earlier event and is repeated
-// in each such row, so it is cut (parserkit.Carried); whether the mode
-// changed is decided on the whole text (parserkit.Composite), from the
-// halves the events set.
+// tracked mode. A half an earlier event set is repeated in each such row,
+// so it is cut (parserkit.Carried).
 func (w *eventWalk) modeChange(set map[string]bool, callID string) {
 	seen := w.mode.Recorded()
 	old := w.stored

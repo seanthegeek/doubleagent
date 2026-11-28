@@ -17,8 +17,7 @@ import (
 // of the log are up to a turn's length earlier.
 const turnTolerance = 3600.0
 
-// notSpace matches one character that is not whitespace by
-// unicode.IsSpace.
+// notSpace matches one character that is not white space.
 const notSpace = `[^` + parserkit.Space + `]`
 
 // Parser reads the Copilot CLI's files. It keeps the session-to-directory

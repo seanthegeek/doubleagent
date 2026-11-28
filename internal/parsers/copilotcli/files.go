@@ -161,7 +161,7 @@ func (p *Parser) parseWorkspace(artifact *input.Artifact, sessionID string, emit
 	}
 }
 
-// countText returns a count as text, "0" when it is missing or empty.
+// countText returns a count as text, "0" when empty.
 func countText(value jsonvalue.Value) string {
 	return cmp.Or(value.Text(), "0")
 }

@@ -16,15 +16,14 @@ import (
 var checkpointColumns = []string{"overview", "history", "work_done", "technical_details",
 	"important_files", "next_steps"}
 
-// stored returns a column as row text (parserkit.ColumnText): "" for NULL.
+// stored returns a column as row text.
 func stored(row sqlitefile.Row, column string) string {
 	return parserkit.ColumnText(row.Get(column))
 }
 
 // stamp emits a row of a session of the store, with the project and branch
 // the session record gives; a row of a repeated session id is a member of
-// its group (sessionRows), taking the project and branch of the stored row
-// the group goes with.
+// its group (sessionRows).
 func (s *stamper) stamp(sessionID string, line int64, turn, text string, timestamp sqlitefile.Value,
 	toolUseID string) {
 	session := s.sessions[sessionID]
@@ -77,11 +76,10 @@ func (s *stamper) readSessions(reader *parserkit.TableReader) []sqlitefile.Row {
 }
 
 // sessionRows emits the rows of one sessions row: its "session name:" row
-// when it has a summary, and, for a session id the table holds in more
-// than one row, which only damage or an edit writes since the id is the
-// table's key, a `parser:` row saying so that makes the stored row a
-// parent of the id's group (timeline.Group), both with the row's own time,
-// project and branch.
+// when it has a summary and, for an id the table holds in more than one
+// row (damage or an edit), a `parser:` row that makes the stored row a
+// parent of the id's group, both with the row's own time, project and
+// branch.
 func (s *stamper) sessionRows(session sqlitefile.Row) {
 	sessionID := stored(session, "id")
 	entry := s.sessions[sessionID]
