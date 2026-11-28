@@ -1,7 +1,6 @@
 check_parser_research|key-undocumented|agent_thread_id
 check_parser_research|key-undocumented|content_items
 check_parser_research|key-undocumented|item_id
-check_parser_research|key-undocumented|saved_path
 check_parser_research|parser-message-undocumented|global state is not a JSON object
 check_parser_research|parser-message-undocumented|import ledger has no records list
 check_parser_research|parser-message-undocumented|unreadable approval log row ({})

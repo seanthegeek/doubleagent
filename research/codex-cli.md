@@ -1050,8 +1050,10 @@ carries a `TurnItem` tagged by PascalCase `type`: `UserMessage`,
 `aggregated_output`, `exit_code`, `duration`), `McpToolCall` (`server`,
 `tool`, `arguments`, `result`), `FileChange` (`changes`, `stdout`,
 `stderr`), `WebSearch`, `Extension` (`kind` `web.search`, `clock.sleep` or
-`image_gen.generation`), `Plan`, `CollabAgentToolCall` (`prompt`, `model`,
-receiver thread ids) and others
+`image_gen.generation`), `ImageGeneration` (`id`, `status`, `result`, and
+`revised_prompt` and `saved_path` when set, the keys in snake case;
+[items.rs:393-405](https://github.com/openai/codex/blob/3e238776e857eccd3bde6bff3026e2e9798f6524/codex-rs/protocol/src/items.rs#L393-L405)),
+`Plan`, `CollabAgentToolCall` (`prompt`, `model`, receiver thread ids) and others
 ([items.rs:42-78](https://github.com/openai/codex/blob/3e238776e857eccd3bde6bff3026e2e9798f6524/codex-rs/protocol/src/items.rs#L42-L78),
 [243-281](https://github.com/openai/codex/blob/3e238776e857eccd3bde6bff3026e2e9798f6524/codex-rs/protocol/src/items.rs#L243-L281),
 [337-422](https://github.com/openai/codex/blob/3e238776e857eccd3bde6bff3026e2e9798f6524/codex-rs/protocol/src/items.rs#L337-L422),
