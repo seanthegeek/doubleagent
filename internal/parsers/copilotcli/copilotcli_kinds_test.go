@@ -171,13 +171,15 @@ func TestASessionDirectoryNameIsLookedUpInTheSidebarFilesSpelling(t *testing.T) 
 	for _, sessionID := range []string{"s1", "s2", "S2"} {
 		files.ids.Add(sessionID)
 	}
-	tests := []struct{ name, want string }{
-		{"s1", "/w"}, {"S1", "/w"}, {"s2", "/v"}, {"S2", "/u"}, {"s3", ""},
+	tests := []struct{ name, wantSession, wantProject string }{
+		{"s1", "s1", "/w"}, {"S1", "s1", "/w"}, {"s2", "s2", "/v"}, {"S2", "S2", "/u"}, {"s3", "s3", ""},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			if got := files.directoryProject(test.name); got != test.want {
-				t.Errorf("directoryProject(%q) = %q, want %q", test.name, got, test.want)
+			if session, project := files.session(test.name); session != test.wantSession ||
+				project != test.wantProject {
+				t.Errorf("session(%q) = %q, %q, want %q, %q", test.name, session, project, test.wantSession,
+					test.wantProject)
 			}
 		})
 	}

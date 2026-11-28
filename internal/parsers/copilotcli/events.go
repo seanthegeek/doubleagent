@@ -472,12 +472,12 @@ func (w *eventWalk) event(kind string, record, data jsonvalue.Value) {
 
 // parseEvents emits the rows of one session's events.jsonl, then its
 // problems; an event's data that is not a JSON object is one.
-func (p *Parser) parseEvents(artifact *input.Artifact, sessionID string, options parserkit.Options,
+func (p *Parser) parseEvents(artifact *input.Artifact, name string, options parserkit.Options,
 	emit parserkit.Emit) {
 	var problems parserkit.Problems
+	sessionID, project := p.directorySession(artifact, 0, name)
 	walk := &eventWalk{parser: p, artifact: artifact, options: options, emit: emit, sessionID: sessionID,
-		project: p.fallbackProject(artifact, 0, sessionID),
-		names:   map[string]string{}, requested: map[string]bool{},
+		project: project, names: map[string]string{}, requested: map[string]bool{},
 		mode: parserkit.NewComposite(2, p.Work), cuts: parserkit.NewCarried(artifact)}
 	walk.problems = &problems
 	for number, record := range parserkit.JSONLines(artifact.DiskPath, &problems) {

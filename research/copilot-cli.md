@@ -720,7 +720,11 @@ the service choose), `session.task_complete` (`summary`), `session.handoff`,
   `sessions.id`, `sidebar-sessions-state` `sessionIds[]` and
   `workspace.yaml` `id`. A session directory's name is looked up in the
   `sessionIds[]` in ASCII letters of any case, as a disk that ignores case
-  may spell it otherwise; the rows keep the directory's spelling.
+  may spell it otherwise, and the rows of the directory's `events.jsonl`,
+  rewind snapshot index and `workspace.yaml` (when it has no `id`) take the
+  `sessionIds[]` spelling as their session id; a directory no sidebar file
+  names keeps the disk's spelling, and so does one that two `sessionIds[]`
+  differing only in case both match.
 - Tool call: `toolRequests[].toolCallId` = `tool.execution_start` and
   `tool.execution_complete` `toolCallId` = `permissionRequest.toolCallId`
   = `permission.completed.toolCallId`. `requestId` joins the two

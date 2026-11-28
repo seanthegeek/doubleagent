@@ -70,13 +70,15 @@ type sidebarFiles struct {
 	ids parserkit.EvidenceIDs
 }
 
-// directoryProject returns the working directory of a session directory's
-// name, looked up in the files' spelling of it (parserkit.EvidenceIDs).
-func (s sidebarFiles) directoryProject(name string) string {
+// session returns the session id and working directory of a session
+// directory's name: a name the files spell in other ASCII capitals takes
+// their spelling (parserkit.EvidenceIDs), and one they do not name keeps
+// the disk's and has no directory.
+func (s sidebarFiles) session(name string) (string, string) {
 	if spelled, ok := s.ids.Spelling(name); ok {
-		return s.cwd[spelled]
+		return spelled, s.cwd[spelled]
 	}
-	return ""
+	return name, ""
 }
 
 // sidebarJoin returns the sidebar files of the Copilot home the artifact is
@@ -121,31 +123,37 @@ func (p *Parser) sidebarJoin(artifact *input.Artifact) sidebarFiles {
 	return found
 }
 
-// fallbackProject returns the session's working directory from its
+// directorySession returns the session id of a session directory's name
+// (sidebarFiles.session) and the session's working directory from its
 // workspace.yaml, else from the sidebar files. The session's directory lies
 // levels above the artifact's own directory.
-func (p *Parser) fallbackProject(artifact *input.Artifact, levels int, sessionID string) string {
+func (p *Parser) directorySession(artifact *input.Artifact, levels int, name string) (string, string) {
+	sessionID, project := p.sidebarJoin(artifact).session(name)
 	path, found := parserkit.Above(artifact, levels, "workspace.yaml")
 	if found && parserkit.RegularFile(path) {
 		// The file is also an artifact parseWorkspace reads in full and reports.
 		if cwd := readFlatYAML(path, &parserkit.Problems{})["cwd"]; cwd != "" {
-			return cwd
+			return sessionID, cwd
 		}
 	}
-	return p.sidebarJoin(artifact).directoryProject(sessionID)
+	return sessionID, project
 }
 
 // parseWorkspace emits the rows of a session's workspace.yaml.
-func (p *Parser) parseWorkspace(artifact *input.Artifact, sessionID string, emit parserkit.Emit) {
+func (p *Parser) parseWorkspace(artifact *input.Artifact, name string, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	metadata := readFlatYAML(artifact.DiskPath, &problems)
+	sessionID, project := p.sidebarJoin(artifact).session(name)
 	if len(problems) > 0 {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, ""))
 		return
 	}
-	sessionID = cmp.Or(metadata["id"], sessionID)
+	if metadata["id"] != "" {
+		sessionID = metadata["id"]
+		_, project = p.sidebarJoin(artifact).session(sessionID)
+	}
 	set := columns{timestamp: timeutil.FromText(metadata["created_at"]), sessionID: sessionID,
-		project: cmp.Or(metadata["cwd"], p.sidebarJoin(artifact).directoryProject(sessionID))}
+		project: cmp.Or(metadata["cwd"], project)}
 	if metadata["name"] != "" {
 		emit(p.row(artifact, 1, timeline.TurnSystem, "session name: "+metadata["name"], set))
 	}
@@ -177,8 +185,8 @@ func countText(value jsonvalue.Value) string {
 // parseSnapshots emits the rows of a session's rewind snapshot index; a
 // snapshots that is not a JSON array is a problem. Every row, a problem row
 // too, carries the session and its project.
-func (p *Parser) parseSnapshots(artifact *input.Artifact, sessionID string, emit parserkit.Emit) {
-	project := p.fallbackProject(artifact, 1, sessionID)
+func (p *Parser) parseSnapshots(artifact *input.Artifact, name string, emit parserkit.Emit) {
+	sessionID, project := p.directorySession(artifact, 1, name)
 	var wrong parserkit.Problems
 	document := readJSON(artifact, artifact.DiskPath, &wrong)
 	if len(wrong) == 0 && !document.IsObject() {
