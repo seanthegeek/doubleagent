@@ -264,13 +264,8 @@ func (p *Parser) worktreeRows(artifact *input.Artifact, first *numbered, problem
 	if !found || !parserkit.RegularFile(sidecar) {
 		return
 	}
-	data, ok := parserkit.FileBytes(sidecar, problems)
+	document, ok := readObject(artifact, sidecar, name, problems)
 	if !ok {
-		return
-	}
-	document, err := parserkit.DecodeJSONBytes(artifact, data)
-	if err != nil || !document.IsObject() {
-		problems.Add(0, name+" is not a JSON object")
 		return
 	}
 	worktree := parserkit.Text(document.Get("worktreePath"))

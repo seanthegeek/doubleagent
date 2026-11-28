@@ -22,16 +22,17 @@ func (p *Parser) systemRow(artifact *input.Artifact, line int, timestamp,
 	return row
 }
 
-// readObject returns a JSON file's object, or false after adding its
-// failure: the unreadable problem, or "<file> is not a JSON object".
-func readObject(artifact *input.Artifact, problems *parserkit.Problems) (jsonvalue.Value, bool) {
-	data, ok := parserkit.FileBytes(artifact.DiskPath, problems)
+// readObject returns the object of the JSON file at path, read in the parse
+// of artifact, or false after adding its failure: the unreadable problem,
+// or "<name> is not a JSON object".
+func readObject(artifact *input.Artifact, path, name string, problems *parserkit.Problems) (jsonvalue.Value, bool) {
+	data, ok := parserkit.FileBytes(path, problems)
 	if !ok {
 		return jsonvalue.NewNull(), false
 	}
 	document, err := parserkit.DecodeJSONBytes(artifact, data)
 	if err != nil || !document.IsObject() {
-		problems.Add(0, fileName(artifact)+" is not a JSON object")
+		problems.Add(0, name+" is not a JSON object")
 		return jsonvalue.NewNull(), false
 	}
 	return document, true
@@ -160,7 +161,7 @@ func (p *Parser) todos(artifact *input.Artifact, emit parserkit.Emit) {
 	if textlines.EqualFoldASCII(sessionID, "default") {
 		sessionID = ""
 	}
-	document, ok := readObject(artifact, &problems)
+	document, ok := readObject(artifact, artifact.DiskPath, fileName(artifact), &problems)
 	if !ok {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, ""))
 		return
@@ -211,7 +212,7 @@ func groupNames(groups jsonvalue.Value, problems *parserkit.Problems) map[string
 // object adds a problem.
 func (p *Parser) organization(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	document, ok := readObject(artifact, &problems)
+	document, ok := readObject(artifact, artifact.DiskPath, fileName(artifact), &problems)
 	if !ok {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return
