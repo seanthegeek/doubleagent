@@ -38,8 +38,8 @@ func retentionKeys() []string {
 	return []string{"enabled", "maxAge", "maxCount", "minRetention"}
 }
 
-// standingRow returns a system row at line 1 for a standing setting or a
-// whole-file problem, at the given time and in the given project.
+// standingRow returns a system row at line 1 for a standing setting, at the
+// given time and in the given project.
 func standingRow(base parserkit.Base, artifact *input.Artifact, timestamp, project,
 	text string) timeline.Row {
 	row := base.SystemRow(artifact, timeline.Compact(text))
@@ -54,41 +54,13 @@ func fromFile(artifact *input.Artifact) string {
 	return "(from " + artifact.Rel + ", file mtime)"
 }
 
-// TrustedFolderRows emits one "permission setting:
-// trustedFolders.<path>=<value>" row per key of a trustedFolders.json of
-// Gemini CLI or of Qwen Code, as the parser of base, at the file's
-// modification time and in the folder's project. The file is read as JSON
-// with comments and trailing commas, which Qwen Code accepts; a file that
-// cannot be read, or is not a JSON object, is one row saying so.
-func TrustedFolderRows(base parserkit.Base, artifact *input.Artifact, emit parserkit.Emit) {
-	var problems parserkit.Problems
-	data, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
-	if !ok {
-		parserkit.EmitAll(emit, base.ErrorRows(artifact, problems, "", ""))
-		return
-	}
-	timestamp := parserkit.FileMtime(artifact)
-	document, err := parserkit.ParseJSONC(artifact, data)
-	if err != nil || !document.IsObject() {
-		emit(standingRow(base, artifact, timestamp, "", "parser: "+artifact.Rel+
-			" is not a JSON object"))
-		return
-	}
-	for _, member := range document.Members() {
-		emit(standingRow(base, artifact, timestamp, member.Key, "permission setting: trustedFolders."+
-			member.Key+"="+parserkit.SettingValue(member.Value)+" "+fromFile(artifact)))
-	}
-}
-
 // jsonObject returns the artifact's JSON object, read as JSON with
-// comments when jsonc is set, or false with the row that says it cannot be
-// read or is not one.
-func (p *Parser) jsonObject(artifact *input.Artifact, jsonc bool) (jsonvalue.Value, timeline.Row,
-	bool) {
-	var problems parserkit.Problems
-	data, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
+// comments when jsonc is set, or false after adding the problem that it
+// cannot be read or is not one.
+func jsonObject(artifact *input.Artifact, jsonc bool, problems *parserkit.Problems) (jsonvalue.Value, bool) {
+	data, ok := parserkit.FileBytes(artifact.DiskPath, problems)
 	if !ok {
-		return jsonvalue.NewNull(), p.ErrorRows(artifact, problems, "", "")[0], false
+		return jsonvalue.NewNull(), false
 	}
 	var document jsonvalue.Value
 	var err error
@@ -98,10 +70,28 @@ func (p *Parser) jsonObject(artifact *input.Artifact, jsonc bool) (jsonvalue.Val
 		document, err = parserkit.DecodeJSONBytes(artifact, data)
 	}
 	if err == nil && document.IsObject() {
-		return document, timeline.Row{}, true
+		return document, true
 	}
-	text := "parser: " + artifact.Rel + " is not a JSON object"
-	return jsonvalue.NewNull(), standingRow(p.Base, artifact, parserkit.FileMtime(artifact), "", text), false
+	problems.Add(0, artifact.Rel+" is not a JSON object")
+	return jsonvalue.NewNull(), false
+}
+
+// TrustedFolderRows emits one "permission setting:
+// trustedFolders.<path>=<value>" row per key of a trustedFolders.json of
+// Gemini CLI or of Qwen Code, as the parser of base, at the file's
+// modification time and in the folder's project. The file is read as JSON
+// with comments and trailing commas, which Qwen Code accepts; a file that
+// cannot be read, or is not a JSON object, is one problem row saying so.
+func TrustedFolderRows(base parserkit.Base, artifact *input.Artifact, emit parserkit.Emit) {
+	var problems parserkit.Problems
+	if document, ok := jsonObject(artifact, true, &problems); ok {
+		timestamp := parserkit.FileMtime(artifact)
+		for _, member := range document.Members() {
+			emit(standingRow(base, artifact, timestamp, member.Key, "permission setting: trustedFolders."+
+				member.Key+"="+parserkit.SettingValue(member.Value)+" "+fromFile(artifact)))
+		}
+	}
+	parserkit.EmitAll(emit, base.ErrorRows(artifact, problems, "", ""))
 }
 
 // dotted returns the value at a dotted key of nested objects, or null.
@@ -128,9 +118,10 @@ func homeProject(artifact *input.Artifact) string {
 // settings emits the standing permission, sandbox and session retention
 // rows of a settings.json, which the CLI reads with comments stripped.
 func (p *Parser) settings(artifact *input.Artifact, emit parserkit.Emit) {
-	document, bad, ok := p.jsonObject(artifact, true)
+	var problems parserkit.Problems
+	document, ok := jsonObject(artifact, true, &problems)
 	if !ok {
-		emit(bad)
+		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return
 	}
 	timestamp, project := parserkit.FileMtime(artifact), homeProject(artifact)
@@ -196,9 +187,9 @@ func ruleText(rule *tomldoc.Table, source string) string {
 // sandboxTexts returns the row texts of sandbox.toml: one per table of
 // modes, then one per table of commands, each table's keys in file order
 // as the CLI's sandbox policy manager wrote them. A modes or commands, or
-// a grant in one, that is present but not a table is a "parser: <file>
-// <key> is not a table" text in its place, as a rule that is not an array.
-func sandboxTexts(document *tomldoc.Table, rel, source string) []string {
+// a grant in one, that is present but not a table adds the problem "<file>
+// <key> is not a table", as a rule that is not an array does.
+func sandboxTexts(document *tomldoc.Table, rel, source string, problems *parserkit.Problems) []string {
 	var out []string
 	for _, section := range []struct{ label, key string }{{"mode", "modes"}, {"command", "commands"}} {
 		table, ok := document.Get(section.key)
@@ -206,12 +197,12 @@ func sandboxTexts(document *tomldoc.Table, rel, source string) []string {
 			continue
 		}
 		if table.Kind() != tomldoc.KindTable {
-			out = append(out, "parser: "+rel+" "+section.key+" is not a table")
+			problems.Add(0, rel+" "+section.key+" is not a table")
 			continue
 		}
 		for _, grant := range table.Table().Entries() {
 			if grant.Value.Kind() != tomldoc.KindTable {
-				out = append(out, "parser: "+rel+" "+section.key+"."+grant.Key+" is not a table")
+				problems.Add(0, rel+" "+section.key+"."+grant.Key+" is not a table")
 				continue
 			}
 			fields := []string{"permission setting: sandbox " + section.label, grant.Key}
@@ -225,15 +216,15 @@ func sandboxTexts(document *tomldoc.Table, rel, source string) []string {
 }
 
 // policy emits one row per [[rule]] table of a policy file, and for the
-// home's sandbox.toml one per sandbox mode and command grant. A rule
-// array holding entries that are not tables gives one row for them all
-// after the rules (wrongTables).
+// home's sandbox.toml one per sandbox mode and command grant, then its
+// problem rows; a rule array holding entries that are not tables is one
+// problem for them all (wrongTables).
 func (p *Parser) policy(artifact *input.Artifact, emit parserkit.Emit) {
 	timestamp, project := parserkit.FileMtime(artifact), homeProject(artifact)
 	var problems parserkit.Problems
+	defer func() { parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project)) }()
 	data, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
 	if !ok {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project))
 		return
 	}
 	row := func(text string) {
@@ -241,7 +232,7 @@ func (p *Parser) policy(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	document, err := tomldoc.Parse(textlines.ValidUTF8(data))
 	if err != nil {
-		row("parser: unreadable " + artifact.Rel + ": " + parserkit.ReaderErrorText(artifact, err))
+		problems.Add(0, "unreadable "+artifact.Rel+": "+parserkit.ReaderErrorText(artifact, err))
 		return
 	}
 	source := fromFile(artifact)
@@ -255,13 +246,13 @@ func (p *Parser) policy(artifact *input.Artifact, emit parserkit.Emit) {
 			row(ruleText(rule.Table(), source))
 		}
 		if wrong > 0 {
-			row("parser: " + artifact.Rel + " " + wrongTables("rule", wrong))
+			problems.Add(0, artifact.Rel+" "+wrongTables("rule", wrong))
 		}
 	} else if ok {
-		row("parser: " + artifact.Rel + " rule is not an array")
+		problems.Add(0, artifact.Rel+" rule is not an array")
 	}
 	if textlines.EqualFoldASCII(artifact.Rel, sandboxPolicy) && !artifact.Home.Project {
-		for _, text := range sandboxTexts(document, artifact.Rel, source) {
+		for _, text := range sandboxTexts(document, artifact.Rel, source, &problems) {
 			row(text)
 		}
 	}
@@ -271,9 +262,10 @@ func (p *Parser) policy(artifact *input.Artifact, emit parserkit.Emit) {
 // of each project) or acknowledgments/agents.json (one per acknowledged
 // agent of each project). Both are plain JSON.
 func (p *Parser) projectGrants(artifact *input.Artifact, emit parserkit.Emit) {
-	document, bad, ok := p.jsonObject(artifact, false)
+	var problems parserkit.Problems
+	document, ok := jsonObject(artifact, false, &problems)
 	if !ok {
-		emit(bad)
+		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return
 	}
 	timestamp := parserkit.FileMtime(artifact)

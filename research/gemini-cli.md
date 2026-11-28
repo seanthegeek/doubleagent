@@ -1969,7 +1969,7 @@ line 1, no session id ([Standing permission files](#standing-permission-files)):
   `modes` table and one row
   `permission setting: sandbox command <name> allowed_paths=<paths> allow_network=<value> (from <file>, file mtime)`
   per `commands` grant, the keys in file order; a `modes` or `commands`, or a grant in one, that is
-  present but not a table is one `parser: <file> <key> is not a table` row in its place (`<key>`
+  present but not a table is one `parser: <file> <key> is not a table` row after the grants (`<key>`
   `modes`, `commands` or `<modes|commands>.<name>`). A project's `sandbox.toml` is an ordinary
   policy file.
 - `settings.json`, in the home and in a project: one
@@ -2207,7 +2207,9 @@ decodes to neither form one
 `parser: not a chat history: neither a JSON array nor an object with history`
 row. A standing
 file ([Permission rows](#permission-rows)) that reads but decodes to something else is one
-`parser: <file> is not a JSON object` row, at the file's modification time.
+`parser: <file> is not a JSON object` row. Every `parser:` row of a standing file, a policy
+file's and `sandbox.toml`'s included, has no time and `source_line` 0, and follows the file's
+setting rows.
 
 In the activity log a line that does not decode is a `parser: unparseable line (<reason>): <line>`
 row and one that decodes to something other than an object a
