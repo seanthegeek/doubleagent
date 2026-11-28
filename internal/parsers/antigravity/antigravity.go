@@ -48,13 +48,12 @@ type Parser struct {
 }
 
 // payloadKinds returns the step kinds, in declaration order: every Step
-// field but the scalars, the metadata and the permissions that sit beside
-// the step kind.
+// field but the metadata and the permissions that sit beside the step kind.
 func payloadKinds(schema *protowire.Schema) []string {
 	var kinds []string
 	for _, field := range schema.Fields("Step") {
 		switch field.Kind {
-		case protowire.KindInt, "CortexStepMetadata", "TrajectoryPermissions":
+		case "CortexStepMetadata", "TrajectoryPermissions":
 		default:
 			kinds = append(kinds, field.Name)
 		}
