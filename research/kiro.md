@@ -781,8 +781,8 @@ prompts.
 Source-derived; not observed on any real install. `.cli_bash_history` is the one line-oriented
 file: a line that is not UTF-8 becomes `parser: unparseable line (not valid UTF-8): <line>`, after
 every entry's row. A line with an escape rustyline does not write is kept as written, as rustyline
-keeps it. An agent configuration or delegate record that is not a JSON object is one row at the
-file's modification time, `parser: agent configuration is not a JSON object` or `parser: delegate
+keeps it. An agent configuration or delegate record that is not a JSON object is one row at line 1
+with no time, `parser: agent configuration is not a JSON object` or `parser: delegate
 record is not a JSON object`.
 
 A conversation value that does not parse as JSON is salvaged when it holds `"history": [`: the

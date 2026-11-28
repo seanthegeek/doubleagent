@@ -170,9 +170,8 @@ func (p *Parser) jsonDocument(artifact *input.Artifact, what string) (jsonvalue.
 	if err == nil && document.IsObject() {
 		return document, nil
 	}
-	row := p.SystemRow(artifact, parserkit.ProblemPrefix+what+" is not a JSON object")
+	row := p.ProblemRow(artifact, what+" is not a JSON object")
 	row.SourceLine = 1
-	row.TimestampUTC = parserkit.FileMtime(artifact)
 	return jsonvalue.Value{}, &row
 }
 
