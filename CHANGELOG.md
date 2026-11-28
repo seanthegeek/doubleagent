@@ -113,12 +113,29 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - Tabby's `parser:` rows for a `config.toml` that is not valid TOML and for a `user_events` record whose `payload` is not a JSON object now leave `timestamp_utc` empty, as its rows for a file that cannot be read do, where they carried the file's modification time and the record's `created_at` ([#714]).
 - A Cody chat last saved by the VS Code extension at 1.8.0 or earlier, which keeps a message's context files in the interaction's `usedContextFiles`, now names them on the user row's `[context: ...]` line, each by its `uri` or else its `fileName`, where the row named no file ([#715]).
 - A Cody for VS Code chat history saved by 1.0.0 to 1.0.3, before chats were kept per account, now gives its chats, with no `account=` in their heading, where it gave only a `parser: chat history holds 1 entry that is not a JSON object` row; a history a later build moved under an account no longer gives that row ([#717]).
+- Claude Code's `parser:` rows for a `settings.json`, `.claude.json`, `ccr-tip.json` or `bridge-pointer.json` that is not a JSON object or holds a member of the wrong kind, and Claude Desktop's row for a `remote-session-spaces.json` that is not a JSON object, now leave `timestamp_utc` empty, where they carried the file's modification time ([#722]).
+- With `--no-secrets`, the reason in the `parser:` row of an Ollama `.ollama/config.json` or Claude Desktop third-party profile (`Claude-3p/configLibrary/<id>.json`) that is not readable JSON, of a Codex `.codex/.codex-global-state.json` and of Open Interpreter's import ledger (`.openinterpreter/external_agent_session_imports.json`) now keeps its line and column and replaces the rest, since it quotes a character of the file, which can be one of a key's; it was shown ([#723]).
+- An Ollama `.ollama/config.json` or Claude Desktop third-party profile holding a byte that is not UTF-8 now gives its `permission setting:` rows, with the byte read as U+FFFD, as Ollama itself reads the file, where the whole file gave one `parser: <file> is not readable JSON (not valid UTF-8 at byte offset <n>)` row ([#724]).
+- A Codex prompt that looks like a harness marker such as `<skill>` only when letters beyond ASCII are folded (`<sKill>`, its `K` the Kelvin sign U+212A) is now a `user` row, as Codex keeps it, where it was a `system` `context:` row and left out of the session's user turns ([#725]).
+- A Claude Code `remote control: bridge session` row is now written when a `bridge-session` record's bridge id or `lastSequenceNum` changes by JSON value: `true` after `1` is a change, and `10e399` after `1e400`, the same number, is not. A Codex rollout's `session_meta` whose `id` is `1` and `session_id` is `true` now names a parent session and gives its `subagent` rows, and a settings event that changes the access level from `true` to `1` is now a change. Both took a boolean for the number 0 or 1 ([#726]).
+- A project's own Codex `.codex/config.toml` that is not valid TOML now gives its `parser: unreadable config.toml: <reason>` row with the project as `project_path`, as the file's other rows have, where it had none ([#727]).
+- A ChatGPT desktop conversation's `thread_id` longer than 4,096 bytes is now cut to 4,096 bytes in the text of its `session origin:` and `session synced:` rows, with a `parser: thread_id longer than 4096 bytes, cut to 4096 bytes (<n> times)` row counting the cuts, where it was written whole into both ([#728]).
+- A Claude Code tool result whose output was saved under `tool-results/` now shows that output when the disk spells the transcript and its session directory in another ASCII letter case than the tool result's path (`ABCDEF` for `abcdef`), where it showed `[persisted output not found: tool-results/<name>]` ([#703]).
+- A Claude Desktop Cowork session directory with a short name (eight characters) now finds its session record (`local_<eight characters>-<rest>.json`) when the two names differ in ASCII letter case, so the audit log's rows take the record's CLI session id as `session_id` and its folder as `project_path`, where they kept the audit line's session id and no project ([#703]).
+- A Claude Desktop Code tab session record whose CLI transcript the disk spells in another ASCII letter case (`CLI-ABC.jsonl` for `cli-abc`) no longer gives the session's first prompt a second time: the record's copy is written only when the transcript is not collected, and the transcript is now found in any case ([#703]).
 
 ### Removed
 
 - The `collection.json` `capabilities` fields `hash_tool`, `archiver` and `grep_text`, which always held `crypto/sha256`, `archive/tar` and `true`, and the `hash=crypto/sha256` word of the log's second start line are removed; `capabilities` keeps `plutil`. This changes the `collection.json` interface ([#638]).
 
 [Unreleased]: https://github.com/seanthegeek/doubleagent/commits/main
+[#728]: https://github.com/seanthegeek/doubleagent/issues/728
+[#727]: https://github.com/seanthegeek/doubleagent/issues/727
+[#726]: https://github.com/seanthegeek/doubleagent/issues/726
+[#725]: https://github.com/seanthegeek/doubleagent/issues/725
+[#724]: https://github.com/seanthegeek/doubleagent/issues/724
+[#723]: https://github.com/seanthegeek/doubleagent/issues/723
+[#722]: https://github.com/seanthegeek/doubleagent/issues/722
 [#718]: https://github.com/seanthegeek/doubleagent/issues/718
 [#717]: https://github.com/seanthegeek/doubleagent/issues/717
 [#716]: https://github.com/seanthegeek/doubleagent/issues/716
