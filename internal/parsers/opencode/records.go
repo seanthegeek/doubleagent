@@ -87,11 +87,16 @@ func recordSummary(kind string, data jsonvalue.Value) string {
 	return join(kind+":", parserkit.JSONText(parserkit.Without(data, "time")))
 }
 
-// problemRows emits a "parser:" row for each problem, which is how a member
-// of the wrong kind is reported.
+// problemRows emits the record's problems as the kit's rows, with no time,
+// in the record's place in a repeated id's group.
 func (b *recordRows) problemRows(problems parserkit.Problems) {
-	for _, found := range problems {
-		b.add(timeline.TurnSystem, parserkit.ProblemPrefix+found.Message, "")
+	for _, row := range b.owner.ErrorRows(b.artifact, problems, b.scoped.sessionID, b.scoped.projectPath) {
+		if b.linked != nil && b.linked.members {
+			b.linked.problem(&row)
+		} else {
+			b.linked.place(&row, false)
+		}
+		b.emit(row)
 	}
 }
 
@@ -135,7 +140,7 @@ func (b *recordRows) tool(item jsonvalue.Value, tally *parserkit.EntryTally) {
 // that is not an array adds a problem row.
 func (b *recordRows) items(content jsonvalue.Value) {
 	var problems parserkit.Problems
-	items := parserkit.ListOfKind(content, "content", jsonvalue.Object, 0, &problems)
+	items := parserkit.ListOfKind(content, "content", jsonvalue.Object, b.line, &problems)
 	b.problemRows(problems)
 	var tally parserkit.EntryTally
 	for _, item := range items {
@@ -154,7 +159,7 @@ func (b *recordRows) items(content jsonvalue.Value) {
 		}
 	}
 	var wrong parserkit.Problems
-	tally.Report(0, &wrong)
+	tally.Report(b.line, &wrong)
 	b.problemRows(wrong)
 }
 
