@@ -9,7 +9,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
-	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
 
 // Parser reads Copilot Desktop's data.db and its checkpoint refs.
@@ -38,12 +37,10 @@ func (p *Parser) Wants(artifact *input.Artifact) bool {
 	return parserkit.WantsAny(p.Kinds(), artifact)
 }
 
-// row returns a system row with the compacted text at the timestamp.
+// row returns a system row with the compacted text at a timeline timestamp.
 func (p *Parser) row(artifact *input.Artifact, text, timestamp string) timeline.Row {
 	row := p.SystemRow(artifact, timeline.Compact(text))
-	if timestamp != "" {
-		row.TimestampUTC = timeutil.FromText(timestamp)
-	}
+	row.TimestampUTC = timestamp
 	return row
 }
 
@@ -65,55 +62,14 @@ func (p *Parser) refRow(artifact *input.Artifact, sessionID, sequence, eventID s
 	return row
 }
 
-// rows returns every row of table ordered by the column, then by rowid; a
-// table the database lacks gives none. After a failure it gives none.
-func (s *store) rows(table, order string) []sqlitefile.Row {
-	if s.err != nil {
-		return nil
-	}
-	tables, err := parserkit.TablesOf(s.database)
-	if err != nil {
-		s.err = err
-		return nil
-	}
-	if !tables.Has(table) {
-		return nil
-	}
-	handle, err := s.database.Table(table)
-	if err != nil {
-		s.err = err
-		return nil
-	}
-	rows, err := handle.Select().OrderBy(order, "rowid").All()
-	if err != nil {
-		s.err = err
-		return nil
-	}
-	return rows
-}
-
-// store reads the tables of one database, keeping the first error.
-type store struct {
-	database *sqlitefile.Database
-	err      error
-}
-
-// created returns the rows of table ordered by created_at.
-func (s *store) created(table string) []sqlitefile.Row {
-	return s.rows(table, "created_at")
-}
-
-// keyed returns the rows of table ordered by created_at, keyed by column
-// under the collation the table declares for it.
-func (s *store) keyed(table, column string) keyed {
-	found := keyed{rows: s.created(table), column: column}
+// keyedRows returns the rows of table ordered by created_at, keyed by
+// column under the collation the table declares for it.
+func keyedRows(reader *parserkit.TableReader, table, column string) keyed {
+	found := keyed{rows: reader.Rows(table, "created_at"), column: column}
 	if len(found.rows) > 0 {
-		handle, err := s.database.Table(table)
-		if err != nil {
-			s.err = err
-			return found
+		if handle := reader.Table(table); handle != nil {
+			found.collation = parserkit.KeyCollation(handle, column)
 		}
-		found.collation = parserkit.KeyCollation(handle, column)
 	}
 	return found
 }
@@ -132,9 +88,9 @@ func newProjectIndex(projects keyed) projectIndex {
 	return index
 }
 
-// flag returns "false" for NULL or empty text and "true" for anything else.
+// flag returns "false" for an absent column and "true" for anything else.
 func flag(value sqlitefile.Value) string {
-	if value.IsNull() || (value.Type == sqlitefile.Text && len(value.Bytes) == 0) {
+	if parserkit.ColumnAbsent(value) {
 		return "false"
 	}
 	return "true"
@@ -144,15 +100,15 @@ func flag(value sqlitefile.Value) string {
 // parserkit.SecretText when one is stored, <name>_present=false when the
 // column is NULL or empty text.
 func token(artifact *input.Artifact, name string, value sqlitefile.Value) string {
-	if flag(value) == "false" {
+	if parserkit.ColumnAbsent(value) {
 		return name + "_present=false"
 	}
 	return name + "=" + parserkit.SecretText(artifact, parserkit.ColumnText(value))
 }
 
 // accountRows emits one row per account.
-func (p *Parser) accountRows(artifact *input.Artifact, reader *store, emit parserkit.Emit) {
-	for _, account := range reader.created("accounts") {
+func (p *Parser) accountRows(artifact *input.Artifact, reader *parserkit.TableReader, emit parserkit.Emit) {
+	for _, account := range reader.Rows("accounts", "created_at") {
 		emit(p.row(artifact, "account: "+parserkit.ColumnText(account.Get("login"))+" host="+
 			parserkit.ColumnText(account.Get("host"))+" kind="+parserkit.ColumnText(account.Get("kind"))+" default="+
 			parserkit.ColumnText(account.Get("is_default"))+" "+token(artifact, "token", account.Get("access_token")),
@@ -161,10 +117,8 @@ func (p *Parser) accountRows(artifact *input.Artifact, reader *store, emit parse
 }
 
 // projectIndex is the stored rows of the projects table in reading order,
-// with each row's main repository path, made into a string once, since
-// every workspace, worktree and session row of the project carries it and
-// the rows are held until the parse ends. An id names its first stored
-// row; an id more than one row holds has a repeat.
+// with each row's main repository path made into a string once, since
+// every row of the project carries it. An id names its first stored row.
 type projectIndex struct {
 	stored  keyed
 	paths   []string
@@ -173,15 +127,16 @@ type projectIndex struct {
 }
 
 // dash returns a column as text (parserkit.ColumnText), "-" when that is
-// empty.
+// empty. It stays apart from parserkit.ColumnOrDash, which writes an
+// infinite float as +Inf where this parser's rows write Infinity.
 func dash(value sqlitefile.Value) string {
 	return cmp.Or(parserkit.ColumnText(value), "-")
 }
 
 // settingsRows emits one row per settings row, at the file's mtime.
-func (p *Parser) settingsRows(artifact *input.Artifact, reader *store, emit parserkit.Emit) {
+func (p *Parser) settingsRows(artifact *input.Artifact, reader *parserkit.TableReader, emit parserkit.Emit) {
 	mtime := parserkit.FileMtime(artifact)
-	for _, settings := range reader.rows("settings", "id") {
+	for _, settings := range reader.Rows("settings", "id") {
 		emit(p.row(artifact, "desktop settings: storage_location="+
 			parserkit.ColumnText(settings.Get("storage_location"))+" instructions="+
 			dash(settings.Get("instructions"))+" "+token(artifact, "github_token", settings.Get("github_access_token"))+
@@ -214,8 +169,9 @@ func (p *Parser) projectRows(artifact *input.Artifact, projects projectIndex, em
 // naming a project id more than one row holds is a member of its group; a
 // stored row of a workspace id more than one row holds is a parent of the
 // workspace's group instead, followed by its `parser:` row.
-func (p *Parser) workspaceRows(artifact *input.Artifact, reader *store, joined links, emit parserkit.Emit) {
-	for _, worktree := range reader.created("worktrees") {
+func (p *Parser) workspaceRows(artifact *input.Artifact, reader *parserkit.TableReader, joined links,
+	emit parserkit.Emit) {
+	for _, worktree := range reader.Rows("worktrees", "created_at") {
 		row := p.row(artifact, "worktree: "+parserkit.ColumnText(worktree.Get("path"))+" branch="+
 			parserkit.ColumnText(worktree.Get("branch"))+" base="+dash(worktree.Get("base_branch")),
 			parserkit.ColumnTime(worktree.Get("created_at")))
@@ -250,8 +206,9 @@ func (p *Parser) workspaceRows(artifact *input.Artifact, reader *store, joined l
 // sessionRows emits the session rows, the activity items and the
 // checkpoints. A session row whose project path is joined through a
 // repeated key is a member of that key's group (links.sessionPlace).
-func (p *Parser) sessionRows(artifact *input.Artifact, reader *store, joined links, emit parserkit.Emit) {
-	for _, session := range reader.created("sessions") {
+func (p *Parser) sessionRows(artifact *input.Artifact, reader *parserkit.TableReader, joined links,
+	emit parserkit.Emit) {
+	for _, session := range reader.Rows("sessions", "created_at") {
 		sessionID := parserkit.ColumnText(session.Get("id"))
 		created := parserkit.ColumnTime(session.Get("created_at"))
 		build := func(line string) timeline.Row {
@@ -269,18 +226,17 @@ func (p *Parser) sessionRows(artifact *input.Artifact, reader *store, joined lin
 			dash(session.Get("permission_mode")) + " remote_control=" +
 			parserkit.ColumnText(session.Get("remote_control_enabled")) + " archived=" +
 			flag(session.Get("archived_at"))))
-		if fork := session.Get("forked_from_session_id"); !fork.IsNull() &&
-			!(fork.Type == sqlitefile.Text && len(fork.Bytes) == 0) {
+		if fork := session.Get("forked_from_session_id"); !parserkit.ColumnAbsent(fork) {
 			emit(build("forked from session " + parserkit.ColumnText(fork)))
 		}
 	}
-	for _, activity := range reader.created("activity_items") {
+	for _, activity := range reader.Rows("activity_items", "created_at") {
 		row := p.row(artifact, "activity "+parserkit.ColumnText(activity.Get("activity_type"))+": "+
 			parserkit.ColumnText(activity.Get("preview")), parserkit.ColumnTime(activity.Get("created_at")))
 		row.SessionID = parserkit.ColumnText(activity.Get("session_id"))
 		emit(row)
 	}
-	for _, checkpoint := range reader.created("session_checkpoints") {
+	for _, checkpoint := range reader.Rows("session_checkpoints", "created_at") {
 		row := p.row(artifact, "checkpoint commit "+parserkit.ColumnText(checkpoint.Get("commit_sha")),
 			parserkit.ColumnTime(checkpoint.Get("created_at")))
 		row.SessionID = parserkit.ColumnText(checkpoint.Get("session_id"))
@@ -290,8 +246,8 @@ func (p *Parser) sessionRows(artifact *input.Artifact, reader *store, joined lin
 
 // automationRows emits the session automation rows and the deletion
 // intents.
-func (p *Parser) automationRows(artifact *input.Artifact, reader *store, emit parserkit.Emit) {
-	for _, automation := range reader.rows("session_automations", "updated_at") {
+func (p *Parser) automationRows(artifact *input.Artifact, reader *parserkit.TableReader, emit parserkit.Emit) {
+	for _, automation := range reader.Rows("session_automations", "updated_at") {
 		row := p.row(artifact, "session automation: "+dash(automation.Get("name"))+
 			" interval="+parserkit.ColumnText(automation.Get("interval"))+" every_minutes="+
 			dash(automation.Get("every_minutes"))+" next_run_at="+
@@ -300,7 +256,7 @@ func (p *Parser) automationRows(artifact *input.Artifact, reader *store, emit pa
 		row.SessionID = parserkit.ColumnText(automation.Get("session_id"))
 		emit(row)
 	}
-	for _, intent := range reader.created("session_deletion_intents") {
+	for _, intent := range reader.Rows("session_deletion_intents", "created_at") {
 		row := p.row(artifact, "session deletion requested",
 			parserkit.ColumnTime(intent.Get("created_at")))
 		row.SessionID = parserkit.ColumnText(intent.Get("session_id"))
@@ -310,20 +266,20 @@ func (p *Parser) automationRows(artifact *input.Artifact, reader *store, emit pa
 
 // scheduleRows emits the rows of the scheduled-task tables, the session
 // automations and the deletion intents.
-func (p *Parser) scheduleRows(artifact *input.Artifact, reader *store, emit parserkit.Emit) {
-	for _, task := range reader.created("my_copilot_scheduled_tasks") {
+func (p *Parser) scheduleRows(artifact *input.Artifact, reader *parserkit.TableReader, emit parserkit.Emit) {
+	for _, task := range reader.Rows("my_copilot_scheduled_tasks", "created_at") {
 		emit(p.row(artifact, "scheduled task: "+parserkit.ColumnText(task.Get("title"))+" enabled="+
 			parserkit.ColumnText(task.Get("enabled"))+" mode="+parserkit.ColumnText(task.Get("execution_mode"))+" agent="+
 			parserkit.ColumnText(task.Get("background_agent_type"))+" prompt: "+parserkit.ColumnText(task.Get("prompt")),
 			parserkit.ColumnTime(task.Get("created_at"))))
 	}
-	for _, trigger := range reader.created("my_copilot_scheduled_task_triggers") {
+	for _, trigger := range reader.Rows("my_copilot_scheduled_task_triggers", "created_at") {
 		emit(p.row(artifact, "scheduled task trigger: task="+parserkit.ColumnText(trigger.Get("task_id"))+
 			" kind="+parserkit.ColumnText(trigger.Get("kind"))+" enabled="+parserkit.ColumnText(trigger.Get("enabled"))+
 			" next_run_at="+dash(trigger.Get("next_run_at"))+" config: "+
 			parserkit.ColumnText(trigger.Get("config_json")), parserkit.ColumnTime(trigger.Get("created_at"))))
 	}
-	for _, run := range reader.rows("my_copilot_scheduled_task_invocations", "claimed_at") {
+	for _, run := range reader.Rows("my_copilot_scheduled_task_invocations", "claimed_at") {
 		row := p.row(artifact, "scheduled task run: "+parserkit.ColumnText(run.Get("task_title"))+" status="+
 			parserkit.ColumnText(run.Get("status"))+" source="+parserkit.ColumnText(run.Get("source"))+" scheduled_for="+
 			dash(run.Get("scheduled_for"))+" prompt: "+parserkit.ColumnText(run.Get("prompt_snapshot")),
@@ -336,13 +292,13 @@ func (p *Parser) scheduleRows(artifact *input.Artifact, reader *store, emit pars
 
 // databaseRows emits the rows of every table, in this order: accounts,
 // settings, model providers, projects, workspaces, sessions and schedules.
-func (p *Parser) databaseRows(artifact *input.Artifact, reader *store, emit parserkit.Emit) {
-	projects := newProjectIndex(reader.keyed("projects", "id"))
-	joined := newLinks(projects, reader.keyed("workspaces", "id"),
-		reader.keyed("workspace_session_aliases", "session_id"))
+func (p *Parser) databaseRows(artifact *input.Artifact, reader *parserkit.TableReader, emit parserkit.Emit) {
+	projects := newProjectIndex(keyedRows(reader, "projects", "id"))
+	joined := newLinks(projects, keyedRows(reader, "workspaces", "id"),
+		keyedRows(reader, "workspace_session_aliases", "session_id"))
 	p.accountRows(artifact, reader, emit)
 	p.settingsRows(artifact, reader, emit)
-	for _, provider := range reader.created("model_providers") {
+	for _, provider := range reader.Rows("model_providers", "created_at") {
 		emit(p.row(artifact, "model provider: "+parserkit.ColumnText(provider.Get("name"))+" type="+
 			parserkit.ColumnText(provider.Get("type")), parserkit.ColumnTime(provider.Get("created_at"))))
 	}
@@ -365,11 +321,11 @@ func (p *Parser) Parse(artifact *input.Artifact, _ parserkit.Options, emit parse
 		return nil
 	}
 	defer database.Close()
-	reader := &store{database: database}
+	reader := parserkit.NewTableReader(database)
 	var rows []timeline.Row
 	p.databaseRows(artifact, reader, func(row timeline.Row) { rows = append(rows, row) })
-	if reader.err != nil {
-		emit(p.row(artifact, "parser: "+parserkit.DatabaseError(reader.err), ""))
+	if reader.Err() != nil {
+		emit(p.row(artifact, "parser: "+parserkit.DatabaseError(reader.Err()), ""))
 		return nil
 	}
 	parserkit.EmitAll(emit, rows)

@@ -163,7 +163,7 @@ func (s *store) stateRows() error {
 				each.table+", time_archived)"))
 		}
 		stored := each.row.Get("permission")
-		if stored.IsNull() || (stored.Type == sqlitefile.Text && len(stored.Bytes) == 0) {
+		if parserkit.ColumnAbsent(stored) {
 			continue
 		}
 		rules, skipped, ok := permissionRules(s.artifact, stored)

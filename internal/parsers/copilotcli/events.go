@@ -39,14 +39,10 @@ type eventWalk struct {
 	timestamp string
 	names     map[string]string
 	requested map[string]bool
-	models    map[string]string
-	// permission is the tracked permission mode, and mode its two halves
-	// as pieces of the text "<permissionMode> agent=<agentMode>", which
-	// tells a change from the halves an event sets.
+	// permission is the tracked mode, mode its text, which tells a change.
 	permission permissionMode
 	mode       *parserkit.Composite
-	// stored is the permission mode last recorded, and cuts cuts its
-	// halves where a later event's row repeats them.
+	// stored is the mode last recorded; cuts cuts what later rows repeat.
 	stored permissionMode
 	cuts   *parserkit.Carried
 }
@@ -63,7 +59,7 @@ func (w *eventWalk) row(turn, text, toolName, toolUseID, model string) timeline.
 		model: cmp.Or(model, w.model), toolName: toolName, toolUseID: toolUseID})
 }
 
-// system emits a system row of the event being read.
+// system emits a system row.
 func (w *eventWalk) system(text string) {
 	w.emit(w.row(timeline.TurnSystem, text, "", "", ""))
 }
@@ -187,16 +183,18 @@ func (w *eventWalk) sessionEvent(kind string, data jsonvalue.Value) {
 }
 
 // toolStart emits the tool_use row of a tool the model or the user started,
-// once per call id.
+// once per call id; a start with no call id always gives its row.
 func (w *eventWalk) toolStart(kind string, data jsonvalue.Value) {
 	callID, name := data.Get("toolCallId").Text(), data.Get("toolName").Text()
-	if _, held := w.names[callID]; callID != "" && name != "" && !held {
-		w.names[callID] = name
+	if callID != "" {
+		if _, held := w.names[callID]; name != "" && !held {
+			w.names[callID] = name
+		}
+		if kind == "tool.execution_start" && w.requested[callID] {
+			return
+		}
+		w.requested[callID] = true
 	}
-	if kind == "tool.execution_start" && w.requested[callID] {
-		return
-	}
-	w.requested[callID] = true
 	body := argsText(data.Get("arguments"))
 	if kind == "tool.user_requested" {
 		body = "user requested: " + body
@@ -304,11 +302,8 @@ func (m permissionMode) text(shown func(name, value string) string) string {
 }
 
 // modeChange emits the "permission mode:" row when a request changes the
-// tracked mode. Every half of the earlier mode, and each half of the new
-// one the request did not set, came from an earlier event and is repeated
-// in each such row, so it is cut (parserkit.Carried); whether the mode
-// changed is decided on the whole text (parserkit.Composite), from the
-// halves the events set.
+// tracked mode. A half an earlier event set is repeated in each such row,
+// so it is cut (parserkit.Carried).
 func (w *eventWalk) modeChange(set map[string]bool, callID string) {
 	seen := w.mode.Recorded()
 	old := w.stored
@@ -429,8 +424,7 @@ func (w *eventWalk) modelRows(kind string, data jsonvalue.Value) {
 	if next == "" {
 		return
 	}
-	old := cmp.Or(w.models[w.sessionID], data.Get("previousModel").Text())
-	w.models[w.sessionID] = next
+	old := cmp.Or(w.model, data.Get("previousModel").Text())
 	w.model = next
 	line := "model: " + next
 	if old != "" {
@@ -478,12 +472,12 @@ func (w *eventWalk) event(kind string, record, data jsonvalue.Value) {
 
 // parseEvents emits the rows of one session's events.jsonl, then its
 // problems; an event's data that is not a JSON object is one.
-func (p *Parser) parseEvents(artifact *input.Artifact, sessionID string, options parserkit.Options,
+func (p *Parser) parseEvents(artifact *input.Artifact, name string, options parserkit.Options,
 	emit parserkit.Emit) {
 	var problems parserkit.Problems
+	sessionID, project := p.directorySession(artifact, 0, name)
 	walk := &eventWalk{parser: p, artifact: artifact, options: options, emit: emit, sessionID: sessionID,
-		project: p.fallbackProject(artifact, 0, sessionID),
-		names:   map[string]string{}, requested: map[string]bool{}, models: map[string]string{},
+		project: project, names: map[string]string{}, requested: map[string]bool{},
 		mode: parserkit.NewComposite(2, p.Work), cuts: parserkit.NewCarried(artifact)}
 	walk.problems = &problems
 	for number, record := range parserkit.JSONLines(artifact.DiskPath, &problems) {

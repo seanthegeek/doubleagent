@@ -8,6 +8,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/dedup"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
@@ -133,7 +134,6 @@ func originLabel(kind jsonvalue.Value) string {
 var (
 	commandNamePattern = regexp.MustCompile(`(?s)<command-name>(.*?)</command-name>`)
 	commandArgsPattern = regexp.MustCompile(`(?s)<command-args>(.*?)</command-args>`)
-	asciiSpacePattern  = regexp.MustCompile(`[ \t\r\n\f\v]+`)
 )
 
 // commandWindowSeconds is how long after its history line a slash command's
@@ -163,12 +163,6 @@ func commandForm(text string) (string, bool) {
 	return command, true
 }
 
-// squash returns text with each run of ASCII whitespace collapsed to one
-// space and spaces trimmed from both ends.
-func squash(text string) string {
-	return strings.Trim(asciiSpacePattern.ReplaceAllLiteralString(text, " "), " ")
-}
-
 // matchForm writes the text a row is deduplicated under and returns its
 // turn type. A slash command, typed in history.jsonl and in tag form in
 // the transcript (a "slash command:" or "local_command:" row), matches as
@@ -182,7 +176,7 @@ func matchForm(row timeline.Row, text *dedup.MatchText) string {
 	switch row.TurnType {
 	case timeline.TurnSystem:
 		if command, ok := commandForm(row.Text); ok {
-			text.Write(squash(command))
+			text.Write(textlines.CollapseASCIIWhitespace(command))
 			return timeline.TurnUser
 		}
 	case timeline.TurnUser:

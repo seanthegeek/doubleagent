@@ -52,9 +52,7 @@ func geminiSessionCases() []growthCase {
 				return geminiMessage(numbered("m", i), "user", numbered("hi", i))
 			}))
 		}},
-		// The project directory is looked up among the values of
-		// projects.json.
-		{kind: "session", shape: shapeManyFiles, keptCase: `tmp/([^/]+)/`, files: func(t *testing.T, n int) []growthFile {
+		{kind: "session", shape: shapeManyFiles, files: func(t *testing.T, n int) []growthFile {
 			index := text(geminiIndex, `{"projects":{`+joined(n, func(i int) string {
 				return `"/p` + strconv.Itoa(i) + `":"` + numbered("slug", i) + `"`
 			})+`,"/w":"proj"}}`)
@@ -146,9 +144,7 @@ func geminiStoreCases() []growthCase {
 			return append(manyFiles(n, func(i int) string { return geminiProject + "memory/" + numbered("note", i) + ".md" },
 				func(i int) string { return numbered("remember ", i) }), text(geminiRoot, "/w\n"))
 		}},
-		// The project directory is looked up among the values of
-		// projects.json.
-		{kind: "clipboard image", shape: shapeManyFiles, keptCase: `tmp/([^/]+)/`, files: func(t *testing.T, n int) []growthFile {
+		{kind: "clipboard image", shape: shapeManyFiles, files: func(t *testing.T, n int) []growthFile {
 			return append(manyFiles(n, func(i int) string {
 				return geminiProject + "images/clipboard-" + strconv.Itoa(1767323045000+i) + ".png"
 			}, func(i int) string { return "\x89PNG" }), text(geminiIndex, `{"projects":{"/w":"proj"}}`))

@@ -135,3 +135,12 @@ func CutSuffixFoldASCII(text, suffix string) (string, bool) {
 	}
 	return text[:len(text)-len(suffix)], true
 }
+
+// CollapseASCIIWhitespace returns text with each run of ASCII whitespace
+// (ASCIIWhitespace: space, tab, LF, CR, form feed, vertical tab) replaced by
+// one space and no space at either end. Other spaces, such as U+00A0, stay.
+func CollapseASCIIWhitespace(text string) string {
+	return strings.Join(strings.FieldsFunc(text, func(character rune) bool {
+		return character < utf8.RuneSelf && strings.ContainsRune(ASCIIWhitespace, character)
+	}), " ")
+}

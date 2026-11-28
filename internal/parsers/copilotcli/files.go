@@ -2,7 +2,7 @@ package copilotcli
 
 import (
 	"cmp"
-	"sort"
+	"os"
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -63,41 +63,47 @@ func readJSON(artifact *input.Artifact, path string, problems *parserkit.Problem
 	return value
 }
 
-// sidebarJoin returns session id -> working directory from the sidebar
-// files of the Copilot home the artifact is in; empty when there are none.
-// Links are not read.
-func (p *Parser) sidebarJoin(artifact *input.Artifact) map[string]string {
+// sidebarFiles is the working directory of each session id the sidebar
+// files of one Copilot home name, with those ids as the files spell them.
+type sidebarFiles struct {
+	cwd map[string]string
+	ids parserkit.EvidenceIDs
+}
+
+// session returns the session id and working directory of a session
+// directory's name: a name the files spell in other ASCII capitals takes
+// their spelling (parserkit.EvidenceIDs), and one they do not name keeps
+// the disk's and has no directory.
+func (s sidebarFiles) session(name string) (string, string) {
+	if spelled, ok := s.ids.Spelling(name); ok {
+		return spelled, s.cwd[spelled]
+	}
+	return name, ""
+}
+
+// sidebarJoin returns the sidebar files of the Copilot home the artifact is
+// in, empty when there are none. Links are not read.
+func (p *Parser) sidebarJoin(artifact *input.Artifact) sidebarFiles {
 	match := p.homePrefix.FindStringSubmatch(artifact.Rel)
 	if match == nil {
-		return nil
+		return sidebarFiles{}
 	}
 	directory, ok := artifact.Home.PathOf(match[1] + "/sidebar-sessions-state")
 	if !ok {
-		return nil
+		return sidebarFiles{}
 	}
 	if held, ok := p.sidebarCache[directory]; ok {
 		return held
 	}
-	found := map[string]string{}
-	p.sidebarCache[directory] = found
+	found := sidebarFiles{cwd: map[string]string{}}
 	listed, ok := parserkit.DirectoryAt(artifact, directory)
-	if !ok {
-		return found
+	var entries []os.DirEntry
+	if ok {
+		entries, _ = parserkit.ReadDir(directory)
 	}
-	entries, err := parserkit.ReadDir(directory)
-	if err != nil {
-		return found
-	}
-	names := make([]string, 0, len(entries))
 	for _, entry := range entries {
-		if textlines.HasSuffixFoldASCII(entry.Name(), ".json") {
-			names = append(names, entry.Name())
-		}
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		path, named := listed.Child(name)
-		if !named || !parserkit.RegularFile(path) {
+		path, named := listed.Child(entry.Name())
+		if !textlines.HasSuffixFoldASCII(entry.Name(), ".json") || !named || !parserkit.RegularFile(path) {
 			continue
 		}
 		// Each sidebar file is also an artifact parseSidebar reports.
@@ -107,39 +113,47 @@ func (p *Parser) sidebarJoin(artifact *input.Artifact) map[string]string {
 			continue
 		}
 		for _, session := range sessions.Items() {
-			if _, set := found[session.Text()]; !set {
-				found[session.Text()] = cwd
+			if _, set := found.cwd[session.Text()]; !set {
+				found.cwd[session.Text()] = cwd
+				found.ids.Add(session.Text())
 			}
 		}
 	}
+	p.sidebarCache[directory] = found
 	return found
 }
 
-// fallbackProject returns the session's working directory from its
+// directorySession returns the session id of a session directory's name
+// (sidebarFiles.session) and the session's working directory from its
 // workspace.yaml, else from the sidebar files. The session's directory lies
 // levels above the artifact's own directory.
-func (p *Parser) fallbackProject(artifact *input.Artifact, levels int, sessionID string) string {
+func (p *Parser) directorySession(artifact *input.Artifact, levels int, name string) (string, string) {
+	sessionID, project := p.sidebarJoin(artifact).session(name)
 	path, found := parserkit.Above(artifact, levels, "workspace.yaml")
 	if found && parserkit.RegularFile(path) {
 		// The file is also an artifact parseWorkspace reads in full and reports.
 		if cwd := readFlatYAML(path, &parserkit.Problems{})["cwd"]; cwd != "" {
-			return cwd
+			return sessionID, cwd
 		}
 	}
-	return p.sidebarJoin(artifact)[sessionID]
+	return sessionID, project
 }
 
 // parseWorkspace emits the rows of a session's workspace.yaml.
-func (p *Parser) parseWorkspace(artifact *input.Artifact, sessionID string, emit parserkit.Emit) {
+func (p *Parser) parseWorkspace(artifact *input.Artifact, name string, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	metadata := readFlatYAML(artifact.DiskPath, &problems)
+	sessionID, project := p.sidebarJoin(artifact).session(name)
 	if len(problems) > 0 {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, ""))
 		return
 	}
-	sessionID = cmp.Or(metadata["id"], sessionID)
+	if metadata["id"] != "" {
+		sessionID = metadata["id"]
+		_, project = p.sidebarJoin(artifact).session(sessionID)
+	}
 	set := columns{timestamp: timeutil.FromText(metadata["created_at"]), sessionID: sessionID,
-		project: cmp.Or(metadata["cwd"], p.sidebarJoin(artifact)[sessionID])}
+		project: cmp.Or(metadata["cwd"], project)}
 	if metadata["name"] != "" {
 		emit(p.row(artifact, 1, timeline.TurnSystem, "session name: "+metadata["name"], set))
 	}
@@ -163,36 +177,26 @@ func (p *Parser) parseWorkspace(artifact *input.Artifact, sessionID string, emit
 	}
 }
 
-// problemRows emits a "parser:" row per problem of a whole JSON file, at
-// line 1 and a time, as the row of a file that is not a JSON object is.
-func (p *Parser) problemRows(artifact *input.Artifact, problems parserkit.Problems, timestamp string,
-	emit parserkit.Emit) {
-	for _, problem := range problems {
-		emit(p.problem(artifact, parserkit.ProblemPrefix+problem.Message, timestamp))
-	}
-}
-
-// countText returns a count as text, "0" when it is missing or empty.
+// countText returns a count as text, "0" when empty.
 func countText(value jsonvalue.Value) string {
 	return cmp.Or(value.Text(), "0")
 }
 
 // parseSnapshots emits the rows of a session's rewind snapshot index; a
-// snapshots that is not a JSON array is a problem.
-func (p *Parser) parseSnapshots(artifact *input.Artifact, sessionID string, emit parserkit.Emit) {
-	var problems parserkit.Problems
-	document := readJSON(artifact, artifact.DiskPath, &problems)
-	if len(problems) > 0 {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, ""))
-		return
-	}
-	if !document.IsObject() {
-		emit(p.problem(artifact, "parser: rewind snapshot index is not a JSON object", ""))
-		return
-	}
-	project := p.fallbackProject(artifact, 1, sessionID)
+// snapshots that is not a JSON array is a problem. Every row, a problem row
+// too, carries the session and its project.
+func (p *Parser) parseSnapshots(artifact *input.Artifact, name string, emit parserkit.Emit) {
+	sessionID, project := p.directorySession(artifact, 1, name)
 	var wrong parserkit.Problems
-	for i, snapshot := range parserkit.ArrayMember(document.Get("snapshots"), "snapshots", 1, &wrong) {
+	document := readJSON(artifact, artifact.DiskPath, &wrong)
+	if len(wrong) == 0 && !document.IsObject() {
+		wrong.Add(0, "rewind snapshot index is not a JSON object")
+	}
+	if len(wrong) > 0 {
+		parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, sessionID, project))
+		return
+	}
+	for i, snapshot := range parserkit.ArrayMember(document.Get("snapshots"), "snapshots", 0, &wrong) {
 		number := i + 1
 		set := columns{timestamp: timeutil.FromValue(snapshot.Get("timestamp")), sessionID: sessionID,
 			project: project}
@@ -212,7 +216,7 @@ func (p *Parser) parseSnapshots(artifact *input.Artifact, sessionID string, emit
 		}
 		emit(p.row(artifact, number, timeline.TurnSystem, line, set))
 	}
-	p.problemRows(artifact, wrong, "", emit)
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, sessionID, project))
 }
 
 // parseHistory emits one user row per prompt of command-history-state.json;
@@ -225,17 +229,17 @@ func (p *Parser) parseHistory(artifact *input.Artifact, emit parserkit.Emit) {
 		return
 	}
 	if !document.IsObject() {
-		emit(p.problem(artifact, "parser: command history is not a JSON object", ""))
+		emit(p.ProblemRow(artifact, "command history is not a JSON object"))
 		return
 	}
 	var wrong parserkit.Problems
-	for i, entry := range parserkit.EntriesOfKind(document.Get("commandHistory"), "commandHistory", jsonvalue.String, 1,
+	for i, entry := range parserkit.EntriesOfKind(document.Get("commandHistory"), "commandHistory", jsonvalue.String, 0,
 		&wrong) {
 		if strings.TrimSpace(entry.StringValue()) != "" {
 			emit(p.row(artifact, i+1, timeline.TurnUser, entry.StringValue(), columns{}))
 		}
 	}
-	p.problemRows(artifact, wrong, "", emit)
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, "", ""))
 }
 
 // settingRow returns the "permission setting:" row of one standing grant.
@@ -250,7 +254,6 @@ func (p *Parser) settingRow(artifact *input.Artifact, timestamp, key string, val
 // permissions-config.json; a locations, location or grant list of the
 // wrong kind is a problem.
 func (p *Parser) parsePermissions(artifact *input.Artifact, emit parserkit.Emit) {
-	timestamp := parserkit.FileMtime(artifact)
 	var problems parserkit.Problems
 	document := readJSON(artifact, artifact.DiskPath, &problems)
 	if len(problems) > 0 {
@@ -258,31 +261,31 @@ func (p *Parser) parsePermissions(artifact *input.Artifact, emit parserkit.Emit)
 		return
 	}
 	if !document.IsObject() {
-		emit(p.problem(artifact, "parser: permissions-config.json is not a JSON object", timestamp))
+		emit(p.ProblemRow(artifact, "permissions-config.json is not a JSON object"))
 		return
 	}
+	timestamp := parserkit.FileMtime(artifact)
 	var wrong parserkit.Problems
 	carried := parserkit.NewCarried(artifact)
-	for _, location := range parserkit.ObjectMember(document.Get("locations"), "locations", 1, &wrong) {
+	for _, location := range parserkit.ObjectMember(document.Get("locations"), "locations", 0, &wrong) {
 		member := "locations." + location.Key
-		parserkit.ObjectMember(location.Value, member, 1, &wrong)
+		parserkit.ObjectMember(location.Value, member, 0, &wrong)
 		// Each grant's row repeats its location's key.
 		shown := "locations." + carried.Cut("locations key", location.Key)
 		for _, key := range []string{"tool_approvals", "allowed_directories"} {
-			for _, item := range parserkit.ArrayMember(location.Value.Get(key), member+"."+key, 1, &wrong) {
+			for _, item := range parserkit.ArrayMember(location.Value.Get(key), member+"."+key, 0, &wrong) {
 				emit(p.settingRow(artifact, timestamp, shown+"."+key, item, location.Key))
 			}
 		}
 	}
-	carried.Report(1, &wrong)
-	p.problemRows(artifact, wrong, timestamp, emit)
+	carried.Report(0, &wrong)
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, "", ""))
 }
 
 // parseSettings emits one row per allowed or denied URL of settings.json,
 // which is JSON with comments; a list that
 // is not a JSON array, or entries that are not strings, are a problem.
 func (p *Parser) parseSettings(artifact *input.Artifact, emit parserkit.Emit) {
-	timestamp := parserkit.FileMtime(artifact)
 	var problems parserkit.Problems
 	data, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
 	if !ok {
@@ -291,16 +294,17 @@ func (p *Parser) parseSettings(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	document, err := parserkit.DecodeJSON(artifact, parserkit.StripJSONC(textlines.ValidUTF8(data)))
 	if err != nil || !document.IsObject() {
-		emit(p.problem(artifact, "parser: settings.json is not a JSON object", timestamp))
+		emit(p.ProblemRow(artifact, "settings.json is not a JSON object"))
 		return
 	}
+	timestamp := parserkit.FileMtime(artifact)
 	var wrong parserkit.Problems
 	for _, key := range []string{"allowedUrls", "deniedUrls"} {
-		for _, item := range parserkit.EntriesOfKind(document.Get(key), key, jsonvalue.String, 1, &wrong) {
+		for _, item := range parserkit.EntriesOfKind(document.Get(key), key, jsonvalue.String, 0, &wrong) {
 			emit(p.settingRow(artifact, timestamp, key, item, ""))
 		}
 	}
-	p.problemRows(artifact, wrong, timestamp, emit)
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, "", ""))
 }
 
 // parseLog emits a "signed in:" row per sign-in line of a process log.
@@ -350,6 +354,6 @@ func (p *Parser) parseSidebar(artifact *input.Artifact, emit parserkit.Emit) {
 		return
 	}
 	if !document.IsObject() {
-		emit(p.problem(artifact, "parser: sidebar file is not a JSON object", ""))
+		emit(p.ProblemRow(artifact, "sidebar file is not a JSON object"))
 	}
 }

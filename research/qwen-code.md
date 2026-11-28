@@ -1362,9 +1362,9 @@ observed on any real install:
 - Trusted folders: `permission setting: trustedFolders.<path>=<value> (from <file>, file mtime)`
   (`system`, `project_path` the folder, no session id, the file's modification time, line 1), one
   per key of `~/.qwen/trustedFolders.json`, the value printed as recorded. The parser reads the file
-  through the `trusted_folder_rows` reader it shares with the `gemini-cli` parser, which strips a
-  byte-order mark, comments and trailing commas outside strings. A file that is still not a JSON
-  object is one `parser: <file> is not a JSON object` row.
+  through `geminicli.TrustedFolderRows`, the reader it shares with the `gemini-cli` parser,
+  which strips a byte-order mark, comments and trailing commas outside strings. A file that is
+  still not a JSON object is one `parser: <file> is not a JSON object` row.
 
 Not read: `permissions.autoMode` (the classifier's hints) and `mcpApprovals.json`.
 
@@ -1453,7 +1453,8 @@ so for a deleted session it gives the time of each response.
 The todo files ([Todo files](#todo-files)) are parsed as a primary source: one `system` row per
 item, `todo: [<status>] <content> (id <id>, blocked by <id>,<id>, from todos/<file>, file mtime)`,
 `-` for a part not recorded, at the file's modification time, `source_line` the item's position,
-with the file's `sessionId` (else its name), none for `default`. An item that is not an object is
+with the file's `sessionId` (else its name), none for a `sessionId` of `default` or, with no
+`sessionId`, a file named `default.json` in any ASCII case. An item that is not an object is
 its own `parser: todo <N> is not a JSON object` row.
 
 The session organization ([Session organization](#session-organization)) is parsed as a primary
@@ -1560,9 +1561,12 @@ entry, its token usage records and, after a daemon delete, its `logs.json` promp
 #### Bad-line rows
 
 Each line of a transcript that does not decode becomes its own `parser: unparseable line` row.
-`logs.json`, a JSON array, is decoded record by record: the records before a cut are yielded and
-the cut is one `unparseable record <N>` row. Its entries that are not objects give one row for them
-all after the others, `parser: logs.json holds <n> entries that are not JSON objects`
+`logs.json`, a JSON array, is decoded record by record, as the `gemini-cli` parser reads it: the
+records before any damage are yielded, a record that does not decode is one
+`parser: unparseable record <N> (<reason>): <text from the record to the end>` row, a missing
+comma or closing bracket one `parser: array cut off after record <N>` row, and a file that is not
+an array one `parser: not a JSON array` row at line 1. Its entries that are not objects give one
+row for them all after the others, `parser: logs.json holds <n> entries that are not JSON objects`
 (`1 entry that is not a JSON object` for one), with `source_line` 0. A channel routes file or a
 `trustedFolders.json` that
 is not a JSON object is one whole-file `parser:` row, and a routes entry that is not an object is
@@ -1662,7 +1666,8 @@ Rows (parsed, primary; source-derived, not observed on any real install):
   one `system` row at its `createdAt`, the session the file's name: `source host: <host>
   repository <owner>/<repo> pull request <url> state <state> source <source> issues
   <number>,<number> (from <sessionId>.pr.json, createdAt)`, the host and repository taken from
-  the `url`'s host and first two path segments, `-` for a part not recorded. The URL's
+  the `url`'s host, its ASCII letters in lower case, and first two path segments, `-` for a part
+  not recorded. The URL's
   credentials are shown as written; `timeline --no-secrets` and `detect --no-secrets` replace them
   with the placeholder, as they do for the audit row's comment URL.
 

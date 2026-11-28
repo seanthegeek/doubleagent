@@ -1130,11 +1130,13 @@ and the whole `gemini` message is appended again whenever its tool calls change
 keeps the last record per `id` and applies `$patch` and `$rewindTo`. Every time is UTC ISO 8601
 with milliseconds, except the activity log's epoch milliseconds. The project path is the
 `tmp/<slug>/.project_root` content or a reverse lookup in `projects.json`; a hash-named directory
-has no reverse map but matches the SHA-256 of a known path. `kind` and the directory nesting link a
-subagent session to its parent. A session file's modification time is not always its last
-event's: a later start in the same project may append a summary line, with or without a
-`summary` ([Session JSONL](#session-jsonl)), and the time is then that start's, so a start time
-is not read from the modification time alone.
+has no reverse map but matches the SHA-256 of a known path. The parser looks a directory name up
+among the values in any ASCII case, a value spelled as the name first, and matches a hash name by
+its ASCII lower case, since a disk that ignores case may respell either. `kind` and the directory
+nesting link a subagent session to its parent. A session file's modification time is not always
+its last event's: a later start in the same project may append a summary line, with or without a
+`summary` ([Session JSONL](#session-jsonl)), and the time is then that start's, so a start time is
+not read from the modification time alone.
 
 ### Other stores
 
@@ -1969,7 +1971,7 @@ line 1, no session id ([Standing permission files](#standing-permission-files)):
   `modes` table and one row
   `permission setting: sandbox command <name> allowed_paths=<paths> allow_network=<value> (from <file>, file mtime)`
   per `commands` grant, the keys in file order; a `modes` or `commands`, or a grant in one, that is
-  present but not a table is one `parser: <file> <key> is not a table` row in its place (`<key>`
+  present but not a table is one `parser: <file> <key> is not a table` row after the grants (`<key>`
   `modes`, `commands` or `<modes|commands>.<name>`). A project's `sandbox.toml` is an ordinary
   policy file.
 - `settings.json`, in the home and in a project: one
@@ -2191,9 +2193,13 @@ file's modification time. No row means the defaults: retention on, 30 days
 #### Bad-line rows
 
 A session JSONL line that does not decode is a `parser: unparseable line (<reason>): <line>` row,
-and the lines around it are kept. A `logs.json` that does not parse is one whole-file row
-`parser: unparseable logs.json: <reason>`, and one that parses to something else
-`parser: logs.json is not a JSON array`. A legacy JSON session file that does not parse is one
+and the lines around it are kept. `logs.json`, a JSON array, is read record by record and keeps
+the records before any damage: a record that does not decode is
+`parser: unparseable record <N> (<reason>): <text from the record to the end>`, a missing comma
+or closing bracket `parser: array cut off after record <N>`, and a file that is not an array one
+`parser: not a JSON array` row at line 1. Its entries that are not objects give one
+`parser: logs.json holds <n> entries that are not JSON objects` row for them all, with
+`source_line` 0. A legacy JSON session file that does not parse is one
 row `parser: unparseable session file: <reason>`, and one that is not an object with a string
 `sessionId` `parser: not a ConversationRecord`. In `shell_history` a line that is not valid
 UTF-8 is a row `parser: unparseable line (not valid UTF-8): <line>`, the line decoded with
@@ -2207,7 +2213,10 @@ decodes to neither form one
 `parser: not a chat history: neither a JSON array nor an object with history`
 row. A standing
 file ([Permission rows](#permission-rows)) that reads but decodes to something else is one
-`parser: <file> is not a JSON object` row, at the file's modification time.
+`parser: <file> is not a JSON object` row. Every `parser:` row of a standing file, a policy
+file's and `sandbox.toml`'s included, has no time and `source_line` 0, carries the project of a
+project's own `settings.json` or policy file as its setting rows do, and follows the file's setting
+rows.
 
 In the activity log a line that does not decode is a `parser: unparseable line (<reason>): <line>`
 row and one that decodes to something other than an object a

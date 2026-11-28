@@ -163,8 +163,8 @@ func copilotcliEventShapeCases() []growthCase {
 			}), []byte(copilotcliEvent("hook.start", `{"hookType":"pre","input":`+nestedArrays(n, `"x"`)+`}`)+"\n")...))
 		}},
 		// A session directory's name is looked up in the sidebar files'
-		// sessionIds.
-		{kind: "events.jsonl", shape: shapeManyFiles, n: 16, keptCase: `session-state/([^/]+)/`,
+		// sessionIds in their spelling.
+		{kind: "events.jsonl", shape: shapeManyFiles, n: 16,
 			files: func(t *testing.T, n int) []growthFile {
 				files := manyFiles(n, func(i int) string { return copilotcliSidebar + copilotcliSidebarName(i) },
 					func(i int) string {

@@ -17,8 +17,7 @@ import (
 // of the log are up to a turn's length earlier.
 const turnTolerance = 3600.0
 
-// notSpace matches one character that is not whitespace by
-// unicode.IsSpace.
+// notSpace matches one character that is not white space.
 const notSpace = `[^` + parserkit.Space + `]`
 
 // Parser reads the Copilot CLI's files. It keeps the session-to-directory
@@ -27,7 +26,7 @@ type Parser struct {
 	parserkit.Base
 	events, workspace, snapshots, store, history, permissions, settings, sidebar, log, homePrefix *parserkit.RelPattern
 	signedIn, workspaceLine, logTime                                                              *regexp.Regexp
-	sidebarCache                                                                                  map[string]map[string]string
+	sidebarCache                                                                                  map[string]sidebarFiles
 }
 
 // New returns the parser.
@@ -49,7 +48,7 @@ func New() *Parser {
 		signedIn:      regexp.MustCompile(`Signed in to (` + notSpace + `+) as (.+?)\.?[ \t]*\z`),
 		workspaceLine: regexp.MustCompile(`Workspace initialized: ([0-9a-f-]{36})`),
 		logTime:       regexp.MustCompile(`\A([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z)[ \t]`),
-		sidebarCache:  map[string]map[string]string{},
+		sidebarCache:  map[string]sidebarFiles{},
 	}
 }
 
@@ -100,13 +99,15 @@ func (p *Parser) SecondaryTolerance(artifact *input.Artifact) float64 {
 // Parse emits the rows of one artifact, by the file it is.
 func (p *Parser) Parse(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) error {
 	rel := artifact.Rel
+	events, workspace, snapshots := p.events.FindStringSubmatch(rel), p.workspace.FindStringSubmatch(rel),
+		p.snapshots.FindStringSubmatch(rel)
 	switch {
-	case p.events.MatchString(rel):
-		p.parseEvents(artifact, p.events.FindStringSubmatch(rel)[1], options, emit)
-	case p.workspace.MatchString(rel):
-		p.parseWorkspace(artifact, p.workspace.FindStringSubmatch(rel)[1], emit)
-	case p.snapshots.MatchString(rel):
-		p.parseSnapshots(artifact, p.snapshots.FindStringSubmatch(rel)[1], emit)
+	case events != nil:
+		p.parseEvents(artifact, events[1], options, emit)
+	case workspace != nil:
+		p.parseWorkspace(artifact, workspace[1], emit)
+	case snapshots != nil:
+		p.parseSnapshots(artifact, snapshots[1], emit)
 	case p.store.MatchString(rel):
 		p.parseStore(artifact, emit)
 	case p.history.MatchString(rel):
@@ -141,12 +142,6 @@ func (p *Parser) row(artifact *input.Artifact, line int, turn, text string, set 
 	return row
 }
 
-// problem returns the row of a problem with a whole file: a system row at
-// line 1.
-func (p *Parser) problem(artifact *input.Artifact, text, timestamp string) timeline.Row {
-	return p.row(artifact, 1, timeline.TurnSystem, text, columns{timestamp: timestamp})
-}
-
 // argumentKeys are the arguments of a tool call that stand for the call, in
 // the order they are tried.
 var argumentKeys = []string{"command", "url", "query", "path", "input"}
@@ -177,9 +172,6 @@ func argsText(arguments jsonvalue.Value) string {
 func exitSucceeded(value jsonvalue.Value) bool {
 	if value.IsNull() || parserkit.IsText(value, "0") {
 		return true
-	}
-	if value.IsBool() {
-		return false
 	}
 	number, ok := value.Float()
 	return value.IsNumber() && ok && number == 0

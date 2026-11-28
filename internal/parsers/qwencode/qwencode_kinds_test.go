@@ -185,3 +185,28 @@ func TestAPathSpelledInAnotherCaseGivesTheSameRows(t *testing.T) {
 		}
 	}
 }
+
+func TestAStandingFileThatIsNotAnObjectIsOneProblemRowWithNoTime(t *testing.T) {
+	for _, rel := range []string{".qwen/trustedFolders.json", ".qwen/settings.json"} {
+		t.Run(rel, func(t *testing.T) {
+			home := t.TempDir()
+			path := filepath.Join(home, filepath.FromSlash(rel))
+			if err := osfile.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := osfile.WriteFile(path, []byte(`[]`), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			artifact := &input.Artifact{DiskPath: path, Original: "/h/" + rel, Rel: rel, Home: &input.Home{DiskPath: home}}
+			var got []string
+			if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) {
+				got = append(got, strconv.Itoa(row.SourceLine)+" "+row.TimestampUTC+"|"+row.Text)
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if want := []string{"0 |parser: " + rel + " is not a JSON object"}; !slices.Equal(got, want) {
+				t.Errorf("rows %q, want %q", got, want)
+			}
+		})
+	}
+}

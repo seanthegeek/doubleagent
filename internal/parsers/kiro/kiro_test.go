@@ -2,11 +2,14 @@ package kiro
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/osfile"
+	"github.com/seanthegeek/doubleagent/internal/parserkit"
+	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
 // The rows of every file are checked by the golden output of the analysis
@@ -152,5 +155,61 @@ func TestAJSONFileIsWantedWhenItStartsLikeAnExport(t *testing.T) {
 				t.Errorf("got %v, want %v", got, test.want)
 			}
 		})
+	}
+}
+
+// fileRows writes text at rel in a new home and returns the parser's rows.
+func fileRows(t *testing.T, rel, text string) []timeline.Row {
+	t.Helper()
+	home := t.TempDir()
+	path := filepath.Join(home, filepath.FromSlash(rel))
+	if err := osfile.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := osfile.WriteFile(path, []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	artifact := &input.Artifact{DiskPath: path, Original: "/home/u/" + rel, Rel: rel,
+		Home: &input.Home{DiskPath: home, Original: "/home/u"}, Manifest: jsonvalue.NewNull()}
+	var rows []timeline.Row
+	if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) { rows = append(rows, row) }); err != nil {
+		t.Fatal(err)
+	}
+	return rows
+}
+
+func TestASettingsFileThatIsNotAnObjectGivesOneRowWithNoTime(t *testing.T) {
+	const agent, delegate = ".aws/amazonq/cli-agents/a.json", ".amazonq/.subagents/d.json"
+	tests := []struct {
+		name, rel, text, want string
+		timed                 bool
+		line                  int
+	}{
+		{"an agent configuration that is an array", agent, `[]`, "parser: agent configuration is not a JSON object",
+			false, 0},
+		{"a delegate record that does not parse", delegate, `{`, "parser: delegate record is not a JSON object", false, 0},
+		{"an agent configuration's setting keeps the file's time", agent, `{"allowedTools": ["x"]}`,
+			"permission setting: allowedTools=x (from " + agent + ", file mtime)", true, 1},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			rows := fileRows(t, test.rel, test.text)
+			if len(rows) != 1 || rows[0].Text != test.want || rows[0].SourceLine != test.line {
+				t.Fatalf("rows %+v, want one row %q at line %d", rows, test.want, test.line)
+			}
+			if timed := rows[0].TimestampUTC != ""; timed != test.timed {
+				t.Errorf("row at %q, want a time: %v", rows[0].TimestampUTC, test.timed)
+			}
+		})
+	}
+}
+
+func TestAToolKeyCutInAnAgentConfigurationIsReportedAtLineZero(t *testing.T) {
+	const rel = ".aws/amazonq/cli-agents/a.json"
+	key := strings.Repeat("a", parserkit.CarriedLimit+1)
+	rows := fileRows(t, rel, `{"toolsSettings": {"`+key+`": {"allowedPaths": ["/srv"]}}}`)
+	last := rows[len(rows)-1]
+	if !strings.HasPrefix(last.Text, parserkit.ProblemPrefix) || last.SourceLine != 0 || last.TimestampUTC != "" {
+		t.Errorf("last row %+v, want the cut's problem row at line 0 with no time", last)
 	}
 }

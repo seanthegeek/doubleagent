@@ -107,7 +107,7 @@ func (p *Parser) Marks() parserkit.Marks {
 // DedupHooks returns the match form and the match time under which a group
 // history message meets the transcript's quote of it.
 func (p *Parser) DedupHooks() parserkit.AgentHooks {
-	return parserkit.AgentHooks{Form: MatchForm, Anchor: MatchAnchor}
+	return parserkit.AgentHooks{Form: matchForm, Anchor: matchAnchor}
 }
 
 // Kinds returns the runtime files, matched below a managed local root too,

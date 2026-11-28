@@ -92,11 +92,6 @@ func (c *composer) headerValue(column string) sqlitefile.Value {
 	return c.header.Get(column)
 }
 
-// headerAbsent reports whether a header column is NULL or "".
-func headerAbsent(value sqlitefile.Value) bool {
-	return value.IsNull() || (value.Type == sqlitefile.Text && len(value.Bytes) == 0)
-}
-
 // created returns the composer's creation time: the composerData's, the
 // header value's, else the header row's.
 func (c *composer) created() string {
@@ -105,7 +100,7 @@ func (c *composer) created() string {
 			return timeutil.FromValue(value)
 		}
 	}
-	if value := c.headerValue("createdAt"); !headerAbsent(value) {
+	if value := c.headerValue("createdAt"); !parserkit.ColumnAbsent(value) {
 		return parserkit.ColumnTime(value)
 	}
 	return ""
@@ -114,7 +109,7 @@ func (c *composer) created() string {
 // headerUpdated returns the header row's lastUpdatedAt, else the header
 // value's.
 func (c *composer) headerUpdated() string {
-	if value := c.headerValue("lastUpdatedAt"); !headerAbsent(value) {
+	if value := c.headerValue("lastUpdatedAt"); !parserkit.ColumnAbsent(value) {
 		return parserkit.ColumnTime(value)
 	}
 	return timeutil.FromValue(c.head.Get("lastUpdatedAt"))

@@ -68,21 +68,22 @@ func matchPath(pattern *parserkit.RelPattern, rel string) pathMatch {
 // standing permission files.
 type Parser struct {
 	parserkit.Base
-	projects map[fileState]*projectIndex
-	// roots holds each .project_root read, by its state.
-	roots map[fileState]*sideText
+	// projects and roots hold each projects.json and .project_root read,
+	// by path.
+	projects *parserkit.PerHome[map[string]*projectIndex]
+	roots    *parserkit.PerHome[map[string]*sideText]
 }
 
 // New returns the parser.
 func New() *Parser {
-	return &Parser{Base: parserkit.NewBase("gemini-cli", "gemini-cli"), projects: map[fileState]*projectIndex{}}
+	return &Parser{Base: parserkit.NewBase("gemini-cli", "gemini-cli"),
+		projects: parserkit.NewPerHome(func() map[string]*projectIndex { return map[string]*projectIndex{} }),
+		roots:    parserkit.NewPerHome(func() map[string]*sideText { return map[string]*sideText{} })}
 }
 
-// Kinds returns the files the parser reads. The trusted hooks and the
-// agents acknowledgments are read in a home only, and a path that names
-// either is no other kind.
+// Kinds returns the files the parser reads; the trusted hooks and the
+// agents acknowledgments are read in a home only.
 func (p *Parser) Kinds() []parserkit.Kind {
-	acknowledged := func(rel string) bool { return hooksPattern.MatchString(rel) || agentsAckPattern.MatchString(rel) }
 	kinds := []parserkit.Kind{
 		{Name: "trusted_hooks.json", Wants: func(artifact *input.Artifact) bool {
 			return hooksPattern.MatchString(artifact.Rel) && !artifact.Home.Project
@@ -98,15 +99,12 @@ func (p *Parser) Kinds() []parserkit.Kind {
 		{"settings.json", settingsPattern}, {"policy", policyPattern}, {"session activity log", activityPattern},
 		{"tool checkpoint", toolCheckpointPattern}, {"memory", memoryPattern}, {"clipboard image", clipboardPattern},
 		{"error report", errorReportPattern}, {"project error report", projectErrorReportPattern}} {
-		kinds = append(kinds, parserkit.RelFuncKind(each.name, func(rel string) bool {
-			return !acknowledged(rel) && each.pattern.MatchString(rel)
-		}))
+		kinds = append(kinds, parserkit.PatternKind(each.name, each.pattern))
 	}
 	return kinds
 }
 
-// Wants reports whether the artifact is one of the files the parser reads;
-// trusted_hooks.json and acknowledgments/agents.json only in a user's home.
+// Wants reports whether the artifact is one of the files the parser reads.
 func (p *Parser) Wants(artifact *input.Artifact) bool {
 	return parserkit.WantsAny(p.Kinds(), artifact)
 }

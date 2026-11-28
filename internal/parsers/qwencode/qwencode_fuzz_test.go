@@ -36,8 +36,8 @@ func FuzzChatFileAndLogs(fuzz *testing.F) {
 			}
 			artifact := &input.Artifact{DiskPath: disk, Rel: rel, Home: &input.Home{DiskPath: home}}
 			if err := New().Parse(artifact, parserkit.Options{IncludeThinking: true}, func(row timeline.Row) {
-				MatchForm(row, dedup.NewTexts().NewText())
-				MatchAnchor(row)
+				matchForm(row, dedup.NewTexts().NewText())
+				matchAnchor(row)
 			}); err != nil {
 				t.Fatal(err)
 			}

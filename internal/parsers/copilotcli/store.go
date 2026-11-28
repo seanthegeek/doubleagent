@@ -16,62 +16,20 @@ import (
 var checkpointColumns = []string{"overview", "history", "work_done", "technical_details",
 	"important_files", "next_steps"}
 
-// store reads the tables of session-store.db, keeping the first error.
-type store struct {
-	database *sqlitefile.Database
-	err      error
-}
-
-// has reports whether the database has the table.
-func (s *store) has(table string) bool {
-	if s.err != nil {
-		return false
-	}
-	tables, err := parserkit.TablesOf(s.database)
-	s.err = err
-	return tables.Has(table)
-}
-
-// rows returns every row of table ordered by the column, then by rowid; a
-// table the database lacks gives none. After a failure it gives none.
-func (s *store) rows(table, order string) []sqlitefile.Row {
-	if s.err != nil || !s.has(table) {
-		return nil
-	}
-	handle, err := s.database.Table(table)
-	if err != nil {
-		s.err = err
-		return nil
-	}
-	rows, err := handle.Select().OrderBy(order, "rowid").All()
-	if err != nil {
-		s.err = err
-		return nil
-	}
-	return rows
-}
-
-// stored returns a column as row text (parserkit.ColumnText): "" for NULL.
+// stored returns a column as row text.
 func stored(row sqlitefile.Row, column string) string {
 	return parserkit.ColumnText(row.Get(column))
 }
 
-// present reports whether a column is neither NULL nor empty text.
-func present(row sqlitefile.Row, column string) bool {
-	value := row.Get(column)
-	return !value.IsNull() && !(value.Type == sqlitefile.Text && len(value.Bytes) == 0)
-}
-
 // stamp emits a row of a session of the store, with the project and branch
 // the session record gives; a row of a repeated session id is a member of
-// its group (sessionRows), taking the project and branch of the stored row
-// the group goes with.
+// its group (sessionRows).
 func (s *stamper) stamp(sessionID string, line int64, turn, text string, timestamp sqlitefile.Value,
 	toolUseID string) {
 	session := s.sessions[sessionID]
 	row := s.parser.row(s.artifact, int(line), turn, text, columns{
 		timestamp: parserkit.ColumnTime(timestamp), sessionID: sessionID,
-		project: cmp.Or(session.cwd, s.sidebar[sessionID]),
+		project: cmp.Or(session.cwd, s.sidebar.cwd[sessionID]),
 		branch:  session.branch, toolUseID: toolUseID})
 	if session.group != nil {
 		session.group.Member(&row, timeline.TakeProject|timeline.TakeBranch)
@@ -85,7 +43,7 @@ type stamper struct {
 	parser   *Parser
 	artifact *input.Artifact
 	sessions map[string]storedSession
-	sidebar  map[string]string
+	sidebar  sidebarFiles
 	emit     parserkit.Emit
 }
 
@@ -101,8 +59,8 @@ type storedSession struct {
 
 // readSessions returns the sessions rows in created_at order and keeps the
 // first row of each id, with a group for each id held in more than one.
-func (s *stamper) readSessions(reader *store) []sqlitefile.Row {
-	sessions := reader.rows("sessions", "created_at")
+func (s *stamper) readSessions(reader *parserkit.TableReader) []sqlitefile.Row {
+	sessions := reader.Rows("sessions", "created_at")
 	for _, session := range sessions {
 		sessionID := stored(session, "id")
 		entry, seen := s.sessions[sessionID]
@@ -118,21 +76,20 @@ func (s *stamper) readSessions(reader *store) []sqlitefile.Row {
 }
 
 // sessionRows emits the rows of one sessions row: its "session name:" row
-// when it has a summary, and, for a session id the table holds in more
-// than one row, which only damage or an edit writes since the id is the
-// table's key, a `parser:` row saying so that makes the stored row a
-// parent of the id's group (timeline.Group), both with the row's own time,
-// project and branch.
+// when it has a summary and, for an id the table holds in more than one
+// row (damage or an edit), a `parser:` row that makes the stored row a
+// parent of the id's group, both with the row's own time, project and
+// branch.
 func (s *stamper) sessionRows(session sqlitefile.Row) {
 	sessionID := stored(session, "id")
 	entry := s.sessions[sessionID]
 	set := columns{timestamp: parserkit.ColumnTime(session.Get("created_at")), sessionID: sessionID,
-		project: cmp.Or(entry.cwd, s.sidebar[sessionID]), branch: entry.branch}
+		project: cmp.Or(entry.cwd, s.sidebar.cwd[sessionID]), branch: entry.branch}
 	if entry.group != nil {
-		set.project, set.branch = cmp.Or(stored(session, "cwd"), s.sidebar[sessionID]), stored(session, "branch")
+		set.project, set.branch = cmp.Or(stored(session, "cwd"), s.sidebar.cwd[sessionID]), stored(session, "branch")
 	}
 	var rows []timeline.Row
-	if present(session, "summary") {
+	if !parserkit.ColumnAbsent(session.Get("summary")) {
 		rows = append(rows, s.parser.row(s.artifact, int(session.Rowid), timeline.TurnSystem,
 			"session name: "+session.Get("summary").String(), set))
 	}
@@ -153,13 +110,13 @@ func (s *stamper) sessionRows(session sqlitefile.Row) {
 
 // fileRefRows emits the rows of the files a session changed and the
 // references it made.
-func (p *Parser) fileRefRows(reader *store, stamps *stamper) {
-	for _, file := range reader.rows("session_files", "first_seen_at") {
+func (p *Parser) fileRefRows(reader *parserkit.TableReader, stamps *stamper) {
+	for _, file := range reader.Rows("session_files", "first_seen_at") {
 		stamps.stamp(stored(file, "session_id"), file.Rowid, timeline.TurnSystem,
 			"file changed: "+stored(file, "file_path")+" tool="+cmp.Or(stored(file, "tool_name"), "-"),
 			file.Get("first_seen_at"), "")
 	}
-	for _, ref := range reader.rows("session_refs", "created_at") {
+	for _, ref := range reader.Rows("session_refs", "created_at") {
 		stamps.stamp(stored(ref, "session_id"), ref.Rowid, timeline.TurnSystem,
 			"reference: "+stored(ref, "ref_type")+" "+stored(ref, "ref_value"), ref.Get("created_at"), "")
 	}
@@ -167,12 +124,12 @@ func (p *Parser) fileRefRows(reader *store, stamps *stamper) {
 
 // checkpointRows emits one row per checkpoint, its title and each field it
 // has.
-func (p *Parser) checkpointRows(reader *store, stamps *stamper) {
-	for _, checkpoint := range reader.rows("checkpoints", "created_at") {
+func (p *Parser) checkpointRows(reader *parserkit.TableReader, stamps *stamper) {
+	for _, checkpoint := range reader.Rows("checkpoints", "created_at") {
 		lines := []string{"checkpoint " + stored(checkpoint, "checkpoint_number") + ": " +
 			stored(checkpoint, "title")}
 		for _, column := range checkpointColumns {
-			if present(checkpoint, column) {
+			if !parserkit.ColumnAbsent(checkpoint.Get(column)) {
 				lines = append(lines, column+": "+stored(checkpoint, column))
 			}
 		}
@@ -201,10 +158,10 @@ func isZeroColumn(value sqlitefile.Value) bool {
 // shape alone: a row with a command is a tool_use, one with an output or an
 // exit_code a tool_result, both joined on tool_call_id; every column may be
 // NULL.
-func (p *Parser) forgeRows(reader *store, stamps *stamper) {
-	for _, event := range reader.rows("forge_trajectory_events", "created_at") {
+func (p *Parser) forgeRows(reader *parserkit.TableReader, stamps *stamper) {
+	for _, event := range reader.Rows("forge_trajectory_events", "created_at") {
 		sessionID, callID := stored(event, "session_id"), stored(event, "tool_call_id")
-		if present(event, "command") {
+		if !parserkit.ColumnAbsent(event.Get("command")) {
 			stamps.stamp(sessionID, event.Rowid, timeline.TurnToolUse, stored(event, "command"),
 				event.Get("created_at"), callID)
 		}
@@ -221,16 +178,16 @@ func (p *Parser) forgeRows(reader *store, stamps *stamper) {
 }
 
 // storeRows emits the rows of every table of the store the parser reads.
-func (p *Parser) storeRows(artifact *input.Artifact, reader *store, emit parserkit.Emit) {
+func (p *Parser) storeRows(artifact *input.Artifact, reader *parserkit.TableReader, emit parserkit.Emit) {
 	stamps := &stamper{parser: p, artifact: artifact, sessions: map[string]storedSession{},
 		sidebar: p.sidebarJoin(artifact), emit: emit}
 	for _, session := range stamps.readSessions(reader) {
 		stamps.sessionRows(session)
 	}
-	for _, turn := range reader.rows("turns", "session_id, turn_index") {
+	for _, turn := range reader.Rows("turns", "session_id, turn_index") {
 		for _, column := range [][2]string{{"user_message", timeline.TurnUser},
 			{"assistant_response", timeline.TurnAssistant}} {
-			if present(turn, column[0]) {
+			if !parserkit.ColumnAbsent(turn.Get(column[0])) {
 				stamps.stamp(stored(turn, "session_id"), turn.Rowid, column[1], stored(turn, column[0]),
 					turn.Get("timestamp"), "")
 			}
@@ -246,20 +203,15 @@ func (p *Parser) storeRows(artifact *input.Artifact, reader *store, emit parserk
 func (p *Parser) parseStore(artifact *input.Artifact, emit parserkit.Emit) {
 	database, err := parserkit.OpenDatabase(artifact, artifact.DiskPath)
 	if err != nil {
-		message := parserkit.DatabaseError(err)
-		line := 0
-		if strings.HasPrefix(message, "SQLite error: ") {
-			line = 1
-		}
-		emit(p.row(artifact, line, timeline.TurnSystem, "parser: "+message, columns{}))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 		return
 	}
 	defer database.Close()
-	reader := &store{database: database}
+	reader := parserkit.NewTableReader(database)
 	var rows []timeline.Row
 	p.storeRows(artifact, reader, func(row timeline.Row) { rows = append(rows, row) })
-	if reader.err != nil {
-		emit(p.problem(artifact, "parser: "+parserkit.DatabaseError(reader.err), ""))
+	if reader.Err() != nil {
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(reader.Err())))
 		return
 	}
 	parserkit.EmitAll(emit, rows)

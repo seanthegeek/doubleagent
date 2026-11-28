@@ -36,6 +36,7 @@ func TestURLHostnameIsTheLowerCaseHostOfAURL(t *testing.T) {
 		{"https://h?q=1", "h"},
 		{"https://:80/", "-"},
 		{"x+y.z-w://Q/", "q"},
+		{"https://GİTHUB.COM/", "gİthub.com"},
 	}
 	for _, test := range tests {
 		t.Run(test.url, func(t *testing.T) {

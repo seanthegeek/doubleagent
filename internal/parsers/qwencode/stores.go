@@ -26,15 +26,14 @@ func issueNumbers(issues jsonvalue.Value, line int, problems *parserkit.Problems
 }
 
 // pullRequests emits one "source host:" row per pull request a session's
-// .pr.json binds, its host and repository taken from the pull request's
-// url, at its createdAt. A prs or issues that
-// is not an array, or issues holding entries that are not objects, adds a
-// problem.
+// .pr.json binds, its host and repository taken from its url, at its
+// createdAt. A prs or issues that is not an array, or issues holding
+// entries that are not objects, adds a problem.
 func (p *Parser) pullRequests(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	name := fileName(artifact)
 	sessionID := pullRequestsPattern.FindStringSubmatch(runtimeRel(artifact.Rel))[1]
-	document, _ := readObject(artifact, &problems)
+	document, _ := readObject(artifact, artifact.DiskPath, name, &problems)
 	for i, pullRequest := range parserkit.ArrayMember(document.Get("prs"), "prs", 0, &problems) {
 		if !pullRequest.IsObject() {
 			problems.Add(i+1, "pull request "+strconv.Itoa(i+1)+" is not a JSON object")
@@ -92,14 +91,8 @@ func (p *Parser) audit(artifact *input.Artifact, emit parserkit.Emit) {
 // else the file's modification time.
 func (p *Parser) channelRoutes(artifact *input.Artifact, name string, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	data, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
+	document, ok := readObject(artifact, artifact.DiskPath, name, &problems)
 	if !ok {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
-		return
-	}
-	document, err := parserkit.DecodeJSONBytes(artifact, data)
-	if err != nil || !document.IsObject() {
-		problems.Add(0, name+" is not a JSON object")
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return
 	}
@@ -143,10 +136,7 @@ func (p *Parser) settings(artifact *input.Artifact, emit parserkit.Emit) {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return
 	}
-	timestamp, project := parserkit.FileMtime(artifact), ""
-	if artifact.Home.Project {
-		project = artifact.Home.Original
-	}
+	timestamp, project := parserkit.FileMtime(artifact), parserkit.HomeProject(artifact)
 	document, err := parserkit.ParseJSONC(artifact, data)
 	if err != nil || !document.IsObject() {
 		problems.Add(0, artifact.Rel+" is not a JSON object")

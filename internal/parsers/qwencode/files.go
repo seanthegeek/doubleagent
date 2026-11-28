@@ -22,16 +22,17 @@ func (p *Parser) systemRow(artifact *input.Artifact, line int, timestamp,
 	return row
 }
 
-// readObject returns a JSON file's object, or false after adding its
-// failure: the unreadable problem, or "<file> is not a JSON object".
-func readObject(artifact *input.Artifact, problems *parserkit.Problems) (jsonvalue.Value, bool) {
-	data, ok := parserkit.FileBytes(artifact.DiskPath, problems)
+// readObject returns the object of the JSON file at path, read in the parse
+// of artifact, or false after adding its failure: the unreadable problem,
+// or "<name> is not a JSON object".
+func readObject(artifact *input.Artifact, path, name string, problems *parserkit.Problems) (jsonvalue.Value, bool) {
+	data, ok := parserkit.FileBytes(path, problems)
 	if !ok {
 		return jsonvalue.NewNull(), false
 	}
 	document, err := parserkit.DecodeJSONBytes(artifact, data)
 	if err != nil || !document.IsObject() {
-		problems.Add(0, fileName(artifact)+" is not a JSON object")
+		problems.Add(0, name+" is not a JSON object")
 		return jsonvalue.NewNull(), false
 	}
 	return document, true
@@ -90,10 +91,9 @@ func clearTimes(records []numbered) map[int]string {
 }
 
 // groupHistory emits the rows of a channel's <channel>-group-history.jsonl,
-// a secondary source: a message record as "group message: [<sender>] <text>
-// (cleared <time>)" at the message's time, the suffix "(cleared, time not
-// recorded)" when the next clear of its key has no time and "(waiting)"
-// when none follows; a clear record as a "group history cleared:" row.
+// a secondary source: a "group message:" row per message record at its
+// time, its suffix naming the next clear of its key (clearTimes), and a
+// "group history cleared:" row per clear record.
 func (p *Parser) groupHistory(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	var records []numbered
@@ -156,20 +156,16 @@ func (p *Parser) summary(artifact *input.Artifact, emit parserkit.Emit) {
 // A todos that is not an array adds a problem.
 func (p *Parser) todos(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	name := parserkit.Stem(fileName(artifact))
-	sessionID := name
-	if textlines.EqualFoldASCII(name, "default") {
+	sessionID := parserkit.Stem(fileName(artifact))
+	if textlines.EqualFoldASCII(sessionID, "default") {
 		sessionID = ""
 	}
-	document, ok := readObject(artifact, &problems)
+	document, ok := readObject(artifact, artifact.DiskPath, fileName(artifact), &problems)
 	if !ok {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, ""))
 		return
 	}
-	if sessionID = parserkit.Text(document.Get("sessionId")); sessionID == "" {
-		sessionID = name
-	}
-	if sessionID == "default" {
+	if sessionID = cmp.Or(parserkit.Text(document.Get("sessionId")), sessionID); sessionID == "default" {
 		sessionID = ""
 	}
 	mtime := parserkit.FileMtime(artifact)
@@ -215,7 +211,7 @@ func groupNames(groups jsonvalue.Value, problems *parserkit.Problems) map[string
 // object adds a problem.
 func (p *Parser) organization(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	document, ok := readObject(artifact, &problems)
+	document, ok := readObject(artifact, artifact.DiskPath, fileName(artifact), &problems)
 	if !ok {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return

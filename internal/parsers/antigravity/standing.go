@@ -44,17 +44,11 @@ func listEntries(key string, list jsonvalue.Value, project string, problems *par
 	return out
 }
 
-// objectOf returns value, a member the format makes an object, adding a
-// problem naming it when it is present but of another kind.
-func objectOf(value jsonvalue.Value, member string, problems *parserkit.Problems) jsonvalue.Value {
-	parserkit.ObjectMember(value, member, 0, problems)
-	return value
-}
-
 // configEntries returns the permission entries of .gemini/config/config.json.
 func configEntries(document jsonvalue.Value, problems *parserkit.Problems) []entry {
-	settings := objectOf(document.Get("userSettings"), "userSettings", problems)
-	grants := objectOf(settings.Get("globalPermissionGrants"), "userSettings.globalPermissionGrants", problems)
+	settings := parserkit.ObjectOrEmptyMember(document.Get("userSettings"), "userSettings", 0, problems)
+	grants := parserkit.ObjectOrEmptyMember(settings.Get("globalPermissionGrants"),
+		"userSettings.globalPermissionGrants", 0, problems)
 	out := listEntries("userSettings.globalPermissionGrants.allow", grants.Get("allow"), "", problems)
 	out = append(out, listEntries("userSettings.globalPermissionGrants.deny", grants.Get("deny"), "", problems)...)
 	for _, key := range []string{"permissionGrantsV2Migrated", "sandboxEnabledAtV2Migration"} {
@@ -62,31 +56,37 @@ func configEntries(document jsonvalue.Value, problems *parserkit.Problems) []ent
 			out = append(out, entry{"userSettings." + key, value, ""})
 		}
 	}
-	for _, sidecar := range parserkit.ObjectMember(document.Get("sidecars"), "sidecars", 0, problems) {
-		objectOf(sidecar.Value, "sidecars."+sidecar.Key, problems)
-		if value, ok := sidecar.Value.Lookup("enabled"); ok {
-			out = append(out, entry{"sidecars." + sidecar.Key + ".enabled", value, ""})
+	for _, member := range parserkit.ObjectMember(document.Get("sidecars"), "sidecars", 0, problems) {
+		key := "sidecars." + member.Key
+		sidecar := parserkit.ObjectOrEmptyMember(member.Value, key, 0, problems)
+		if value, ok := sidecar.Lookup("enabled"); ok {
+			out = append(out, entry{key + ".enabled", value, ""})
 		}
-		resolved := objectOf(sidecar.Value.Get("resolvedPermissions"),
-			"sidecars."+sidecar.Key+".resolvedPermissions", problems)
-		out = append(out, listEntries("sidecars."+sidecar.Key+".resolvedPermissions.accessGrants",
-			resolved.Get("accessGrants"), "", problems)...)
+		resolved := parserkit.ObjectOrEmptyMember(sidecar.Get("resolvedPermissions"), key+".resolvedPermissions", 0,
+			problems)
+		out = append(out, listEntries(key+".resolvedPermissions.accessGrants", resolved.Get("accessGrants"), "",
+			problems)...)
 	}
 	return out
+}
+
+// projectFolder returns the first folder a project file names, or "".
+func projectFolder(document jsonvalue.Value) string {
+	for _, resource := range document.Get("projectResources").Get("resources").Items() {
+		if uri := resource.Get("folderUri"); uri.IsString() && uri.StringValue() != "" {
+			return evidencepath.FileURIPath(uri.StringValue())
+		}
+	}
+	return ""
 }
 
 // projectEntries returns the permission entries of a project file, each
 // with the project's first folder.
 func projectEntries(document jsonvalue.Value, problems *parserkit.Problems) []entry {
-	folder := ""
-	for _, resource := range document.Get("projectResources").Get("resources").Items() {
-		if uri := resource.Get("folderUri"); uri.IsString() && uri.StringValue() != "" {
-			folder = evidencepath.FileURIPath(uri.StringValue())
-			break
-		}
-	}
-	grants := objectOf(document.Get("permissionGrants"), "permissionGrants", problems)
-	inner := objectOf(grants.Get("permissionGrants"), "permissionGrants.permissionGrants", problems)
+	folder := projectFolder(document)
+	grants := parserkit.ObjectOrEmptyMember(document.Get("permissionGrants"), "permissionGrants", 0, problems)
+	inner := parserkit.ObjectOrEmptyMember(grants.Get("permissionGrants"), "permissionGrants.permissionGrants", 0,
+		problems)
 	out := listEntries("permissionGrants.permissionGrants.allow", inner.Get("allow"), folder, problems)
 	out = append(out, listEntries("permissionGrants.permissionGrants.deny", inner.Get("deny"), folder, problems)...)
 	if value, ok := grants.Lookup("v2Migrated"); ok {
@@ -95,13 +95,8 @@ func projectEntries(document jsonvalue.Value, problems *parserkit.Problems) []en
 	return out
 }
 
-// standingEntries returns the permission entries of a standing file. Only
-// these keys are read: userSettings.globalPermissionGrants.allow and .deny,
-// permissionGrantsV2Migrated, sandboxEnabledAtV2Migration and each
-// sidecar's enabled and resolvedPermissions.accessGrants (config.json);
-// permissionGrants and the first projectResources.resources[].folderUri (a
-// project); agent_permissions.access_grants (a sidecar); permissions.allow,
-// .deny and trustedWorkspaces (settings.json).
+// standingEntries returns the permission entries of a standing file of any
+// of the four kinds.
 func standingEntries(rel string, document jsonvalue.Value, problems *parserkit.Problems) []entry {
 	switch {
 	case textlines.EqualFoldASCII(rel, configRel):
@@ -109,10 +104,11 @@ func standingEntries(rel string, document jsonvalue.Value, problems *parserkit.P
 	case projectPattern.MatchString(rel):
 		return projectEntries(document, problems)
 	case sidecarPattern.MatchString(rel):
-		permissions := objectOf(document.Get("agent_permissions"), "agent_permissions", problems)
+		permissions := parserkit.ObjectOrEmptyMember(document.Get("agent_permissions"), "agent_permissions", 0,
+			problems)
 		return listEntries("agent_permissions.access_grants", permissions.Get("access_grants"), "", problems)
 	case textlines.EqualFoldASCII(rel, cliSettingsRel):
-		permissions := objectOf(document.Get("permissions"), "permissions", problems)
+		permissions := parserkit.ObjectOrEmptyMember(document.Get("permissions"), "permissions", 0, problems)
 		out := listEntries("permissions.allow", permissions.Get("allow"), "", problems)
 		out = append(out, listEntries("permissions.deny", permissions.Get("deny"), "", problems)...)
 		for _, value := range parserkit.ArrayMember(document.Get("trustedWorkspaces"), "trustedWorkspaces", 0, problems) {
@@ -133,7 +129,8 @@ func standingEntries(rel string, document jsonvalue.Value, problems *parserkit.P
 
 // standing emits a "permission setting:" row per permission entry of a
 // standing permission file, at the file's modification time, then a
-// problem row per member that is not of the kind the format gives it.
+// problem row, with no time and a project file's folder, per member that
+// is not of the kind the format gives it.
 func (p *Parser) standing(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	content, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
@@ -141,14 +138,12 @@ func (p *Parser) standing(artifact *input.Artifact, emit parserkit.Emit) {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return
 	}
-	mtime := parserkit.FileMtime(artifact)
 	document, err := parserkit.DecodeJSON(artifact, textlines.ValidUTF8(content))
 	if err != nil || !document.IsObject() {
-		row := p.SystemRow(artifact, "parser: unreadable "+artifact.Rel)
-		row.SourceLine, row.TimestampUTC = 1, mtime
-		emit(row)
+		emit(p.ProblemRow(artifact, "unreadable "+artifact.Rel))
 		return
 	}
+	mtime := parserkit.FileMtime(artifact)
 	entries := standingEntries(artifact.Rel, document, &problems)
 	// The entries of a list share its key, a sidecar's name in it.
 	carried := parserkit.NewCarried(artifact)
@@ -159,9 +154,9 @@ func (p *Parser) standing(artifact *input.Artifact, emit parserkit.Emit) {
 		emit(row)
 	}
 	carried.Report(0, &problems)
-	for _, found := range problems {
-		row := p.SystemRow(artifact, parserkit.ProblemPrefix+found.Message)
-		row.SourceLine, row.TimestampUTC = 1, mtime
-		emit(row)
+	project := ""
+	if projectPattern.MatchString(artifact.Rel) {
+		project = projectFolder(document)
 	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project))
 }

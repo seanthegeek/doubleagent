@@ -718,7 +718,13 @@ the service choose), `session.task_complete` (`summary`), `session.handoff`,
 
 - Session: `session.start.data.sessionId` = the directory name = `turns`,
   `sessions.id`, `sidebar-sessions-state` `sessionIds[]` and
-  `workspace.yaml` `id`.
+  `workspace.yaml` `id`. A session directory's name is looked up in the
+  `sessionIds[]` in ASCII letters of any case, as a disk that ignores case
+  may spell it otherwise, and the rows of the directory's `events.jsonl`,
+  rewind snapshot index and `workspace.yaml` (when it has no `id`) take the
+  `sessionIds[]` spelling as their session id; a directory no sidebar file
+  names keeps the disk's spelling, and so does one that two `sessionIds[]`
+  differing only in case both match.
 - Tool call: `toolRequests[].toolCallId` = `tool.execution_start` and
   `tool.execution_complete` `toolCallId` = `permissionRequest.toolCallId`
   = `permission.completed.toolCallId`. `requestId` joins the two
@@ -1151,15 +1157,17 @@ its rows: the first, in `created_at` order, that the analysis filters keep, else
 
 A `session-store.db` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is
 one row `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed;
-one that is not a SQLite database is `parser: not a SQLite database`.
+one that is not a SQLite database is `parser: not a SQLite database`, and one whose header or
+schema is damaged `parser: SQLite error: <reason>`, each at `source_line` 0 with no time.
 
 An `events.jsonl` that cannot be read is one whole-file row
 `parser: events.jsonl could not be read (<reason>)` through `error_rows`. So is a
 `workspace.yaml`, `rewind-file-snapshots/index.json`, `command-history-state.json`,
 `permissions-config.json`, `settings.json`, `logs/process-*.log` or `sidebar-sessions-state/*.json`
 file that cannot be read, `parser: <file> could not be read (<reason>)` with `source_line` 0 and no
-time, the session id from the path for the two session-directory files. A JSON file that reads
-but is not a JSON object is one row at `source_line` 1:
+time, the session id from the path for the two session-directory files; every problem row of a
+rewind index also carries the project its snapshot rows take. A JSON file that reads but is not a
+JSON object is one row at `source_line` 0 with no time:
 `parser: rewind snapshot index is not a JSON object`,
 `parser: command history is not a JSON object`,
 `parser: permissions-config.json is not a JSON object`,
@@ -1179,7 +1187,7 @@ the event being one row, `parser: summary is not a JSON array in <n> entries`; e
 `parser: reasoningBlocks.blocks holds <n> entries that are not JSON objects`, and entries of a
 `summary` that are not objects one row for all the event's blocks,
 `parser: summary holds <n> entries that are not JSON objects`. In the JSON files,
-after their rows and at `source_line` 1 with the time of the file's other problem row: a `snapshots`
+after their rows and at `source_line` 0 with no time: a `snapshots`
 of the rewind index or a `commandHistory` that is not an array is
 `parser: snapshots is not a JSON array` or `parser: commandHistory is not a JSON array`, and a
 `commandHistory` holding entries that are not strings one row for them all,

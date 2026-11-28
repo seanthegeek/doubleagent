@@ -128,10 +128,10 @@ func TestASandboxTableOfTheWrongKindIsReported(t *testing.T) {
 		{"tables", "[modes.plan]\nnetwork = false\n[commands.git]\nallow_network = true\n", nil},
 		{"empty tables", "[modes]\n[commands]\n", nil},
 		{"no tables", "", nil},
-		{"modes as a string", "modes = \"x\"\n", []string{"1 parser: " + sandboxPolicy + " modes is not a table"}},
-		{"commands as an array", "commands = [1]\n", []string{"1 parser: " + sandboxPolicy + " commands is not a table"}},
+		{"modes as a string", "modes = \"x\"\n", []string{"0 parser: " + sandboxPolicy + " modes is not a table"}},
+		{"commands as an array", "commands = [1]\n", []string{"0 parser: " + sandboxPolicy + " commands is not a table"}},
 		{"a grant as a number", "[commands]\ngit = 1\n",
-			[]string{"1 parser: " + sandboxPolicy + " commands.git is not a table"}},
+			[]string{"0 parser: " + sandboxPolicy + " commands.git is not a table"}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -164,6 +164,45 @@ func TestEntriesOfTheWrongKindAreReportedOncePerList(t *testing.T) {
 	})
 }
 
+func TestALogsJSONKeepsTheRecordsBeforeItsDamage(t *testing.T) {
+	const rel = ".gemini/tmp/proj/logs.json"
+	const first = `{"sessionId": "s", "type": "user", "message": "a"}`
+	tests := []struct {
+		name, text string
+		want       []string
+	}{
+		{"whole", `[` + first + `]`, []string{"1 a"}},
+		{"cut after its first record", `[` + first + `, {"sessionId": "s"`,
+			[]string{"1 a", `2 parser: unparseable record 2 (invalid JSON at line 1, column 71: ` +
+				`unexpected end of JSON input): {"sessionId": "s"`}},
+		{"with no comma after its first record", `[` + first + ` ` + first + `]`,
+			[]string{"1 a", "2 parser: array cut off after record 1"}},
+		{"an object", first, []string{"1 parser: not a JSON array"}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			home := t.TempDir()
+			path := filepath.Join(home, filepath.FromSlash(rel))
+			if err := osfile.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := osfile.WriteFile(path, []byte(test.text), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			artifact := &input.Artifact{DiskPath: path, Original: "/h/" + rel, Rel: rel, Home: &input.Home{DiskPath: home}}
+			var got []string
+			if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) {
+				got = append(got, strconv.Itoa(row.SourceLine)+" "+row.Text)
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(got, test.want) {
+				t.Errorf("rows %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 func TestPolicyRulesThatAreNotTablesAreReportedOncePerArray(t *testing.T) {
 	const rel = ".gemini/policies/p.toml"
 	tests := []struct {
@@ -172,9 +211,9 @@ func TestPolicyRulesThatAreNotTablesAreReportedOncePerArray(t *testing.T) {
 	}{
 		{"tables only", "[[rule]]\ndecision = \"allow\"\n", nil},
 		{"one entry that is not a table", "rule = [{decision = \"allow\"}, 7]\n",
-			[]string{"1 parser: " + rel + " rule holds 1 entry that is not a table"}},
+			[]string{"0 parser: " + rel + " rule holds 1 entry that is not a table"}},
 		{"two entries that are not tables", "rule = [\"x\", {decision = \"deny\"}, 7]\n",
-			[]string{"1 parser: " + rel + " rule holds 2 entries that are not tables"}},
+			[]string{"0 parser: " + rel + " rule holds 2 entries that are not tables"}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -209,5 +248,85 @@ func TestAMemberOfTheWrongKindInManyMessagesOfOneLineIsOneProblem(t *testing.T) 
 				t.Errorf("problem rows %q, want %q", got, test.want)
 			}
 		})
+	}
+}
+
+func TestAStandingFilesProblemRowsCarryNoTimeAndItsSettingRowsTheFiles(t *testing.T) {
+	tests := []struct{ rel, text, want string }{
+		{".gemini/settings.json", `[]`, "0 parser: .gemini/settings.json is not a JSON object"},
+		{".gemini/trustedFolders.json", `[]`, "0 parser: .gemini/trustedFolders.json is not a JSON object"},
+		{".gemini/trusted_hooks.json", `7`, "0 parser: .gemini/trusted_hooks.json is not a JSON object"},
+		{".gemini/policies/a.toml", "rule = 1\n", "0 parser: .gemini/policies/a.toml rule is not an array"},
+		{".gemini/policies/a.toml", "rule = [7]\n", "0 parser: .gemini/policies/a.toml rule holds 1 entry that is not a table"},
+		{".gemini/policies/a.toml", "rule = \n", "0 parser: unreadable .gemini/policies/a.toml: " +
+			"invalid TOML at line 1, column 8: expected value but found '\\n' instead"},
+		{sandboxPolicy, "modes = 1\n", "0 parser: " + sandboxPolicy + " modes is not a table"},
+		{".gemini/settings.json", `{"tools": {"core": ["x"]}}`,
+			"1 timed permission setting: tools.core=x (from .gemini/settings.json, file mtime)"},
+	}
+	for _, test := range tests {
+		t.Run(test.rel+" holding "+test.text, func(t *testing.T) {
+			home := t.TempDir()
+			path := filepath.Join(home, filepath.FromSlash(test.rel))
+			if err := osfile.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := osfile.WriteFile(path, []byte(test.text), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			artifact := &input.Artifact{DiskPath: path, Original: "/h/" + test.rel, Rel: test.rel,
+				Home: &input.Home{DiskPath: home}}
+			var got []string
+			err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) {
+				timed := ""
+				if row.TimestampUTC != "" {
+					timed = "timed "
+				}
+				got = append(got, strconv.Itoa(row.SourceLine)+" "+timed+row.Text)
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(got, []string{test.want}) {
+				t.Errorf("rows %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
+func TestAProjectsStandingFileProblemRowCarriesTheProject(t *testing.T) {
+	tests := []struct{ rel, text string }{
+		{".gemini/settings.json", `[]`},
+		{".gemini/policies/a.toml", "rule = 1\n"},
+	}
+	for _, test := range tests {
+		for _, project := range []bool{true, false} {
+			t.Run(test.rel+" of a project: "+strconv.FormatBool(project), func(t *testing.T) {
+				home := t.TempDir()
+				path := filepath.Join(home, filepath.FromSlash(test.rel))
+				if err := osfile.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+					t.Fatal(err)
+				}
+				if err := osfile.WriteFile(path, []byte(test.text), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				artifact := &input.Artifact{DiskPath: path, Original: "/srv/proj/" + test.rel, Rel: test.rel,
+					Home: &input.Home{DiskPath: home, Original: "/srv/proj", Project: project}}
+				want := ""
+				if project {
+					want = "/srv/proj"
+				}
+				var got []string
+				err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) {
+					got = append(got, row.ProjectPath+" "+row.Text)
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(got) != 1 || !strings.HasPrefix(got[0], want+" "+parserkit.ProblemPrefix) {
+					t.Errorf("rows %q, want one problem row in project %q", got, want)
+				}
+			})
+		}
 	}
 }

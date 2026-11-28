@@ -170,18 +170,8 @@ func (p *Parser) jsonDocument(artifact *input.Artifact, what string) (jsonvalue.
 	if err == nil && document.IsObject() {
 		return document, nil
 	}
-	row := p.SystemRow(artifact, parserkit.ProblemPrefix+what+" is not a JSON object")
-	row.SourceLine = 1
-	row.TimestampUTC = parserkit.FileMtime(artifact)
+	row := p.ProblemRow(artifact, what+" is not a JSON object")
 	return jsonvalue.Value{}, &row
-}
-
-// homeProject returns the home's path when the home is a project, else "".
-func homeProject(artifact *input.Artifact) string {
-	if artifact.Home != nil && artifact.Home.Project {
-		return artifact.Home.Original
-	}
-	return ""
 }
 
 // parseAgentConfig emits one "permission setting:" row per allowedTools
@@ -192,7 +182,7 @@ func (p *Parser) parseAgentConfig(artifact *input.Artifact, emit parserkit.Emit)
 		emit(*bad)
 		return
 	}
-	timestamp, project := parserkit.FileMtime(artifact), homeProject(artifact)
+	timestamp, project := parserkit.FileMtime(artifact), parserkit.HomeProject(artifact)
 	setting := func(key string, value jsonvalue.Value) {
 		row := p.SystemRow(artifact, timeline.Compact("permission setting: "+key+"="+
 			parserkit.SettingValue(value)+" (from "+artifact.Rel+", file mtime)"))
@@ -223,7 +213,7 @@ func (p *Parser) parseAgentConfig(artifact *input.Artifact, emit parserkit.Emit)
 		}
 	}
 	var problems parserkit.Problems
-	carried.Report(1, &problems)
+	carried.Report(0, &problems)
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project))
 }
 
@@ -270,7 +260,7 @@ func (p *Parser) parseDelegate(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	cwd := parserkit.Text(document.Get("cwd"))
 	if cwd == "" || cwd == "Unknown" {
-		cwd = homeProject(artifact)
+		cwd = parserkit.HomeProject(artifact)
 	}
 	agent := parserkit.Text(document.Get("agent"))
 	event := func(timestamp, text string) {

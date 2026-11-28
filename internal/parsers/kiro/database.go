@@ -29,7 +29,7 @@ func (p *Parser) shellHistory(artifact *input.Artifact, database *sqlitefile.Dat
 		extras := ""
 		for _, key := range []string{"exit_code", "shell", "hostname", "duration"} {
 			value := record.Get(key)
-			if value.IsNull() || value.Type == sqlitefile.Text && len(value.Bytes) == 0 {
+			if parserkit.ColumnAbsent(value) {
 				continue
 			}
 			if extras != "" {

@@ -193,10 +193,7 @@ func (p *Parser) mcp(artifact *input.Artifact, emit parserkit.Emit) {
 	if !ok {
 		return
 	}
-	project := ""
-	if artifact.Home.Project {
-		project = artifact.Home.Original
-	}
+	project := parserkit.HomeProject(artifact)
 	carried := parserkit.NewCarried(artifact)
 	for _, member := range document.Get("mcpServers").Members() {
 		// Each tool's row repeats its server's name.

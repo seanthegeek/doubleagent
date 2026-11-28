@@ -28,3 +28,24 @@ func TestColumnOrDashShowsOnlyNullAndEmptyTextAsADash(t *testing.T) {
 		})
 	}
 }
+
+func TestColumnAbsentIsTrueOnlyForNullAndEmptyText(t *testing.T) {
+	cases := []struct {
+		name  string
+		value sqlitefile.Value
+		want  bool
+	}{
+		{"NULL", sqlitefile.Value{}, true},
+		{"empty text", sqlitefile.Value{Type: sqlitefile.Text}, true},
+		{"text", sqlitefile.Value{Type: sqlitefile.Text, Bytes: []byte("a")}, false},
+		{"empty blob", sqlitefile.Value{Type: sqlitefile.Blob}, false},
+		{"zero", sqlitefile.Value{Type: sqlitefile.Integer}, false},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			if got := ColumnAbsent(test.value); got != test.want {
+				t.Errorf("ColumnAbsent = %v, want %v", got, test.want)
+			}
+		})
+	}
+}

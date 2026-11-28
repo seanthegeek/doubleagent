@@ -6,7 +6,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
@@ -265,13 +264,8 @@ func (p *Parser) worktreeRows(artifact *input.Artifact, first *numbered, problem
 	if !found || !parserkit.RegularFile(sidecar) {
 		return
 	}
-	data, ok := parserkit.FileBytes(sidecar, problems)
+	document, ok := readObject(artifact, sidecar, name, problems)
 	if !ok {
-		return
-	}
-	document, err := parserkit.DecodeJSONBytes(artifact, data)
-	if err != nil || !document.IsObject() {
-		problems.Add(0, name+" is not a JSON object")
 		return
 	}
 	worktree := parserkit.Text(document.Get("worktreePath"))
@@ -314,78 +308,19 @@ func (p *Parser) session(artifact *input.Artifact, options parserkit.Options, em
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, state.sessionID, state.project))
 }
 
-// entry is one object of a JSON array and its 1-based index.
-type entry struct {
-	index int
-	value jsonvalue.Value
-}
-
-// logEntries returns the object entries, with their 1-based index, of a
-// logs.json array, decoded element by element so that a file cut
-// mid-write keeps the entries before the cut. A decode failure adds
-// "unparseable record <n> (<reason>)" with the text from the element to the
-// end as raw, and ends the walk; a file whose text is not an array adds "not
-// a JSON array" at 0, and one without its closing bracket "unterminated
-// JSON array". The entries that are not objects are passed over and add
-// one problem at 0 for them all (parserkit.WrongEntries). Elements need no
-// comma between them, and whitespace alone is no array.
-func logEntries(artifact *input.Artifact, path string, problems *parserkit.Problems) []entry {
-	data, ok := parserkit.FileBytes(path, problems)
-	if !ok {
-		return nil
-	}
-	text := textlines.ValidUTF8(data)
-	offset := parserkit.SkipJSONSpace(text, 0)
-	if offset >= len(text) {
-		return nil
-	}
-	if text[offset] != '[' {
-		problems.Add(0, "not a JSON array")
-		return nil
-	}
-	var out []entry
-	index, wrong := 0, 0
-	// The entries passed over are one problem, after how the walk ended.
-	defer func() {
-		if wrong > 0 {
-			problems.Add(0, parserkit.WrongEntries("logs.json", jsonvalue.Object, wrong))
-		}
-	}()
-	document := jsonvalue.NewDocument(text)
-	defer func() { parserkit.NoteRepeats(artifact, document.TakeRepeats()) }()
-	for offset = parserkit.SkipJSONSpace(text, offset+1); offset < len(text) && text[offset] != ']'; {
-		index++
-		value, next, err := document.DecodePrefix(offset)
-		if err != nil {
-			problems.AddRaw(index, parserkit.UnparseableRecord(index, err), parserkit.TailText(text, offset))
-			return out
-		}
-		if value.IsObject() {
-			out = append(out, entry{index, value})
-		} else {
-			wrong++
-		}
-		if offset = parserkit.SkipJSONSpace(text, next); offset < len(text) && text[offset] == ',' {
-			offset = parserkit.SkipJSONSpace(text, offset+1)
-		}
-	}
-	if offset >= len(text) {
-		problems.Add(index+1, "unterminated JSON array")
-	}
-	return out
-}
-
-// logs emits one row per entry of a logs.json, a secondary source: a user
-// entry as a user row, a model switch as a "model:" row carrying the new
-// model, anything else as "<type>: <message>".
+// logs emits one row per object of a logs.json, a secondary source, the
+// objects before damage kept: a user entry as a user row, a model switch as
+// a "model:" row carrying the new model, anything else as "<type>:
+// <message>".
 func (p *Parser) logs(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	for _, each := range logEntries(artifact, artifact.DiskPath, &problems) {
+	for i, entry := range parserkit.EntriesOfKindFrom(parserkit.JSONArray(artifact.DiskPath, &problems),
+		"logs.json", jsonvalue.Object, 0, &problems) {
 		row := p.BaseRow(artifact)
-		row.SourceLine = each.index
-		row.TimestampUTC = timeutil.FromValue(each.value.Get("timestamp"))
-		row.SessionID = parserkit.Text(each.value.Get("sessionId"))
-		kind, message := each.value.Get("type"), each.value.Get("message")
+		row.SourceLine = i
+		row.TimestampUTC = timeutil.FromValue(entry.Get("timestamp"))
+		row.SessionID = parserkit.Text(entry.Get("sessionId"))
+		kind, message := entry.Get("type"), entry.Get("message")
 		var text string
 		if parserkit.IsText(kind, "user") {
 			row.TurnType, text = timeline.TurnUser, parserkit.SettingValue(message)

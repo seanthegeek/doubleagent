@@ -8,14 +8,12 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/protowire"
 )
 
-// schemaText lists the protobuf fields read, one per line as "<message>
-// <number> <name> <kind>", each message's fields in the order the
-// descriptors embedded in the agy binary declare them; only the fields the
-// parser reads are listed. A name starting with "+" is a repeated field. The
-// order of Step's fields decides which step kind a step is (payloadKinds).
+// schemaText lists the protobuf fields the parser reads, one per line as
+// "<message> <number> <name> <kind>", each message's fields in the order the
+// descriptors embedded in the agy binary declare them. A name starting with
+// "+" is a repeated field. The order of Step's fields decides which step
+// kind a step is (payloadKinds).
 const schemaText = `
-Step 1 type int
-Step 4 status int
 Step 5 metadata CortexStepMetadata
 Step 10 code_action CortexStepCodeAction
 Step 12 finish CortexStepFinish
@@ -54,10 +52,6 @@ CortexStepMetadata 3 source int
 CortexStepMetadata 4 tool_call ChatToolCall
 CortexStepMetadata 7 finished_generating_at ts
 CortexStepMetadata 8 completed_at ts
-CortexStepMetadata 12 execution_id str
-CortexStepMetadata 30 tool_summary str
-CortexStepMetadata 31 tool_action str
-CortexStepMetadata 32 started_at ts
 ChatToolCall 1 id str
 ChatToolCall 2 name str
 ChatToolCall 3 arguments_json str
@@ -67,18 +61,12 @@ CortexStepUserInput 2 user_response str
 CortexStepUserInput 6 is_queued_message bool
 CortexStepPlannerResponse 1 response str
 CortexStepPlannerResponse 3 thinking str
-CortexStepPlannerResponse 6 message_id str
 CortexStepPlannerResponse 7 +tool_calls ChatToolCall
 CortexStepPlannerResponse 8 modified_response str
 CortexStepPlannerResponse 16 raw_thinking str
-CortexStepGeneric 1 +args KV
 CortexStepGeneric 2 result GenericStepResult
-KV 1 key str
-KV 2 value str
 GenericStepResult 1 result str
-GenericStepResult 7 full_output_uri str
 CortexStepRunCommand 1 command str
-CortexStepRunCommand 2 cwd str
 CortexStepRunCommand 4 stdout str
 CortexStepRunCommand 5 stderr str
 CortexStepRunCommand 6 exit_code int
@@ -104,7 +92,6 @@ CortexStepSendCommandInput 6 terminate bool
 CortexStepViewFile 1 absolute_path_uri str
 CortexStepViewFile 2 start_line int
 CortexStepViewFile 3 end_line int
-CortexStepViewFile 17 is_skill_file bool
 CortexStepListDirectory 1 directory_path_uri str
 CortexStepGrepSearch 1 query str
 CortexStepGrepSearch 10 command_run str
@@ -115,7 +102,6 @@ CortexStepFind 10 search_directory str
 CortexStepWriteToFile 1 target_file_uri str
 CortexStepWriteToFile 4 file_created bool
 CortexStepFileChange 1 absolute_path_uri str
-CortexStepFileChange 2 file_change_type int
 CortexStepFileChange 5 instruction str
 CortexStepCodeAction 1 action_spec ActionSpec
 CortexStepCodeAction 8 code_instruction str
@@ -135,7 +121,6 @@ PathScopeItem 5 absolute_uri str
 CortexStepReadUrlContent 1 url str
 CortexStepReadUrlContent 3 resolved_url str
 CortexStepSearchWeb 1 query str
-CortexStepSearchWeb 5 summary str
 CortexStepMcpTool 1 server_name str
 CortexStepMcpTool 2 tool_call ChatToolCall
 CortexStepMcpTool 3 result_string str
@@ -144,7 +129,6 @@ CortexStepAgencyToolCall 1 agent_name str
 CortexStepAgencyToolCall 2 function_name str
 CortexStepInvokeSubagent 1 subagent_name str
 CortexStepInvokeSubagent 2 prompt str
-CortexStepInvokeSubagent 5 conversation_id str
 CortexStepInvokeSubagent 10 +results SubagentResult
 SubagentResult 1 conversation_id str
 CortexStepAskQuestion 1 +questions AskQuestionEntry
@@ -189,18 +173,14 @@ FileAccessPermission 5 from_current_step bool
 CortexTrajectoryMetadata 1 +workspaces CortexWorkspaceMetadata
 CortexTrajectoryMetadata 2 created_at ts
 CortexTrajectoryMetadata 5 parent_conversation_id str
-CortexTrajectoryMetadata 6 root_conversation_id str
 CortexTrajectoryMetadata 7 +workspace_uris str
-CortexTrajectoryMetadata 17 nesting_depth int
 CortexTrajectoryMetadata 18 project_id str
 CortexWorkspaceMetadata 1 workspace_folder_absolute_uri str
-CortexWorkspaceMetadata 2 git_root_absolute_uri str
 CortexWorkspaceMetadata 4 branch_name str
 CortexStepGeneratorMetadata 1 chat_model ChatModelMetadata
 CortexStepGeneratorMetadata 2 +step_indices int
 ChatModelMetadata 19 response_model str
-ChatModelMetadata 21 model_display_name str
-ChatModelMetadata 22 response_model_full str`
+ChatModelMetadata 21 model_display_name str`
 
 // newSchema returns the schema schemaText lists.
 func newSchema() (*protowire.Schema, error) {

@@ -9,7 +9,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
 // sessionDir is the directory of a session under a home.
@@ -19,18 +18,9 @@ const sessionDir = ".copilot/session-state/0123456789abcdef0123456789abcdef0123/
 // the rows the parser gives it with options.
 func parseWith(t *testing.T, rel, text string, options parserkit.Options) []string {
 	t.Helper()
-	home := t.TempDir()
-	path := filepath.Join(home, filepath.FromSlash(rel))
-	if err := osfile.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		t.Fatal(err)
-	}
-	if err := osfile.WriteFile(path, []byte(text), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	artifact := &input.Artifact{DiskPath: path, Original: "/h/" + rel, Rel: rel, Home: &input.Home{DiskPath: home}}
 	var texts []string
-	if err := New().Parse(artifact, options, func(row timeline.Row) { texts = append(texts, row.Text) }); err != nil {
-		t.Fatal(err)
+	for _, row := range parseFiles(t, t.TempDir(), rel, map[string]string{rel: text}, options) {
+		texts = append(texts, row.Text)
 	}
 	return texts
 }
@@ -170,8 +160,28 @@ func TestASidebarFileNamedInAnotherCaseGivesItsSessionsDirectory(t *testing.T) {
 		t.Fatal(err)
 	}
 	artifact := &input.Artifact{Rel: sessionDir + "events.jsonl", Home: &input.Home{DiskPath: home}}
-	if got := New().sidebarJoin(artifact); got["s1"] != "/w" {
-		t.Errorf("got %q, want s1 in /w", got)
+	if got := New().sidebarJoin(artifact); got.cwd["s1"] != "/w" {
+		t.Errorf("got %q, want s1 in /w", got.cwd)
+	}
+}
+
+func TestASessionDirectoryNameIsLookedUpInTheSidebarFilesSpelling(t *testing.T) {
+	var files sidebarFiles
+	files.cwd = map[string]string{"s1": "/w", "s2": "/v", "S2": "/u"}
+	for _, sessionID := range []string{"s1", "s2", "S2"} {
+		files.ids.Add(sessionID)
+	}
+	tests := []struct{ name, wantSession, wantProject string }{
+		{"s1", "s1", "/w"}, {"S1", "s1", "/w"}, {"s2", "s2", "/v"}, {"S2", "S2", "/u"}, {"s3", "s3", ""},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if session, project := files.session(test.name); session != test.wantSession ||
+				project != test.wantProject {
+				t.Errorf("session(%q) = %q, %q, want %q, %q", test.name, session, project, test.wantSession,
+					test.wantProject)
+			}
+		})
 	}
 }
 

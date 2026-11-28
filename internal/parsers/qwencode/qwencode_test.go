@@ -159,10 +159,10 @@ func TestGroupHistoryRowsMatchAtTheirClearUnderTheirOwnForm(t *testing.T) {
 			row := timeline.Row{Agent: "qwen-code", TurnType: test.turn, Text: test.text,
 				SourceFile: test.file}
 			text := dedup.NewTexts().NewText()
-			if turn := MatchForm(row, text); turn != test.turn || text.String() != test.formText {
+			if turn := matchForm(row, text); turn != test.turn || text.String() != test.formText {
 				t.Errorf("form %q %q, want %q", turn, text.String(), test.formText)
 			}
-			if kind, millis := MatchAnchor(row); kind != test.kind || millis != test.millis {
+			if kind, millis := matchAnchor(row); kind != test.kind || millis != test.millis {
 				t.Errorf("anchor %v %d, want %v %d", kind, millis, test.kind, test.millis)
 			}
 		})
@@ -173,6 +173,7 @@ func TestSplitURLFindsTheHostAndPath(t *testing.T) {
 	tests := []struct{ name, url, hostname, path string }{
 		{"a pull request URL", "https://github.com/o/r/pull/1", "github.com", "/o/r/pull/1"},
 		{"user, port, query and fragment are dropped", "HTTPS://User@GitHub.COM:443/o/r?q#f", "github.com", "/o/r"},
+		{"only ASCII letters are folded", "https://GİTHUB.COM/o/r", "gİthub.com", "/o/r"},
 		{"a URL without a scheme", "//h/x", "h", "/x"},
 		{"text without a host is all path", "github.com/o/r", "", "github.com/o/r"},
 		{"an escape stays as written", "https://h/a%20b/c", "h", "/a%20b/c"},

@@ -1484,8 +1484,8 @@ failed, as VS Code's `parser: mutation not applied (<reason>): <line>`
 does. An error that concerns the whole file rather than one line (the
 file cannot be read, is not a JSON array, ends inside an array, is not a
 SQLite database, or lacks the table the format keeps its records in) is
-one `system` row `parser: <message>`, such as `parser: unterminated JSON
-array`, `parser: not a SQLite database`, `parser: SQLite error:
+one `system` row `parser: <message>`, such as `parser: array cut off
+after record <N>`, `parser: not a SQLite database`, `parser: SQLite error:
 <error>` or `parser: no <table> table in the session database`, with
 the line number when the error has one and `0` otherwise.
 
