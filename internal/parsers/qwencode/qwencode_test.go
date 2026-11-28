@@ -159,10 +159,10 @@ func TestGroupHistoryRowsMatchAtTheirClearUnderTheirOwnForm(t *testing.T) {
 			row := timeline.Row{Agent: "qwen-code", TurnType: test.turn, Text: test.text,
 				SourceFile: test.file}
 			text := dedup.NewTexts().NewText()
-			if turn := MatchForm(row, text); turn != test.turn || text.String() != test.formText {
+			if turn := matchForm(row, text); turn != test.turn || text.String() != test.formText {
 				t.Errorf("form %q %q, want %q", turn, text.String(), test.formText)
 			}
-			if kind, millis := MatchAnchor(row); kind != test.kind || millis != test.millis {
+			if kind, millis := matchAnchor(row); kind != test.kind || millis != test.millis {
 				t.Errorf("anchor %v %d, want %v %d", kind, millis, test.kind, test.millis)
 			}
 		})

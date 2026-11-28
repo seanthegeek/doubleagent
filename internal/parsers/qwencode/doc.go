@@ -17,5 +17,5 @@
 //
 // A group history message matches the transcript's quote of it at the time
 // the quote cleared it, not at its own: the parser declares deduplication
-// hooks (MatchForm, MatchAnchor) for that. See research/qwen-code.md.
+// hooks (matchForm, matchAnchor) for that. See research/qwen-code.md.
 package qwencode
