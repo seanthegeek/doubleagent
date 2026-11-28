@@ -284,3 +284,22 @@ func TestCutSuffixFoldASCIIKeepsTheTextsSpelling(t *testing.T) {
 		}
 	}
 }
+
+func TestCollapseASCIIWhitespace(t *testing.T) {
+	cases := []struct{ name, input, want string }{
+		{"empty", "", ""},
+		{"only whitespace", " \t\n\r\f\v ", ""},
+		{"mixed runs", "  a \t\nb\r\f\vc  ", "a b c"},
+		{"single spaces kept", "a b", "a b"},
+		{"no-break space kept", "a\u00a0\u00a0b", "a\u00a0\u00a0b"},
+		{"em space kept at the ends", "\u2003a\u2003", "\u2003a\u2003"},
+		{"NUL kept", "a\x00 b", "a\x00 b"},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			if got := CollapseASCIIWhitespace(test.input); got != test.want {
+				t.Errorf("CollapseASCIIWhitespace(%q) = %q, want %q", test.input, got, test.want)
+			}
+		})
+	}
+}

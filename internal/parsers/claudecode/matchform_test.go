@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/seanthegeek/doubleagent/internal/dedup"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
@@ -21,7 +22,7 @@ var (
 // promptByPattern returns a prompt's match form computed over its text in
 // full with the regular expressions.
 func promptByPattern(text string) string {
-	return squash(wrapperTagPattern.ReplaceAllLiteralString(text, " "))
+	return textlines.CollapseASCIIWhitespace(wrapperTagPattern.ReplaceAllLiteralString(text, " "))
 }
 
 // formTokens are the pieces generated texts are made of: parts of wrapper
