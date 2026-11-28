@@ -148,9 +148,7 @@ func claudedesktopRecordCases() []growthCase {
 				return `"t` + strconv.Itoa(i) + `":` + nestedObjects(4, "a", "[]")
 			})+`},"sessionPermissionUpdates":{"bad":1}}`))
 		}},
-		// A CLI transcript is looked up by the name the record's
-		// cliSessionId gives it.
-		{kind: "session record", shape: shapeManyFiles, n: 16, keptCase: `projects/[^/]+/([^/]+\.jsonl)\z`, files: func(t *testing.T, n int) []growthFile {
+		{kind: "session record", shape: shapeManyFiles, n: 16, files: func(t *testing.T, n int) []growthFile {
 			files := manyFiles(n, func(i int) string {
 				return claudedesktopCode + claudedesktopRecordName(claudedesktopShort(i))
 			}, func(i int) string {
@@ -174,10 +172,8 @@ func claudedesktopRecordCases() []growthCase {
 						"/notes.txt"
 				}, func(i int) string { return "x" })...)
 			}},
-		// A CLI transcript is looked up by the name the record's cliSessionId
-		// gives it.
 		{kind: "session record", shape: shapeUnlisted + " (slug directories)", n: 16,
-			keptCase: `projects/[^/]+/([^/]+\.jsonl)\z`, files: func(t *testing.T, n int) []growthFile {
+			files: func(t *testing.T, n int) []growthFile {
 				files := manyFiles(n, func(i int) string {
 					return claudedesktopCode + claudedesktopRecordName(claudedesktopShort(i))
 				}, func(i int) string {

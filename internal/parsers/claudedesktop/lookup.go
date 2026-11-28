@@ -273,17 +273,15 @@ func (p *Parser) transcriptIndexOf(artifact *input.Artifact, projects string) *p
 		for _, slug := range slugs {
 			names = append(names, slug.Name())
 		}
-		index = parserkit.ListChildren(directory, names, nil, p.Work, "slug directory listings")
+		index = parserkit.ListChildren(directory, names, textlines.LowerASCII, p.Work, "slug directory listings")
 	}
 	p.transcripts[projects] = index
 	return index
 }
 
 // transcriptHeld reports whether a slug directory holds a regular file
-// named name, looking only in the slugs whose listing holds it by its
-// exact name, since the record names the transcript by the session id the
-// CLI wrote it under; the file is then looked at once more, never through
-// a link.
+// named name in any ASCII case, looking only in the slugs whose listing
+// holds it, then at the file once more, never through a link.
 func (p *Parser) transcriptHeld(artifact *input.Artifact, projects, name string) bool {
 	index := p.transcriptIndexOf(artifact, projects)
 	for _, place := range index.Holders(name) {
