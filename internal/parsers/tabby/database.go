@@ -420,15 +420,6 @@ func (s *store) sectionRows(spec rowSpec, sections []sqlitefile.Row, attachments
 	}
 }
 
-// labelledColumn returns label and the column's text when the column is
-// not empty, else "".
-func labelledColumn(label string, value sqlitefile.Value) string {
-	if value.IsEmpty() {
-		return ""
-	}
-	return label + value.String()
-}
-
 // page emits one page's rows.
 func (s *store) page(page parent, sections []sqlitefile.Row) {
 	attachments := make([]jsonvalue.Value, len(sections))
@@ -453,8 +444,8 @@ func (s *store) page(page parent, sections []sqlitefile.Row) {
 		missing = "page row missing"
 	}
 	start := spec
-	start.text = parserkit.JoinNonEmpty(" | ", "page start", labelledColumn("title ", page.row.Get("title")), author,
-		labelledColumn("code_source ", page.row.Get("code_source_id")), missing)
+	start.text = parserkit.JoinNonEmpty(" | ", "page start", parserkit.LabelledColumn("title ", page.row.Get("title")), author,
+		parserkit.LabelledColumn("code_source ", page.row.Get("code_source_id")), missing)
 	startRow := s.parser.row(s.artifact, start)
 	// Each row of a repeated id is a parent of the id's group, and its
 	// sections, shown once, members that take the time of the row the

@@ -113,15 +113,6 @@ func (r *sessionRepeat) start(start *timeline.Row, emit parserkit.Emit) {
 	emit(notice)
 }
 
-// labelled returns label and the column's text when the column is not
-// empty, else "".
-func labelled(label string, value sqlitefile.Value) string {
-	if value.IsEmpty() {
-		return ""
-	}
-	return label + value.String()
-}
-
 // gatewayText returns the "session relayed:" text of a gateway session, ""
 // for any other. The platform and user id come from working_dir
 // (<config>/gateway/<platform>/<user_id>), else the platform from name; the
@@ -173,10 +164,10 @@ func (d *database) session(session sqlitefile.Row, repeat *sessionRepeat) {
 		parserkit.ColumnTime(session.Get("created_at")))
 	row.TurnType = timeline.TurnSystem
 	row.Text = timeline.Compact(parserkit.JoinNonEmpty(" | ", "session start", parserkit.NonEmptyColumn(session.Get("name")),
-		parserkit.NonEmptyColumn(session.Get("description")), labelled("type=", session.Get("session_type")),
-		labelled("parent=", session.Get("parent_session_id")),
-		labelled("schedule=", session.Get("schedule_id")),
-		labelled("archived=", session.Get("archived_at"))))
+		parserkit.NonEmptyColumn(session.Get("description")), parserkit.LabelledColumn("type=", session.Get("session_type")),
+		parserkit.LabelledColumn("parent=", session.Get("parent_session_id")),
+		parserkit.LabelledColumn("schedule=", session.Get("schedule_id")),
+		parserkit.LabelledColumn("archived=", session.Get("archived_at"))))
 	models, modes := d.models, d.modes
 	if repeat != nil {
 		models, modes = parserkit.Tracker{}, parserkit.Tracker{}
