@@ -72,14 +72,6 @@ func readCatalog(artifact *input.Artifact, path string) ([]sqlitefile.Row, error
 	return records, nil
 }
 
-// shown returns a column as row text, "-" for NULL or empty text.
-func shown(value sqlitefile.Value) string {
-	if value.IsNull() || (value.Type == sqlitefile.Text && len(value.Bytes) == 0) {
-		return "-"
-	}
-	return value.String()
-}
-
 // conversationRows emits the three rows of one conversation.
 func (p *Parser) conversationRows(artifact *input.Artifact, record sqlitefile.Row, emit parserkit.Emit) {
 	threadID := ""
@@ -89,10 +81,10 @@ func (p *Parser) conversationRows(artifact *input.Artifact, record sqlitefile.Ro
 	created := parserkit.ColumnTime(record.Get("source_created_at"))
 	updated := parserkit.ColumnTime(record.Get("source_updated_at"))
 	texts := []string{
-		"account conversation: " + shown(record.Get("display_title")) +
-			" origin=" + shown(record.Get("conversation_origin")) +
+		"account conversation: " + parserkit.ColumnOrDash(record.Get("display_title")) +
+			" origin=" + parserkit.ColumnOrDash(record.Get("conversation_origin")) +
 			" created=" + cmp.Or(created, "-") + " updated=" + cmp.Or(updated, "-") +
-			" host=" + shown(record.Get("host_id")) +
+			" host=" + parserkit.ColumnOrDash(record.Get("host_id")) +
 			" (from " + databaseRel + " " + catalogTable + ")",
 		"session origin: remote chatgpt.com conversation " + cmp.Or(threadID, "-") +
 			" (listed at sign-in; its transcript is server-side)",

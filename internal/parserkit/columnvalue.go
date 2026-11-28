@@ -20,3 +20,13 @@ func ColumnValue(value sqlitefile.Value) jsonvalue.Value {
 	}
 	return jsonvalue.NewNull()
 }
+
+// ColumnOrDash returns a column value as row text, "-" for NULL or empty
+// text and the value's String for anything else, so 0 is "0" and an empty
+// blob is its hex form. It is the form of SettingOrDash for a database row.
+func ColumnOrDash(value sqlitefile.Value) string {
+	if value.IsNull() || (value.Type == sqlitefile.Text && len(value.Bytes) == 0) {
+		return "-"
+	}
+	return value.String()
+}

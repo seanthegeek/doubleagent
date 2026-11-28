@@ -228,11 +228,7 @@ func enrollmentText(enrollment sqlitefile.Row) string {
 	labels := []string{"enabled", "server", "environment", "host", "client", "account"}
 	parts := make([]string, len(labels))
 	for i, label := range labels {
-		value, shown := enrollment.Get(enrollmentColumns[i]), "-"
-		if !value.IsNull() && !isColumnText(value, "") {
-			shown = value.String()
-		}
-		parts[i] = label + "=" + shown
+		parts[i] = label + "=" + parserkit.ColumnOrDash(enrollment.Get(enrollmentColumns[i]))
 	}
 	return "remote control: " + strings.Join(parts, " ")
 }
