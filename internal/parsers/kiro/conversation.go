@@ -61,9 +61,8 @@ func variant(value jsonvalue.Value) (string, jsonvalue.Value) {
 	return member.Key, member.Value
 }
 
-// variantOf is variant for a member of a history entry; a variant whose
-// body is present but not an object, which the format never writes, is
-// counted in c.entries as "<member>.<tag>".
+// variantOf is variant for a member of a history entry, counting a body
+// that is not an object in c.entries as "<member>.<tag>".
 func (c *conversation) variantOf(value jsonvalue.Value, member string) (string, jsonvalue.Value) {
 	tag, body := variant(value)
 	if tag != "" {
@@ -181,28 +180,12 @@ func fill(row timeline.Row, turnType, text string) timeline.Row {
 	return row
 }
 
-// lookupPath follows keys through nested objects and reports whether every
-// one was there.
-func lookupPath(value jsonvalue.Value, keys ...string) (jsonvalue.Value, bool) {
-	for _, key := range keys {
-		if !value.IsObject() {
-			return jsonvalue.Value{}, false
-		}
-		next, ok := value.Lookup(key)
-		if !ok {
-			return jsonvalue.Value{}, false
-		}
-		value = next
-	}
-	return value, true
-}
-
 // firstCwd returns the first working directory recorded in the history,
 // or "".
 func firstCwd(state jsonvalue.Value) string {
 	for _, entry := range state.Get("history").Items() {
-		cwd, ok := lookupPath(entry, "user", "env_context", "env_state", "current_working_directory")
-		if ok && !cwd.IsEmpty() {
+		cwd := entry.Get("user").Get("env_context").Get("env_state").Get("current_working_directory")
+		if !cwd.IsEmpty() {
 			return cwd.Text()
 		}
 	}
@@ -329,8 +312,7 @@ func (c *conversation) userRows(content jsonvalue.Value, timestamp, model string
 	if tag != "ToolUseResults" && !cancelled {
 		return
 	}
-	// The decision is the message's, so it is worked out once for all of
-	// its results, the tool it names cut as a carried value.
+	// One decision for all the message's results, its tool cut once.
 	decision := ""
 	for _, result := range c.entries.EntriesOfKind(body.Get("tool_use_results"), "tool_use_results",
 		jsonvalue.Object) {
