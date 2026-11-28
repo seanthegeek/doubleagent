@@ -195,29 +195,11 @@ func titleField(recordType string) string {
 	return "agentName"
 }
 
-// isSystemEnvelope reports whether a key of a system record is part of its
+// systemEnvelope lists the keys of a system record that are part of its
 // envelope, left out of the record's detail JSON.
-func isSystemEnvelope(key string) bool {
-	switch key {
-	case "type", "subtype", "uuid", "parentUuid", "logicalParentUuid", "timestamp", "sessionId",
-		"session_id", "cwd", "gitBranch", "version", "isSidechain", "userType", "entrypoint",
-		"slug", "agentId", "isMeta", "content", "sessionKind":
-		return true
-	}
-	return false
-}
-
-// withoutKeys returns a new object holding the members of record whose key
-// drop does not report, in order.
-func withoutKeys(record jsonvalue.Value, drop func(string) bool) jsonvalue.Value {
-	var kept []jsonvalue.Member
-	for _, member := range record.Members() {
-		if !drop(member.Key) {
-			kept = append(kept, member)
-		}
-	}
-	return jsonvalue.NewObject(kept...)
-}
+var systemEnvelope = []string{"type", "subtype", "uuid", "parentUuid", "logicalParentUuid",
+	"timestamp", "sessionId", "session_id", "cwd", "gitBranch", "version", "isSidechain",
+	"userType", "entrypoint", "slug", "agentId", "isMeta", "content", "sessionKind"}
 
 // system emits the row of a system record: its subtype and its content,
 // else the record's own fields as JSON.
@@ -235,7 +217,7 @@ func (s *session) system(record jsonvalue.Value) {
 			" cron="+parserkit.SettingOrDash(record.Get("cron"))))
 		return
 	case detail == "":
-		if rest := withoutKeys(record, isSystemEnvelope); rest.Len() > 0 {
+		if rest := parserkit.Without(record, systemEnvelope...); rest.Len() > 0 {
 			detail = parserkit.JSONText(rest)
 		}
 	}

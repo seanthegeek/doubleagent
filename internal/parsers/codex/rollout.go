@@ -440,7 +440,7 @@ func (s *rollout) realtime(payload jsonvalue.Value) {
 		return
 	}
 	text := "realtime: " + parserkit.Text(kind) + " " +
-		parserkit.JSONText(without(payload, "type", "id", "text"))
+		parserkit.JSONText(parserkit.Without(payload, "type", "id", "text"))
 	if spoken := payload.Get("text"); !spoken.IsEmpty() {
 		text += " " + spoken.Text()
 	}

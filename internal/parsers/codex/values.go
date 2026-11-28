@@ -51,19 +51,6 @@ func sameValue(left, right jsonvalue.Value) bool {
 	return jsonvalue.Equal(left, right)
 }
 
-// without returns an object's members other than the named keys, as a new
-// object in the same order; a value that is not an object gives an empty
-// object.
-func without(object jsonvalue.Value, keys ...string) jsonvalue.Value {
-	var kept []jsonvalue.Member
-	for _, member := range object.Members() {
-		if !slices.Contains(keys, member.Key) {
-			kept = append(kept, member)
-		}
-	}
-	return jsonvalue.NewObject(kept...)
-}
-
 // objectOr returns value when it is an object, else an empty object, so a
 // field of the wrong type reads as one with no members.
 func objectOr(value jsonvalue.Value) jsonvalue.Value {

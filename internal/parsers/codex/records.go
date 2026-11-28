@@ -50,7 +50,7 @@ func callSummary(payload jsonvalue.Value) string {
 			return parserkit.JSONText(value)
 		}
 	}
-	return parserkit.JSONText(without(payload, "type", "id", "call_id", "name", "status"))
+	return parserkit.JSONText(parserkit.Without(payload, "type", "id", "call_id", "name", "status"))
 }
 
 // callName returns the tool name of a call: shell, web_search, or the
