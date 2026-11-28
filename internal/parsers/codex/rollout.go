@@ -126,7 +126,7 @@ func (s *rollout) sessionMeta(payload jsonvalue.Value) {
 	s.metaSeen = true
 	s.sessionID = cmp.Or(threadID, s.sessionID)
 	s.cwd = cmp.Or(parserkit.Text(payload.Get("cwd")), s.cwd)
-	git := objectOr(payload.Get("git"))
+	git := parserkit.ObjectOrEmpty(payload.Get("git"))
 	s.branch = cmp.Or(parserkit.Text(git.Get("branch")), s.branch)
 	start := []string{"session start: " + cmp.Or(parserkit.Text(payload.Get("originator")), "codex") + " " +
 		parserkit.Text(payload.Get("cli_version")) + " provider=" +
@@ -449,7 +449,7 @@ func (s *rollout) realtime(payload jsonvalue.Value) {
 
 // read handles the current line by its type.
 func (s *rollout) read() {
-	payload := objectOr(s.record.Get("payload"))
+	payload := parserkit.ObjectOrEmpty(s.record.Get("payload"))
 	switch recordType := s.record.Get("type"); {
 	case parserkit.IsText(recordType, "session_meta"):
 		s.sessionMeta(payload)

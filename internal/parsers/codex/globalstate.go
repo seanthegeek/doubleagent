@@ -42,7 +42,7 @@ func asObject(artifact *input.Artifact, value jsonvalue.Value) jsonvalue.Value {
 		}
 		value = decoded
 	}
-	return objectOr(value)
+	return parserkit.ObjectOrEmpty(value)
 }
 
 // objectIn returns asObject(value) for a member of the global state that
@@ -58,7 +58,7 @@ func objectIn(artifact *input.Artifact, value jsonvalue.Value, member string, pr
 	if !held.IsObject() && !held.IsNull() {
 		problems.Add(0, parserkit.WrongKind(member, jsonvalue.Object))
 	}
-	return objectOr(held)
+	return parserkit.ObjectOrEmpty(held)
 }
 
 // activityByThread returns the last activity time per thread id, from the

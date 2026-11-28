@@ -280,7 +280,7 @@ func agentText(payload jsonvalue.Value) string {
 // goalText returns the "thread goal:" text of a thread_goal_updated event,
 // whose keys are camelCase.
 func goalText(payload jsonvalue.Value) string {
-	goal := objectOr(payload.Get("goal"))
+	goal := parserkit.ObjectOrEmpty(payload.Get("goal"))
 	return "thread goal: status=" + cmp.Or(parserkit.Text(goal.Get("status")), "-") + " turn=" +
 		cmp.Or(parserkit.Text(payload.Get("turnId")), "-") + " objective: " + parserkit.Text(goal.Get("objective"))
 }

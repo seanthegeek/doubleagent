@@ -50,12 +50,3 @@ func sameValue(left, right jsonvalue.Value) bool {
 	}
 	return jsonvalue.Equal(left, right)
 }
-
-// objectOr returns value when it is an object, else an empty object, so a
-// field of the wrong type reads as one with no members.
-func objectOr(value jsonvalue.Value) jsonvalue.Value {
-	if value.IsObject() {
-		return value
-	}
-	return jsonvalue.NewObject()
-}
