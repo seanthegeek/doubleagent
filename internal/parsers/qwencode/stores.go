@@ -26,10 +26,9 @@ func issueNumbers(issues jsonvalue.Value, line int, problems *parserkit.Problems
 }
 
 // pullRequests emits one "source host:" row per pull request a session's
-// .pr.json binds, its host and repository taken from the pull request's
-// url, at its createdAt. A prs or issues that
-// is not an array, or issues holding entries that are not objects, adds a
-// problem.
+// .pr.json binds, its host and repository taken from its url, at its
+// createdAt. A prs or issues that is not an array, or issues holding
+// entries that are not objects, adds a problem.
 func (p *Parser) pullRequests(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	name := fileName(artifact)

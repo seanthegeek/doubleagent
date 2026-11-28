@@ -216,14 +216,11 @@ func (r *replay) patchedCall(entry *stored, callID jsonvalue.Value) (jsonvalue.V
 	return call, ok
 }
 
-// applyPatch changes the message a patch names, when present: its content
-// when the patch has one, and the result of each of its tool calls the
-// patch gives a result for. The message as recorded is never changed: the
-// first patch replaces it with a copy, tool calls included, which later
-// patches change in place, so a patch costs work in proportion to its own
-// size, not the message's. A toolCalls of the patch of the wrong kind is
-// counted in tally, naming it as member, whether or not the message is
-// present.
+// applyPatch changes the content and the tool call results a patch gives
+// of the message it names, when present, on the message's own copy
+// (stored.patched), so a patch costs work in proportion to its own size,
+// not the message's. A toolCalls of the wrong kind is counted in tally as
+// member, whether or not the message is present.
 func (r *replay) applyPatch(patch jsonvalue.Value, member string, tally *parserkit.EntryTally) {
 	toolPatches := tally.ListOfKind(patch.Get("toolCalls"), member, jsonvalue.Object)
 	entry, ok := r.messages.byID[patch.Get("id").StringValue()]

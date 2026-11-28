@@ -91,10 +91,9 @@ func clearTimes(records []numbered) map[int]string {
 }
 
 // groupHistory emits the rows of a channel's <channel>-group-history.jsonl,
-// a secondary source: a message record as "group message: [<sender>] <text>
-// (cleared <time>)" at the message's time, the suffix "(cleared, time not
-// recorded)" when the next clear of its key has no time and "(waiting)"
-// when none follows; a clear record as a "group history cleared:" row.
+// a secondary source: a "group message:" row per message record at its
+// time, its suffix naming the next clear of its key (clearTimes), and a
+// "group history cleared:" row per clear record.
 func (p *Parser) groupHistory(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	var records []numbered

@@ -54,15 +54,10 @@ func activityText(payload jsonvalue.Value, console bool) (string, bool) {
 	return "", false
 }
 
-// activityLog emits the rows of an activity log logs/session-<id>.jsonl: a
-// console record as "console <type>: <content>", a network record naming a
-// method as "network request:", one with a response as "network
-// response:" and one with an error as "network error:"; a streamed chunk
-// gives none. A URL is written whole, its query included (the output
-// replaces an API key in it under --no-secrets), and only in the request's
-// own row: a response or error row names its request by its id, so many
-// answers to one request never repeat its URL. Header values and bodies are
-// never read into a row.
+// activityLog emits a row per record of an activity log
+// logs/session-<id>.jsonl (activityText). A URL is written whole, and only
+// in the request's own row, so many answers to one request never repeat
+// it; header values and bodies are never read into a row.
 func (p *Parser) activityLog(artifact *input.Artifact, match pathMatch, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	project := p.projectOf(artifact, match, &problems)

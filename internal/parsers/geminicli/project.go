@@ -128,10 +128,11 @@ func (p *Parser) projectIndex(artifact *input.Artifact, path string, problems *p
 }
 
 // resolveProject returns the project path of tmp/<slug> under the runtime
-// directory that base locates paths in: tmp/<slug>/.project_root, else the projects.json key
-// whose value is the slug in any ASCII case (parserkit.EvidenceIDs), else
-// the key whose sha256 is the slug or projectHash, else projectHash. A side file that exists but cannot be read
-// adds its problem for the caller's rows.
+// directory base locates paths in: tmp/<slug>/.project_root, else the
+// projects.json key whose value is the slug in any ASCII case
+// (parserkit.EvidenceIDs), else the key whose sha256 is the slug or
+// projectHash, else projectHash. A side file that cannot be read adds its
+// problem for the caller's rows.
 func (p *Parser) resolveProject(artifact *input.Artifact, base func(names ...string) string, slug, projectHash string,
 	problems *parserkit.Problems) string {
 	if root, ok := p.projectRoot(artifact.Home, base("tmp", slug, ".project_root"), problems); ok {

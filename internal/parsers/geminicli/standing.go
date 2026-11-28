@@ -16,9 +16,8 @@ import (
 // home only.
 const sandboxPolicy = ".gemini/policies/sandbox.toml"
 
-// settingLists and settingScalars are the settings.json keys that hold
-// standing permission or sandbox state: one row per list entry, one row per
-// scalar. retentionKeys are the keys of general.sessionRetention.
+// settingLists are the settings.json lists of standing permission or
+// sandbox state, read as one row per entry.
 func settingLists() []string {
 	return []string{"tools.sandboxAllowedPaths", "tools.core", "tools.allowed",
 		"tools.confirmationRequired", "tools.exclude", "mcp.allowed", "mcp.excluded",
