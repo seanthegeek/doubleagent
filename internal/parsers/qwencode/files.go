@@ -156,9 +156,8 @@ func (p *Parser) summary(artifact *input.Artifact, emit parserkit.Emit) {
 // A todos that is not an array adds a problem.
 func (p *Parser) todos(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	name := parserkit.Stem(fileName(artifact))
-	sessionID := name
-	if textlines.EqualFoldASCII(name, "default") {
+	sessionID := parserkit.Stem(fileName(artifact))
+	if textlines.EqualFoldASCII(sessionID, "default") {
 		sessionID = ""
 	}
 	document, ok := readObject(artifact, &problems)
@@ -166,10 +165,7 @@ func (p *Parser) todos(artifact *input.Artifact, emit parserkit.Emit) {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, ""))
 		return
 	}
-	if sessionID = parserkit.Text(document.Get("sessionId")); sessionID == "" {
-		sessionID = name
-	}
-	if sessionID == "default" {
+	if sessionID = cmp.Or(parserkit.Text(document.Get("sessionId")), sessionID); sessionID == "default" {
 		sessionID = ""
 	}
 	mtime := parserkit.FileMtime(artifact)

@@ -1453,7 +1453,8 @@ so for a deleted session it gives the time of each response.
 The todo files ([Todo files](#todo-files)) are parsed as a primary source: one `system` row per
 item, `todo: [<status>] <content> (id <id>, blocked by <id>,<id>, from todos/<file>, file mtime)`,
 `-` for a part not recorded, at the file's modification time, `source_line` the item's position,
-with the file's `sessionId` (else its name), none for `default`. An item that is not an object is
+with the file's `sessionId` (else its name), none for a `sessionId` of `default` or, with no
+`sessionId`, a file named `default.json` in any ASCII case. An item that is not an object is
 its own `parser: todo <N> is not a JSON object` row.
 
 The session organization ([Session organization](#session-organization)) is parsed as a primary
