@@ -191,7 +191,7 @@ func brainEventText(kind string, record jsonvalue.Value, content string) string 
 	if content != "" {
 		return content
 	}
-	return "step " + strings.ToLower(kind)
+	return "step " + textlines.LowerASCII(kind)
 }
 
 // brainArgs returns a brain tool call's arguments as JSON text:
@@ -252,7 +252,7 @@ func (b *brainLines) record(number int, record jsonvalue.Value) {
 		return
 	}
 	text := brainEventText(kind, record, content)
-	if status := strings.ToLower(parserkit.Text(record.Get("status"))); status != "" && status != "done" {
+	if status := textlines.LowerASCII(parserkit.Text(record.Get("status"))); status != "" && status != "done" {
 		text = "[" + status + "] " + text
 	}
 	if kind == "SYSTEM_MESSAGE" || kind == "ERROR_MESSAGE" || len(b.calls) == 0 {

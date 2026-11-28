@@ -75,3 +75,19 @@ func TestALinesTruncatedFieldsAreReadOnceForAllItsRows(t *testing.T) {
 		})
 	}
 }
+
+func TestABrainLinesKindAndStatusFoldOnlyASCIILetters(t *testing.T) {
+	tests := []struct{ name, line, want string }{
+		{"a status with a letter outside ASCII keeps it", `{"type": "X", "status": "DÖNE", "content": "c"}`, "[dÖne] c"},
+		{"an ASCII status folds", `{"type": "X", "status": "FAILED", "content": "c"}`, "[failed] c"},
+		{"a kind with a letter outside ASCII keeps it", `{"type": "STÉP"}`, "step stÉp"},
+		{"an ASCII kind folds", `{"type": "RUN_COMMAND"}`, "step run_command"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := parseFile(t, brainRel, []byte(test.line+"\n")); !slices.Equal(got, []string{test.want}) {
+				t.Errorf("rows %q, want %q", got, test.want)
+			}
+		})
+	}
+}
