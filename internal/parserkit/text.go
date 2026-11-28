@@ -107,3 +107,15 @@ func (t Tracker) Change(label, key, value string) string {
 	}
 	return label + ": " + value
 }
+
+// ContentBlocks returns a chat message's content as a list of blocks: a
+// string becomes a list of one text block holding it, anything else is
+// returned as it is.
+func ContentBlocks(content jsonvalue.Value) jsonvalue.Value {
+	if content.IsString() {
+		return jsonvalue.NewArray(jsonvalue.NewObject(
+			jsonvalue.Member{Key: "type", Value: jsonvalue.NewString("text")},
+			jsonvalue.Member{Key: "text", Value: content}))
+	}
+	return content
+}

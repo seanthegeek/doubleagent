@@ -184,7 +184,7 @@ func (s *streamed) merge(added []jsonvalue.Value) {
 // content (usage or metadata) adds nothing; a content that is neither
 // text nor an array adds a problem.
 func (l *llmLog) chunk(number int, data jsonvalue.Value) {
-	content := textBlocks(data.Get("content"))
+	content := parserkit.ContentBlocks(data.Get("content"))
 	if !content.IsArray() {
 		if !content.IsNull() {
 			l.problems.Add(number, parserkit.WrongKind("data.content", jsonvalue.Array))

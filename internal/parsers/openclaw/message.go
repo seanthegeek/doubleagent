@@ -81,11 +81,7 @@ func (w *writer) assistant(current *session, line int, timestamp string, message
 		}
 	}
 	content := message.Get("content")
-	if content.IsString() {
-		content = jsonvalue.NewArray(jsonvalue.NewObject(
-			jsonvalue.Member{Key: "type", Value: jsonvalue.NewString("text")},
-			jsonvalue.Member{Key: "text", Value: content}))
-	}
+	content = parserkit.ContentBlocks(content)
 	var problems parserkit.Problems
 	if content.IsArray() {
 		for _, block := range parserkit.EntriesOfKind(content, "content", jsonvalue.Object, line, &problems) {

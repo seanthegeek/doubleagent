@@ -157,3 +157,20 @@ func TestTextGivesNothingForAnEmptyValue(t *testing.T) {
 		})
 	}
 }
+
+func TestContentBlocksWrapsOnlyAString(t *testing.T) {
+	tests := []struct{ name, content, want string }{
+		{"a string is one text block", `"hi"`, `[{"type":"text","text":"hi"}]`},
+		{"an empty string is one text block", `""`, `[{"type":"text","text":""}]`},
+		{"a list is kept", `[{"type":"image"}]`, `[{"type":"image"}]`},
+		{"an object is kept", `{"a":1}`, `{"a":1}`},
+		{"null is kept", `null`, `null`},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := ContentBlocks(decoded(t, test.content)).JSON(); got != test.want {
+				t.Errorf("got %s, want %s", got, test.want)
+			}
+		})
+	}
+}

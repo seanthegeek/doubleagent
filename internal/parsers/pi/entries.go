@@ -206,11 +206,7 @@ func (w *entryWriter) assistant(message jsonvalue.Value) {
 		w.put(timeline.TurnSystem, text, model, "", "")
 	}
 	content := message.Get("content")
-	if content.IsString() {
-		content = jsonvalue.NewArray(jsonvalue.NewObject(
-			jsonvalue.Member{Key: "type", Value: jsonvalue.NewString("text")},
-			jsonvalue.Member{Key: "text", Value: content}))
-	}
+	content = parserkit.ContentBlocks(content)
 	if content.IsArray() {
 		var problems parserkit.Problems
 		for _, part := range parserkit.EntriesOfKind(content, "content", jsonvalue.Object, w.line, &problems) {

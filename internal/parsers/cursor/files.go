@@ -32,10 +32,7 @@ func (p *Parser) transcript(artifact *input.Artifact, emit parserkit.Emit) {
 		message := record.Get("message")
 		parserkit.ObjectMember(message, "message", number, &problems)
 		content := message.Get("content")
-		if content.IsString() {
-			content = jsonvalue.NewArray(jsonvalue.NewObject(jsonvalue.Member{Key: "type", Value: jsonvalue.NewString("text")},
-				jsonvalue.Member{Key: "text", Value: content}))
-		}
+		content = parserkit.ContentBlocks(content)
 		for _, block := range parserkit.EntriesOfKind(content, "message.content", jsonvalue.Object, number, &problems) {
 			switch {
 			case parserkit.IsText(block.Get("type"), "text") && block.Get("text").IsString():
