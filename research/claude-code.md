@@ -2998,12 +2998,13 @@ no session file), so no boundary ties those records to their source; their rows 
 When a `tool_result` text starts with `<persisted-output>`, the parser takes the path from the
 line's `toolUseResult.persistedOutputPath` when that key is set (2.1.309), else the path after
 `Full output saved to: `, keeps its last component and requires the component before `tool-results`
-to equal the transcript's session directory (`<session id>/` beside a session file, the directory
-above `subagents/` for a subagent file). It reads `<session dir>/tool-results/<name>` when neither
-the file, `tool-results/` nor the session directory is a symlink, and otherwise keeps the stub
-followed by `[persisted output not found: tool-results/<name>]`. A file that is there but cannot be
-read keeps the stub followed by `[persisted output could not be read (<reason>)]` and gives the
-unreadable row of [Bad-line rows](#bad-line-rows). On the observed install every stub resolved.
+to equal the transcript's session directory, ignoring ASCII letter case (`<session id>/` beside a
+session file, the directory above `subagents/` for a subagent file). It reads
+`<session dir>/tool-results/<name>` when neither the file, `tool-results/` nor the session
+directory is a symlink, and otherwise keeps the stub followed by
+`[persisted output not found: tool-results/<name>]`. A file that is there but cannot be read keeps
+the stub followed by `[persisted output could not be read (<reason>)]` and gives the unreadable row
+of [Bad-line rows](#bad-line-rows). On the observed install every stub resolved.
 A session's transcripts are its own file and each subagent file below `<session dir>/subagents/`,
 each a file of its own that shares the session's `tool-results/`, so each file is read once per home
 for all of them, by any spelling of its name that opens it (on a disk that matches names without

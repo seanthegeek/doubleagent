@@ -91,7 +91,7 @@ func (s *session) persistedText(out *timeline.TextBuilder, stub, savedPath strin
 	note := stub + "\n[persisted output not found: tool-results/" + name + "]"
 	_, named := parserkit.Component(name)
 	if len(parts) < 3 || parts[len(parts)-2] != "tool-results" ||
-		!found || parts[len(parts)-3] != filepath.Base(directory) || !named {
+		!found || !textlines.EqualFoldASCII(parts[len(parts)-3], filepath.Base(directory)) || !named {
 		out.Write(note)
 		return
 	}
