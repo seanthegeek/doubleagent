@@ -229,7 +229,9 @@ func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	document, err := tomldoc.Parse(textlines.ValidUTF8(content))
 	if err != nil {
-		emit(p.ProblemRow(artifact, "unreadable config.toml: "+parserkit.ReaderErrorText(artifact, err)))
+		row := p.ProblemRow(artifact, "unreadable config.toml: "+parserkit.ReaderErrorText(artifact, err))
+		row.ProjectPath = base
+		emit(row)
 		return
 	}
 	carried := parserkit.NewCarried(artifact)
