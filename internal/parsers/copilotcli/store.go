@@ -259,7 +259,7 @@ func (p *Parser) parseStore(artifact *input.Artifact, emit parserkit.Emit) {
 	var rows []timeline.Row
 	p.storeRows(artifact, reader, func(row timeline.Row) { rows = append(rows, row) })
 	if reader.err != nil {
-		emit(p.problem(artifact, "parser: "+parserkit.DatabaseError(reader.err), ""))
+		emit(p.problem(artifact, parserkit.DatabaseError(reader.err)))
 		return
 	}
 	parserkit.EmitAll(emit, rows)

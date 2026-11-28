@@ -9,7 +9,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
 // sessionDir is the directory of a session under a home.
@@ -19,18 +18,9 @@ const sessionDir = ".copilot/session-state/0123456789abcdef0123456789abcdef0123/
 // the rows the parser gives it with options.
 func parseWith(t *testing.T, rel, text string, options parserkit.Options) []string {
 	t.Helper()
-	home := t.TempDir()
-	path := filepath.Join(home, filepath.FromSlash(rel))
-	if err := osfile.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		t.Fatal(err)
-	}
-	if err := osfile.WriteFile(path, []byte(text), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	artifact := &input.Artifact{DiskPath: path, Original: "/h/" + rel, Rel: rel, Home: &input.Home{DiskPath: home}}
 	var texts []string
-	if err := New().Parse(artifact, options, func(row timeline.Row) { texts = append(texts, row.Text) }); err != nil {
-		t.Fatal(err)
+	for _, row := range parseFiles(t, t.TempDir(), rel, map[string]string{rel: text}, options) {
+		texts = append(texts, row.Text)
 	}
 	return texts
 }

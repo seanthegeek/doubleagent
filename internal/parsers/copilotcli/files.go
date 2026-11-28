@@ -163,15 +163,6 @@ func (p *Parser) parseWorkspace(artifact *input.Artifact, sessionID string, emit
 	}
 }
 
-// problemRows emits a "parser:" row per problem of a whole JSON file, at
-// line 1 and a time, as the row of a file that is not a JSON object is.
-func (p *Parser) problemRows(artifact *input.Artifact, problems parserkit.Problems, timestamp string,
-	emit parserkit.Emit) {
-	for _, problem := range problems {
-		emit(p.problem(artifact, parserkit.ProblemPrefix+problem.Message, timestamp))
-	}
-}
-
 // countText returns a count as text, "0" when it is missing or empty.
 func countText(value jsonvalue.Value) string {
 	return cmp.Or(value.Text(), "0")
@@ -187,7 +178,7 @@ func (p *Parser) parseSnapshots(artifact *input.Artifact, sessionID string, emit
 		return
 	}
 	if !document.IsObject() {
-		emit(p.problem(artifact, "parser: rewind snapshot index is not a JSON object", ""))
+		emit(p.problem(artifact, "rewind snapshot index is not a JSON object"))
 		return
 	}
 	project := p.fallbackProject(artifact, 1, sessionID)
@@ -212,7 +203,7 @@ func (p *Parser) parseSnapshots(artifact *input.Artifact, sessionID string, emit
 		}
 		emit(p.row(artifact, number, timeline.TurnSystem, line, set))
 	}
-	p.problemRows(artifact, wrong, "", emit)
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, "", ""))
 }
 
 // parseHistory emits one user row per prompt of command-history-state.json;
@@ -225,7 +216,7 @@ func (p *Parser) parseHistory(artifact *input.Artifact, emit parserkit.Emit) {
 		return
 	}
 	if !document.IsObject() {
-		emit(p.problem(artifact, "parser: command history is not a JSON object", ""))
+		emit(p.problem(artifact, "command history is not a JSON object"))
 		return
 	}
 	var wrong parserkit.Problems
@@ -235,7 +226,7 @@ func (p *Parser) parseHistory(artifact *input.Artifact, emit parserkit.Emit) {
 			emit(p.row(artifact, i+1, timeline.TurnUser, entry.StringValue(), columns{}))
 		}
 	}
-	p.problemRows(artifact, wrong, "", emit)
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, "", ""))
 }
 
 // settingRow returns the "permission setting:" row of one standing grant.
@@ -250,7 +241,6 @@ func (p *Parser) settingRow(artifact *input.Artifact, timestamp, key string, val
 // permissions-config.json; a locations, location or grant list of the
 // wrong kind is a problem.
 func (p *Parser) parsePermissions(artifact *input.Artifact, emit parserkit.Emit) {
-	timestamp := parserkit.FileMtime(artifact)
 	var problems parserkit.Problems
 	document := readJSON(artifact, artifact.DiskPath, &problems)
 	if len(problems) > 0 {
@@ -258,9 +248,10 @@ func (p *Parser) parsePermissions(artifact *input.Artifact, emit parserkit.Emit)
 		return
 	}
 	if !document.IsObject() {
-		emit(p.problem(artifact, "parser: permissions-config.json is not a JSON object", timestamp))
+		emit(p.problem(artifact, "permissions-config.json is not a JSON object"))
 		return
 	}
+	timestamp := parserkit.FileMtime(artifact)
 	var wrong parserkit.Problems
 	carried := parserkit.NewCarried(artifact)
 	for _, location := range parserkit.ObjectMember(document.Get("locations"), "locations", 1, &wrong) {
@@ -275,14 +266,13 @@ func (p *Parser) parsePermissions(artifact *input.Artifact, emit parserkit.Emit)
 		}
 	}
 	carried.Report(1, &wrong)
-	p.problemRows(artifact, wrong, timestamp, emit)
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, "", ""))
 }
 
 // parseSettings emits one row per allowed or denied URL of settings.json,
 // which is JSON with comments; a list that
 // is not a JSON array, or entries that are not strings, are a problem.
 func (p *Parser) parseSettings(artifact *input.Artifact, emit parserkit.Emit) {
-	timestamp := parserkit.FileMtime(artifact)
 	var problems parserkit.Problems
 	data, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
 	if !ok {
@@ -291,16 +281,17 @@ func (p *Parser) parseSettings(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	document, err := parserkit.DecodeJSON(artifact, parserkit.StripJSONC(textlines.ValidUTF8(data)))
 	if err != nil || !document.IsObject() {
-		emit(p.problem(artifact, "parser: settings.json is not a JSON object", timestamp))
+		emit(p.problem(artifact, "settings.json is not a JSON object"))
 		return
 	}
+	timestamp := parserkit.FileMtime(artifact)
 	var wrong parserkit.Problems
 	for _, key := range []string{"allowedUrls", "deniedUrls"} {
 		for _, item := range parserkit.EntriesOfKind(document.Get(key), key, jsonvalue.String, 1, &wrong) {
 			emit(p.settingRow(artifact, timestamp, key, item, ""))
 		}
 	}
-	p.problemRows(artifact, wrong, timestamp, emit)
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, "", ""))
 }
 
 // parseLog emits a "signed in:" row per sign-in line of a process log.
@@ -350,6 +341,6 @@ func (p *Parser) parseSidebar(artifact *input.Artifact, emit parserkit.Emit) {
 		return
 	}
 	if !document.IsObject() {
-		emit(p.problem(artifact, "parser: sidebar file is not a JSON object", ""))
+		emit(p.problem(artifact, "sidebar file is not a JSON object"))
 	}
 }

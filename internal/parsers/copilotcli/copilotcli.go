@@ -141,10 +141,12 @@ func (p *Parser) row(artifact *input.Artifact, line int, turn, text string, set 
 	return row
 }
 
-// problem returns the row of a problem with a whole file: a system row at
-// line 1.
-func (p *Parser) problem(artifact *input.Artifact, text, timestamp string) timeline.Row {
-	return p.row(artifact, 1, timeline.TurnSystem, text, columns{timestamp: timestamp})
+// problem returns the "parser: <message>" row of a problem with a whole
+// file, at line 1.
+func (p *Parser) problem(artifact *input.Artifact, message string) timeline.Row {
+	row := p.ProblemRow(artifact, message)
+	row.SourceLine = 1
+	return row
 }
 
 // argumentKeys are the arguments of a tool call that stand for the call, in
