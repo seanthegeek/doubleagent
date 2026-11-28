@@ -29,7 +29,7 @@ func (s *stamper) stamp(sessionID string, line int64, turn, text string, timesta
 	session := s.sessions[sessionID]
 	row := s.parser.row(s.artifact, int(line), turn, text, columns{
 		timestamp: parserkit.ColumnTime(timestamp), sessionID: sessionID,
-		project: cmp.Or(session.cwd, s.sidebar[sessionID]),
+		project: cmp.Or(session.cwd, s.sidebar.cwd[sessionID]),
 		branch:  session.branch, toolUseID: toolUseID})
 	if session.group != nil {
 		session.group.Member(&row, timeline.TakeProject|timeline.TakeBranch)
@@ -43,7 +43,7 @@ type stamper struct {
 	parser   *Parser
 	artifact *input.Artifact
 	sessions map[string]storedSession
-	sidebar  map[string]string
+	sidebar  sidebarFiles
 	emit     parserkit.Emit
 }
 
@@ -84,9 +84,9 @@ func (s *stamper) sessionRows(session sqlitefile.Row) {
 	sessionID := stored(session, "id")
 	entry := s.sessions[sessionID]
 	set := columns{timestamp: parserkit.ColumnTime(session.Get("created_at")), sessionID: sessionID,
-		project: cmp.Or(entry.cwd, s.sidebar[sessionID]), branch: entry.branch}
+		project: cmp.Or(entry.cwd, s.sidebar.cwd[sessionID]), branch: entry.branch}
 	if entry.group != nil {
-		set.project, set.branch = cmp.Or(stored(session, "cwd"), s.sidebar[sessionID]), stored(session, "branch")
+		set.project, set.branch = cmp.Or(stored(session, "cwd"), s.sidebar.cwd[sessionID]), stored(session, "branch")
 	}
 	var rows []timeline.Row
 	if !parserkit.ColumnAbsent(session.Get("summary")) {

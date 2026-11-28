@@ -718,7 +718,9 @@ the service choose), `session.task_complete` (`summary`), `session.handoff`,
 
 - Session: `session.start.data.sessionId` = the directory name = `turns`,
   `sessions.id`, `sidebar-sessions-state` `sessionIds[]` and
-  `workspace.yaml` `id`.
+  `workspace.yaml` `id`. A session directory's name is looked up in the
+  `sessionIds[]` in ASCII letters of any case, as a disk that ignores case
+  may spell it otherwise; the rows keep the directory's spelling.
 - Tool call: `toolRequests[].toolCallId` = `tool.execution_start` and
   `tool.execution_complete` `toolCallId` = `permissionRequest.toolCallId`
   = `permission.completed.toolCallId`. `requestId` joins the two

@@ -160,8 +160,26 @@ func TestASidebarFileNamedInAnotherCaseGivesItsSessionsDirectory(t *testing.T) {
 		t.Fatal(err)
 	}
 	artifact := &input.Artifact{Rel: sessionDir + "events.jsonl", Home: &input.Home{DiskPath: home}}
-	if got := New().sidebarJoin(artifact); got["s1"] != "/w" {
-		t.Errorf("got %q, want s1 in /w", got)
+	if got := New().sidebarJoin(artifact); got.cwd["s1"] != "/w" {
+		t.Errorf("got %q, want s1 in /w", got.cwd)
+	}
+}
+
+func TestASessionDirectoryNameIsLookedUpInTheSidebarFilesSpelling(t *testing.T) {
+	var files sidebarFiles
+	files.cwd = map[string]string{"s1": "/w", "s2": "/v", "S2": "/u"}
+	for _, sessionID := range []string{"s1", "s2", "S2"} {
+		files.ids.Add(sessionID)
+	}
+	tests := []struct{ name, want string }{
+		{"s1", "/w"}, {"S1", "/w"}, {"s2", "/v"}, {"S2", "/u"}, {"s3", ""},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := files.directoryProject(test.name); got != test.want {
+				t.Errorf("directoryProject(%q) = %q, want %q", test.name, got, test.want)
+			}
+		})
 	}
 }
 

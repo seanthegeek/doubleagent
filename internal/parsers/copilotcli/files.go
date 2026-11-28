@@ -2,6 +2,7 @@ package copilotcli
 
 import (
 	"cmp"
+	"os"
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -62,40 +63,45 @@ func readJSON(artifact *input.Artifact, path string, problems *parserkit.Problem
 	return value
 }
 
-// sidebarJoin returns session id -> working directory from the sidebar
-// files of the Copilot home the artifact is in; empty when there are none.
-// Links are not read.
-func (p *Parser) sidebarJoin(artifact *input.Artifact) map[string]string {
+// sidebarFiles is the working directory of each session id the sidebar
+// files of one Copilot home name, with those ids as the files spell them.
+type sidebarFiles struct {
+	cwd map[string]string
+	ids parserkit.EvidenceIDs
+}
+
+// directoryProject returns the working directory of a session directory's
+// name, looked up in the files' spelling of it (parserkit.EvidenceIDs).
+func (s sidebarFiles) directoryProject(name string) string {
+	if spelled, ok := s.ids.Spelling(name); ok {
+		return s.cwd[spelled]
+	}
+	return ""
+}
+
+// sidebarJoin returns the sidebar files of the Copilot home the artifact is
+// in, empty when there are none. Links are not read.
+func (p *Parser) sidebarJoin(artifact *input.Artifact) sidebarFiles {
 	match := p.homePrefix.FindStringSubmatch(artifact.Rel)
 	if match == nil {
-		return nil
+		return sidebarFiles{}
 	}
 	directory, ok := artifact.Home.PathOf(match[1] + "/sidebar-sessions-state")
 	if !ok {
-		return nil
+		return sidebarFiles{}
 	}
 	if held, ok := p.sidebarCache[directory]; ok {
 		return held
 	}
-	found := map[string]string{}
-	p.sidebarCache[directory] = found
+	found := sidebarFiles{cwd: map[string]string{}}
 	listed, ok := parserkit.DirectoryAt(artifact, directory)
-	if !ok {
-		return found
+	var entries []os.DirEntry
+	if ok {
+		entries, _ = parserkit.ReadDir(directory)
 	}
-	entries, err := parserkit.ReadDir(directory)
-	if err != nil {
-		return found
-	}
-	names := make([]string, 0, len(entries))
 	for _, entry := range entries {
-		if textlines.HasSuffixFoldASCII(entry.Name(), ".json") {
-			names = append(names, entry.Name())
-		}
-	}
-	for _, name := range names {
-		path, named := listed.Child(name)
-		if !named || !parserkit.RegularFile(path) {
+		path, named := listed.Child(entry.Name())
+		if !textlines.HasSuffixFoldASCII(entry.Name(), ".json") || !named || !parserkit.RegularFile(path) {
 			continue
 		}
 		// Each sidebar file is also an artifact parseSidebar reports.
@@ -105,11 +111,13 @@ func (p *Parser) sidebarJoin(artifact *input.Artifact) map[string]string {
 			continue
 		}
 		for _, session := range sessions.Items() {
-			if _, set := found[session.Text()]; !set {
-				found[session.Text()] = cwd
+			if _, set := found.cwd[session.Text()]; !set {
+				found.cwd[session.Text()] = cwd
+				found.ids.Add(session.Text())
 			}
 		}
 	}
+	p.sidebarCache[directory] = found
 	return found
 }
 
@@ -124,7 +132,7 @@ func (p *Parser) fallbackProject(artifact *input.Artifact, levels int, sessionID
 			return cwd
 		}
 	}
-	return p.sidebarJoin(artifact)[sessionID]
+	return p.sidebarJoin(artifact).directoryProject(sessionID)
 }
 
 // parseWorkspace emits the rows of a session's workspace.yaml.
@@ -137,7 +145,7 @@ func (p *Parser) parseWorkspace(artifact *input.Artifact, sessionID string, emit
 	}
 	sessionID = cmp.Or(metadata["id"], sessionID)
 	set := columns{timestamp: timeutil.FromText(metadata["created_at"]), sessionID: sessionID,
-		project: cmp.Or(metadata["cwd"], p.sidebarJoin(artifact)[sessionID])}
+		project: cmp.Or(metadata["cwd"], p.sidebarJoin(artifact).directoryProject(sessionID))}
 	if metadata["name"] != "" {
 		emit(p.row(artifact, 1, timeline.TurnSystem, "session name: "+metadata["name"], set))
 	}

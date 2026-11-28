@@ -26,7 +26,7 @@ type Parser struct {
 	parserkit.Base
 	events, workspace, snapshots, store, history, permissions, settings, sidebar, log, homePrefix *parserkit.RelPattern
 	signedIn, workspaceLine, logTime                                                              *regexp.Regexp
-	sidebarCache                                                                                  map[string]map[string]string
+	sidebarCache                                                                                  map[string]sidebarFiles
 }
 
 // New returns the parser.
@@ -48,7 +48,7 @@ func New() *Parser {
 		signedIn:      regexp.MustCompile(`Signed in to (` + notSpace + `+) as (.+?)\.?[ \t]*\z`),
 		workspaceLine: regexp.MustCompile(`Workspace initialized: ([0-9a-f-]{36})`),
 		logTime:       regexp.MustCompile(`\A([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z)[ \t]`),
-		sidebarCache:  map[string]map[string]string{},
+		sidebarCache:  map[string]sidebarFiles{},
 	}
 }
 
