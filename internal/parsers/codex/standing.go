@@ -60,7 +60,7 @@ func (p *Parser) parseLedger(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	data, err := parserkit.DecodeJSONBytes(artifact, content)
 	if err != nil {
-		emit(p.ProblemRow(artifact, "unreadable import ledger: "+err.Error()))
+		emit(p.ProblemRow(artifact, "unreadable import ledger: "+parserkit.ReaderErrorText(artifact, err)))
 		return
 	}
 	records := data.Get("records")

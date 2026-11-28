@@ -249,7 +249,7 @@ func (p *Parser) readGlobalState(artifact *input.Artifact, emit parserkit.Emit) 
 	}
 	document, err := parserkit.DecodeJSONBytes(artifact, content)
 	if err != nil {
-		emit(p.ProblemRow(artifact, "unreadable global state: "+err.Error()))
+		emit(p.ProblemRow(artifact, "unreadable global state: "+parserkit.ReaderErrorText(artifact, err)))
 		return jsonvalue.NewNull(), false
 	}
 	if !document.IsObject() {

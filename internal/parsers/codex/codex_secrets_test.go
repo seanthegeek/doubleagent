@@ -15,9 +15,9 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
-// parseWith writes text into a new home at rel and returns the text of
-// every row the parser gives for it under the secrets setting.
-func parseWith(t *testing.T, setting secrets.Setting, rel, text string) []string {
+// parseWithParser writes text into a new home at rel and returns the text
+// of every row parser gives for it under the secrets setting.
+func parseWithParser(t *testing.T, parser *Parser, setting secrets.Setting, rel, text string) []string {
 	t.Helper()
 	home := t.TempDir()
 	path := filepath.Join(home, filepath.FromSlash(rel))
@@ -30,24 +30,42 @@ func parseWith(t *testing.T, setting secrets.Setting, rel, text string) []string
 	artifact := &input.Artifact{DiskPath: path, Original: "/h/" + rel, Rel: rel, Agent: "codex-cli",
 		Home: &input.Home{DiskPath: home, Secrets: secrets.NewRecorder(setting)}, Manifest: jsonvalue.NewNull()}
 	var texts []string
-	if err := parsertest.Parse(t, New(), artifact, parserkit.Options{}, func(row timeline.Row) { texts = append(texts, row.Text) }); err != nil {
+	if err := parsertest.Parse(t, parser, artifact, parserkit.Options{}, func(row timeline.Row) { texts = append(texts, row.Text) }); err != nil {
 		t.Fatal(err)
 	}
 	return texts
 }
 
-func TestATOMLFileThatDoesNotParseGivesTheReadersDetailUnlessWithheld(t *testing.T) {
-	const document = "[mcp_servers.x.env]\nAPI_KEY = sk-SECRET\n"
-	settings := []struct {
+// parseWith writes text into a new home at rel and returns the text of
+// every row the Codex parser gives for it under the secrets setting.
+func parseWith(t *testing.T, setting secrets.Setting, rel, text string) []string {
+	t.Helper()
+	return parseWithParser(t, New(), setting, rel, text)
+}
+
+// readerErrorSettings are the secrets settings a reader's error is shown
+// under, each with the detail (after the reader's position) to expect for
+// detail as the shown one.
+func readerErrorSettings(detail string) []struct {
+	name    string
+	setting secrets.Setting
+	detail  string
+} {
+	return []struct {
 		name    string
 		setting secrets.Setting
 		detail  string
 	}{
-		{"shown by default", secrets.Setting{}, `: expected value but found "sk" instead`},
+		{"shown by default", secrets.Setting{}, detail},
 		{"withheld as REDACTED", secrets.Setting{Withhold: true, Placeholder: secrets.DefaultPlaceholder}, ": REDACTED"},
 		{"withheld as another placeholder", secrets.Setting{Withhold: true, Placeholder: "[withheld]"}, ": [withheld]"},
 		{"withheld as an empty placeholder", secrets.Setting{Withhold: true}, ""},
 	}
+}
+
+func TestATOMLFileThatDoesNotParseGivesTheReadersDetailUnlessWithheld(t *testing.T) {
+	const document = "[mcp_servers.x.env]\nAPI_KEY = sk-SECRET\n"
+	settings := readerErrorSettings(`: expected value but found "sk" instead`)
 	files := []struct{ rel, label string }{
 		{".codex/config.toml", "config.toml"},
 		{".codex/automations/a/automation.toml", "automation.toml"},
@@ -57,6 +75,29 @@ func TestATOMLFileThatDoesNotParseGivesTheReadersDetailUnlessWithheld(t *testing
 			t.Run(file.label+" "+each.name, func(t *testing.T) {
 				want := []string{"parser: unreadable " + file.label + ": invalid TOML at line 2, column 11" + each.detail}
 				if got := parseWith(t, each.setting, file.rel, document); !slices.Equal(got, want) {
+					t.Errorf("got %q, want %q", got, want)
+				}
+			})
+		}
+	}
+}
+
+func TestAJSONFileThatDoesNotParseGivesTheReadersDetailUnlessWithheld(t *testing.T) {
+	fork := NewRollout(Settings{Agent: "fork", HomePrefix: ".fork", LedgerName: "imports.json"})
+	files := []struct {
+		parser          *Parser
+		rel, document   string
+		label, position string
+	}{
+		{New(), ".codex/.codex-global-state.json", `{"electron-persisted-atom-state":{"k":"abc"x}}`,
+			"global state", "line 1, column 44"},
+		{fork, ".fork/imports.json", `{"records":[{"source_path":"abc"x}]}`, "import ledger", "line 1, column 33"},
+	}
+	for _, file := range files {
+		for _, each := range readerErrorSettings(": invalid character 'x' after object key:value pair") {
+			t.Run(file.label+" "+each.name, func(t *testing.T) {
+				want := []string{"parser: unreadable " + file.label + ": invalid JSON at " + file.position + each.detail}
+				if got := parseWithParser(t, file.parser, each.setting, file.rel, file.document); !slices.Equal(got, want) {
 					t.Errorf("got %q, want %q", got, want)
 				}
 			})
