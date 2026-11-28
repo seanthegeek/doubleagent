@@ -9,7 +9,6 @@ import (
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
-	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
@@ -57,34 +56,20 @@ func readSmall(path string, problems *parserkit.Problems) (string, bool) {
 }
 
 // projectRoot returns the text of the .project_root at path as readSmall
-// does, read once per state of the file for the parser's life, since every
-// file under its runtime directory looks it up; the problems of that read
-// are added for each lookup as a fresh read would.
-func (p *Parser) projectRoot(path string, problems *parserkit.Problems) (string, bool) {
-	info, err := osfile.Lstat(path)
-	if path == "" || err != nil {
-		return "", false
-	}
-	key := fileState{path: path, mtime: info.ModTime().UnixNano(), size: info.Size()}
-	side, ok := p.roots[key]
+// does, read once per home, since every file under its runtime directory
+// looks it up; the problems of that read are added for each lookup as a
+// fresh read would.
+func (p *Parser) projectRoot(home *input.Home, path string, problems *parserkit.Problems) (string, bool) {
+	roots := p.roots.For(home)
+	side, ok := roots[path]
 	if !ok {
 		p.Work.Add(".project_root reads", 1)
 		side = &sideText{}
 		side.text, side.read = readSmall(path, &side.problems)
-		if p.roots == nil {
-			p.roots = map[fileState]*sideText{}
-		}
-		p.roots[key] = side
+		roots[path] = side
 	}
 	*problems = append(*problems, side.problems...)
 	return side.text, side.read
-}
-
-// fileState names a file as read: its path, modification time in
-// nanoseconds and size.
-type fileState struct {
-	path        string
-	mtime, size int64
 }
 
 // projectIndex is a projects.json read once: its project keys in order,
@@ -123,16 +108,11 @@ func (x *projectIndex) add(projects []jsonvalue.Member) {
 }
 
 // projectIndex returns the index of the projects.json at path, read and
-// decoded once per state of the file for the parser's life, since every
-// file of every project looks it up; the problems of that read are added
-// for each lookup as a fresh read would. An absent file is an empty index.
+// decoded as projectRoot reads its file, since every file of every project
+// looks it up. An absent file is an empty index.
 func (p *Parser) projectIndex(artifact *input.Artifact, path string, problems *parserkit.Problems) *projectIndex {
-	info, err := osfile.Lstat(path)
-	if path == "" || err != nil {
-		return &projectIndex{}
-	}
-	key := fileState{path: path, mtime: info.ModTime().UnixNano(), size: info.Size()}
-	index, ok := p.projects[key]
+	projects := p.projects.For(artifact.Home)
+	index, ok := projects[path]
 	if !ok {
 		index = &projectIndex{byValue: map[string]string{}, byDigest: map[string]int{}}
 		if raw, read := readSmall(path, &index.problems); read && raw != "" {
@@ -141,7 +121,7 @@ func (p *Parser) projectIndex(artifact *input.Artifact, path string, problems *p
 				index.add(data.Get("projects").Members())
 			}
 		}
-		p.projects[key] = index
+		projects[path] = index
 	}
 	*problems = append(*problems, index.problems...)
 	return index
@@ -154,7 +134,7 @@ func (p *Parser) projectIndex(artifact *input.Artifact, path string, problems *p
 // adds its problem for the caller's rows.
 func (p *Parser) resolveProject(artifact *input.Artifact, base func(names ...string) string, slug, projectHash string,
 	problems *parserkit.Problems) string {
-	if root, ok := p.projectRoot(base("tmp", slug, ".project_root"), problems); ok {
+	if root, ok := p.projectRoot(artifact.Home, base("tmp", slug, ".project_root"), problems); ok {
 		if root = strings.TrimSpace(root); root != "" {
 			return root
 		}

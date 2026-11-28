@@ -170,7 +170,7 @@ func TestProjectFallsBackFromTheRootFileToProjectsJSONToTheHash(t *testing.T) {
 		if step.before != nil {
 			step.before()
 		}
-		if got := subject.resolveProject(nil, func(names ...string) string {
+		if got := subject.resolveProject(&input.Artifact{Home: &input.Home{}}, func(names ...string) string {
 			return filepath.Join(append([]string{base}, names...)...)
 		}, step.slug, step.hash, &problems); got != step.want {
 			t.Errorf("%s: got %q, want %q", step.name, got, step.want)
@@ -196,8 +196,9 @@ func TestOnlyTheHomesHookAndAgentFilesAreWanted(t *testing.T) {
 }
 
 // Every file of a runtime directory looks its project up in one
-// projects.json, which is decoded once per state of the file.
-func TestProjectsJSONIsReadOncePerStateOfTheFile(t *testing.T) {
+// projects.json, which is decoded once per home: a new collection's home
+// reads the file again.
+func TestProjectsJSONIsReadOncePerHome(t *testing.T) {
 	const lookups = 300
 	base := t.TempDir()
 	projects := filepath.Join(base, "projects.json")
@@ -205,13 +206,14 @@ func TestProjectsJSONIsReadOncePerStateOfTheFile(t *testing.T) {
 	locate := func(names ...string) string { return filepath.Join(append([]string{base}, names...)...) }
 	subject := New()
 	subject.Work = parserkit.CountingWork()
+	artifact := &input.Artifact{Home: &input.Home{}}
 	var problems parserkit.Problems
 	for i := range lookups {
 		slug, want := "a", "/srv/a"
 		if i%2 == 1 {
 			slug, want = "b", "/srv/b"
 		}
-		if got := subject.resolveProject(nil, locate, slug, "", &problems); got != want {
+		if got := subject.resolveProject(artifact, locate, slug, "", &problems); got != want {
 			t.Fatalf("lookup %d gave %q, want %q", i, got, want)
 		}
 	}
@@ -219,30 +221,28 @@ func TestProjectsJSONIsReadOncePerStateOfTheFile(t *testing.T) {
 		t.Errorf("projects.json decoded %d times for %d lookups, want once", reads, lookups)
 	}
 	write(t, projects, `{"projects": {"/srv/a2": "a", "/srv/b": "b"}}`)
-	if got := subject.resolveProject(nil, locate, "a", "", &problems); got != "/srv/a2" {
-		t.Errorf("a changed file gave %q, want the new key", got)
+	if got := subject.resolveProject(&input.Artifact{Home: &input.Home{}}, locate, "a", "", &problems); got != "/srv/a2" {
+		t.Errorf("a new home gave %q, want the new key", got)
 	}
 	if reads := subject.Work.Count("projects.json reads"); reads != 2 || len(problems) != 0 {
-		t.Errorf("%d reads and problems %+v after a change, want 2 and none", reads, problems)
+		t.Errorf("%d reads and problems %+v in a new home, want 2 and none", reads, problems)
 	}
 }
 
 // Every file of a runtime directory reads its .project_root, which is read
-// once per state of the file.
-func TestTheProjectRootIsReadOncePerStateOfTheFile(t *testing.T) {
+// once per home: a new collection's home reads it again.
+func TestTheProjectRootIsReadOncePerHome(t *testing.T) {
 	const lookups = 300
 	base := t.TempDir()
 	root := filepath.Join(base, "tmp", "slug", ".project_root")
-	if err := osfile.MkdirAll(filepath.Dir(root), 0o700); err != nil {
-		t.Fatal(err)
-	}
 	write(t, root, "/srv/a\n")
 	locate := func(names ...string) string { return filepath.Join(append([]string{base}, names...)...) }
 	subject := New()
 	subject.Work = parserkit.CountingWork()
+	artifact := &input.Artifact{Home: &input.Home{}}
 	var problems parserkit.Problems
 	for i := range lookups {
-		if got := subject.resolveProject(nil, locate, "slug", "", &problems); got != "/srv/a" {
+		if got := subject.resolveProject(artifact, locate, "slug", "", &problems); got != "/srv/a" {
 			t.Fatalf("lookup %d gave %q, want /srv/a", i, got)
 		}
 	}
@@ -250,11 +250,11 @@ func TestTheProjectRootIsReadOncePerStateOfTheFile(t *testing.T) {
 		t.Errorf(".project_root read %d times for %d lookups, want once", reads, lookups)
 	}
 	write(t, root, "/srv/longer\n")
-	if got := subject.resolveProject(nil, locate, "slug", "", &problems); got != "/srv/longer" {
-		t.Errorf("a changed file gave %q, want its new text", got)
+	if got := subject.resolveProject(&input.Artifact{Home: &input.Home{}}, locate, "slug", "", &problems); got != "/srv/longer" {
+		t.Errorf("a new home gave %q, want the file's new text", got)
 	}
 	if reads := subject.Work.Count(".project_root reads"); reads != 2 || len(problems) != 0 {
-		t.Errorf("%d reads and problems %+v after a change, want 2 and none", reads, problems)
+		t.Errorf("%d reads and problems %+v in a new home, want 2 and none", reads, problems)
 	}
 }
 
@@ -282,7 +282,8 @@ func TestTheFirstKeyOfAMatchingHashWins(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			var problems parserkit.Problems
-			if got := subject.resolveProject(nil, locate, test.slug, test.hash, &problems); got != test.want {
+			if got := subject.resolveProject(&input.Artifact{Home: &input.Home{}}, locate, test.slug, test.hash,
+				&problems); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})
@@ -303,7 +304,8 @@ func TestADirectoryNameIsLookedUpAmongTheProjectsValuesIgnoringCase(t *testing.T
 			write(t, filepath.Join(base, "projects.json"), `{"projects": `+test.projects+`}`)
 			locate := func(names ...string) string { return filepath.Join(append([]string{base}, names...)...) }
 			var problems parserkit.Problems
-			if got := New().resolveProject(nil, locate, test.slug, "", &problems); got != test.want {
+			if got := New().resolveProject(&input.Artifact{Home: &input.Home{}}, locate, test.slug, "",
+				&problems); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})

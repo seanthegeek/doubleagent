@@ -68,14 +68,17 @@ func matchPath(pattern *parserkit.RelPattern, rel string) pathMatch {
 // standing permission files.
 type Parser struct {
 	parserkit.Base
-	projects map[fileState]*projectIndex
-	// roots holds each .project_root read, by its state.
-	roots map[fileState]*sideText
+	// projects and roots hold each projects.json and .project_root read,
+	// by path.
+	projects *parserkit.PerHome[map[string]*projectIndex]
+	roots    *parserkit.PerHome[map[string]*sideText]
 }
 
 // New returns the parser.
 func New() *Parser {
-	return &Parser{Base: parserkit.NewBase("gemini-cli", "gemini-cli"), projects: map[fileState]*projectIndex{}}
+	return &Parser{Base: parserkit.NewBase("gemini-cli", "gemini-cli"),
+		projects: parserkit.NewPerHome(func() map[string]*projectIndex { return map[string]*projectIndex{} }),
+		roots:    parserkit.NewPerHome(func() map[string]*sideText { return map[string]*sideText{} })}
 }
 
 // Kinds returns the files the parser reads; the trusted hooks and the
