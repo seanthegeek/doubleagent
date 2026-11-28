@@ -398,7 +398,7 @@ func (s *store) sectionRows(spec rowSpec, sections []sqlitefile.Row, attachments
 	for i, section := range sections {
 		var pieces []string
 		for _, value := range []sqlitefile.Value{section.Get("title"), section.Get("content")} {
-			if !value.IsNull() && !(value.Type == sqlitefile.Text && len(value.Bytes) == 0) {
+			if !parserkit.ColumnAbsent(value) {
 				pieces = append(pieces, value.String())
 			}
 		}

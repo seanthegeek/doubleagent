@@ -139,8 +139,7 @@ func searchDetail(indexed, head sqlitefile.Row, workspace string) string {
 	}
 	parts := make([]string, 0, len(fields))
 	for _, field := range fields {
-		empty := field.value.Type == sqlitefile.Text && len(field.value.Bytes) == 0
-		if !field.value.IsNull() && !empty {
+		if !parserkit.ColumnAbsent(field.value) {
 			parts = append(parts, field.key+"="+field.value.String())
 		}
 	}

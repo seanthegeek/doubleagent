@@ -210,7 +210,7 @@ func (a *agentDatabase) describeRow(window sqlitefile.Row) windowText {
 	for _, column := range []string{"channel", "account_id", "chat_type", "reason",
 		"previous_session_id", "parent_session_key", "spawned_by", "display_name"} {
 		value := window.Get(column)
-		if !value.IsNull() && !(value.Type == sqlitefile.Text && len(value.Bytes) == 0) {
+		if !parserkit.ColumnAbsent(value) {
 			columns = append(columns, column+"="+cut(column, value.String()))
 		}
 	}
