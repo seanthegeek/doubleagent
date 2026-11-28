@@ -238,14 +238,7 @@ No agent is newly installed on the machine the project is developed on (the
 workstation), or launched there to see what it reads or writes, for any
 work (a round, a research question, a [proof](#issues) of what an agent
 itself reads): that is done in a lab VM
-([Real-install rounds](lab/AGENTS.md#real-install-rounds)). The files of an
-agent the workstation already holds may be read, but they are not a real
-install in the
-[evidence order](research/AGENTS.md#validating-catalog-entries-from-source),
-and what is taken from them into the repository, an issue or a pull request
-keeps only what the agent itself fixes (key names, value types, enum tokens,
-the file and directory names it always uses): every other value is replaced
-with an invented one.
+([Real-install rounds](lab/AGENTS.md#real-install-rounds)).
 
 ### Waiting for long-running checks
 
