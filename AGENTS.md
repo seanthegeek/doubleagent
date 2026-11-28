@@ -234,6 +234,13 @@ large, and that the manifest parses as JSONL. List the `collected` rows not
 research document) or a new secret glob. Delete the output afterwards
 (`rm -rf "$SCRATCH"`): it holds your own credentials.
 
+An agent working on this project never installs or updates another agent on
+the machine the project is developed on (the workstation), and never
+launches one there to see what it reads or writes, for any work (a round, a
+research question, a [proof](#issues) of what an agent itself reads): that
+is done in a lab VM
+([Real-install rounds](lab/AGENTS.md#real-install-rounds)).
+
 ### Waiting for long-running checks
 
 - Wait on the process you started: `wait` in the same shell, or each job
