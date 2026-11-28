@@ -57,9 +57,8 @@ func (r *Reader) fileRow(artifact *input.Artifact) timeline.Row {
 }
 
 // JSONObject returns the artifact's content as a JSON object, or false with
-// the system row that says why it is not one: the unreadable row for a file
-// that cannot be read, else "parser: <what> is not a JSON object" at line 1
-// and the file's modification time.
+// the problem row that says why not: the unreadable row, else
+// "parser: <what> is not a JSON object" at line 1.
 func (r *Reader) JSONObject(artifact *input.Artifact, what string) (jsonvalue.Value, timeline.Row, bool) {
 	var problems parserkit.Problems
 	data, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
@@ -70,8 +69,8 @@ func (r *Reader) JSONObject(artifact *input.Artifact, what string) (jsonvalue.Va
 	if err == nil && document.IsObject() {
 		return document, timeline.Row{}, true
 	}
-	row := r.fileRow(artifact)
-	row.Text = "parser: " + what + " is not a JSON object"
+	row := r.ProblemRow(artifact, what+" is not a JSON object")
+	row.SourceLine = 1
 	return jsonvalue.NewNull(), row, false
 }
 
@@ -114,21 +113,14 @@ func (r *Reader) bridgePointer(artifact *input.Artifact, emit parserkit.Emit) {
 // registry emits the row of a process registry file sessions/<pid>.json,
 // and a "session synced:" row when the process ran a Remote Control bridge.
 func (r *Reader) registry(artifact *input.Artifact, emit parserkit.Emit) {
-	var problems parserkit.Problems
-	data, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
+	record, bad, ok := r.JSONObject(artifact, "session registry file")
 	if !ok {
-		parserkit.EmitAll(emit, r.ErrorRows(artifact, problems, "", ""))
+		emit(bad)
 		return
 	}
 	row := r.BaseRow(artifact)
 	row.SourceLine = 1
 	row.TurnType = timeline.TurnSystem
-	record, err := parserkit.DecodeJSONBytes(artifact, data)
-	if err != nil || !record.IsObject() {
-		row.Text = "parser: session registry file is not a JSON object"
-		emit(row)
-		return
-	}
 	pid := registryPattern.FindStringSubmatch(artifact.Rel)[1]
 	row.TimestampUTC = timeutil.FromValue(record.Get("startedAt"))
 	row.SessionID = record.Get("sessionId").Text()
@@ -164,17 +156,6 @@ func (r *Reader) StandingRow(artifact *input.Artifact, timestamp, project, key s
 
 // PermissionSetting is the label of a permission's standing row.
 const PermissionSetting = "permission setting"
-
-// problemRows emits a "parser:" row per problem of a JSON file, at line 1
-// and the file's modification time, as the row of a file that is not a
-// JSON object is.
-func (r *Reader) problemRows(artifact *input.Artifact, problems parserkit.Problems, emit parserkit.Emit) {
-	for _, problem := range problems {
-		row := r.fileRow(artifact)
-		row.Text = parserkit.ProblemPrefix + problem.Message
-		emit(row)
-	}
-}
 
 // settings emits the permission, retention and model rows of a settings
 // file: the permissions lists one row per entry, then the scalars, then
@@ -213,7 +194,7 @@ func (r *Reader) settings(artifact *input.Artifact, emit parserkit.Emit) {
 	if value := document.Get(modelKey); value.IsString() && value.StringValue() != "" {
 		standing(modelKey, value, "model setting")
 	}
-	r.problemRows(artifact, problems, emit)
+	parserkit.EmitAll(emit, r.ErrorRows(artifact, problems, "", ""))
 }
 
 // projectRows emits the rows of one project of ~/.claude.json. A project
@@ -285,5 +266,5 @@ func (r *Reader) globalConfig(artifact *input.Artifact, emit parserkit.Emit) {
 			" (from " + artifact.Rel + ", file mtime)")
 		emit(row)
 	}
-	r.problemRows(artifact, problems, emit)
+	parserkit.EmitAll(emit, r.ErrorRows(artifact, problems, "", ""))
 }

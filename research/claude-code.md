@@ -2849,16 +2849,19 @@ A transcript, subagent file or `history.jsonl` that cannot be read is one whole-
 `source_line` 0 when it could not be opened and the last line read when the read failed;
 the other files still parse. A process registry file, settings file, `.claude.json`,
 `ccr-tip.json` or `bridge-pointer.json` that cannot be read gives the same row, `source_line` 0 and
-no time, in place of its not-a-JSON-object row. A `tool-results/` file that is there but cannot be
-read gives the same row after its transcript's rows, with the session id, and its `tool_result`
-row keeps the stub followed by `[persisted output could not be read (<reason>)]`
+no time, in place of its not-a-JSON-object row, which has `source_line` 1 and no time either:
+the table's texts, and `parser: ccr-tip.json is not a JSON object`,
+`parser: bridge-pointer.json is not a JSON object` and `parser: .claude.json is not a JSON object`
+for the other three. A `tool-results/` file that is there but cannot be read gives the same row
+after its transcript's rows, with the session id, and its `tool_result` row keeps the stub
+followed by `[persisted output could not be read (<reason>)]`
 ([Persisted output files](#persisted-output-files)).
 
 A member the format gives a kind that is present with another is one `system` row after the
-file's other rows, `source_line` 1 at the file's modification time, as the not-a-JSON-object row
-is; an absent, null or empty member gives no row. A settings file whose `permissions` is not an
-object is `parser: permissions is not a JSON object`, and one whose `permissions.allow`, `deny`,
-`ask` or `additionalDirectories` is not an array `parser: permissions.<key> is not a JSON array`.
+file's other rows, `source_line` 1 and no time, as the not-a-JSON-object row is; an absent, null
+or empty member gives no row. A settings file whose `permissions` is not an object is
+`parser: permissions is not a JSON object`, and one whose `permissions.allow`, `deny`, `ask` or
+`additionalDirectories` is not an array `parser: permissions.<key> is not a JSON array`.
 A `.claude.json` whose `projects` is not an object is `parser: projects is not a JSON object`, a
 `projects.<path>` that is present and not an object `parser: projects.<path> is not a JSON object`,
 and a project's `allowedTools` that is not an array

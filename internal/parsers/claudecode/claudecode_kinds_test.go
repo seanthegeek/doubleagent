@@ -11,9 +11,9 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
-// parsedTexts writes text at rel under a new home and returns the texts of
-// the rows the parser gives it.
-func parsedTexts(t *testing.T, rel, text string) []string {
+// parsedRows writes text at rel under a new home and returns the rows the
+// parser gives it.
+func parsedRows(t *testing.T, rel, text string) []timeline.Row {
 	t.Helper()
 	home := t.TempDir()
 	path := filepath.Join(home, filepath.FromSlash(rel))
@@ -24,11 +24,56 @@ func parsedTexts(t *testing.T, rel, text string) []string {
 		t.Fatal(err)
 	}
 	artifact := &input.Artifact{DiskPath: path, Original: "/h/" + rel, Rel: rel, Home: &input.Home{DiskPath: home}}
-	var texts []string
-	if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) { texts = append(texts, row.Text) }); err != nil {
+	var rows []timeline.Row
+	if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) { rows = append(rows, row) }); err != nil {
 		t.Fatal(err)
 	}
+	return rows
+}
+
+// parsedTexts returns the texts of the rows parsedRows gives.
+func parsedTexts(t *testing.T, rel, text string) []string {
+	t.Helper()
+	var texts []string
+	for _, row := range parsedRows(t, rel, text) {
+		texts = append(texts, row.Text)
+	}
 	return texts
+}
+
+func TestAWholeFileProblemRowHasNoTimeAndLineOne(t *testing.T) {
+	const session = "0b9e1c2d-3f4a-4b5c-8d6e-7f8091a2b3c4"
+	tests := []struct {
+		name, rel, text, want, sessionID string
+	}{
+		{"a settings file that is an array", ".claude/settings.json", `[]`,
+			"parser: settings file is not a JSON object", ""},
+		{"a settings file whose permissions is an array", ".claude/settings.json", `{"permissions": []}`,
+			"parser: permissions is not a JSON object", ""},
+		{".claude.json that is an array", ".claude.json", `[]`, "parser: .claude.json is not a JSON object", ""},
+		{".claude.json whose projects is an array", ".claude.json", `{"projects": []}`,
+			"parser: projects is not a JSON object", ""},
+		{"ccr-tip.json that is an array", ".claude/projects/-w-p/" + session + "/ccr-tip.json", `[]`,
+			"parser: ccr-tip.json is not a JSON object", session},
+		{"bridge-pointer.json that is an array", ".claude/projects/-w-p/bridge-pointer.json", `[]`,
+			"parser: bridge-pointer.json is not a JSON object", ""},
+		{"a registry file that is an array", ".claude/sessions/12.json", `[]`,
+			"parser: session registry file is not a JSON object", ""},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			rows := parsedRows(t, test.rel, test.text)
+			if len(rows) != 1 {
+				t.Fatalf("rows %+v, want one", rows)
+			}
+			row := rows[0]
+			if row.Text != test.want || row.TimestampUTC != "" || row.SourceLine != 1 || row.SessionID != test.sessionID ||
+				row.TurnType != timeline.TurnSystem {
+				t.Errorf("row %+v, want %q at line 1, session %q, no time", row, test.want, test.sessionID)
+			}
+		})
+	}
 }
 
 func TestASettingsPermissionsMemberOfTheWrongKindIsReported(t *testing.T) {
