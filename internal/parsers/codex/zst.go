@@ -1,6 +1,7 @@
 package codex
 
 import (
+	"bufio"
 	"bytes"
 	"errors"
 	"io"
@@ -23,17 +24,17 @@ func newZstReader() (*zstReader, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &zstReader{decoder: decoder, buffer: make([]byte, readChunk)}, nil
+	return &zstReader{decoder: decoder, source: bufio.NewReaderSize(nil, readChunk)}, nil
 }
 
-// zstReader is a zstd decoder and the buffer compressed bytes are read
-// into, made for a parser's first compressed rollout and kept for the
+// zstReader is a zstd decoder and the buffered reader compressed bytes
+// are read through, made for a parser's first compressed rollout and kept for the
 // others, so their buffers, and the window the largest frame announced,
 // are made once a run rather than once a file. It runs in the calling
 // goroutine and holds only memory.
 type zstReader struct {
 	decoder *zstdframe.Decoder
-	buffer  []byte
+	source  *bufio.Reader
 }
 
 // add appends a chunk and calls line with the number and bytes of each
@@ -104,16 +105,17 @@ func (z *zstReader) records(r io.Reader, path string, problems *parserkit.Proble
 	var split lineSplitter
 	lines := parserkit.NewJSONLineReader(problems)
 	defer lines.Close()
-	source := &chunkReader{source: r, buffer: z.buffer}
-	err := z.decoder.DecodeStream(source, zstdframe.MaxWindowSize, func(chunk []byte) error {
+	z.source.Reset(r)
+	err := z.decoder.DecodeStream(z.source, zstdframe.MaxWindowSize, func(chunk []byte) error {
 		split.add(chunk, func(number int, raw []byte) {
 			records = appendRecord(records, number, raw, lines)
 		})
 		return nil
 	})
 	if err != nil {
-		if source.err != nil && !errors.Is(source.err, io.EOF) {
-			problems.AddUnreadable(split.number, path, source.err)
+		if !errors.Is(err, zstdframe.ErrTruncated) && !errors.Is(err, zstdframe.ErrTooLarge) &&
+			!errors.Is(err, zstdframe.ErrCorrupt) {
+			problems.AddUnreadable(split.number, path, errors.Unwrap(err))
 			return records
 		}
 		problems.Add(split.number+1, zstdMessage(err))
@@ -146,33 +148,3 @@ func (p *Parser) zstRecords(path string, problems *parserkit.Problems) []numbere
 
 // readChunk is how much of a compressed file is read at a time.
 const readChunk = 64 << 10
-
-// chunkReader reads its source a chunk at a time, one read per chunk, and
-// hands the decoder the chunk's bytes in whatever sizes it asks for, so the
-// decoder's small reads cost no system call each and a read that fails is
-// met only once the chunks before it are used up. It keeps the source's
-// error.
-type chunkReader struct {
-	source     io.Reader
-	buffer     []byte
-	start, end int
-	err        error
-}
-
-// Read gives the next bytes of the current chunk, reading the next chunk
-// when it is used up.
-func (c *chunkReader) Read(out []byte) (int, error) {
-	if c.start == c.end {
-		if c.err != nil {
-			return 0, c.err
-		}
-		n, err := c.source.Read(c.buffer)
-		c.start, c.end, c.err = 0, n, err
-		if n == 0 {
-			return 0, err
-		}
-	}
-	n := copy(out, c.buffer[c.start:c.end])
-	c.start += n
-	return n, nil
-}
