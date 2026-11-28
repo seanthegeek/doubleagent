@@ -3,6 +3,7 @@ package claudedesktop
 import (
 	"cmp"
 	"fmt"
+	"strconv"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
@@ -26,15 +27,6 @@ func flag(value jsonvalue.Value) string {
 		return "true"
 	}
 	return "false"
-}
-
-// grantValue returns a grant as text: a string as it is, anything else as
-// compact JSON.
-func grantValue(value jsonvalue.Value) string {
-	if value.IsString() {
-		return value.StringValue()
-	}
-	return parserkit.JSONText(value)
 }
 
 // sessionRecord is a session record being read and what its rows share.
@@ -85,19 +77,11 @@ func (s *sessionRecord) sessionRows() {
 	s.emit(s.row(timeline.TurnSystem, fmt.Sprintf(`desktop code session: "%s" remote_control=%s `+
 		"bridges=%d spawned_remotely=%s steered_remotely=%s", record.Get("title").Text(),
 		flag(record.Get("remoteControlUserEnabled")), bridges,
-		flag(jsonvalue.NewBool(spawn.IsObject() && spawn.Len() > 0)),
+		strconv.FormatBool(spawn.IsObject() && spawn.Len() > 0),
 		flag(record.Get("steeredByRemoteClient")))+modeEffort, s.created))
 	if quitAt := record.Get("remoteControlLiveAtUpdateQuit").Get("at"); quitAt.IsNumber() {
 		s.emit(s.row(timeline.TurnSystem, "remote control live at update quit",
 			timeutil.FromValue(quitAt)))
-	}
-}
-
-// problemRows emits a "parser:" row at line 1 or the problem's own line for
-// each problem, which is how a member of the wrong kind is reported.
-func (p *Parser) problemRows(artifact *input.Artifact, problems parserkit.Problems, emit parserkit.Emit) {
-	for _, found := range problems {
-		emit(p.systemRow(artifact, parserkit.ProblemPrefix+found.Message, found.Line))
 	}
 }
 
@@ -117,35 +101,34 @@ func (s *sessionRecord) grants() {
 	var problems parserkit.Problems
 	for _, key := range []string{"alwaysAllowedReasons", "sessionPermissionUpdates"} {
 		for _, entry := range parserkit.ArrayMember(s.record.Get(key), key, 1, &problems) {
-			grant(key + " " + grantValue(entry))
+			grant(key + " " + parserkit.SettingValue(entry))
 		}
 	}
-	s.parser.problemRows(s.artifact, problems, s.emit)
+	parserkit.EmitAll(s.emit, s.parser.ErrorRows(s.artifact, problems, "", ""))
 	for _, key := range []string{"chromePermissionMode", "chromeAllowedDomains", "cuAllowedApps",
 		"cuGrantFlags", "cuFlagsGrantedAt"} {
 		value := s.record.Get(key)
 		if !parserkit.Present(value) || ((value.IsArray() || value.IsObject()) && value.Len() == 0) {
 			continue
 		}
-		grant(key + "=" + grantValue(value))
+		grant(key + "=" + parserkit.SettingValue(value))
 	}
 	// Cowork's tool, network and folder grants: which key is a list and
 	// which an object is not determined, so either is read.
 	for _, key := range []string{"approvedToolNames", "webFetchAllowedUrls", "egressAllowedDomains",
 		"userApprovedFileAccessPaths", "enabledMcpTools", "fileDeleteApprovedMounts"} {
 		value := s.record.Get(key)
-		shown := grantValue
 		switch {
 		case value.IsArray():
 			for _, entry := range value.Items() {
-				grant(key + " " + shown(entry))
+				grant(key + " " + parserkit.SettingValue(entry))
 			}
 		case value.IsObject():
 			for _, member := range value.Members() {
-				grant(key + "." + member.Key + "=" + shown(member.Value))
+				grant(key + "." + member.Key + "=" + parserkit.SettingValue(member.Value))
 			}
 		case parserkit.Present(value):
-			grant(key + "=" + shown(value))
+			grant(key + "=" + parserkit.SettingValue(value))
 		}
 	}
 }
@@ -156,7 +139,7 @@ func (p *Parser) record(artifact *input.Artifact, emit parserkit.Emit) {
 	match := recordPattern.FindStringSubmatch(artifact.Rel)
 	var problems parserkit.Problems
 	record, _ := readJSON(artifact, artifact.DiskPath, &problems)
-	if len(problems) > 0 {
+	if problems.Damaged() {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return
 	}
@@ -196,7 +179,7 @@ func (p *Parser) record(artifact *input.Artifact, emit parserkit.Emit) {
 func (p *Parser) readObject(artifact *input.Artifact, name string, emit parserkit.Emit) (jsonvalue.Value, bool) {
 	var problems parserkit.Problems
 	document, _ := readJSON(artifact, artifact.DiskPath, &problems)
-	if len(problems) > 0 {
+	if problems.Damaged() {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return document, false
 	}
@@ -216,7 +199,7 @@ func (p *Parser) scheduled(artifact *input.Artifact, emit parserkit.Emit) {
 		return
 	}
 	var problems parserkit.Problems
-	defer func() { p.problemRows(artifact, problems, emit) }()
+	defer func() { parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", "")) }()
 	for i, task := range parserkit.EntriesOfKind(document.Get("scheduledTasks"), "scheduledTasks", jsonvalue.Object, 1,
 		&problems) {
 		when := task.Get("cronExpression").Text()
@@ -242,7 +225,7 @@ func (p *Parser) worktrees(artifact *input.Artifact, emit parserkit.Emit) {
 		return
 	}
 	var problems parserkit.Problems
-	defer func() { p.problemRows(artifact, problems, emit) }()
+	defer func() { parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", "")) }()
 	worktrees := document.Get("worktrees")
 	positions := map[string]int{}
 	for i, member := range worktrees.Members() {
@@ -278,7 +261,7 @@ func (p *Parser) spaces(artifact *input.Artifact, emit parserkit.Emit) {
 	carried := parserkit.NewCarried(artifact)
 	defer func() {
 		carried.Report(1, &problems)
-		p.problemRows(artifact, problems, emit)
+		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 	}()
 	for i, entry := range parserkit.EntriesOfKind(document.Get("entries"), "entries", jsonvalue.Object, 1, &problems) {
 		folders := parserkit.ArrayMember(entry.Get("folders"), "entries.folders", i+1, &problems)
