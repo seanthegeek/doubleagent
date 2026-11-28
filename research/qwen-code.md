@@ -1560,9 +1560,12 @@ entry, its token usage records and, after a daemon delete, its `logs.json` promp
 #### Bad-line rows
 
 Each line of a transcript that does not decode becomes its own `parser: unparseable line` row.
-`logs.json`, a JSON array, is decoded record by record: the records before a cut are yielded and
-the cut is one `unparseable record <N>` row. Its entries that are not objects give one row for them
-all after the others, `parser: logs.json holds <n> entries that are not JSON objects`
+`logs.json`, a JSON array, is decoded record by record, as the `gemini-cli` parser reads it: the
+records before any damage are yielded, a record that does not decode is one
+`parser: unparseable record <N> (<reason>): <text from the record to the end>` row, a missing
+comma or closing bracket one `parser: array cut off after record <N>` row, and a file that is not
+an array one `parser: not a JSON array` row at line 1. Its entries that are not objects give one
+row for them all after the others, `parser: logs.json holds <n> entries that are not JSON objects`
 (`1 entry that is not a JSON object` for one), with `source_line` 0. A channel routes file or a
 `trustedFolders.json` that
 is not a JSON object is one whole-file `parser:` row, and a routes entry that is not an object is

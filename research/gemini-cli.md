@@ -2191,9 +2191,13 @@ file's modification time. No row means the defaults: retention on, 30 days
 #### Bad-line rows
 
 A session JSONL line that does not decode is a `parser: unparseable line (<reason>): <line>` row,
-and the lines around it are kept. A `logs.json` that does not parse is one whole-file row
-`parser: unparseable logs.json: <reason>`, and one that parses to something else
-`parser: logs.json is not a JSON array`. A legacy JSON session file that does not parse is one
+and the lines around it are kept. `logs.json`, a JSON array, is read record by record and keeps
+the records before any damage: a record that does not decode is
+`parser: unparseable record <N> (<reason>): <text from the record to the end>`, a missing comma
+or closing bracket `parser: array cut off after record <N>`, and a file that is not an array one
+`parser: not a JSON array` row at line 1. Its entries that are not objects give one
+`parser: logs.json holds <n> entries that are not JSON objects` row for them all, with
+`source_line` 0. A legacy JSON session file that does not parse is one
 row `parser: unparseable session file: <reason>`, and one that is not an object with a string
 `sessionId` `parser: not a ConversationRecord`. In `shell_history` a line that is not valid
 UTF-8 is a row `parser: unparseable line (not valid UTF-8): <line>`, the line decoded with

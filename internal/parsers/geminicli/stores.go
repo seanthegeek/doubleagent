@@ -204,41 +204,21 @@ func (p *Parser) errorReport(artifact *input.Artifact, options parserkit.Options
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project))
 }
 
-// logRows emits one user row per object of a logs.json array, numbered by
-// its 1-based index, or the row saying the file is not an array.
-func (p *Parser) logRows(artifact *input.Artifact, project string, data []byte, emit parserkit.Emit) {
-	place := where{project: project}
-	records, err := parserkit.DecodeJSONBytes(artifact, data)
-	switch {
-	case err != nil:
-		emit(p.systemRow(artifact, place, "parser: unparseable logs.json: "+err.Error()))
-		return
-	case !records.IsArray():
-		emit(p.systemRow(artifact, place, "parser: logs.json is not a JSON array"))
-		return
-	}
+// logs emits one user row per object of a logs.json, a secondary source,
+// numbered by its 1-based index; the objects before damage are kept.
+func (p *Parser) logs(artifact *input.Artifact, match pathMatch, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	for i, record := range parserkit.EntriesOfKind(records, "logs.json", jsonvalue.Object, 0, &problems) {
+	project := p.resolveProject(artifact, inBase(artifact, match), match["slug"], "", &problems)
+	for i, record := range parserkit.EntriesOfKindFrom(parserkit.JSONArray(artifact.DiskPath, &problems),
+		"logs.json", jsonvalue.Object, 0, &problems) {
 		row := p.BaseRow(artifact)
-		row.SourceLine = i + 1
+		row.SourceLine = i
 		row.TimestampUTC = timeutil.FromValue(record.Get("timestamp"))
 		row.SessionID = parserkit.Text(record.Get("sessionId"))
 		row.ProjectPath = project
 		row.TurnType = timeline.TurnUser
 		row.Text = timeline.CompactValue(record.Get("message"))
 		emit(row)
-	}
-	for _, problem := range problems {
-		emit(p.systemRow(artifact, place, parserkit.ProblemPrefix+problem.Message))
-	}
-}
-
-// logs emits one user row per record of a logs.json, a secondary source.
-func (p *Parser) logs(artifact *input.Artifact, match pathMatch, emit parserkit.Emit) {
-	var problems parserkit.Problems
-	project := p.resolveProject(artifact, inBase(artifact, match), match["slug"], "", &problems)
-	if data, ok := parserkit.FileBytes(artifact.DiskPath, &problems); ok {
-		p.logRows(artifact, project, data, emit)
 	}
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project))
 }

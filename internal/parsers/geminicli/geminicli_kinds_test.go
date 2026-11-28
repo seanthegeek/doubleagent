@@ -164,6 +164,45 @@ func TestEntriesOfTheWrongKindAreReportedOncePerList(t *testing.T) {
 	})
 }
 
+func TestALogsJSONKeepsTheRecordsBeforeItsDamage(t *testing.T) {
+	const rel = ".gemini/tmp/proj/logs.json"
+	const first = `{"sessionId": "s", "type": "user", "message": "a"}`
+	tests := []struct {
+		name, text string
+		want       []string
+	}{
+		{"whole", `[` + first + `]`, []string{"1 a"}},
+		{"cut after its first record", `[` + first + `, {"sessionId": "s"`,
+			[]string{"1 a", `2 parser: unparseable record 2 (invalid JSON at line 1, column 71: ` +
+				`unexpected end of JSON input): {"sessionId": "s"`}},
+		{"with no comma after its first record", `[` + first + ` ` + first + `]`,
+			[]string{"1 a", "2 parser: array cut off after record 1"}},
+		{"an object", first, []string{"1 parser: not a JSON array"}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			home := t.TempDir()
+			path := filepath.Join(home, filepath.FromSlash(rel))
+			if err := osfile.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := osfile.WriteFile(path, []byte(test.text), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			artifact := &input.Artifact{DiskPath: path, Original: "/h/" + rel, Rel: rel, Home: &input.Home{DiskPath: home}}
+			var got []string
+			if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) {
+				got = append(got, strconv.Itoa(row.SourceLine)+" "+row.Text)
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(got, test.want) {
+				t.Errorf("rows %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 func TestPolicyRulesThatAreNotTablesAreReportedOncePerArray(t *testing.T) {
 	const rel = ".gemini/policies/p.toml"
 	tests := []struct {

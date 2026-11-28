@@ -41,7 +41,6 @@ var walkedDocuments = map[string]struct {
 	"cody/recover.go":           {1, "the recovery's ArrayWalk notes it in the parse (ArrayWalk.Artifact)"},
 	"continuedev/load.go":       {1, "LoadSession gives it to NoteRepeats"},
 	"openhands/conversation.go": {1, "loadJSON merges it into the repeats its caller gives NoteRepeats"},
-	"qwencode/session.go":       {1, "logEntries gives it to NoteRepeats"},
 	"roocode/decisions.go":      {1, "decisionText gives it to NoteRepeats"},
 }
 
