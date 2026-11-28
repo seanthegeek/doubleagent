@@ -150,15 +150,16 @@ func (p *Parser) parseLegacyConfig(artifact *input.Artifact, emit parserkit.Emit
 		return
 	}
 	document, err := parserkit.DecodeJSONBytes(artifact, data)
+	if err != nil || !document.IsObject() {
+		problems.Add(0, artifact.Rel+" is not a JSON object")
+		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
+		return
+	}
 	timestamp := parserkit.FileMtime(artifact)
 	put := func(text string) {
 		row := p.SystemRow(artifact, text)
 		row.SourceLine, row.TimestampUTC = 1, timestamp
 		emit(row)
-	}
-	if err != nil || !document.IsObject() {
-		put("parser: " + artifact.Rel + " is not a JSON object")
-		return
 	}
 	source := " (from " + artifact.Rel + ", file mtime)"
 	if gist := document.Get("cloudsave_last_gist_id"); parserkit.Present(gist) {
