@@ -274,6 +274,7 @@ func TestTheFirstKeyOfAMatchingHashWins(t *testing.T) {
 		{"a hash slug", digest(second), "", second},
 		{"the session's hash", "other", digest(second), second},
 		{"of a slug and a hash, the earlier key", digest(second), digest(first), first},
+		{"a hash slug in upper case", strings.ToUpper(digest(second)), "", second},
 		{"a slug that is no hash is not looked for", "other", "", ""},
 		{"an unknown hash is itself", "other", digest("/srv/none"), digest("/srv/none")},
 	}
@@ -282,6 +283,27 @@ func TestTheFirstKeyOfAMatchingHashWins(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			var problems parserkit.Problems
 			if got := subject.resolveProject(nil, locate, test.slug, test.hash, &problems); got != test.want {
+				t.Errorf("got %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
+func TestADirectoryNameIsLookedUpAmongTheProjectsValuesIgnoringCase(t *testing.T) {
+	tests := []struct{ name, projects, slug, want string }{
+		{"the value's own spelling", `{"/srv/p": "proj"}`, "proj", "/srv/p"},
+		{"another case", `{"/srv/p": "proj"}`, "PROJ", "/srv/p"},
+		{"the exact value before one in another case", `{"/srv/a": "Proj", "/srv/b": "proj"}`, "proj", "/srv/b"},
+		{"two values the name matches only in another case", `{"/srv/a": "Proj", "/srv/b": "pRoj"}`, "PROJ", ""},
+		{"no such value", `{"/srv/p": "proj"}`, "other", ""},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			base := t.TempDir()
+			write(t, filepath.Join(base, "projects.json"), `{"projects": `+test.projects+`}`)
+			locate := func(names ...string) string { return filepath.Join(append([]string{base}, names...)...) }
+			var problems parserkit.Problems
+			if got := New().resolveProject(nil, locate, test.slug, "", &problems); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})

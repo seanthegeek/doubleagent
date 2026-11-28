@@ -88,11 +88,13 @@ type fileState struct {
 }
 
 // projectIndex is a projects.json read once: its project keys in order,
-// the first key of each string value, the position of the first key of
-// each sha256, and the problems reading the file added.
+// the first key of each string value and those values as ids a directory
+// name is looked up among, the position of the first key of each sha256,
+// and the problems reading the file added.
 type projectIndex struct {
 	keys     []string
 	byValue  map[string]string
+	values   parserkit.EvidenceIDs
 	byDigest map[string]int
 	problems parserkit.Problems
 }
@@ -111,6 +113,7 @@ func (x *projectIndex) add(projects []jsonvalue.Member) {
 		x.keys = append(x.keys, project.Key)
 		if _, seen := x.byValue[project.Value.StringValue()]; project.Value.IsString() && !seen {
 			x.byValue[project.Value.StringValue()] = project.Key
+			x.values.Add(project.Value.StringValue())
 		}
 		digest := sha256.Sum256([]byte(project.Key))
 		if _, seen := x.byDigest[hex.EncodeToString(digest[:])]; !seen {
@@ -146,8 +149,8 @@ func (p *Parser) projectIndex(artifact *input.Artifact, path string, problems *p
 
 // resolveProject returns the project path of tmp/<slug> under the runtime
 // directory that base locates paths in: tmp/<slug>/.project_root, else the projects.json key
-// whose value is the slug, else the key whose sha256 is the slug or
-// projectHash, else projectHash. A side file that exists but cannot be read
+// whose value is the slug in any ASCII case (parserkit.EvidenceIDs), else
+// the key whose sha256 is the slug or projectHash, else projectHash. A side file that exists but cannot be read
 // adds its problem for the caller's rows.
 func (p *Parser) resolveProject(artifact *input.Artifact, base func(names ...string) string, slug, projectHash string,
 	problems *parserkit.Problems) string {
@@ -157,12 +160,12 @@ func (p *Parser) resolveProject(artifact *input.Artifact, base func(names ...str
 		}
 	}
 	index := p.projectIndex(artifact, base("projects.json"), problems)
-	if key, ok := index.byValue[slug]; ok {
-		return key
+	if value, ok := index.values.Spelling(slug); ok {
+		return index.byValue[value]
 	}
 	var wanted []string
-	if hex64Pattern.MatchString(slug) {
-		wanted = append(wanted, slug)
+	if folded := textlines.LowerASCII(slug); hex64Pattern.MatchString(folded) {
+		wanted = append(wanted, folded)
 	}
 	if projectHash != "" {
 		wanted = append(wanted, projectHash)

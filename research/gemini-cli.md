@@ -1130,11 +1130,13 @@ and the whole `gemini` message is appended again whenever its tool calls change
 keeps the last record per `id` and applies `$patch` and `$rewindTo`. Every time is UTC ISO 8601
 with milliseconds, except the activity log's epoch milliseconds. The project path is the
 `tmp/<slug>/.project_root` content or a reverse lookup in `projects.json`; a hash-named directory
-has no reverse map but matches the SHA-256 of a known path. `kind` and the directory nesting link a
-subagent session to its parent. A session file's modification time is not always its last
-event's: a later start in the same project may append a summary line, with or without a
-`summary` ([Session JSONL](#session-jsonl)), and the time is then that start's, so a start time
-is not read from the modification time alone.
+has no reverse map but matches the SHA-256 of a known path. The parser looks a directory name up
+among the values in any ASCII case, a value spelled as the name first, and matches a hash name by
+its ASCII lower case, since a disk that ignores case may respell either. `kind` and the directory
+nesting link a subagent session to its parent. A session file's modification time is not always
+its last event's: a later start in the same project may append a summary line, with or without a
+`summary` ([Session JSONL](#session-jsonl)), and the time is then that start's, so a start time is
+not read from the modification time alone.
 
 ### Other stores
 
