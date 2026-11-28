@@ -1153,7 +1153,8 @@ its rows: the first, in `created_at` order, that the analysis filters keep, else
 
 A `session-store.db` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is
 one row `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed;
-one that is not a SQLite database is `parser: not a SQLite database`.
+one that is not a SQLite database is `parser: not a SQLite database`, and one whose header or
+schema is damaged `parser: SQLite error: <reason>`, each at `source_line` 0 with no time.
 
 An `events.jsonl` that cannot be read is one whole-file row
 `parser: events.jsonl could not be read (<reason>)` through `error_rows`. So is a

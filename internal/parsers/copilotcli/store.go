@@ -203,12 +203,7 @@ func (p *Parser) storeRows(artifact *input.Artifact, reader *parserkit.TableRead
 func (p *Parser) parseStore(artifact *input.Artifact, emit parserkit.Emit) {
 	database, err := parserkit.OpenDatabase(artifact, artifact.DiskPath)
 	if err != nil {
-		message := parserkit.DatabaseError(err)
-		line := 0
-		if strings.HasPrefix(message, "SQLite error: ") {
-			line = 1
-		}
-		emit(p.row(artifact, line, timeline.TurnSystem, "parser: "+message, columns{}))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 		return
 	}
 	defer database.Close()
@@ -216,7 +211,7 @@ func (p *Parser) parseStore(artifact *input.Artifact, emit parserkit.Emit) {
 	var rows []timeline.Row
 	p.storeRows(artifact, reader, func(row timeline.Row) { rows = append(rows, row) })
 	if reader.Err() != nil {
-		emit(p.problem(artifact, parserkit.DatabaseError(reader.Err())))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(reader.Err())))
 		return
 	}
 	parserkit.EmitAll(emit, rows)
