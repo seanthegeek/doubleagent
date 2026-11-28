@@ -78,7 +78,7 @@ func (s *rollout) row(turnType string, timestamp jsonvalue.Value) timeline.Row {
 	return row
 }
 
-// put emits row with text, compacted.
+// put emits row with its text compacted.
 func (s *rollout) put(row timeline.Row, text string) {
 	row.Text = timeline.Compact(text)
 	s.emit(row)

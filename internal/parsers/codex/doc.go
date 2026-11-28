@@ -14,8 +14,8 @@
 // Codex's automations/*/automation.toml.
 //
 // One package holds the rollout reader and the readers of the SQLite and
-// JSON stores, which need each other: the store readers need the rollout's turn-item rows and guardian texts,
-// and the rollout reader needs the log databases for a guardian review's
-// governed call. A fork is the same parser built with other Settings. See
+// JSON stores, which need each other: the store readers need the
+// rollout's turn-item rows and guardian texts, and the rollout reader needs
+// the log databases for a guardian review's governed call. A fork is the same parser built with other Settings. See
 // research/codex-cli.md, Parser plan, for every row.
 package codex

@@ -91,15 +91,12 @@ func zstdMessage(err error) string {
 	return "zstd: corrupt data (" + detail + ")"
 }
 
-// records decodes the zstd frames of r, one after another, and returns
-// the JSON object lines of the text they hold, each line read as
-// parserkit.JSONRecords reads the lines of a plain file, so a compressed and a
-// plain rollout give the same records and problems. Corrupt or cut data
-// adds one "zstd:" problem at the line after the last one decoded, after
-// which the text decoded before the damage is read as a last line. A read
-// that fails adds the file's unreadable problem at the last line read, and
-// nothing more is read; the file is read in chunks of readChunk bytes, so
-// the lines of the chunks before the failing one are kept.
+// records returns the JSON object lines of the zstd frames of r, each read
+// as parserkit.JSONRecords reads a plain file's lines. Corrupt or cut data
+// adds one "zstd:" problem at the line after the last one decoded, and the
+// text decoded before the damage is read as a last line. A read that fails
+// adds the file's unreadable problem at the last line read and keeps the
+// lines decoded before it.
 func (z *zstReader) records(r io.Reader, path string, problems *parserkit.Problems) []numberedRecord {
 	var records []numberedRecord
 	var split lineSplitter
@@ -123,10 +120,9 @@ func (z *zstReader) records(r io.Reader, path string, problems *parserkit.Proble
 	return appendRecord(records, split.number+1, split.pending, lines)
 }
 
-// zstRecords returns the JSON object lines of a zstd-compressed JSON lines
-// file, numbered from 1, as zstReader.records reads them with the parser's
-// reader. A file that cannot be opened adds its unreadable problem at line
-// 0.
+// zstRecords returns zstReader.records of the file at path, read with the
+// parser's reader; a file that cannot be opened adds its unreadable problem
+// at line 0.
 func (p *Parser) zstRecords(path string, problems *parserkit.Problems) []numberedRecord {
 	file, err := parserkit.Open(path)
 	if err != nil {

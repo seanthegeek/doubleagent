@@ -203,14 +203,10 @@ func (p *Parser) indexThreads(artifact *input.Artifact, threads []sqlitefile.Row
 	return index
 }
 
-// threadIndex is the threads rows of one state database by their id as
-// text, the first row of a repeated id standing for it until the output is
-// settled, and the group of each id the table repeats (timeline.Group),
-// which only damage or an edit writes, since the id is the table's key:
-// each stored row of the id is a parent, through its "thread record:" row,
-// and the thread's rows in the state, log and thread history databases are
-// members, shown once with the project and branch of the stored row the
-// group goes with.
+// threadIndex is the threads rows of one state database by id, the first
+// row of a repeated id standing for it, and the timeline.Group of each id
+// the table repeats (only damage or an edit repeats the key), whose
+// parents are the stored rows and whose members are the thread's rows.
 type threadIndex struct {
 	byID   map[string]*threadRecord
 	groups map[string]*timeline.Group

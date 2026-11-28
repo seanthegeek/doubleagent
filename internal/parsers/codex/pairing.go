@@ -95,7 +95,7 @@ func newStampGroup(execs []logRecord, positions []int, order func(left, right sq
 // rowid order that no earlier request took and whose ts is near the
 // request's: integer ts values at most pairGap apart, else the two as
 // floats at most pairGap apart. A ts that is not a finite number is near
-// nothing. Each lookup is two binary searches and a tree query per group.
+// nothing.
 type execPairs struct {
 	ints, floats stampGroup
 	slots        map[int]int

@@ -240,7 +240,6 @@ func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
 		if found.parts[0] == "projects" {
 			project = found.parts[1]
 		}
-		// A table's key stands before each key below it.
 		shown := slices.Clone(found.parts)
 		for i := range len(shown) - 1 {
 			shown[i] = carried.Cut("settings key", shown[i])
