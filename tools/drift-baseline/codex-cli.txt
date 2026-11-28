@@ -4,7 +4,6 @@ check_parser_research|key-undocumented|item_id
 check_parser_research|key-undocumented|saved_path
 check_parser_research|parser-message-undocumented|global state is not a JSON object
 check_parser_research|parser-message-undocumented|import ledger has no records list
-check_parser_research|parser-message-undocumented|unparseable record {} (no item_json)
 check_parser_research|parser-message-undocumented|unreadable approval log row ({})
 check_parser_research|parser-message-undocumented|unreadable automation.toml: {}
 check_parser_research|parser-message-undocumented|unreadable global state: {}
