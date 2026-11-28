@@ -130,6 +130,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - A letter beyond ASCII in an Antigravity brain transcript line's `type` or `status`, in the host of a Qwen Code pull request URL (`<session>.pr.json`) or in the host of a Tabby self-hosted integration's `api_base` is now shown as written, where a Unicode fold changed it (`DÖNE` showed as `[döne]`, and `GİTHUB.COM` gained a combining dot); ASCII letters are still shown in lower case ([#734]).
 - A Qwen Code `todos/Default.json` with no `sessionId` now gives its rows no session id, as `todos/default.json` does, where they took the session id `Default` ([#735]).
 - A Copilot CLI `session-store.db` whose header or schema is damaged now gives its `parser: SQLite error: <reason>` row `source_line` 0, as the same damage to Copilot Desktop's `data.db` does, where it gave 1 ([#736]).
+- A Gemini CLI project's own `.gemini/settings.json` that is not a JSON object now gives its `parser:` row the project's path as `project_path`, as the project's policy files' rows have, where it had none ([#737]).
+- An Antigravity project file (`.gemini/config/projects/<name>.json`) with a member of the wrong kind now gives its `parser:` rows the folder its permission rows carry as `project_path`, where they had none ([#738]).
 - A Gemini CLI project directory under `tmp/` that the disk spells in another ASCII letter case than `projects.json` names it (`tmp/PROJ/` for `proj`), or a hash-named one in capital hex digits, now gives its rows the project's path as `project_path`, where they had none ([#703]).
 - A Copilot CLI session directory that the disk spells in another ASCII letter case than a sidebar file's `sessionIds` (`sidebar-sessions-state/<digest>.json`) now gives the rows of its `events.jsonl` and `workspace.yaml` the sidebar's project, where they had none; the rows keep the directory's spelling of the session id ([#703]).
 
@@ -138,6 +140,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - The `collection.json` `capabilities` fields `hash_tool`, `archiver` and `grep_text`, which always held `crypto/sha256`, `archive/tar` and `true`, and the `hash=crypto/sha256` word of the log's second start line are removed; `capabilities` keeps `plutil`. This changes the `collection.json` interface ([#638]).
 
 [Unreleased]: https://github.com/seanthegeek/doubleagent/commits/main
+[#738]: https://github.com/seanthegeek/doubleagent/issues/738
+[#737]: https://github.com/seanthegeek/doubleagent/issues/737
 [#736]: https://github.com/seanthegeek/doubleagent/issues/736
 [#735]: https://github.com/seanthegeek/doubleagent/issues/735
 [#734]: https://github.com/seanthegeek/doubleagent/issues/734
