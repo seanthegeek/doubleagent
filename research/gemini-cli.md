@@ -2214,8 +2214,9 @@ decodes to neither form one
 row. A standing
 file ([Permission rows](#permission-rows)) that reads but decodes to something else is one
 `parser: <file> is not a JSON object` row. Every `parser:` row of a standing file, a policy
-file's and `sandbox.toml`'s included, has no time and `source_line` 0, and follows the file's
-setting rows.
+file's and `sandbox.toml`'s included, has no time and `source_line` 0, carries the project of a
+project's own `settings.json` or policy file as its setting rows do, and follows the file's setting
+rows.
 
 In the activity log a line that does not decode is a `parser: unparseable line (<reason>): <line>`
 row and one that decodes to something other than an object a

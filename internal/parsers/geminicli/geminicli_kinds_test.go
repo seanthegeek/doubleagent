@@ -293,3 +293,40 @@ func TestAStandingFilesProblemRowsCarryNoTimeAndItsSettingRowsTheFiles(t *testin
 		})
 	}
 }
+
+func TestAProjectsStandingFileProblemRowCarriesTheProject(t *testing.T) {
+	tests := []struct{ rel, text string }{
+		{".gemini/settings.json", `[]`},
+		{".gemini/policies/a.toml", "rule = 1\n"},
+	}
+	for _, test := range tests {
+		for _, project := range []bool{true, false} {
+			t.Run(test.rel+" of a project: "+strconv.FormatBool(project), func(t *testing.T) {
+				home := t.TempDir()
+				path := filepath.Join(home, filepath.FromSlash(test.rel))
+				if err := osfile.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+					t.Fatal(err)
+				}
+				if err := osfile.WriteFile(path, []byte(test.text), 0o600); err != nil {
+					t.Fatal(err)
+				}
+				artifact := &input.Artifact{DiskPath: path, Original: "/srv/proj/" + test.rel, Rel: test.rel,
+					Home: &input.Home{DiskPath: home, Original: "/srv/proj", Project: project}}
+				want := ""
+				if project {
+					want = "/srv/proj"
+				}
+				var got []string
+				err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) {
+					got = append(got, row.ProjectPath+" "+row.Text)
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(got) != 1 || !strings.HasPrefix(got[0], want+" "+parserkit.ProblemPrefix) {
+					t.Errorf("rows %q, want one problem row in project %q", got, want)
+				}
+			})
+		}
+	}
+}

@@ -105,12 +105,13 @@ func dotted(value jsonvalue.Value, key string) jsonvalue.Value {
 // rows of a settings.json, which the CLI reads with comments stripped.
 func (p *Parser) settings(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
+	project := parserkit.HomeProject(artifact)
 	document, ok := jsonObject(artifact, true, &problems)
 	if !ok {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
+		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project))
 		return
 	}
-	timestamp, project := parserkit.FileMtime(artifact), parserkit.HomeProject(artifact)
+	timestamp := parserkit.FileMtime(artifact)
 	setting := func(label, key string, value jsonvalue.Value) {
 		emit(standingRow(p.Base, artifact, timestamp, project, label+": "+key+"="+
 			parserkit.SettingValue(value)+" "+fromFile(artifact)))
