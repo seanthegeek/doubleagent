@@ -64,3 +64,21 @@ func TestAStandingFilesProblemRowsHaveNoTimeAndItsSettingsTheFilesTime(t *testin
 		})
 	}
 }
+
+func TestAProjectFilesProblemRowsCarryTheFolderItsSettingsCarry(t *testing.T) {
+	const rel = ".gemini/config/projects/p.json"
+	tests := []struct{ name, text, want string }{
+		{"a file that names its folder", `{"projectResources": {"resources": [{"folderUri": "file:///srv/p"}]}, ` +
+			`"permissionGrants": []}`, "/srv/p"},
+		{"a file that names none", `{"permissionGrants": []}`, ""},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			rows := parseRows(t, rel, []byte(test.text))
+			if len(rows) != 1 || rows[0].Text != "parser: permissionGrants is not a JSON object" ||
+				rows[0].ProjectPath != test.want {
+				t.Errorf("rows %+v, want one problem row in project %q", rows, test.want)
+			}
+		})
+	}
+}

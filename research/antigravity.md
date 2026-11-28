@@ -1791,8 +1791,9 @@ object that the format gives (`permissions.allow`, `trustedWorkspaces`, `sidecar
 `permissionGrants.permissionGrants.deny` and the others the file's entries come from) that is
 present but of another kind is one row `parser: <member> is not a JSON array` or
 `parser: <member> is not a JSON object` at line 0 with no time, `<member>` its
-path from the file's root; a parent that is not an object is reported by its own name only. An
-absent, null or empty member gives no row.
+path from the file's root, in a project file with the project's first folder as its setting
+rows; a parent that is not an object is reported by its own name only. An absent, null or empty
+member gives no row.
 
 #### Fixtures
 

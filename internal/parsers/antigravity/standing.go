@@ -70,16 +70,20 @@ func configEntries(document jsonvalue.Value, problems *parserkit.Problems) []ent
 	return out
 }
 
+// projectFolder returns the first folder a project file names, or "".
+func projectFolder(document jsonvalue.Value) string {
+	for _, resource := range document.Get("projectResources").Get("resources").Items() {
+		if uri := resource.Get("folderUri"); uri.IsString() && uri.StringValue() != "" {
+			return evidencepath.FileURIPath(uri.StringValue())
+		}
+	}
+	return ""
+}
+
 // projectEntries returns the permission entries of a project file, each
 // with the project's first folder.
 func projectEntries(document jsonvalue.Value, problems *parserkit.Problems) []entry {
-	folder := ""
-	for _, resource := range document.Get("projectResources").Get("resources").Items() {
-		if uri := resource.Get("folderUri"); uri.IsString() && uri.StringValue() != "" {
-			folder = evidencepath.FileURIPath(uri.StringValue())
-			break
-		}
-	}
+	folder := projectFolder(document)
 	grants := parserkit.ObjectOrEmptyMember(document.Get("permissionGrants"), "permissionGrants", 0, problems)
 	inner := parserkit.ObjectOrEmptyMember(grants.Get("permissionGrants"), "permissionGrants.permissionGrants", 0,
 		problems)
@@ -125,8 +129,8 @@ func standingEntries(rel string, document jsonvalue.Value, problems *parserkit.P
 
 // standing emits a "permission setting:" row per permission entry of a
 // standing permission file, at the file's modification time, then a
-// problem row, with no time, per member that is not of the kind the format
-// gives it.
+// problem row, with no time and a project file's folder, per member that
+// is not of the kind the format gives it.
 func (p *Parser) standing(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	content, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
@@ -150,5 +154,9 @@ func (p *Parser) standing(artifact *input.Artifact, emit parserkit.Emit) {
 		emit(row)
 	}
 	carried.Report(0, &problems)
-	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
+	project := ""
+	if projectPattern.MatchString(artifact.Rel) {
+		project = projectFolder(document)
+	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project))
 }
