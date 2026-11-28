@@ -167,10 +167,7 @@ func (r *Reader) settings(artifact *input.Artifact, emit parserkit.Emit) {
 		emit(bad)
 		return
 	}
-	timestamp, project := parserkit.FileMtime(artifact), ""
-	if artifact.Home != nil && artifact.Home.Project {
-		project = artifact.Home.Original
-	}
+	timestamp, project := parserkit.FileMtime(artifact), parserkit.HomeProject(artifact)
 	standing := func(key string, value jsonvalue.Value, label string) {
 		emit(r.StandingRow(artifact, timestamp, project, key, value, label))
 	}

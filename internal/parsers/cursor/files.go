@@ -151,10 +151,7 @@ func permissionsSettings(document jsonvalue.Value) []string {
 // of .cursor/cli-config.json or .cursor/permissions.json, then the
 // problems of cli-config.json members of the wrong kind.
 func (p *Parser) settingsFile(artifact *input.Artifact, emit parserkit.Emit) {
-	project := ""
-	if artifact.Home != nil && artifact.Home.Project {
-		project = artifact.Home.Original
-	}
+	project := parserkit.HomeProject(artifact)
 	document, ok := p.readDocument(artifact, project, emit)
 	if !ok {
 		return

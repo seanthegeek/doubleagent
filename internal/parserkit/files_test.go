@@ -185,3 +185,22 @@ func TestReadDirListsInNameOrderAsBytes(t *testing.T) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
+
+func TestHomeProject(t *testing.T) {
+	cases := []struct {
+		name string
+		home *input.Home
+		want string
+	}{
+		{"no home", nil, ""},
+		{"a user's home", &input.Home{Original: "/home/ann"}, ""},
+		{"a project", &input.Home{Original: "/work/app", Project: true}, "/work/app"},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			if got := HomeProject(&input.Artifact{Home: test.home}); got != test.want {
+				t.Errorf("HomeProject = %q, want %q", got, test.want)
+			}
+		})
+	}
+}

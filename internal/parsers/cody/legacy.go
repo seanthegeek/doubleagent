@@ -251,10 +251,7 @@ func (p *Parser) legacyChat(artifact *input.Artifact, chat *element, account, pr
 // kept, and the damage is one row saying how many were read. The account
 // id an AccountData gives every chat under it is cut (parserkit.Carried).
 func (p *Parser) legacy(artifact *input.Artifact, emit parserkit.Emit) {
-	project := ""
-	if artifact.Home != nil && artifact.Home.Project {
-		project = artifact.Home.Original
-	}
+	project := parserkit.HomeProject(artifact)
 	var problems parserkit.Problems
 	data, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
 	if !ok {

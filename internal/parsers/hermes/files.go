@@ -231,10 +231,7 @@ func (p *Parser) trajectoryRows(artifact *input.Artifact, number int, project, n
 // the project is the collected directory.
 func (p *Parser) parseTrajectory(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	project := ""
-	if artifact.Home != nil && artifact.Home.Project {
-		project = artifact.Home.Original
-	}
+	project := parserkit.HomeProject(artifact)
 	name := path.Base(artifact.Rel)
 	for number, raw := range parserkit.Lines(artifact.DiskPath, &problems) {
 		if len(strings.Trim(string(raw), textlines.ASCIIWhitespace)) == 0 {

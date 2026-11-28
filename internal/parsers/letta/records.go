@@ -123,10 +123,7 @@ func listOf(value jsonvalue.Value) []jsonvalue.Value {
 // through parserkit.SecretText. A sessionsByServer or permissions that is not
 // an object adds a problem row.
 func (p *Parser) parseSettings(artifact *input.Artifact, emit parserkit.Emit) {
-	project := ""
-	if artifact.Home != nil && artifact.Home.Project {
-		project = artifact.Home.Original
-	}
+	project := parserkit.HomeProject(artifact)
 	document, isObject, read := p.readDocument(artifact, emit, project)
 	if !read {
 		return

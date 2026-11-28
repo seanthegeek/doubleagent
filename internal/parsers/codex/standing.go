@@ -24,15 +24,6 @@ func (p *Parser) systemRow(artifact *input.Artifact, text, sessionID string, lin
 	return row
 }
 
-// homeProject returns the project a project's own file belongs to: the
-// home's original path when the home is a project, else "".
-func homeProject(artifact *input.Artifact) string {
-	if artifact.Home != nil && artifact.Home.Project {
-		return artifact.Home.Original
-	}
-	return ""
-}
-
 // parseHistory emits a user row per line of the prompt history.
 func (p *Parser) parseHistory(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
@@ -220,7 +211,7 @@ func configSettings(document *tomldoc.Table) []configSetting {
 // of config.toml. A project's trust level carries the project, and a
 // project's own .codex/config.toml the project.
 func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
-	base := homeProject(artifact)
+	base := parserkit.HomeProject(artifact)
 	var problems parserkit.Problems
 	content, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
 	if !ok {
@@ -328,7 +319,7 @@ type ruleScanner struct {
 // parseRules emits a "permission setting:" row per statement of a rules/
 // exec policy file, then a problem row per statement left open.
 func (p *Parser) parseRules(artifact *input.Artifact, emit parserkit.Emit) {
-	base := homeProject(artifact)
+	base := parserkit.HomeProject(artifact)
 	var problems parserkit.Problems
 	content, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
 	if !ok {

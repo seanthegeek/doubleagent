@@ -119,10 +119,7 @@ func (p *Parser) configProject(artifact *input.Artifact) string {
 	if match := p.configOriginal.FindStringSubmatch(artifact.Original); match != nil {
 		return match[1]
 	}
-	if artifact.Home != nil && artifact.Home.Project {
-		return artifact.Home.Original
-	}
-	return ""
+	return parserkit.HomeProject(artifact)
 }
 
 // settingRow returns a "permission setting:" row of a config file.

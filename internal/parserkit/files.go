@@ -181,6 +181,16 @@ func ReadDir(path string) ([]os.DirEntry, error) {
 	return entries, err
 }
 
+// HomeProject returns the home's original path when the home is a project
+// directory, else "" (also for an artifact with no home). A project's own
+// file reports it as the project its rows belong to.
+func HomeProject(artifact *input.Artifact) string {
+	if artifact.Home != nil && artifact.Home.Project {
+		return artifact.Home.Original
+	}
+	return ""
+}
+
 // FileMtime returns the artifact's modification time as a timeline
 // timestamp: the manifest's pre-copy mtime when it is a positive number,
 // else the file's own, else "". Rows for standing settings carry it.
