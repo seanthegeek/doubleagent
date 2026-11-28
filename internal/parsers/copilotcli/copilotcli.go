@@ -100,13 +100,15 @@ func (p *Parser) SecondaryTolerance(artifact *input.Artifact) float64 {
 // Parse emits the rows of one artifact, by the file it is.
 func (p *Parser) Parse(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) error {
 	rel := artifact.Rel
+	events, workspace, snapshots := p.events.FindStringSubmatch(rel), p.workspace.FindStringSubmatch(rel),
+		p.snapshots.FindStringSubmatch(rel)
 	switch {
-	case p.events.MatchString(rel):
-		p.parseEvents(artifact, p.events.FindStringSubmatch(rel)[1], options, emit)
-	case p.workspace.MatchString(rel):
-		p.parseWorkspace(artifact, p.workspace.FindStringSubmatch(rel)[1], emit)
-	case p.snapshots.MatchString(rel):
-		p.parseSnapshots(artifact, p.snapshots.FindStringSubmatch(rel)[1], emit)
+	case events != nil:
+		p.parseEvents(artifact, events[1], options, emit)
+	case workspace != nil:
+		p.parseWorkspace(artifact, workspace[1], emit)
+	case snapshots != nil:
+		p.parseSnapshots(artifact, snapshots[1], emit)
 	case p.store.MatchString(rel):
 		p.parseStore(artifact, emit)
 	case p.history.MatchString(rel):
@@ -179,9 +181,6 @@ func argsText(arguments jsonvalue.Value) string {
 func exitSucceeded(value jsonvalue.Value) bool {
 	if value.IsNull() || parserkit.IsText(value, "0") {
 		return true
-	}
-	if value.IsBool() {
-		return false
 	}
 	number, ok := value.Float()
 	return value.IsNumber() && ok && number == 0

@@ -2,7 +2,6 @@ package copilotcli
 
 import (
 	"cmp"
-	"sort"
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -94,7 +93,6 @@ func (p *Parser) sidebarJoin(artifact *input.Artifact) map[string]string {
 			names = append(names, entry.Name())
 		}
 	}
-	sort.Strings(names)
 	for _, name := range names {
 		path, named := listed.Child(name)
 		if !named || !parserkit.RegularFile(path) {

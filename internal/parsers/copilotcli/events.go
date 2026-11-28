@@ -39,7 +39,6 @@ type eventWalk struct {
 	timestamp string
 	names     map[string]string
 	requested map[string]bool
-	models    map[string]string
 	// permission is the tracked permission mode, and mode its two halves
 	// as pieces of the text "<permissionMode> agent=<agentMode>", which
 	// tells a change from the halves an event sets.
@@ -431,8 +430,7 @@ func (w *eventWalk) modelRows(kind string, data jsonvalue.Value) {
 	if next == "" {
 		return
 	}
-	old := cmp.Or(w.models[w.sessionID], data.Get("previousModel").Text())
-	w.models[w.sessionID] = next
+	old := cmp.Or(w.model, data.Get("previousModel").Text())
 	w.model = next
 	line := "model: " + next
 	if old != "" {
@@ -485,7 +483,7 @@ func (p *Parser) parseEvents(artifact *input.Artifact, sessionID string, options
 	var problems parserkit.Problems
 	walk := &eventWalk{parser: p, artifact: artifact, options: options, emit: emit, sessionID: sessionID,
 		project: p.fallbackProject(artifact, 0, sessionID),
-		names:   map[string]string{}, requested: map[string]bool{}, models: map[string]string{},
+		names:   map[string]string{}, requested: map[string]bool{},
 		mode: parserkit.NewComposite(2, p.Work), cuts: parserkit.NewCarried(artifact)}
 	walk.problems = &problems
 	for number, record := range parserkit.JSONLines(artifact.DiskPath, &problems) {
