@@ -184,7 +184,7 @@ func parentOf(metadata jsonvalue.Value) string {
 		return parent.Text()
 	}
 	root, threadID := metadata.Get("session_id"), metadata.Get("id")
-	if !root.IsEmpty() && !threadID.IsEmpty() && !sameValue(root, threadID) &&
+	if !root.IsEmpty() && !threadID.IsEmpty() && !jsonvalue.Equal(root, threadID) &&
 		metadata.Get("forked_from_id").IsEmpty() {
 		return root.Text()
 	}
