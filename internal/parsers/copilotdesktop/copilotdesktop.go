@@ -9,7 +9,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
-	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
 
 // Parser reads Copilot Desktop's data.db and its checkpoint refs.
@@ -38,12 +37,10 @@ func (p *Parser) Wants(artifact *input.Artifact) bool {
 	return parserkit.WantsAny(p.Kinds(), artifact)
 }
 
-// row returns a system row with the compacted text at the timestamp.
+// row returns a system row with the compacted text at a timeline timestamp.
 func (p *Parser) row(artifact *input.Artifact, text, timestamp string) timeline.Row {
 	row := p.SystemRow(artifact, timeline.Compact(text))
-	if timestamp != "" {
-		row.TimestampUTC = timeutil.FromText(timestamp)
-	}
+	row.TimestampUTC = timestamp
 	return row
 }
 
