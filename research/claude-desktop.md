@@ -1143,7 +1143,10 @@ userData root.
 
 Rows exactly as the claude-code parser yields them, with `agent` `claude-desktop`. Two overrides,
 both read from the sibling session record (`<org dir>/[agent/]local_<uuid>.json`, matched by the
-session dir name or its eight-hex prefix):
+session dir name or its eight-hex prefix). For a short name the records whose eight characters are
+spelled as the dir's name are tried first, in the org dir and then `agent/`, then those that match
+only ignoring ASCII case, in the same order, each group by name; the first whose stem is a full
+`local_<uuid>` and that is a regular file holding a JSON object is the record:
 
 - `project_path`: the first `userSelectedFolders` entry when present, because the JSONL `cwd` is the
   guest path `/sessions/<name>` in VM mode; else the JSONL `cwd`. Say in the docstring that it is

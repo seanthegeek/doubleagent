@@ -93,52 +93,69 @@ func (p *Parser) shortNamesOf(directory parserkit.Directory) map[string][]string
 	return names
 }
 
-// spelledAs returns the entry names whose eight characters after the
-// prefix equal name byte for byte, or, when none does, all of them: they
-// are the names of one short name in lower ASCII case, so they equal it
-// ignoring case.
-func spelledAs(entryNames []string, name string) []string {
-	exact := make([]string, 0, len(entryNames))
-	for _, entryName := range entryNames {
-		if entryName[len("local_"):len("local_")+len(name)] == name {
-			exact = append(exact, entryName)
-		}
-	}
-	if len(exact) == 0 {
-		return entryNames
-	}
-	return exact
+// shortCandidate is an entry name a short-named session dir may take its
+// record from, and the place, in the list of directories looked in, of the
+// directory holding it.
+type shortCandidate struct {
+	place int
+	name  string
 }
 
-// recordCandidates returns the paths that may hold the record of the
-// session dir called name: <name>.json for a full name, else every
-// local_<name>-*.json, sorted by name, from the directory's index. A short
-// name takes the records spelled as it is; only when there is none, those
-// that differ from it in ASCII letter case, so two session dirs whose names
-// differ only in case never take each other's record.
-func (p *Parser) recordCandidates(directory parserkit.Directory, name string, long bool) []string {
-	if long {
-		candidate, ok := directory.Child(name + ".json")
-		if !ok {
-			return nil
-		}
-		return []string{candidate}
-	}
-	names := spelledAs(p.shortNamesOf(directory)[textlines.LowerASCII(name)], name)
-	candidates := make([]string, 0, len(names))
-	for _, entryName := range names {
-		if candidate, ok := directory.Child(entryName); ok {
-			candidates = append(candidates, candidate)
+// shortCandidates orders the entry names of one short name, lists[i] those
+// of the i-th directory looked in (<org>/, then <org>/agent/), each list
+// sorted: first the names whose eight characters equal the session dir's
+// name byte for byte, directory by directory, then those that equal it only
+// ignoring ASCII case, directory by directory. A dir whose own-spelled
+// records are no records thus takes the other spelling's.
+func shortCandidates(name string, lists [][]string) []shortCandidate {
+	const prefix = len("local_")
+	var candidates []shortCandidate
+	for _, exact := range []bool{true, false} {
+		for place, list := range lists {
+			for _, entryName := range list {
+				if (entryName[prefix:prefix+len(name)] == name) == exact {
+					candidates = append(candidates, shortCandidate{place: place, name: entryName})
+				}
+			}
 		}
 	}
 	return candidates
 }
 
+// shortRecordPaths returns, in shortCandidates' order, the paths of the
+// local_<name>-*.json entries of any ASCII case in the directories given
+// (<org>/, then <org>/agent/), from each directory's index.
+func (p *Parser) shortRecordPaths(directories []parserkit.Directory, name string) []string {
+	lists := make([][]string, len(directories))
+	for place, directory := range directories {
+		lists[place] = p.shortNamesOf(directory)[textlines.LowerASCII(name)]
+	}
+	var paths []string
+	for _, candidate := range shortCandidates(name, lists) {
+		if path, ok := directories[candidate.place].Child(candidate.name); ok {
+			paths = append(paths, path)
+		}
+	}
+	return paths
+}
+
+// recordAt returns the session record at candidate, or false when its stem
+// is no full session name or it is not a regular file holding a JSON object.
+// A record that cannot be read is skipped, since its own parse reports it.
+func recordAt(candidate string) (jsonvalue.Value, bool) {
+	stem, _ := textlines.CutSuffixFoldASCII(filepath.Base(candidate), ".json")
+	if !longDiskName.MatchString(stem) || !parserkit.RegularFile(candidate) {
+		return jsonvalue.NewNull(), false
+	}
+	var ignored parserkit.Problems
+	record, ok := readJSON(nil, candidate, &ignored)
+	return record, ok && record.IsObject()
+}
+
 // findRecord returns the session record of the session dir at session, a
-// path relative to the home, or false: the record in <org>/ or
-// <org>/agent/ by the dir's full or short name, never through a link. A
-// record that cannot be read is skipped here, since its own parse reports
-// it.
+// path relative to the home, or false, never through a link: for a full
+// name <name>.json in <org>/, then in <org>/agent/; for a short name the
+// first of shortRecordPaths that recordAt takes.
 func (p *Parser) findRecord(artifact *input.Artifact, session string) (jsonvalue.Value, bool) {
 	home := artifact.Home
 	if home == nil {
@@ -161,20 +178,23 @@ func (p *Parser) findRecord(artifact *input.Artifact, session string) (jsonvalue
 	if agent, ok := parserkit.Under(artifact, org, "agent"); ok {
 		paths = append(paths, agent)
 	}
+	var directories []parserkit.Directory
 	for _, path := range paths {
 		directory, ok := parserkit.DirectoryAt(artifact, path)
 		if !ok {
 			continue
 		}
-		for _, candidate := range p.recordCandidates(directory, name, long) {
-			stem, _ := textlines.CutSuffixFoldASCII(filepath.Base(candidate), ".json")
-			if !longDiskName.MatchString(stem) || !parserkit.RegularFile(candidate) {
-				continue
-			}
-			var ignored parserkit.Problems
-			if record, ok := readJSON(nil, candidate, &ignored); ok && record.IsObject() {
+		if !long {
+			directories = append(directories, directory)
+		} else if candidate, named := directory.Child(name + ".json"); named {
+			if record, ok := recordAt(candidate); ok {
 				return record, true
 			}
+		}
+	}
+	for _, candidate := range p.shortRecordPaths(directories, name) {
+		if record, ok := recordAt(candidate); ok {
+			return record, true
 		}
 	}
 	return jsonvalue.NewNull(), false

@@ -153,7 +153,9 @@ evidence holds two ids that differ only in case, a name in a third
 spelling joins neither. Claude Code finds the saved output of a tool
 result in its session directory, and Claude Desktop the Claude Code
 transcript of a Code tab session and the record of a Cowork session
-directory with a short name, in any ASCII letter case too. Other joins
+directory with a short name, in any ASCII letter case too; for that
+record, names spelled as the directory is are tried before those in
+another case. Other joins
 still compare the name as written: Antigravity's brain directories,
 Hermes's session files, Copilot CLI's session directories, Letta's
 transcript and conversation directories, the names under an OpenCode or

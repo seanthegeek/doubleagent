@@ -105,46 +105,124 @@ func TestAShortNameFindsItsRecordInAnyASCIICase(t *testing.T) {
 	}
 }
 
-func TestAShortNameTakesTheRecordsSpelledAsItIsBeforeOthers(t *testing.T) {
+func TestAShortNamesCandidatesComeOwnSpellingFirstThenTheOtherOrgBeforeAgent(t *testing.T) {
 	upper, lower := "local_ABCDEF12-1111-4222-8333-444444444444", "local_abcdef12-1111-4222-8333-444444444444"
-	other := "local_AbCdEf12-1111-4222-8333-444444444444"
+	mixed, lowerLater := "local_AbCdEf12-1111-4222-8333-444444444444", "local_abcdef12-ffff-4fff-8fff-ffffffffffff"
 	tests := []struct {
 		name    string
-		entries []string
 		session string
-		want    []string
+		lists   [][]string
+		want    []shortCandidate
 	}{
-		{"both spellings, lower dir", []string{upper, lower}, "abcdef12", []string{lower}},
-		{"both spellings, upper dir", []string{upper, lower}, "ABCDEF12", []string{upper}},
-		{"only the other spelling", []string{upper}, "abcdef12", []string{upper}},
-		{"neither spelling", []string{upper, other}, "abcdef12", []string{upper, other}},
+		{"both spellings in the org dir, lower dir", "abcdef12", [][]string{{upper, lower}},
+			[]shortCandidate{{0, lower}, {0, upper}}},
+		{"both spellings in the org dir, upper dir", "ABCDEF12", [][]string{{upper, lower}},
+			[]shortCandidate{{0, upper}, {0, lower}}},
+		{"upper in the org dir and lower in agent/, lower dir", "abcdef12", [][]string{{upper}, {lower}},
+			[]shortCandidate{{1, lower}, {0, upper}}},
+		{"upper in the org dir and lower in agent/, upper dir", "ABCDEF12", [][]string{{upper}, {lower}},
+			[]shortCandidate{{0, upper}, {1, lower}}},
+		{"lower in the org dir and upper in agent/, lower dir", "abcdef12", [][]string{{lower}, {upper}},
+			[]shortCandidate{{0, lower}, {1, upper}}},
+		{"lower in the org dir and upper in agent/, upper dir", "ABCDEF12", [][]string{{lower}, {upper}},
+			[]shortCandidate{{1, upper}, {0, lower}}},
+		{"only the other spelling, in the org dir", "abcdef12", [][]string{{upper}, nil},
+			[]shortCandidate{{0, upper}}},
+		{"only the other spelling, in agent/", "abcdef12", [][]string{nil, {upper}},
+			[]shortCandidate{{1, upper}}},
+		{"each group keeps its sorted order", "abcdef12",
+			[][]string{{upper, mixed, lower, lowerLater}, {upper, lower}},
+			[]shortCandidate{{0, lower}, {0, lowerLater}, {1, lower}, {0, upper}, {0, mixed}, {1, upper}}},
+		{"no names", "abcdef12", [][]string{nil, nil}, nil},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
-			if got := spelledAs(test.entries, test.session); !slices.Equal(got, test.want) {
+			if got := shortCandidates(test.session, test.lists); !slices.Equal(got, test.want) {
 				t.Errorf("got %v, want %v", got, test.want)
 			}
 		})
 	}
 }
 
-func TestTwoSessionDirsDifferingInCaseTakeEachOthersNoRecord(t *testing.T) {
-	home := t.TempDir()
-	upper, lower := "local_ABCDEF12-1111-4222-8333-444444444444", "local_abcdef12-1111-4222-8333-444444444444"
-	writeEmpty(t, home, cowork+"/ABCDEF12/audit.jsonl")
-	writeText(t, home, cowork+"/"+upper+".json", `{"title": "upper"}`)
-	writeEmpty(t, home, cowork+"/abcdef12/audit.jsonl")
-	writeText(t, home, cowork+"/"+lower+".json", `{"title": "lower"}`)
-	data, err := os.ReadFile(filepath.Join(home, filepath.FromSlash(cowork), upper+".json"))
-	if err != nil || string(data) != `{"title": "upper"}` {
-		t.Skip("this disk holds no two names that differ only in case")
-	}
-	subject := New()
-	for session, want := range map[string]string{"ABCDEF12": "upper", "abcdef12": "lower"} {
-		record, _ := subject.sessionRecord(&input.Artifact{Home: &input.Home{DiskPath: home}}, cowork+"/"+session)
-		if got := record.Get("title").Text(); got != want {
-			t.Errorf("%s: got %q, want %q", session, got, want)
+// holdsTwoSpellings reports whether the disk under root keeps two names that
+// differ only in case apart.
+func holdsTwoSpellings(t *testing.T, root string) bool {
+	t.Helper()
+	writeText(t, root, "probe/Name", "upper")
+	writeText(t, root, "probe/name", "lower")
+	data, err := os.ReadFile(filepath.Join(root, "probe", "Name"))
+	return err == nil && string(data) == "upper"
+}
+
+// writeRecords writes each named record under the org dir as an object
+// holding its title, or the text "[1]" as given.
+func writeRecords(t *testing.T, home string, records map[string]string) {
+	t.Helper()
+	for name, title := range records {
+		text := `{"title": "` + title + `"}`
+		if title == "[1]" {
+			text = title
 		}
+		writeText(t, home, cowork+"/"+name+".json", text)
+	}
+}
+
+func TestAShortNamedSessionDirTriesItsOwnSpellingFirstThenTheOther(t *testing.T) {
+	upper, lower := "local_ABCDEF12-1111-4222-8333-444444444444", "local_abcdef12-1111-4222-8333-444444444444"
+	twoSpellings := holdsTwoSpellings(t, t.TempDir())
+	tests := []struct {
+		name          string
+		records       map[string]string
+		sessionDirs   map[string]string
+		needsTwoNames bool
+	}{
+		{"both spellings in the org dir each take their own",
+			map[string]string{upper: "upper", lower: "lower"},
+			map[string]string{"ABCDEF12": "upper", "abcdef12": "lower"}, true},
+		{"upper in the org dir and lower in agent/ each take their own",
+			map[string]string{upper: "upper", "agent/" + lower: "lower"},
+			map[string]string{"ABCDEF12": "upper", "abcdef12": "lower"}, true},
+		{"lower in the org dir and upper in agent/ each take their own",
+			map[string]string{lower: "lower", "agent/" + upper: "upper"},
+			map[string]string{"ABCDEF12": "upper", "abcdef12": "lower"}, true},
+		{"a lower dir takes the only record, upper, in the org dir",
+			map[string]string{upper: "upper"}, map[string]string{"abcdef12": "upper"}, false},
+		{"an upper dir takes the only record, lower, in the org dir",
+			map[string]string{lower: "lower"}, map[string]string{"ABCDEF12": "lower"}, false},
+		{"a lower dir takes the only record, upper, in agent/",
+			map[string]string{"agent/" + upper: "upper"}, map[string]string{"abcdef12": "upper"}, false},
+		{"an own-spelled name with a stem of no session passes to the other spelling",
+			map[string]string{"local_abcdef12-notes": "notes", upper: "upper"},
+			map[string]string{"abcdef12": "upper"}, false},
+		{"an own-spelled record that is no object passes to the other spelling",
+			map[string]string{lower: "[1]", upper: "upper"}, map[string]string{"abcdef12": "upper"}, true},
+		{"an own-spelled record that is no object passes to the other spelling in agent/",
+			map[string]string{lower: "[1]", "agent/" + upper: "upper"}, map[string]string{"abcdef12": "upper"}, false},
+		{"an own-spelled record in agent/ comes before the other spelling in the org dir",
+			map[string]string{upper: "upper", "agent/" + lower: "agent"}, map[string]string{"abcdef12": "agent"}, false},
+		{"an own-spelled record in agent/ comes before an own-spelled one that is no object",
+			map[string]string{lower: "[1]", upper: "upper", "agent/" + lower: "agent"},
+			map[string]string{"abcdef12": "agent"}, true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			if test.needsTwoNames && !twoSpellings {
+				t.Skip("this disk holds no two names that differ only in case")
+			}
+			home := t.TempDir()
+			writeRecords(t, home, test.records)
+			for sessionDir := range test.sessionDirs {
+				writeEmpty(t, home, cowork+"/"+sessionDir+"/audit.jsonl")
+			}
+			subject := New()
+			for sessionDir, want := range test.sessionDirs {
+				record, _ := subject.sessionRecord(&input.Artifact{Home: &input.Home{DiskPath: home}}, cowork+"/"+sessionDir)
+				if got := record.Get("title").Text(); got != want {
+					t.Errorf("%s: got %q, want %q", sessionDir, got, want)
+				}
+			}
+		})
 	}
 }
