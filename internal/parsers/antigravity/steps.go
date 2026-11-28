@@ -112,7 +112,7 @@ func (r *conversationReader) stepRows(index int64, stored sqlitefile.Row, step, 
 func (r *conversationReader) permissionRows(index int64, column sqlitefile.Value, step, metadata message) {
 	permissions := step.child("permissions")
 	if !column.IsEmpty() {
-		decoded, ok := r.owner.decodeMessage(blobOf(column), "TrajectoryPermissions")
+		decoded, ok := r.owner.decodeMessage(column.Bytes, "TrajectoryPermissions")
 		if !ok {
 			row := r.row(index)
 			row.TurnType = timeline.TurnSystem

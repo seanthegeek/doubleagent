@@ -5,7 +5,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
-	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
@@ -13,11 +12,8 @@ import (
 // summary's JSON list, "" when there is none, noting the list's repeated
 // member names in the parse of artifact.
 func firstWorkspace(artifact *input.Artifact, value sqlitefile.Value) string {
-	if value.IsEmpty() || (value.Type != sqlitefile.Text && value.Type != sqlitefile.Blob) {
-		return ""
-	}
-	uris, err := parserkit.DecodeJSON(artifact, textlines.ValidUTF8(value.Bytes))
-	if err != nil || uris.IsObject() {
+	uris, err := parserkit.DecodeJSON(artifact, value.UTF8Text())
+	if err != nil {
 		return ""
 	}
 	items := uris.Items()

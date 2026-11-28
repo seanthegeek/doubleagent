@@ -35,14 +35,6 @@ func enumText(value sqlitefile.Value, names map[int64]string) string {
 	return value.String()
 }
 
-// blobOf returns the bytes of a blob or text column, nil for any other.
-func blobOf(value sqlitefile.Value) []byte {
-	if value.Type == sqlitefile.Blob || value.Type == sqlitefile.Text {
-		return value.Bytes
-	}
-	return nil
-}
-
 // decodeMessage decodes data as the named message; false when it is
 // malformed.
 func (p *Parser) decodeMessage(data []byte, name string) (message, bool) {
@@ -144,7 +136,7 @@ func (r *conversationReader) metadata() error {
 	if err != nil || !ok || blob.Get("data").IsEmpty() {
 		return err
 	}
-	meta, ok := r.owner.decodeMessage(blobOf(blob.Get("data")), "CortexTrajectoryMetadata")
+	meta, ok := r.owner.decodeMessage(blob.Get("data").Bytes, "CortexTrajectoryMetadata")
 	if !ok {
 		r.problem("parser: the trajectory metadata could not be decoded")
 	}
@@ -183,7 +175,7 @@ func (r *conversationReader) generators() error {
 	}
 	bad := 0
 	err = table.Select("data").Each(func(row sqlitefile.Row) error {
-		generator, ok := r.owner.decodeMessage(blobOf(row.Get("data")), "CortexStepGeneratorMetadata")
+		generator, ok := r.owner.decodeMessage(row.Get("data").Bytes, "CortexStepGeneratorMetadata")
 		if !ok {
 			bad++
 			return nil
@@ -208,7 +200,7 @@ func (r *conversationReader) step(stored sqlitefile.Row, tracked parserkit.Track
 	index := stored.Get("idx").Int
 	step := message{&protowire.Message{}}
 	if payload := stored.Get("step_payload"); !payload.IsEmpty() {
-		decoded, ok := r.owner.decodeMessage(blobOf(payload), "Step")
+		decoded, ok := r.owner.decodeMessage(payload.Bytes, "Step")
 		if !ok {
 			return false
 		}
@@ -216,7 +208,7 @@ func (r *conversationReader) step(stored sqlitefile.Row, tracked parserkit.Track
 	}
 	metadata := step.child("metadata")
 	if !step.has("metadata") && !stored.Get("metadata").IsEmpty() {
-		decoded, ok := r.owner.decodeMessage(blobOf(stored.Get("metadata")), "CortexStepMetadata")
+		decoded, ok := r.owner.decodeMessage(stored.Get("metadata").Bytes, "CortexStepMetadata")
 		if !ok {
 			return false
 		}
