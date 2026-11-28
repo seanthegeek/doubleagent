@@ -1,8 +1,6 @@
 package antigravity
 
 import (
-	"bytes"
-	"errors"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -14,10 +12,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
-
-// errNotObject is the reason a brain line that decodes to something other
-// than an object is reported.
-var errNotObject = errors.New("not a JSON object")
 
 // The two forms of a brain transcript: complete, and shortened.
 const (
@@ -267,7 +261,9 @@ func (b *brainLines) record(number int, record jsonvalue.Value) {
 }
 
 // brain emits the rows of one brain transcript, read once per
-// conversation from the copy brainCopy picks.
+// conversation from the copy brainCopy picks, decoded as UTF-8 with
+// replacement before its lines are split, so a decode error names U+FFFD
+// rather than the bad byte.
 func (p *Parser) brain(artifact *input.Artifact, match []string, options parserkit.Options, emit parserkit.Emit) {
 	sessionID := match[2]
 	var problems parserkit.Problems
@@ -275,20 +271,9 @@ func (p *Parser) brain(artifact *input.Artifact, match []string, options parserk
 	if ok {
 		lines := &brainLines{owner: p, artifact: artifact, sessionID: sessionID, options: options, emit: emit,
 			problems: &problems}
-		for i, raw := range bytes.Split(blob, []byte("\n")) {
-			stripped := bytes.Trim(raw, textlines.ASCIIWhitespace)
-			if len(stripped) == 0 {
-				continue
-			}
-			record, err := parserkit.DecodeJSON(artifact, textlines.ValidUTF8(stripped))
-			if err == nil && !record.IsObject() {
-				err = errNotObject
-			}
-			if err != nil {
-				problems.AddRaw(i+1, parserkit.UnparseableLine(err), parserkit.LineText(raw))
-				continue
-			}
-			lines.record(i+1, record)
+		text := []byte(textlines.ValidUTF8(blob))
+		for number, record := range parserkit.JSONRecordsIn(artifact, parserkit.SplitLines(text), &problems) {
+			lines.record(number, record)
 		}
 	}
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, ""))

@@ -8,12 +8,46 @@ import (
 	"testing"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
+	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
 const brainRel = ".gemini/antigravity-cli/brain/conv1/.system_generated/logs/transcript_full.jsonl"
+
+func TestABrainTranscriptsDamagedLinesAreEachReportedAtTheirNumber(t *testing.T) {
+	text := `{"type": "USER_INPUT", "content": "a"}` + "\r\n\n[1]\n" +
+		`{"type": "USER_INPUT", "content": "b", "x": 1, "x": 2}` + "\n" +
+		`{"type": "USER_INPUT", "content": "c", "y": 1, "y": 2}` + "\n\xff\n" +
+		`{"type": "USER_INPUT", "content": "d` + "\xff\"}\n" + `{"type": "USER_INPUT", "content": "e"`
+	home := t.TempDir()
+	path := filepath.Join(home, filepath.FromSlash(brainRel))
+	if err := osfile.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := osfile.WriteFile(path, []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	repeats := &jsonvalue.Repeats{}
+	artifact := &input.Artifact{DiskPath: path, Original: "/h/" + brainRel, Rel: brainRel,
+		Home: &input.Home{DiskPath: home, Repeats: repeats}}
+	var got []string
+	if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) {
+		got = append(got, strconv.Itoa(row.SourceLine)+" "+row.SessionID+" "+row.Text)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"1 conv1 a", "4 conv1 b", "5 conv1 c", "7 conv1 d�",
+		"3 conv1 parser: unparseable line (not a JSON object): [1]",
+		"6 conv1 parser: unparseable line (invalid JSON at line 1, column 1: invalid character '�' looking " +
+			"for beginning of value): �",
+		"8 conv1 parser: unparseable line (invalid JSON at line 1, column 38: unexpected end of JSON input): " +
+			`{"type": "USER_INPUT", "content": "e"`}
+	if !slices.Equal(got, want) || repeats.Count() != 2 {
+		t.Errorf("rows %q with %d repeats, want %q with 2", got, repeats.Count(), want)
+	}
+}
 
 func TestARowSaysItsFieldWasTruncatedOnlyWhenTheLineListsIt(t *testing.T) {
 	tests := []struct {
