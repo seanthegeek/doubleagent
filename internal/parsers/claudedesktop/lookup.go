@@ -93,9 +93,29 @@ func (p *Parser) shortNamesOf(directory parserkit.Directory) map[string][]string
 	return names
 }
 
+// spelledAs returns the entry names whose eight characters after the
+// prefix equal name byte for byte, or, when none does, all of them: they
+// are the names of one short name in lower ASCII case, so they equal it
+// ignoring case.
+func spelledAs(entryNames []string, name string) []string {
+	exact := make([]string, 0, len(entryNames))
+	for _, entryName := range entryNames {
+		if entryName[len("local_"):len("local_")+len(name)] == name {
+			exact = append(exact, entryName)
+		}
+	}
+	if len(exact) == 0 {
+		return entryNames
+	}
+	return exact
+}
+
 // recordCandidates returns the paths that may hold the record of the
 // session dir called name: <name>.json for a full name, else every
-// local_<name>-*.json, sorted by name, from the directory's index.
+// local_<name>-*.json, sorted by name, from the directory's index. A short
+// name takes the records spelled as it is; only when there is none, those
+// that differ from it in ASCII letter case, so two session dirs whose names
+// differ only in case never take each other's record.
 func (p *Parser) recordCandidates(directory parserkit.Directory, name string, long bool) []string {
 	if long {
 		candidate, ok := directory.Child(name + ".json")
@@ -104,7 +124,7 @@ func (p *Parser) recordCandidates(directory parserkit.Directory, name string, lo
 		}
 		return []string{candidate}
 	}
-	names := p.shortNamesOf(directory)[textlines.LowerASCII(name)]
+	names := spelledAs(p.shortNamesOf(directory)[textlines.LowerASCII(name)], name)
 	candidates := make([]string, 0, len(names))
 	for _, entryName := range names {
 		if candidate, ok := directory.Child(entryName); ok {

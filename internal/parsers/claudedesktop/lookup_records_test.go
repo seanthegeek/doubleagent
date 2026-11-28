@@ -2,7 +2,9 @@ package claudedesktop
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -100,5 +102,49 @@ func TestAShortNameFindsItsRecordInAnyASCIICase(t *testing.T) {
 				t.Errorf("got %v, %v, want the record", record, found)
 			}
 		})
+	}
+}
+
+func TestAShortNameTakesTheRecordsSpelledAsItIsBeforeOthers(t *testing.T) {
+	upper, lower := "local_ABCDEF12-1111-4222-8333-444444444444", "local_abcdef12-1111-4222-8333-444444444444"
+	other := "local_AbCdEf12-1111-4222-8333-444444444444"
+	tests := []struct {
+		name    string
+		entries []string
+		session string
+		want    []string
+	}{
+		{"both spellings, lower dir", []string{upper, lower}, "abcdef12", []string{lower}},
+		{"both spellings, upper dir", []string{upper, lower}, "ABCDEF12", []string{upper}},
+		{"only the other spelling", []string{upper}, "abcdef12", []string{upper}},
+		{"neither spelling", []string{upper, other}, "abcdef12", []string{upper, other}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			if got := spelledAs(test.entries, test.session); !slices.Equal(got, test.want) {
+				t.Errorf("got %v, want %v", got, test.want)
+			}
+		})
+	}
+}
+
+func TestTwoSessionDirsDifferingInCaseTakeEachOthersNoRecord(t *testing.T) {
+	home := t.TempDir()
+	upper, lower := "local_ABCDEF12-1111-4222-8333-444444444444", "local_abcdef12-1111-4222-8333-444444444444"
+	writeEmpty(t, home, cowork+"/ABCDEF12/audit.jsonl")
+	writeText(t, home, cowork+"/"+upper+".json", `{"title": "upper"}`)
+	writeEmpty(t, home, cowork+"/abcdef12/audit.jsonl")
+	writeText(t, home, cowork+"/"+lower+".json", `{"title": "lower"}`)
+	data, err := os.ReadFile(filepath.Join(home, filepath.FromSlash(cowork), upper+".json"))
+	if err != nil || string(data) != `{"title": "upper"}` {
+		t.Skip("this disk holds no two names that differ only in case")
+	}
+	subject := New()
+	for session, want := range map[string]string{"ABCDEF12": "upper", "abcdef12": "lower"} {
+		record, _ := subject.sessionRecord(&input.Artifact{Home: &input.Home{DiskPath: home}}, cowork+"/"+session)
+		if got := record.Get("title").Text(); got != want {
+			t.Errorf("%s: got %q, want %q", session, got, want)
+		}
 	}
 }
