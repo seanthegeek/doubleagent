@@ -38,7 +38,7 @@ type Parser struct {
 	// read, by path, and groups the group of each thread id a state
 	// database repeats, by the database's path and the id.
 	guardians map[string][]*guardianIndex
-	threads   map[string]*threadsFile
+	threads   map[string]threadIndex
 	groups    map[[2]string]*timeline.Group
 	// zst reads every compressed rollout of the run (zstRecords).
 	zst *zstReader

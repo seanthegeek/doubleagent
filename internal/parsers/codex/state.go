@@ -8,7 +8,6 @@ import (
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
-	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
@@ -369,56 +368,34 @@ func (p *Parser) parseState(artifact *input.Artifact, emit parserkit.Emit) {
 	p.feedbackRows(artifact, tables.feedback, index, emit)
 }
 
-// threadsFile is the threads of one state database by id, kept for one
-// state of the file and its write-ahead log.
-type threadsFile struct {
-	state [4]int64
-	index threadIndex
-}
-
-// databaseState returns the size and modification time of a database file
-// and of its write-ahead log, -1 for each that cannot be looked at, which
-// tell one state of the database from another.
-func databaseState(artifact *input.Artifact, path string) [4]int64 {
-	state := [4]int64{-1, -1, -1, -1}
-	if info, err := osfile.Lstat(path); err == nil {
-		state[0], state[1] = info.Size(), info.ModTime().UnixNano()
-	}
-	if log, ok := parserkit.Sidecar(artifact, path, "-wal"); ok {
-		if info, err := osfile.Lstat(log); err == nil {
-			state[2], state[3] = info.Size(), info.ModTime().UnixNano()
-		}
-	}
-	return state
-}
-
 // siblingThreads returns the threads rows of the state_5.sqlite beside the
-// artifact, by id, read once per state of that file and its log for the
-// parser's life, since every log database beside it looks them up; none
-// when there is no such database or it cannot be read, which that
-// database's own parse reports. The map is shared: callers only read it.
+// artifact, by id, read once for the parser's life, since every log
+// database beside it looks them up; none when there is no such database or
+// it cannot be read, which that database's own parse reports. The map is
+// shared: callers only read it.
 func (p *Parser) siblingThreads(artifact *input.Artifact) threadIndex {
 	path, ok := parserkit.Beside(artifact, stateDatabase)
 	if !ok {
 		return threadIndex{}
 	}
-	if p.threads == nil {
-		p.threads = map[string]*threadsFile{}
+	if cached, ok := p.threads[path]; ok {
+		return cached
 	}
-	state := databaseState(artifact, path)
-	if cached, ok := p.threads[path]; ok && cached.state == state {
-		return cached.index
+	if p.threads == nil {
+		p.threads = map[string]threadIndex{}
 	}
 	p.Work.Add("state databases read", 1)
-	cached := &threadsFile{state: state}
-	p.threads[path] = cached
+	p.threads[path] = threadIndex{}
 	database, err := parserkit.OpenDatabase(artifact, path)
 	if err != nil {
-		return cached.index
+		return threadIndex{}
 	}
 	defer database.Close()
-	if threads, err := readThreads(database); err == nil {
-		cached.index = p.indexThreads(artifact, threads)
+	threads, err := readThreads(database)
+	if err != nil {
+		return threadIndex{}
 	}
-	return cached.index
+	index := p.indexThreads(artifact, threads)
+	p.threads[path] = index
+	return index
 }
