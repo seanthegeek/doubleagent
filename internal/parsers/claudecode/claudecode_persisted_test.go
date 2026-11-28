@@ -281,3 +281,42 @@ func TestASecondLoadOfTheSameFilesShowsTheOutputAgain(t *testing.T) {
 		}
 	}
 }
+
+func TestAStubNamesItsSessionDirectoryInAnyASCIICase(t *testing.T) {
+	tests := []struct {
+		name, stubSession, want string
+	}{
+		{"the disk's own spelling", "ABCDEF", "output of ABCDEF"},
+		{"another ASCII case", "abcdef", "output of ABCDEF"},
+		{"another session's directory", "abcdeg", ""},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			home := t.TempDir()
+			writeTranscriptFile(t, home, ".claude/projects/p/ABCDEF/tool-results/a.txt", "output of ABCDEF")
+			writeTranscriptFile(t, home, ".claude/projects/p/abcdeg/tool-results/a.txt", "output of abcdeg")
+			const rel = ".claude/projects/p/ABCDEF.jsonl"
+			path := writeTranscriptFile(t, home, rel, stubLine(test.stubSession, "a.txt")+"\n")
+			artifact := &input.Artifact{DiskPath: path, Original: "/home/u/" + rel, Rel: rel, Agent: "claude-code",
+				Home: &input.Home{DiskPath: home, Original: "/home/u"}, Manifest: jsonvalue.NewNull()}
+			var rows []timeline.Row
+			if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) {
+				if row.TurnType == timeline.TurnToolResult {
+					rows = append(rows, row)
+				}
+			}); err != nil {
+				t.Fatal(err)
+			}
+			timeline.Resolve(rows)
+			want := test.want
+			if want == "" {
+				want = "<persisted-output>\nOutput too large. Full output saved to: /x/" + test.stubSession +
+					"/tool-results/a.txt\n</persisted-output>\n[persisted output not found: tool-results/a.txt]"
+			}
+			if len(rows) != 1 || rows[0].Text != want {
+				t.Errorf("rows %+v, want one with %q", rows, want)
+			}
+		})
+	}
+}

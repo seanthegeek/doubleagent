@@ -48,7 +48,7 @@ func systemItem(text string) []itemRow {
 // Extension item of another kind, which is shown as its JSON.
 func imageText(item jsonvalue.Value, itemType string) string {
 	if itemType == "Extension" && !parserkit.IsText(item.Get("kind"), "image_gen.generation") {
-		return "item Extension: " + parserkit.JSONText(without(item, "type", "id"))
+		return "item Extension: " + parserkit.JSONText(parserkit.Without(item, "type", "id"))
 	}
 	prompt := parserkit.Text(parserkit.FirstNonEmpty(item.Get("revised_prompt"), item.Get("revisedPrompt")))
 	text := "image generation: " + prompt + " status=" + parserkit.Text(item.Get("status"))
@@ -77,7 +77,7 @@ func systemItemRows(item jsonvalue.Value, itemType string) []itemRow {
 		return systemItem("subagent activity: " + parserkit.Text(item.Get("kind")) + " " +
 			parserkit.Text(item.Get("agent_path")) + " " + parserkit.Text(item.Get("agent_thread_id")))
 	}
-	rest := without(item, "type", "id", "result")
+	rest := parserkit.Without(item, "type", "id", "result")
 	return systemItem("item " + itemType + ": " + parserkit.JSONText(rest))
 }
 

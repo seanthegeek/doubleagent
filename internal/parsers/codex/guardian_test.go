@@ -296,8 +296,8 @@ func TestTheStateDatabaseIsReadOnceForEveryLogDatabaseBesideIt(t *testing.T) {
 	}
 	subject.siblingThreads(&input.Artifact{Rel: ".codex/logs_9.sqlite",
 		DiskPath: filepath.Join(home, ".codex", "logs_9.sqlite")})
-	if reads := subject.Work.Count("state databases read"); reads != 2 {
-		t.Errorf("read the changed state database %d times in all, want 2", reads)
+	if reads := subject.Work.Count("state databases read"); reads != 1 {
+		t.Errorf("read the rewritten state database %d times in all, want 1", reads)
 	}
 }
 

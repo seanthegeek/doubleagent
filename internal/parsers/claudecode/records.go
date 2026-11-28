@@ -2,7 +2,6 @@ package claudecode
 
 import (
 	"cmp"
-	"strconv"
 	"strings"
 	"unicode"
 
@@ -11,10 +10,9 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
-// permissionRow returns the "permission decision:" row of a user record:
-// the decision, its source and reason, the whole decision as JSON when it
-// holds more, and the denial kind and the person's feedback. A record with
-// a denial kind and no decision is a rejection that interrupted the turn.
+// permissionRow returns the "permission decision:" row of a user record. A
+// record with a denial kind and no decision is a rejection that interrupted
+// the turn.
 func (s *session) permissionRow(record, decision jsonvalue.Value) timeline.Row {
 	row := s.row(timeline.TurnSystem, "")
 	for _, block := range record.Get("message").Get("content").Items() {
@@ -38,8 +36,8 @@ func (s *session) permissionRow(record, decision jsonvalue.Value) timeline.Row {
 	case !decision.IsObject():
 		text = "permission decision: " + parserkit.JSONText(decision)
 	default:
-		text = "permission decision: " + textOr(decision.Get("decision"), "-") + " source=" +
-			textOr(decision.Get("source"), "-") + " reason=" + textOr(decision.Get("reasonType"), "-")
+		text = "permission decision: " + cmp.Or(decision.Get("decision").Text(), "-") + " source=" +
+			cmp.Or(decision.Get("source").Text(), "-") + " reason=" + cmp.Or(decision.Get("reasonType").Text(), "-")
 		for _, key := range decision.Keys() {
 			if key != "decision" && key != "source" && key != "reasonType" {
 				text += " " + parserkit.JSONText(decision)
@@ -154,8 +152,7 @@ func (s *session) user(record jsonvalue.Value, isTask bool) {
 	}
 }
 
-// modelRowOf emits a row of the current record with the turn type, model
-// and text given.
+// modelRowOf emits a row of the current record carrying model.
 func (s *session) modelRowOf(turnType, model, text string) {
 	row := s.row(turnType, text)
 	row.Model = model
@@ -297,41 +294,13 @@ func (s *session) attachment(record jsonvalue.Value) {
 	s.emit(row)
 }
 
-// equalityKey returns a key two values share when they hold the same
-// value: a number by its value, a boolean as the number 0 or 1 (so 1, 1.0
-// and true are one key), a string by its text, and anything else by its
-// JSON text in the evidence's key order.
-func equalityKey(value jsonvalue.Value) string {
-	if flag, ok := value.Bool(); ok {
-		if flag {
-			return "n1"
-		}
-		return "n0"
-	}
-	if number, ok := value.Float(); ok && value.IsNumber() {
-		return "n" + strconv.FormatFloat(number, 'g', -1, 64)
-	}
-	if value.IsString() {
-		return "s" + value.StringValue()
-	}
-	return "j" + parserkit.JSONText(value)
-}
-
-// bridgeURL returns the URL of a bridge's first bridge_status record at or
-// after the current line, else the nearest before it, among those between
-// the bridge-session records of other bridges either side (a detach, with
-// no id, counting as another bridge), or "-".
-func (s *session) bridgeURL(bridge jsonvalue.Value) string {
-	return s.scan.bridgeURL(bridge, s.line, s.reader.Work)
-}
-
 // bridge emits the rows of a bridge-session record: "remote control: bridge
 // session ..." when the bridge id or sequence number changes, and "session
 // synced:" the first time a session names a bridge id, with the URL of its
 // bridge_status record.
 func (s *session) bridge(record jsonvalue.Value) {
 	bridge, sequence := record.Get("bridgeSessionId"), record.Get("lastSequenceNum")
-	key := bridgeKey{bridge: equalityKey(bridge), sequence: equalityKey(sequence)}
+	key := bridgeKey{bridge: parserkit.ValueKey(bridge), sequence: parserkit.ValueKey(sequence)}
 	if last, ok := s.bridges[s.sessionID]; !ok || last != key {
 		s.bridges[s.sessionID] = key
 		name := "none"
@@ -339,10 +308,10 @@ func (s *session) bridge(record jsonvalue.Value) {
 			name = bridge.Text()
 		}
 		s.emit(s.stateRow("remote control: bridge session " + name + " lastSequenceNum=" +
-			textOr(sequence, "-")))
+			cmp.Or(sequence.Text(), "-")))
 	}
 	if !bridge.IsEmpty() && s.firstSeen("sync", key.bridge) {
 		s.emit(s.stateRow(timeline.SyncedPrefix + " remote control bridge " + bridge.Text() + " url " +
-			s.bridgeURL(bridge)))
+			s.scan.bridgeURL(bridge, s.line, s.reader.Work)))
 	}
 }

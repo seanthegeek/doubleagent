@@ -60,7 +60,7 @@ func (p *Parser) parseLedger(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	data, err := parserkit.DecodeJSONBytes(artifact, content)
 	if err != nil {
-		emit(p.ProblemRow(artifact, "unreadable import ledger: "+err.Error()))
+		emit(p.ProblemRow(artifact, "unreadable import ledger: "+parserkit.ReaderErrorText(artifact, err)))
 		return
 	}
 	records := data.Get("records")
@@ -79,9 +79,7 @@ func (p *Parser) parseLedger(artifact *input.Artifact, emit parserkit.Emit) {
 		row.TimestampUTC = timeutil.FromValue(record.Get("imported_at"))
 		emit(row)
 	}
-	for _, problem := range problems {
-		emit(p.ProblemRow(artifact, problem.Message))
-	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
 
 // tomlText returns a TOML value as row text: a string, date or time as its
@@ -231,7 +229,9 @@ func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	document, err := tomldoc.Parse(textlines.ValidUTF8(content))
 	if err != nil {
-		emit(p.ProblemRow(artifact, "unreadable config.toml: "+parserkit.ReaderErrorText(artifact, err)))
+		row := p.ProblemRow(artifact, "unreadable config.toml: "+parserkit.ReaderErrorText(artifact, err))
+		row.ProjectPath = base
+		emit(row)
 		return
 	}
 	carried := parserkit.NewCarried(artifact)
@@ -240,7 +240,6 @@ func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
 		if found.parts[0] == "projects" {
 			project = found.parts[1]
 		}
-		// A table's key stands before each key below it.
 		shown := slices.Clone(found.parts)
 		for i := range len(shown) - 1 {
 			shown[i] = carried.Cut("settings key", shown[i])

@@ -8,7 +8,6 @@ import (
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
-	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
@@ -61,11 +60,6 @@ func compactColumn(value sqlitefile.Value) string {
 	return strings.TrimSpace(value.String())
 }
 
-// isColumnText reports whether a column holds the text text.
-func isColumnText(value sqlitefile.Value, text string) bool {
-	return value.Type == sqlitefile.Text && value.Text() == text
-}
-
 // threadCreated returns a thread's creation time: created_at_ms when set,
 // else created_at.
 func threadCreated(thread sqlitefile.Row) sqlitefile.Value {
@@ -103,7 +97,7 @@ func readThreads(database *sqlitefile.Database) ([]sqlitefile.Row, error) {
 // isSubagentThread reports whether a threads row is a subagent's.
 func isSubagentThread(thread sqlitefile.Row) bool {
 	source := parserkit.NonEmptyColumn(thread.Get("source"))
-	return isColumnText(thread.Get("thread_source"), "subagent") ||
+	return parserkit.TextColumn(thread.Get("thread_source")) == "subagent" ||
 		(strings.HasPrefix(source, "{") && strings.Contains(source, `"subagent"`))
 }
 
@@ -157,20 +151,20 @@ type stateTables struct {
 func readState(artifact *input.Artifact, path string) (stateTables, error) {
 	database, err := parserkit.OpenDatabase(artifact, path)
 	if err != nil {
-		return stateTables{}, databaseError(err)
+		return stateTables{}, parserkit.WrapDatabaseError(err)
 	}
 	defer database.Close()
 	var tables stateTables
 	if tables.threads, err = readThreads(database); err != nil {
-		return stateTables{}, databaseError(err)
+		return stateTables{}, parserkit.WrapDatabaseError(err)
 	}
 	if tables.enrollments, err = selectRows(database, "remote_control_enrollments",
 		enrollmentColumns); err != nil {
-		return stateTables{}, databaseError(err)
+		return stateTables{}, parserkit.WrapDatabaseError(err)
 	}
 	if tables.feedback, err = selectRows(database, "guardian_review_feedback",
 		feedbackColumns); err != nil {
-		return stateTables{}, databaseError(err)
+		return stateTables{}, parserkit.WrapDatabaseError(err)
 	}
 	return tables, nil
 }
@@ -209,14 +203,10 @@ func (p *Parser) indexThreads(artifact *input.Artifact, threads []sqlitefile.Row
 	return index
 }
 
-// threadIndex is the threads rows of one state database by their id as
-// text, the first row of a repeated id standing for it until the output is
-// settled, and the group of each id the table repeats (timeline.Group),
-// which only damage or an edit writes, since the id is the table's key:
-// each stored row of the id is a parent, through its "thread record:" row,
-// and the thread's rows in the state, log and thread history databases are
-// members, shown once with the project and branch of the stored row the
-// group goes with.
+// threadIndex is the threads rows of one state database by id, the first
+// row of a repeated id standing for it, and the timeline.Group of each id
+// the table repeats (only damage or an edit repeats the key), whose
+// parents are the stored rows and whose members are the thread's rows.
 type threadIndex struct {
 	byID   map[string]*threadRecord
 	groups map[string]*timeline.Group
@@ -228,11 +218,7 @@ func enrollmentText(enrollment sqlitefile.Row) string {
 	labels := []string{"enabled", "server", "environment", "host", "client", "account"}
 	parts := make([]string, len(labels))
 	for i, label := range labels {
-		value, shown := enrollment.Get(enrollmentColumns[i]), "-"
-		if !value.IsNull() && !isColumnText(value, "") {
-			shown = value.String()
-		}
-		parts[i] = label + "=" + shown
+		parts[i] = label + "=" + parserkit.ColumnOrDash(enrollment.Get(enrollmentColumns[i]))
 	}
 	return "remote control: " + strings.Join(parts, " ")
 }
@@ -288,19 +274,20 @@ func (index threadIndex) member(threadID string, row *timeline.Row, takes timeli
 }
 
 // decodeColumnObject returns the JSON object a column holds as text or as
-// a UTF-8 blob, or false after adding the problem "unparseable record
-// <rowid> (<reason>)" with the stored value.
-func decodeColumnObject(artifact *input.Artifact, value sqlitefile.Value, rowid int, problems *parserkit.Problems) (jsonvalue.Value, bool) {
+// a UTF-8 blob, or false with the problem "unparseable record <rowid>
+// (<reason>)" and the stored value.
+func decodeColumnObject(artifact *input.Artifact, value sqlitefile.Value, rowid int) (jsonvalue.Value,
+	parserkit.Problem, bool) {
 	raw := value.UTF8Text()
 	record, err := parserkit.DecodeJSON(artifact, raw)
 	if err == nil && !record.IsObject() {
 		err = errNotObject
 	}
 	if err != nil {
-		problems.AddRaw(rowid, parserkit.UnparseableRecord(rowid, err), raw)
-		return jsonvalue.NewNull(), false
+		return jsonvalue.NewNull(), parserkit.Problem{Line: rowid, Message: parserkit.UnparseableRecord(rowid, err),
+			Raw: raw}, false
 	}
-	return record, true
+	return record, parserkit.Problem{}, true
 }
 
 // feedbackText returns the "permission decision:" text of a guardian
@@ -332,8 +319,9 @@ func (p *Parser) feedbackRows(artifact *input.Artifact, feedback []sqlitefile.Ro
 	var problems parserkit.Problems
 	for _, entry := range feedback {
 		rowid := int(entry.Rowid)
-		record, ok := decodeColumnObject(artifact, entry.Get("record"), rowid, &problems)
+		record, problem, ok := decodeColumnObject(artifact, entry.Get("record"), rowid)
 		if !ok {
+			problems = append(problems, problem)
 			continue
 		}
 		sessionID := parserkit.Text(record.Get("reviewed_thread_id"))
@@ -373,56 +361,34 @@ func (p *Parser) parseState(artifact *input.Artifact, emit parserkit.Emit) {
 	p.feedbackRows(artifact, tables.feedback, index, emit)
 }
 
-// threadsFile is the threads of one state database by id, kept for one
-// state of the file and its write-ahead log.
-type threadsFile struct {
-	state [4]int64
-	index threadIndex
-}
-
-// databaseState returns the size and modification time of a database file
-// and of its write-ahead log, -1 for each that cannot be looked at, which
-// tell one state of the database from another.
-func databaseState(artifact *input.Artifact, path string) [4]int64 {
-	state := [4]int64{-1, -1, -1, -1}
-	if info, err := osfile.Lstat(path); err == nil {
-		state[0], state[1] = info.Size(), info.ModTime().UnixNano()
-	}
-	if log, ok := parserkit.Sidecar(artifact, path, "-wal"); ok {
-		if info, err := osfile.Lstat(log); err == nil {
-			state[2], state[3] = info.Size(), info.ModTime().UnixNano()
-		}
-	}
-	return state
-}
-
 // siblingThreads returns the threads rows of the state_5.sqlite beside the
-// artifact, by id, read once per state of that file and its log for the
-// parser's life, since every log database beside it looks them up; none
-// when there is no such database or it cannot be read, which that
-// database's own parse reports. The map is shared: callers only read it.
+// artifact, by id, read once for the parser's life, since every log
+// database beside it looks them up; none when there is no such database or
+// it cannot be read, which that database's own parse reports. The map is
+// shared: callers only read it.
 func (p *Parser) siblingThreads(artifact *input.Artifact) threadIndex {
 	path, ok := parserkit.Beside(artifact, stateDatabase)
 	if !ok {
 		return threadIndex{}
 	}
-	if p.threads == nil {
-		p.threads = map[string]*threadsFile{}
+	if cached, ok := p.threads[path]; ok {
+		return cached
 	}
-	state := databaseState(artifact, path)
-	if cached, ok := p.threads[path]; ok && cached.state == state {
-		return cached.index
+	if p.threads == nil {
+		p.threads = map[string]threadIndex{}
 	}
 	p.Work.Add("state databases read", 1)
-	cached := &threadsFile{state: state}
-	p.threads[path] = cached
+	p.threads[path] = threadIndex{}
 	database, err := parserkit.OpenDatabase(artifact, path)
 	if err != nil {
-		return cached.index
+		return threadIndex{}
 	}
 	defer database.Close()
-	if threads, err := readThreads(database); err == nil {
-		cached.index = p.indexThreads(artifact, threads)
+	threads, err := readThreads(database)
+	if err != nil {
+		return threadIndex{}
 	}
-	return cached.index
+	index := p.indexThreads(artifact, threads)
+	p.threads[path] = index
+	return index
 }

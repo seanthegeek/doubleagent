@@ -1045,7 +1045,7 @@ A transcript or `audit.jsonl` that cannot be read is one whole-file row
 `parser: <file> could not be read (<reason>)` through `error_rows`, `<file>` its name. A session
 record, `scheduled-tasks.json`, `git-worktrees.json` or `remote-session-spaces.json` that cannot be
 read gives the same row, `source_line` 0 and no time. One that reads but is not a JSON object keeps
-its own row at `source_line` 1: `parser: session record is not a JSON object`,
+its own row at `source_line` 1 with no time: `parser: session record is not a JSON object`,
 `parser: unreadable scheduled-tasks.json`, `parser: unreadable git-worktrees.json` or
 `parser: remote-session-spaces.json is not a JSON object`.
 
@@ -1057,7 +1057,8 @@ absent, null or empty member gives no row. A `scheduledTasks`, `entries` or `wor
 entries that are not objects gives one row for them all at `source_line` 1, and an audit line's
 `message.content` holding blocks that are not objects one at its line,
 `parser: <member> holds <n> entries that are not JSON objects`
-(`1 entry that is not a JSON object` for one), the other entries giving their rows.
+(`1 entry that is not a JSON object` for one), the other entries giving their rows. None of these
+rows has a time.
 
 #### Fixtures
 
@@ -1142,7 +1143,10 @@ userData root.
 
 Rows exactly as the claude-code parser yields them, with `agent` `claude-desktop`. Two overrides,
 both read from the sibling session record (`<org dir>/[agent/]local_<uuid>.json`, matched by the
-session dir name or its eight-hex prefix):
+session dir name or its eight-hex prefix). For a short name the records whose eight characters are
+spelled as the dir's name are tried first, in the org dir and then `agent/`, then those that match
+only ignoring ASCII case, in the same order, each group by name; the first whose stem is a full
+`local_<uuid>` and that is a regular file holding a JSON object is the record:
 
 - `project_path`: the first `userSelectedFolders` entry when present, because the JSONL `cwd` is the
   guest path `/sessions/<name>` in VM mode; else the JSONL `cwd`. Say in the docstring that it is

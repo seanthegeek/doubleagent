@@ -58,7 +58,8 @@ type foundRecord struct {
 }
 
 // shortNamesOf returns the names of the directory's entries
-// local_<eight characters>-*.json by those eight characters, each list
+// local_<eight characters>-*.json by those eight characters in lower ASCII
+// case, as a session dir's name of any case looks them up, each list
 // sorted, made on first use for the run, since every session dir of an
 // org with a short name looks its record up there. A directory that cannot
 // be listed has none.
@@ -82,7 +83,8 @@ func (p *Parser) shortNamesOf(directory parserkit.Directory) map[string][]string
 		found := len(entryName) >= len(prefix) && textlines.EqualFoldASCII(entryName[:len(prefix)], prefix)
 		rest := entryName[min(len(prefix), len(entryName)):]
 		if found && len(rest) > short && rest[short] == '-' && textlines.HasSuffixFoldASCII(rest[short+1:], ".json") {
-			names[rest[:short]] = append(names[rest[:short]], entryName)
+			key := textlines.LowerASCII(rest[:short])
+			names[key] = append(names[key], entryName)
 		}
 	}
 	for _, list := range names {
@@ -91,34 +93,69 @@ func (p *Parser) shortNamesOf(directory parserkit.Directory) map[string][]string
 	return names
 }
 
-// recordCandidates returns the paths that may hold the record of the
-// session dir called name: <name>.json for a full name, else every
-// local_<name>-*.json, sorted by name, from the directory's index.
-func (p *Parser) recordCandidates(directory parserkit.Directory, name string, long bool) []string {
-	if long {
-		candidate, ok := directory.Child(name + ".json")
-		if !ok {
-			return nil
-		}
-		return []string{candidate}
-	}
-	names := p.shortNamesOf(directory)[name]
-	candidates := make([]string, 0, len(names))
-	for _, entryName := range names {
-		if candidate, ok := directory.Child(entryName); ok {
-			candidates = append(candidates, candidate)
+// shortCandidate is an entry name a short-named session dir may take its
+// record from, and the place, in the list of directories looked in, of the
+// directory holding it.
+type shortCandidate struct {
+	place int
+	name  string
+}
+
+// shortCandidates orders the entry names of one short name, lists[i] those
+// of the i-th directory looked in (<org>/, then <org>/agent/), each list
+// sorted: first the names whose eight characters equal the session dir's
+// name byte for byte, directory by directory, then those that equal it only
+// ignoring ASCII case, directory by directory. A dir whose own-spelled
+// records are no records thus takes the other spelling's.
+func shortCandidates(name string, lists [][]string) []shortCandidate {
+	const prefix = len("local_")
+	var candidates []shortCandidate
+	for _, exact := range []bool{true, false} {
+		for place, list := range lists {
+			for _, entryName := range list {
+				if (entryName[prefix:prefix+len(name)] == name) == exact {
+					candidates = append(candidates, shortCandidate{place: place, name: entryName})
+				}
+			}
 		}
 	}
 	return candidates
 }
 
+// shortRecordPaths returns, in shortCandidates' order, the paths of the
+// local_<name>-*.json entries of any ASCII case in the directories given
+// (<org>/, then <org>/agent/), from each directory's index.
+func (p *Parser) shortRecordPaths(directories []parserkit.Directory, name string) []string {
+	lists := make([][]string, len(directories))
+	for place, directory := range directories {
+		lists[place] = p.shortNamesOf(directory)[textlines.LowerASCII(name)]
+	}
+	var paths []string
+	for _, candidate := range shortCandidates(name, lists) {
+		if path, ok := directories[candidate.place].Child(candidate.name); ok {
+			paths = append(paths, path)
+		}
+	}
+	return paths
+}
+
+// recordAt returns the session record at candidate, or false when its stem
+// is no full session name or it is not a regular file holding a JSON object.
+// A record that cannot be read is skipped, since its own parse reports it.
+func recordAt(candidate string) (jsonvalue.Value, bool) {
+	stem, _ := textlines.CutSuffixFoldASCII(filepath.Base(candidate), ".json")
+	if !longDiskName.MatchString(stem) || !parserkit.RegularFile(candidate) {
+		return jsonvalue.NewNull(), false
+	}
+	var ignored parserkit.Problems
+	record, ok := readJSON(nil, candidate, &ignored)
+	return record, ok && record.IsObject()
+}
+
 // findRecord returns the session record of the session dir at session, a
-// path relative to the home, or false. The dir and its parents are found
-// where the collection holds them (Home.PathOf follows the collection's
-// staged paths). The record is in <org>/ or <org>/agent/, found by the
-// dir's full or short name, never through a link. A record that cannot be
-// read is skipped here: it is an artifact of its own, reported when it is
-// parsed.
+// path relative to the home, or false, never through a link: for a full
+// name <name>.json in <org>/, then in <org>/agent/; for a short name the
+// first of shortRecordPaths that recordAt takes.
 func (p *Parser) findRecord(artifact *input.Artifact, session string) (jsonvalue.Value, bool) {
 	home := artifact.Home
 	if home == nil {
@@ -141,20 +178,23 @@ func (p *Parser) findRecord(artifact *input.Artifact, session string) (jsonvalue
 	if agent, ok := parserkit.Under(artifact, org, "agent"); ok {
 		paths = append(paths, agent)
 	}
+	var directories []parserkit.Directory
 	for _, path := range paths {
 		directory, ok := parserkit.DirectoryAt(artifact, path)
 		if !ok {
 			continue
 		}
-		for _, candidate := range p.recordCandidates(directory, name, long) {
-			stem, _ := textlines.CutSuffixFoldASCII(filepath.Base(candidate), ".json")
-			if !longDiskName.MatchString(stem) || !parserkit.RegularFile(candidate) {
-				continue
-			}
-			var ignored parserkit.Problems
-			if record, ok := readJSON(nil, candidate, &ignored); ok && record.IsObject() {
+		if !long {
+			directories = append(directories, directory)
+		} else if candidate, named := directory.Child(name + ".json"); named {
+			if record, ok := recordAt(candidate); ok {
 				return record, true
 			}
+		}
+	}
+	for _, candidate := range p.shortRecordPaths(directories, name) {
+		if record, ok := recordAt(candidate); ok {
+			return record, true
 		}
 	}
 	return jsonvalue.NewNull(), false
@@ -271,17 +311,15 @@ func (p *Parser) transcriptIndexOf(artifact *input.Artifact, projects string) *p
 		for _, slug := range slugs {
 			names = append(names, slug.Name())
 		}
-		index = parserkit.ListChildren(directory, names, nil, p.Work, "slug directory listings")
+		index = parserkit.ListChildren(directory, names, textlines.LowerASCII, p.Work, "slug directory listings")
 	}
 	p.transcripts[projects] = index
 	return index
 }
 
 // transcriptHeld reports whether a slug directory holds a regular file
-// named name, looking only in the slugs whose listing holds it by its
-// exact name, since the record names the transcript by the session id the
-// CLI wrote it under; the file is then looked at once more, never through
-// a link.
+// named name in any ASCII case, looking only in the slugs whose listing
+// holds it, then at the file once more, never through a link.
 func (p *Parser) transcriptHeld(artifact *input.Artifact, projects, name string) bool {
 	index := p.transcriptIndexOf(artifact, projects)
 	for _, place := range index.Holders(name) {
@@ -294,10 +332,9 @@ func (p *Parser) transcriptHeld(artifact *input.Artifact, projects, name string)
 }
 
 // sessionDirHolds reports whether the session dir called name in directory
-// is a plain directory holding an audit log or a transcript. The answer is
-// found once per session dir for the run, by the entry its path opens in
-// the home, since every record naming the dir asks, by any spelling, and
-// finding it lists the dir's .claude/projects and each slug below it.
+// is a plain directory holding an audit log or a transcript, answered once
+// per entry for the run, since every record naming the dir asks and the
+// answer lists each slug below it.
 func (p *Parser) sessionDirHolds(artifact *input.Artifact, directory parserkit.Directory, name string) bool {
 	path, ok := directory.Child(name)
 	if !ok {

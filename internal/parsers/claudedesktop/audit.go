@@ -83,19 +83,9 @@ func (a *auditLine) modelRow(model string) {
 	}
 }
 
-// withoutEnvelope returns an audit line without its envelope keys.
-func withoutEnvelope(line jsonvalue.Value) jsonvalue.Value {
-	var kept []jsonvalue.Member
-	for _, member := range line.Members() {
-		switch member.Key {
-		case "type", "subtype", "uuid", "session_id", "timestamp", "_audit_timestamp",
-			"_audit_hmac", "_audit_redactions":
-			continue
-		}
-		kept = append(kept, member)
-	}
-	return jsonvalue.NewObject(kept...)
-}
+// auditEnvelope lists the keys of an audit line that are not its content.
+var auditEnvelope = []string{"type", "subtype", "uuid", "session_id", "timestamp",
+	"_audit_timestamp", "_audit_hmac", "_audit_redactions"}
 
 // autoReason returns what decided an automatic approval or denial: its
 // source, else the scheduled task, else the matched operations as JSON, or
@@ -242,7 +232,7 @@ func (a *auditLine) read(line jsonvalue.Value) {
 		// The subtype is in the bundle, its fields are not recorded: they
 		// are printed as they are.
 		a.emit(a.row(timeline.TurnSystem, "model_refusal_fallback: "+
-			parserkit.JSONText(withoutEnvelope(line))))
+			parserkit.JSONText(parserkit.Without(line, auditEnvelope...))))
 	case parserkit.IsText(lineType, "user"):
 		a.user(line)
 	case parserkit.IsText(lineType, "assistant"):

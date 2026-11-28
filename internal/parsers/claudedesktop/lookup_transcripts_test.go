@@ -48,6 +48,31 @@ func TestEachProjectSlugIsListedOnceForAllRecords(t *testing.T) {
 	}
 }
 
+func TestACodeTabTranscriptIsFoundInAnyASCIICase(t *testing.T) {
+	tests := []struct {
+		name, file string
+		want       bool
+	}{
+		{"the record's spelling", "cli-abc.jsonl", true},
+		{"a raised name", "CLI-ABC.JSONL", true},
+		{"another session's name", "cli-abd.jsonl", false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			home := t.TempDir()
+			writeEmpty(t, home, ".claude/projects/-srv-proj/"+test.file)
+			rel := code + "/" + session + ".json"
+			artifact := &input.Artifact{DiskPath: filepath.Join(home, filepath.FromSlash(rel)), Rel: rel,
+				Home: &input.Home{DiskPath: home}}
+			record := jsonvalue.NewObject(jsonvalue.Member{Key: "cliSessionId", Value: jsonvalue.NewString("cli-abc")})
+			if got := New().sessionCollected(artifact, record); got != test.want {
+				t.Errorf("collected %v, want %v", got, test.want)
+			}
+		})
+	}
+}
+
 // Every record naming one session dir asks whether it holds an audit log
 // or a transcript, by any spelling its name opens by; the dir's
 // .claude/projects and each slug below it are listed once for the run,

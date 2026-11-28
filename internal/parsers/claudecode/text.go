@@ -128,15 +128,6 @@ func originLabel(kind jsonvalue.Value) string {
 	return ""
 }
 
-// textOr returns the value's row text, or missing when it is null or an
-// empty string.
-func textOr(value jsonvalue.Value, missing string) string {
-	if !parserkit.Present(value) {
-		return missing
-	}
-	return value.Text()
-}
-
 // The parts of a slash command in the transcript, and the white space its
 // match form collapses.
 var (
@@ -178,7 +169,7 @@ func squash(text string) string {
 	return strings.Trim(asciiSpacePattern.ReplaceAllLiteralString(text, " "), " ")
 }
 
-// MatchForm writes the text a row is deduplicated under and returns its
+// matchForm writes the text a row is deduplicated under and returns its
 // turn type. A slash command, typed in history.jsonl and in tag form in
 // the transcript (a "slash command:" or "local_command:" row), matches as
 // the user text "/<name>", plus " <args>" when the arguments are not
@@ -187,7 +178,7 @@ func squash(text string) string {
 // collapse each run of ASCII whitespace to one space; every other row
 // matches as it is. A history line matches with each paste it names in
 // full, however the output then writes it, each paste read once per run.
-func MatchForm(row timeline.Row, text *dedup.MatchText) string {
+func matchForm(row timeline.Row, text *dedup.MatchText) string {
 	switch row.TurnType {
 	case timeline.TurnSystem:
 		if command, ok := commandForm(row.Text); ok {
@@ -202,10 +193,10 @@ func MatchForm(row timeline.Row, text *dedup.MatchText) string {
 	return row.TurnType
 }
 
-// MatchWindow returns the forward window of a history row that is a slash
+// matchWindow returns the forward window of a history row that is a slash
 // command as typed (typedCommand), its pastes read in full, and false for
 // any other row, which keeps the source's own tolerance.
-func MatchWindow(row timeline.Row, texts *dedup.Texts) (float64, bool) {
+func matchWindow(row timeline.Row, texts *dedup.Texts) (float64, bool) {
 	if row.TurnType == timeline.TurnUser && typedCommand(row, texts) {
 		return commandWindowSeconds, true
 	}

@@ -2849,16 +2849,19 @@ A transcript, subagent file or `history.jsonl` that cannot be read is one whole-
 `source_line` 0 when it could not be opened and the last line read when the read failed;
 the other files still parse. A process registry file, settings file, `.claude.json`,
 `ccr-tip.json` or `bridge-pointer.json` that cannot be read gives the same row, `source_line` 0 and
-no time, in place of its not-a-JSON-object row. A `tool-results/` file that is there but cannot be
+no time, in place of its not-a-JSON-object row, which has `source_line` 1 and no time either:
+`parser: session registry file is not a JSON object`, `parser: settings file is not a JSON object`,
+`parser: ccr-tip.json is not a JSON object`, `parser: bridge-pointer.json is not a JSON object` and
+`parser: .claude.json is not a JSON object`. A `tool-results/` file that is there but cannot be
 read gives the same row after its transcript's rows, with the session id, and its `tool_result`
 row keeps the stub followed by `[persisted output could not be read (<reason>)]`
 ([Persisted output files](#persisted-output-files)).
 
 A member the format gives a kind that is present with another is one `system` row after the
-file's other rows, `source_line` 1 at the file's modification time, as the not-a-JSON-object row
-is; an absent, null or empty member gives no row. A settings file whose `permissions` is not an
-object is `parser: permissions is not a JSON object`, and one whose `permissions.allow`, `deny`,
-`ask` or `additionalDirectories` is not an array `parser: permissions.<key> is not a JSON array`.
+file's other rows, `source_line` 1 and no time, as the not-a-JSON-object row is; an absent, null
+or empty member gives no row. A settings file whose `permissions` is not an object is
+`parser: permissions is not a JSON object`, and one whose `permissions.allow`, `deny`, `ask` or
+`additionalDirectories` is not an array `parser: permissions.<key> is not a JSON array`.
 A `.claude.json` whose `projects` is not an object is `parser: projects is not a JSON object`, a
 `projects.<path>` that is present and not an object `parser: projects.<path> is not a JSON object`,
 and a project's `allowedTools` that is not an array
@@ -2995,12 +2998,13 @@ no session file), so no boundary ties those records to their source; their rows 
 When a `tool_result` text starts with `<persisted-output>`, the parser takes the path from the
 line's `toolUseResult.persistedOutputPath` when that key is set (2.1.309), else the path after
 `Full output saved to: `, keeps its last component and requires the component before `tool-results`
-to equal the transcript's session directory (`<session id>/` beside a session file, the directory
-above `subagents/` for a subagent file). It reads `<session dir>/tool-results/<name>` when neither
-the file, `tool-results/` nor the session directory is a symlink, and otherwise keeps the stub
-followed by `[persisted output not found: tool-results/<name>]`. A file that is there but cannot be
-read keeps the stub followed by `[persisted output could not be read (<reason>)]` and gives the
-unreadable row of [Bad-line rows](#bad-line-rows). On the observed install every stub resolved.
+to equal the transcript's session directory, ignoring ASCII letter case (`<session id>/` beside a
+session file, the directory above `subagents/` for a subagent file). It reads
+`<session dir>/tool-results/<name>` when neither the file, `tool-results/` nor the session
+directory is a symlink, and otherwise keeps the stub followed by
+`[persisted output not found: tool-results/<name>]`. A file that is there but cannot be read keeps
+the stub followed by `[persisted output could not be read (<reason>)]` and gives the unreadable row
+of [Bad-line rows](#bad-line-rows). On the observed install every stub resolved.
 A session's transcripts are its own file and each subagent file below `<session dir>/subagents/`,
 each a file of its own that shares the session's `tool-results/`, so each file is read once per home
 for all of them, by any spelling of its name that opens it (on a disk that matches names without

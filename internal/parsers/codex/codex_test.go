@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
+	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 )
@@ -149,13 +150,14 @@ func TestLogFieldsAreSeparatedBySpaceOrTabOnly(t *testing.T) {
 	}
 }
 
-func TestContextMarkersIgnoreCase(t *testing.T) {
+func TestContextMarkersIgnoreASCIICaseOnly(t *testing.T) {
 	tests := []struct{ name, text, want string }{
 		{"an upper-case open marker", "<SKILL>x</skill>", "skill"},
 		{"an upper-case close marker with spaces around", "  <environment_context>\n</ENVIRONMENT_CONTEXT>  ",
 			"environment_context"},
-		{"the Kelvin sign lowers to k", "<s\u212aill>x</skill>", "skill"},
-		{"a capital I with dot lowers to i", "<sk\u0130ll>x</skill>", "skill"},
+		{"the Kelvin sign is not k", "<s\u212aill>x</skill>", ""},
+		{"a capital I with dot is not i", "<sk\u0130ll>x</skill>", ""},
+		{"a Kelvin sign in the close marker", "<skill>x</s\u212aill>", ""},
 		{"a dotless i is not i", "<sk\u0131ll>x</skill>", ""},
 		{"the AGENTS.md heading", "# agents.md INSTRUCTIONS\n</instructions>", "agents_md_instructions"},
 		{"text before the marker", "hello <skill>x</skill>", ""},
@@ -165,6 +167,57 @@ func TestContextMarkersIgnoreCase(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			if got := contextMarker(test.text); got != test.want {
 				t.Errorf("contextMarker(%q) = %q, want %q", test.text, got, test.want)
+			}
+		})
+	}
+}
+
+// decoded returns the JSON value text holds.
+func decoded(t *testing.T, text string) jsonvalue.Value {
+	t.Helper()
+	value, err := jsonvalue.DecodeString(text)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return value
+}
+
+func TestARootSessionIDIsTheParentUnlessItEqualsTheIDByValue(t *testing.T) {
+	tests := []struct{ name, metadata, want string }{
+		{"two equal strings", `{"id":"a","session_id":"a"}`, ""},
+		{"two strings", `{"id":"a","session_id":"b"}`, "b"},
+		{"an integer and a float of one value", `{"id":1,"session_id":1.0}`, ""},
+		{"true is not the number one", `{"id":1,"session_id":true}`, "true"},
+		{"a number is not its text", `{"id":"1","session_id":1}`, "1"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := parentOf(decoded(t, test.metadata)); got != test.want {
+				t.Errorf("parentOf(%s) = %q, want %q", test.metadata, got, test.want)
+			}
+		})
+	}
+}
+
+func TestAnAccessLevelChangeIsToldByValue(t *testing.T) {
+	tests := []struct {
+		name, before, after string
+		unknown             bool
+	}{
+		{"the same id", `"a"`, `"a"`, false},
+		{"one value as an integer and a float", `1`, `1.0`, false},
+		{"true and the number one", `true`, `1`, true},
+		{"another id", `"a"`, `"b"`, true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			current := newMode(parserkit.Work{})
+			current.set(sandboxField, decoded(t, `"workspace-write"`))
+			current.set(accessField, decoded(t, test.before))
+			settings := decoded(t, `{"active_permission_profile":`+test.after+`}`)
+			current.withSettings(settings, settingsSet(settings))
+			if got := current.values[sandboxField].IsNull(); got != test.unknown {
+				t.Errorf("sandbox made unknown %v, want %v", got, test.unknown)
 			}
 		})
 	}

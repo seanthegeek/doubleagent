@@ -84,13 +84,7 @@ func recordSummary(kind string, data jsonvalue.Value) string {
 	case "idle":
 		return join("idle:", parserkit.Text(data.Get("outcome")), failure)
 	}
-	var kept []jsonvalue.Member
-	for _, member := range data.Members() {
-		if member.Key != "time" {
-			kept = append(kept, member)
-		}
-	}
-	return join(kind+":", parserkit.JSONText(jsonvalue.NewObject(kept...)))
+	return join(kind+":", parserkit.JSONText(parserkit.Without(data, "time")))
 }
 
 // problemRows emits a "parser:" row for each problem, which is how a member

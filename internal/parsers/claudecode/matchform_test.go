@@ -71,7 +71,7 @@ func TestThePromptFormOfARowInPiecesEqualsItsFormReadInFull(t *testing.T) {
 	for i := range 20000 {
 		row := generatedRow(random, shared)
 		text := texts.NewText()
-		turn := MatchForm(row, text)
+		turn := matchForm(row, text)
 		if want := promptByPattern(row.FullText()); turn != timeline.TurnUser || text.String() != want {
 			t.Fatalf("row %d %q: form %q, want %q", i, row.FullText(), text.String(), want)
 		}
@@ -106,7 +106,7 @@ func TestATypedCommandIsFoundAcrossPastes(t *testing.T) {
 			out.Set(&row)
 			texts := dedup.NewTexts()
 			for range 2 {
-				if _, typed := MatchWindow(row, texts); typed != test.want {
+				if _, typed := matchWindow(row, texts); typed != test.want {
 					t.Errorf("typed %t, want %t", typed, test.want)
 				}
 			}
@@ -120,7 +120,7 @@ func TestTheTypedCommandTestOfARowInPiecesEqualsItsTestReadInFull(t *testing.T) 
 	texts := dedup.NewTexts()
 	for i := range 20000 {
 		row := generatedRow(random, shared)
-		_, typed := MatchWindow(row, texts)
+		_, typed := matchWindow(row, texts)
 		if want := typedCommandPattern.MatchString(row.FullText()); typed != want {
 			t.Fatalf("row %d %q: typed %t, want %t", i, row.FullText(), typed, want)
 		}
@@ -207,8 +207,8 @@ func TestThePromptFormReadsAPasteOnceHoweverManyLinesNameIt(t *testing.T) {
 		records, history := pasteRows(n, 1<<16)
 		texts := dedup.NewTexts()
 		for _, row := range append(records, history...) {
-			MatchForm(row, texts.NewText())
-			MatchWindow(row, texts)
+			matchForm(row, texts.NewText())
+			matchWindow(row, texts)
 		}
 		read[n] = texts.SharedRead()
 	}
@@ -235,11 +235,11 @@ func FuzzThePromptFormInPiecesEqualsItsFormReadInFull(fuzz *testing.F) {
 		out.Set(&row)
 		texts := dedup.NewTexts()
 		text := texts.NewText()
-		MatchForm(row, text)
+		matchForm(row, text)
 		if want := promptByPattern(row.FullText()); text.String() != want {
 			t.Errorf("form %q, want %q", text.String(), want)
 		}
-		if _, typed := MatchWindow(row, texts); typed != typedCommandPattern.MatchString(row.FullText()) {
+		if _, typed := matchWindow(row, texts); typed != typedCommandPattern.MatchString(row.FullText()) {
 			t.Errorf("typed %t for %q", typed, row.FullText())
 		}
 	})

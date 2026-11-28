@@ -94,7 +94,7 @@ func (m *mode) withSettings(settings jsonvalue.Value, set [len(policyFields)]boo
 			m.set(i, settings.Get(policyFields[i][1]))
 		}
 	}
-	if set[accessField] && !sameValue(old, shownPolicyValue(accessField, m.values[accessField])) {
+	if set[accessField] && !jsonvalue.Equal(old, shownPolicyValue(accessField, m.values[accessField])) {
 		m.set(sandboxField, jsonvalue.NewNull())
 		m.set(profileField, jsonvalue.NewNull())
 	}

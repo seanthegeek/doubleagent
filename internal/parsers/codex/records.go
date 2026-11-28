@@ -7,6 +7,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 )
 
 // callTypes and outputTypes are the response items of a tool call and of
@@ -50,7 +51,7 @@ func callSummary(payload jsonvalue.Value) string {
 			return parserkit.JSONText(value)
 		}
 	}
-	return parserkit.JSONText(without(payload, "type", "id", "call_id", "name", "status"))
+	return parserkit.JSONText(parserkit.Without(payload, "type", "id", "call_id", "name", "status"))
 }
 
 // callName returns the tool name of a call: shell, web_search, or the
@@ -83,12 +84,12 @@ var contextMarkers = [][3]string{
 
 // contextMarker returns the name of the harness wrapper text is, or "": the
 // text, stripped, starts with the open marker and ends with the close
-// marker, ignoring case.
+// marker, ignoring ASCII case only, as Codex does.
 func contextMarker(text string) string {
-	body := strings.ToLower(strings.TrimSpace(text))
+	body := textlines.LowerASCII(strings.TrimSpace(text))
 	for _, marker := range contextMarkers {
-		if strings.HasPrefix(body, strings.ToLower(marker[1])) &&
-			strings.HasSuffix(body, strings.ToLower(marker[2])) {
+		if strings.HasPrefix(body, textlines.LowerASCII(marker[1])) &&
+			strings.HasSuffix(body, textlines.LowerASCII(marker[2])) {
 			return marker[0]
 		}
 	}
@@ -183,7 +184,7 @@ func parentOf(metadata jsonvalue.Value) string {
 		return parent.Text()
 	}
 	root, threadID := metadata.Get("session_id"), metadata.Get("id")
-	if !root.IsEmpty() && !threadID.IsEmpty() && !sameValue(root, threadID) &&
+	if !root.IsEmpty() && !threadID.IsEmpty() && !jsonvalue.Equal(root, threadID) &&
 		metadata.Get("forked_from_id").IsEmpty() {
 		return root.Text()
 	}
@@ -279,7 +280,7 @@ func agentText(payload jsonvalue.Value) string {
 // goalText returns the "thread goal:" text of a thread_goal_updated event,
 // whose keys are camelCase.
 func goalText(payload jsonvalue.Value) string {
-	goal := objectOr(payload.Get("goal"))
+	goal := parserkit.ObjectOrEmpty(payload.Get("goal"))
 	return "thread goal: status=" + cmp.Or(parserkit.Text(goal.Get("status")), "-") + " turn=" +
 		cmp.Or(parserkit.Text(payload.Get("turnId")), "-") + " objective: " + parserkit.Text(goal.Get("objective"))
 }

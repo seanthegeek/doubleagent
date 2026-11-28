@@ -66,16 +66,12 @@ func persistedPointer(stub, name string) timeline.Pointer {
 	}
 }
 
-// persistedText adds to out the full text of a persisted tool output, read
-// from the session's tool-results/ directory. savedPath is the line's
-// toolUseResult.persistedOutputPath; when it is empty the path is read from
-// the stub's text. The stub is added with a note when the file is not in
-// this session's tool-results/ or is a link, and with the reason when it is
-// there but cannot be read, the unreadable problem added. Each file is read
-// once for all the transcripts of its home, by whatever spelling of its
-// name opens it (Reader.outputs), and every row naming it shares its text:
-// the output writes it in full in the first of its rows it keeps, and in
-// each later one the stub with a note naming the row above that holds it.
+// persistedText adds to out the full text of a persisted tool output from
+// the session's own tool-results/, the path taken from savedPath
+// (toolUseResult.persistedOutputPath) or else the stub, or the stub with a
+// note when it cannot be shown. Each file is read once per home
+// (Reader.outputs) and its text shared by every row naming it, so the
+// output writes it in full once.
 func (s *session) persistedText(out *timeline.TextBuilder, stub, savedPath string) {
 	if savedPath == "" {
 		match := persistedPattern.FindStringSubmatch(stub)
@@ -91,7 +87,7 @@ func (s *session) persistedText(out *timeline.TextBuilder, stub, savedPath strin
 	note := stub + "\n[persisted output not found: tool-results/" + name + "]"
 	_, named := parserkit.Component(name)
 	if len(parts) < 3 || parts[len(parts)-2] != "tool-results" ||
-		!found || parts[len(parts)-3] != filepath.Base(directory) || !named {
+		!found || !textlines.EqualFoldASCII(parts[len(parts)-3], filepath.Base(directory)) || !named {
 		out.Write(note)
 		return
 	}
@@ -186,8 +182,7 @@ type pasteFiles map[parserkit.EntryKey]*paste
 
 // pasteOf returns the paste-cache file of hash in historyDir, read once for
 // every line of the home naming it, by whatever spelling of its hash opens
-// it; each load of an input makes its own home values, so a second pass
-// over the same files reads it again.
+// it.
 func (r *Reader) pasteOf(artifact *input.Artifact, historyDir, hash string) *paste {
 	files, key := r.pastes.For(artifact.Home), pasteEntry(artifact, historyDir, hash)
 	each, ok := files[key]
@@ -245,13 +240,9 @@ func pasteText(number string, entry jsonvalue.Value, inline map[string]*timeline
 }
 
 // expandPastesFrom is expandPastes with the paste-cache file of a hash
-// given by cached; the problems of its read are added at each placeholder
-// naming it, as a fresh read would add them. A paste is one text for every
-// placeholder that names it, by its number within the line for an inline
-// paste and by the hash of its file for one in paste-cache/, across lines
-// too: the output writes it in full at its first placeholder it keeps, and
-// each later one as that placeholder with a note before its closing
-// bracket saying where above it is shown (pastePointer).
+// given by cached, whose read problems are added at each placeholder naming
+// it. A paste is one shared text for every placeholder naming it: by number
+// within the line when inline, by its file's hash across lines otherwise.
 func expandPastesFrom(out *timeline.TextBuilder, display string, pasted jsonvalue.Value,
 	problems *parserkit.Problems, cached func(hash string) *paste) {
 	if !pasted.IsObject() || pasted.Len() == 0 {

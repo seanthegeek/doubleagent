@@ -12,9 +12,9 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
-// problemRowsOf writes text at rel under a new home, parses it and returns
-// the texts of the rows that start with "parser:".
-func problemRowsOf(t *testing.T, rel, text string) []string {
+// problemRowsIn writes text at rel under a new home, parses it and returns
+// the rows whose text starts with "parser:".
+func problemRowsIn(t *testing.T, rel, text string) []timeline.Row {
 	t.Helper()
 	home := t.TempDir()
 	path := filepath.Join(home, filepath.FromSlash(rel))
@@ -25,16 +25,50 @@ func problemRowsOf(t *testing.T, rel, text string) []string {
 		t.Fatal(err)
 	}
 	artifact := &input.Artifact{DiskPath: path, Original: "/h/" + rel, Rel: rel, Home: &input.Home{DiskPath: home}}
-	var texts []string
+	var rows []timeline.Row
 	err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) {
 		if strings.HasPrefix(row.Text, parserkit.ProblemPrefix) {
-			texts = append(texts, row.Text)
+			rows = append(rows, row)
 		}
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
+	return rows
+}
+
+// problemRowsOf returns the texts of the rows problemRowsIn gives.
+func problemRowsOf(t *testing.T, rel, text string) []string {
+	t.Helper()
+	var texts []string
+	for _, row := range problemRowsIn(t, rel, text) {
+		texts = append(texts, row.Text)
+	}
 	return texts
+}
+
+func TestAStateFileProblemRowHasNoTimeAndLineOne(t *testing.T) {
+	tests := []struct {
+		name, rel, text, want string
+	}{
+		{"remote session spaces that is an array", cowork + "/remote-session-spaces.json", `[]`,
+			"parser: remote-session-spaces.json is not a JSON object"},
+		{"remote session spaces whose entries is a string", cowork + "/remote-session-spaces.json",
+			`{"entries": "x"}`, "parser: entries is not a JSON array"},
+		{"scheduled tasks that is an array", cowork + "/scheduled-tasks.json", `[]`,
+			"parser: unreadable scheduled-tasks.json"},
+		{"a session record whose grants are a string", cowork + "/" + session + ".json",
+			`{"alwaysAllowedReasons": "x"}`, "parser: alwaysAllowedReasons is not a JSON array"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			rows := problemRowsIn(t, test.rel, test.text)
+			if len(rows) != 1 || rows[0].Text != test.want || rows[0].TimestampUTC != "" || rows[0].SourceLine != 1 {
+				t.Errorf("rows %+v, want one %q at line 1 with no time", rows, test.want)
+			}
+		})
+	}
 }
 
 func TestAMemberOfTheWrongKindIsReported(t *testing.T) {

@@ -42,7 +42,7 @@ func asObject(artifact *input.Artifact, value jsonvalue.Value) jsonvalue.Value {
 		}
 		value = decoded
 	}
-	return objectOr(value)
+	return parserkit.ObjectOrEmpty(value)
 }
 
 // objectIn returns asObject(value) for a member of the global state that
@@ -58,7 +58,7 @@ func objectIn(artifact *input.Artifact, value jsonvalue.Value, member string, pr
 	if !held.IsObject() && !held.IsNull() {
 		problems.Add(0, parserkit.WrongKind(member, jsonvalue.Object))
 	}
-	return objectOr(held)
+	return parserkit.ObjectOrEmpty(held)
 }
 
 // activityByThread returns the last activity time per thread id, from the
@@ -249,7 +249,7 @@ func (p *Parser) readGlobalState(artifact *input.Artifact, emit parserkit.Emit) 
 	}
 	document, err := parserkit.DecodeJSONBytes(artifact, content)
 	if err != nil {
-		emit(p.ProblemRow(artifact, "unreadable global state: "+err.Error()))
+		emit(p.ProblemRow(artifact, "unreadable global state: "+parserkit.ReaderErrorText(artifact, err)))
 		return jsonvalue.NewNull(), false
 	}
 	if !document.IsObject() {
@@ -300,7 +300,5 @@ func (p *Parser) parseGlobalState(artifact *input.Artifact, emit parserkit.Emit)
 		}
 		emit(row)
 	}
-	for _, problem := range problems {
-		emit(p.ProblemRow(artifact, problem.Message))
-	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }

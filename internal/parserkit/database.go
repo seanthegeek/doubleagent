@@ -65,6 +65,13 @@ func DatabaseError(err error) string {
 	return "SQLite error: " + err.Error()
 }
 
+// WrapDatabaseError returns an error met while opening or reading a database
+// as an error whose text is its `parser:` row message (DatabaseError) and
+// that wraps err, so errors.Is and errors.As still find it.
+func WrapDatabaseError(err error) error {
+	return reason.Wrap(DatabaseError(err), err)
+}
+
 // ColumnTime returns the timestamp of a column value: an integer or a
 // float as an epoch number, text as a time or a digit string (timeutil),
 // and "" for NULL and a blob.
