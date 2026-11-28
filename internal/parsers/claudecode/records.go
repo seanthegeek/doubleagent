@@ -2,7 +2,6 @@ package claudecode
 
 import (
 	"cmp"
-	"strconv"
 	"strings"
 	"unicode"
 
@@ -297,33 +296,13 @@ func (s *session) attachment(record jsonvalue.Value) {
 	s.emit(row)
 }
 
-// equalityKey returns a key two values share when they hold the same
-// value: a number by its value, a boolean as the number 0 or 1 (so 1, 1.0
-// and true are one key), a string by its text, and anything else by its
-// JSON text in the evidence's key order.
-func equalityKey(value jsonvalue.Value) string {
-	if flag, ok := value.Bool(); ok {
-		if flag {
-			return "n1"
-		}
-		return "n0"
-	}
-	if number, ok := value.Float(); ok && value.IsNumber() {
-		return "n" + strconv.FormatFloat(number, 'g', -1, 64)
-	}
-	if value.IsString() {
-		return "s" + value.StringValue()
-	}
-	return "j" + parserkit.JSONText(value)
-}
-
 // bridge emits the rows of a bridge-session record: "remote control: bridge
 // session ..." when the bridge id or sequence number changes, and "session
 // synced:" the first time a session names a bridge id, with the URL of its
 // bridge_status record.
 func (s *session) bridge(record jsonvalue.Value) {
 	bridge, sequence := record.Get("bridgeSessionId"), record.Get("lastSequenceNum")
-	key := bridgeKey{bridge: equalityKey(bridge), sequence: equalityKey(sequence)}
+	key := bridgeKey{bridge: parserkit.ValueKey(bridge), sequence: parserkit.ValueKey(sequence)}
 	if last, ok := s.bridges[s.sessionID]; !ok || last != key {
 		s.bridges[s.sessionID] = key
 		name := "none"
