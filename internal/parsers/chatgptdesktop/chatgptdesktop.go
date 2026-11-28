@@ -74,10 +74,7 @@ func readCatalog(artifact *input.Artifact, path string) ([]sqlitefile.Row, error
 
 // conversationRows emits the three rows of one conversation.
 func (p *Parser) conversationRows(artifact *input.Artifact, record sqlitefile.Row, emit parserkit.Emit) {
-	threadID := ""
-	if thread := record.Get("thread_id"); !thread.IsEmpty() {
-		threadID = thread.String()
-	}
+	threadID := parserkit.NonEmptyColumn(record.Get("thread_id"))
 	created := parserkit.ColumnTime(record.Get("source_created_at"))
 	updated := parserkit.ColumnTime(record.Get("source_updated_at"))
 	texts := []string{
@@ -107,7 +104,7 @@ func (p *Parser) Parse(artifact *input.Artifact, _ parserkit.Options, emit parse
 		return nil
 	}
 	for _, record := range records {
-		if kind := record.Get("source_kind"); kind.Type == sqlitefile.Text && kind.Text() == "chatgpt" {
+		if parserkit.TextColumn(record.Get("source_kind")) == "chatgpt" {
 			p.conversationRows(artifact, record, emit)
 		}
 	}
