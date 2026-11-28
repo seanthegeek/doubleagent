@@ -137,21 +137,21 @@ func (p *Parser) settingRow(artifact *input.Artifact, timestamp, key string, val
 // this order: permissions.allowed_tools, options.disabled_tools, each
 // MCP server's disabled_tools and enabled_tools, and each hook event. A
 // permissions, options, mcp or hooks that is not an object, and MCP servers
-// that are not objects, add a problem at line 1.
+// that are not objects, add a problem.
 func configLists(document jsonvalue.Value, problems *parserkit.Problems) []settingList {
 	var lists []settingList
 	for _, pair := range [][2]string{{"permissions", "allowed_tools"}, {"options", "disabled_tools"}} {
 		block := document.Get(pair[0])
-		if parserkit.ObjectMember(block, pair[0], 1, problems); block.IsObject() {
+		if parserkit.ObjectMember(block, pair[0], 0, problems); block.IsObject() {
 			lists = append(lists, settingList{pair[0] + "." + pair[1], block.Get(pair[1])})
 		}
 	}
-	for name, server := range parserkit.MembersOfKind(document.Get("mcp"), "mcp", jsonvalue.Object, 1, problems) {
+	for name, server := range parserkit.MembersOfKind(document.Get("mcp"), "mcp", jsonvalue.Object, 0, problems) {
 		for _, key := range []string{"disabled_tools", "enabled_tools"} {
 			lists = append(lists, settingList{"mcp." + name + "." + key, server.Get(key)})
 		}
 	}
-	for _, event := range parserkit.ObjectMember(document.Get("hooks"), "hooks", 1, problems) {
+	for _, event := range parserkit.ObjectMember(document.Get("hooks"), "hooks", 0, problems) {
 		lists = append(lists, settingList{"hooks." + event.Key, event.Value})
 	}
 	return lists
@@ -173,14 +173,12 @@ func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	document, err := parserkit.DecodeJSONBytes(artifact, content)
 	if err != nil || !document.IsObject() {
-		text := parserkit.ProblemPrefix + artifact.Rel + " is not a JSON object"
+		message := artifact.Rel + " is not a JSON object"
 		if err != nil {
-			text += " (" + parserkit.ReaderErrorText(artifact, err) + ")"
+			message += " (" + parserkit.ReaderErrorText(artifact, err) + ")"
 		}
-		row := p.system(artifact, text, 1)
-		row.TimestampUTC = timestamp
-		row.ProjectPath = p.configProject(artifact)
-		emit(row)
+		problems.Add(0, message)
+		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", p.configProject(artifact)))
 		return
 	}
 	var wrong parserkit.Problems
@@ -188,13 +186,13 @@ func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
 	for _, list := range configLists(document, &wrong) {
 		// Each entry's row repeats its list's key, a server's or hook's name in it.
 		key := carried.Cut("settings key", list.key)
-		for _, entry := range parserkit.ArrayMember(list.entries, list.key, 1, &wrong) {
+		for _, entry := range parserkit.ArrayMember(list.entries, list.key, 0, &wrong) {
 			emit(p.settingRow(artifact, timestamp, key, entry, artifact.Rel, 1))
 		}
 	}
-	carried.Report(1, &wrong)
+	carried.Report(0, &wrong)
 	var keys []string
-	for name, provider := range parserkit.MembersOfKind(document.Get("providers"), "providers", jsonvalue.Object, 1,
+	for name, provider := range parserkit.MembersOfKind(document.Get("providers"), "providers", jsonvalue.Object, 0,
 		&wrong) {
 		if key := parserkit.Text(provider.Get("api_key")); key != "" {
 			keys = append(keys, "providers."+name+".api_key="+parserkit.SecretText(artifact, key))
@@ -207,12 +205,7 @@ func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
 		row.ProjectPath = p.configProject(artifact)
 		emit(row)
 	}
-	for _, problem := range wrong {
-		row := p.system(artifact, parserkit.ProblemPrefix+problem.Message, problem.Line)
-		row.TimestampUTC = timestamp
-		row.ProjectPath = p.configProject(artifact)
-		emit(row)
-	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, "", p.configProject(artifact)))
 }
 
 // parseCrushrc emits one "permission setting:" row per tool on a crushrc
