@@ -1,6 +1,7 @@
 package copilotcli
 
 import (
+	"maps"
 	"path/filepath"
 	"testing"
 
@@ -59,6 +60,39 @@ func TestAStandingGrantFileProblemRowHasNoTime(t *testing.T) {
 			parserkit.Options{})
 		if len(rows) != 1 || rows[0].TimestampUTC == "" {
 			t.Errorf("rows %+v, want one setting row at the file's time", rows)
+		}
+	})
+}
+
+func TestARewindIndexProblemRowCarriesTheSessionAndItsProject(t *testing.T) {
+	const rel = sessionDir + "rewind-file-snapshots/index.json"
+	const sessionID = "0123456789abcdef0123456789abcdef0123"
+	workspace := map[string]string{sessionDir + "workspace.yaml": "cwd: /srv/proj\n"}
+	tests := []struct {
+		name, text, want string
+	}{
+		{"an index that is not an object", `[]`, "parser: rewind snapshot index is not a JSON object"},
+		{"a snapshots of the wrong kind", `{"snapshots": 5}`, "parser: snapshots is not a JSON array"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			files := map[string]string{rel: test.text}
+			maps.Copy(files, workspace)
+			rows := parseFiles(t, t.TempDir(), rel, files, parserkit.Options{})
+			if len(rows) != 1 || rows[0].Text != test.want || rows[0].SessionID != sessionID ||
+				rows[0].ProjectPath != "/srv/proj" || rows[0].SourceLine != 1 {
+				t.Errorf("rows %+v, want one %q of session %s in /srv/proj", rows, test.want, sessionID)
+			}
+		})
+	}
+	t.Run("an index that cannot be read", func(t *testing.T) {
+		home := t.TempDir()
+		if err := osfile.MkdirAll(filepath.Join(home, filepath.FromSlash(rel)), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		rows := parseFiles(t, home, rel, workspace, parserkit.Options{})
+		if len(rows) != 1 || rows[0].SessionID != sessionID || rows[0].ProjectPath != "/srv/proj" {
+			t.Errorf("rows %+v, want one unreadable row of session %s in /srv/proj", rows, sessionID)
 		}
 	})
 }

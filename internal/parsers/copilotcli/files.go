@@ -169,20 +169,19 @@ func countText(value jsonvalue.Value) string {
 }
 
 // parseSnapshots emits the rows of a session's rewind snapshot index; a
-// snapshots that is not a JSON array is a problem.
+// snapshots that is not a JSON array is a problem. Every row, a problem row
+// too, carries the session and its project.
 func (p *Parser) parseSnapshots(artifact *input.Artifact, sessionID string, emit parserkit.Emit) {
-	var problems parserkit.Problems
-	document := readJSON(artifact, artifact.DiskPath, &problems)
-	if len(problems) > 0 {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, ""))
-		return
-	}
-	if !document.IsObject() {
-		emit(p.problem(artifact, "rewind snapshot index is not a JSON object"))
-		return
-	}
 	project := p.fallbackProject(artifact, 1, sessionID)
 	var wrong parserkit.Problems
+	document := readJSON(artifact, artifact.DiskPath, &wrong)
+	if len(wrong) == 0 && !document.IsObject() {
+		wrong.Add(1, "rewind snapshot index is not a JSON object")
+	}
+	if len(wrong) > 0 {
+		parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, sessionID, project))
+		return
+	}
 	for i, snapshot := range parserkit.ArrayMember(document.Get("snapshots"), "snapshots", 1, &wrong) {
 		number := i + 1
 		set := columns{timestamp: timeutil.FromValue(snapshot.Get("timestamp")), sessionID: sessionID,
@@ -203,7 +202,7 @@ func (p *Parser) parseSnapshots(artifact *input.Artifact, sessionID string, emit
 		}
 		emit(p.row(artifact, number, timeline.TurnSystem, line, set))
 	}
-	parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, "", ""))
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, sessionID, project))
 }
 
 // parseHistory emits one user row per prompt of command-history-state.json;
