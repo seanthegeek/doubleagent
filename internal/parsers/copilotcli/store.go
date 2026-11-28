@@ -56,12 +56,6 @@ func stored(row sqlitefile.Row, column string) string {
 	return parserkit.ColumnText(row.Get(column))
 }
 
-// present reports whether a column is neither NULL nor empty text.
-func present(row sqlitefile.Row, column string) bool {
-	value := row.Get(column)
-	return !value.IsNull() && !(value.Type == sqlitefile.Text && len(value.Bytes) == 0)
-}
-
 // stamp emits a row of a session of the store, with the project and branch
 // the session record gives; a row of a repeated session id is a member of
 // its group (sessionRows), taking the project and branch of the stored row
@@ -132,7 +126,7 @@ func (s *stamper) sessionRows(session sqlitefile.Row) {
 		set.project, set.branch = cmp.Or(stored(session, "cwd"), s.sidebar[sessionID]), stored(session, "branch")
 	}
 	var rows []timeline.Row
-	if present(session, "summary") {
+	if !parserkit.ColumnAbsent(session.Get("summary")) {
 		rows = append(rows, s.parser.row(s.artifact, int(session.Rowid), timeline.TurnSystem,
 			"session name: "+session.Get("summary").String(), set))
 	}
@@ -172,7 +166,7 @@ func (p *Parser) checkpointRows(reader *store, stamps *stamper) {
 		lines := []string{"checkpoint " + stored(checkpoint, "checkpoint_number") + ": " +
 			stored(checkpoint, "title")}
 		for _, column := range checkpointColumns {
-			if present(checkpoint, column) {
+			if !parserkit.ColumnAbsent(checkpoint.Get(column)) {
 				lines = append(lines, column+": "+stored(checkpoint, column))
 			}
 		}
@@ -204,7 +198,7 @@ func isZeroColumn(value sqlitefile.Value) bool {
 func (p *Parser) forgeRows(reader *store, stamps *stamper) {
 	for _, event := range reader.rows("forge_trajectory_events", "created_at") {
 		sessionID, callID := stored(event, "session_id"), stored(event, "tool_call_id")
-		if present(event, "command") {
+		if !parserkit.ColumnAbsent(event.Get("command")) {
 			stamps.stamp(sessionID, event.Rowid, timeline.TurnToolUse, stored(event, "command"),
 				event.Get("created_at"), callID)
 		}
@@ -230,7 +224,7 @@ func (p *Parser) storeRows(artifact *input.Artifact, reader *store, emit parserk
 	for _, turn := range reader.rows("turns", "session_id, turn_index") {
 		for _, column := range [][2]string{{"user_message", timeline.TurnUser},
 			{"assistant_response", timeline.TurnAssistant}} {
-			if present(turn, column[0]) {
+			if !parserkit.ColumnAbsent(turn.Get(column[0])) {
 				stamps.stamp(stored(turn, "session_id"), turn.Rowid, column[1], stored(turn, column[0]),
 					turn.Get("timestamp"), "")
 			}

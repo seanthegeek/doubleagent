@@ -131,7 +131,7 @@ func newProjectIndex(projects keyed) projectIndex {
 
 // flag returns "false" for NULL or empty text and "true" for anything else.
 func flag(value sqlitefile.Value) string {
-	if value.IsNull() || (value.Type == sqlitefile.Text && len(value.Bytes) == 0) {
+	if parserkit.ColumnAbsent(value) {
 		return "false"
 	}
 	return "true"
@@ -141,7 +141,7 @@ func flag(value sqlitefile.Value) string {
 // parserkit.SecretText when one is stored, <name>_present=false when the
 // column is NULL or empty text.
 func token(artifact *input.Artifact, name string, value sqlitefile.Value) string {
-	if flag(value) == "false" {
+	if parserkit.ColumnAbsent(value) {
 		return name + "_present=false"
 	}
 	return name + "=" + parserkit.SecretText(artifact, parserkit.ColumnText(value))
@@ -266,8 +266,7 @@ func (p *Parser) sessionRows(artifact *input.Artifact, reader *store, joined lin
 			dash(session.Get("permission_mode")) + " remote_control=" +
 			parserkit.ColumnText(session.Get("remote_control_enabled")) + " archived=" +
 			flag(session.Get("archived_at"))))
-		if fork := session.Get("forked_from_session_id"); !fork.IsNull() &&
-			!(fork.Type == sqlitefile.Text && len(fork.Bytes) == 0) {
+		if fork := session.Get("forked_from_session_id"); !parserkit.ColumnAbsent(fork) {
 			emit(build("forked from session " + parserkit.ColumnText(fork)))
 		}
 	}
