@@ -110,7 +110,7 @@ func TestBugReportTextNamesTheDelivery(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			if got := BugReportText(decoded(t, test.data)); got != test.want {
+			if got := bugReportText(decoded(t, test.data)); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})

@@ -65,9 +65,9 @@ func ReadSession(path string) *Session {
 	return session
 }
 
-// ReadSessionBytes reads a pi-format session held in memory, as ReadSession
+// readSessionBytes reads a pi-format session held in memory, as ReadSession
 // reads a file.
-func ReadSessionBytes(data []byte) *Session {
+func readSessionBytes(data []byte) *Session {
 	session := &Session{}
 	session.fill(parserkit.JSONRecords(parserkit.SplitLines(data), &session.Problems))
 	return session

@@ -158,9 +158,9 @@ func (p *Parser) parentKeys(artifact *input.Artifact, parent string) map[entryKe
 	return parents[key]
 }
 
-// SessionStartText returns the `session start:` row text of a session
+// sessionStartText returns the `session start:` row text of a session
 // header: its version (1 when unset), cwd and, for a fork, parent session.
-func SessionStartText(header jsonvalue.Value) string {
+func sessionStartText(header jsonvalue.Value) string {
 	version := "1"
 	if value := header.Get("version"); !value.IsEmpty() {
 		version = value.Text()
@@ -262,7 +262,7 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 		return p.systemRow(artifact, session.HeaderLine, timeutil.FromValue(header.Get("timestamp")),
 			sessionID, cwd, text)
 	}
-	emit(headerRow(SessionStartText(header)))
+	emit(headerRow(sessionStartText(header)))
 	skip := p.parentKeys(artifact, parent)
 	dropped := 0
 	for _, entry := range session.Entries {

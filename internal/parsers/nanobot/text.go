@@ -42,11 +42,11 @@ func messagingChannels() []string {
 		"whatsapp", "whatsapp_agent"}
 }
 
-// DecodeStem returns the session key a session file's stem names: the stem
+// decodeStem returns the session key a session file's stem names: the stem
 // is the key in URL-safe base64 without padding. A stem that is not the
 // exact encoding of a UTF-8 key, such as the legacy lossy
 // <channel>_<chat> form, is returned unchanged.
-func DecodeStem(stem string) string {
+func decodeStem(stem string) string {
 	key, err := base64.RawURLEncoding.DecodeString(stem)
 	if err != nil || !utf8.Valid(key) || base64.RawURLEncoding.EncodeToString(key) != stem {
 		return stem

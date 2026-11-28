@@ -94,11 +94,11 @@ func SwitchText(seen parserkit.Tracker, key, model, provider string) string {
 	return text
 }
 
-// BugReportText returns the row text of a pi.bug-report entry's data:
+// bugReportText returns the row text of a pi.bug-report entry's data:
 // "session synced:" for a report uploaded, "bug report exported:" for one
 // saved as a zip, and "" for any other delivery or data that is not an
 // object. The hint is not written.
-func BugReportText(data jsonvalue.Value) string {
+func bugReportText(data jsonvalue.Value) string {
 	if !data.IsObject() {
 		return ""
 	}
@@ -298,7 +298,7 @@ func (w *entryWriter) entry(record jsonvalue.Value) {
 		}
 	case parserkit.IsText(kind, "custom"):
 		if parserkit.IsText(record.Get("customType"), bugReportType) {
-			if text := BugReportText(record.Get("data")); text != "" {
+			if text := bugReportText(record.Get("data")); text != "" {
 				w.system(text)
 			}
 		}

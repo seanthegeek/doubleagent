@@ -36,7 +36,7 @@ func TestDecodeStemReadsOnlyAnExactEncoding(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.stem, func(t *testing.T) {
-			if got := DecodeStem(test.stem); got != test.want {
+			if got := decodeStem(test.stem); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})
@@ -112,7 +112,7 @@ func FuzzDecodeStem(fuzz *testing.F) {
 		fuzz.Add(seed)
 	}
 	fuzz.Fuzz(func(t *testing.T, stem string) {
-		key := DecodeStem(stem)
+		key := decodeStem(stem)
 		if key != stem && strings.TrimRight(base64.URLEncoding.EncodeToString([]byte(key)), "=") != stem {
 			t.Errorf("%q decoded to %q, which does not encode back to it", stem, key)
 		}

@@ -134,7 +134,7 @@ func (p *Parser) parseHTMLExport(artifact *input.Artifact, options parserkit.Opt
 			" entries of every branch, leaf "+parserkit.SettingOrDash(sessionData.Get("leafId"))+
 			" (from "+artifact.Rel+", file mtime)"))
 	emit(p.systemRow(artifact, 0, timeutil.FromValue(header.Get("timestamp")), sessionID, cwd,
-		SessionStartText(header)))
+		sessionStartText(header)))
 	p.copyRows(artifact, session, options, emit)
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, session.Problems, sessionID, cwd))
 }
@@ -249,7 +249,7 @@ func (p *Parser) parseBugZip(artifact *input.Artifact, options parserkit.Options
 			"\n"+textlines.ValidUTF8(summary)))
 	}
 	if data, ok := members["session.jsonl"]; ok {
-		session := ReadSessionBytes(data)
+		session := readSessionBytes(data)
 		if session.HasHeader() {
 			if identifier := session.Header.Get("id"); !identifier.IsEmpty() {
 				sessionID = identifier.Text()
