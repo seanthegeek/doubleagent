@@ -1362,9 +1362,9 @@ observed on any real install:
 - Trusted folders: `permission setting: trustedFolders.<path>=<value> (from <file>, file mtime)`
   (`system`, `project_path` the folder, no session id, the file's modification time, line 1), one
   per key of `~/.qwen/trustedFolders.json`, the value printed as recorded. The parser reads the file
-  through the `trusted_folder_rows` reader it shares with the `gemini-cli` parser, which strips a
-  byte-order mark, comments and trailing commas outside strings. A file that is still not a JSON
-  object is one `parser: <file> is not a JSON object` row.
+  through `geminicli.TrustedFolderRows`, the reader it shares with the `gemini-cli` parser,
+  which strips a byte-order mark, comments and trailing commas outside strings. A file that is
+  still not a JSON object is one `parser: <file> is not a JSON object` row.
 
 Not read: `permissions.autoMode` (the classifier's hints) and `mcpApprovals.json`.
 
