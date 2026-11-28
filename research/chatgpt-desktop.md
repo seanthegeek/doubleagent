@@ -681,7 +681,9 @@ A database that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar ca
 `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed; one that
 is not a SQLite database is `parser: not a SQLite database`, a SQLite error one
 `parser: SQLite error: <message>` row, and a database without the table one
-`parser: no local_thread_catalog table` row.
+`parser: no local_thread_catalog table` row. A `thread_id` over 4,096 bytes is cut in the texts of
+the `session origin:` and `session synced:` rows, and after the conversation rows one
+`parser: thread_id longer than 4096 bytes, cut to 4096 bytes (<n> times)` row counts the cuts.
 
 #### Fixtures
 

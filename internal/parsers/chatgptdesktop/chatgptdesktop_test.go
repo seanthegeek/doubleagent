@@ -9,6 +9,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
+	"github.com/seanthegeek/doubleagent/internal/sqlitefile/sqlitetest"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
@@ -89,5 +90,42 @@ func TestTheParserIsOfferedCodexFilesAndRecordsTwoMarks(t *testing.T) {
 	}
 	if parserkit.HasSecondary(subject) {
 		t.Error("the parser has no secondary source")
+	}
+}
+
+func TestALongThreadIDIsCutInTheTextsWithOneProblemRow(t *testing.T) {
+	const mark = " [cut from 10000 bytes]"
+	threadID := strings.Repeat("t", 10000)
+	cut := threadID[:parserkit.CarriedLimit-len(mark)] + mark
+	data, err := sqlitetest.Build(sqlitetest.Table{Name: catalogTable, SQL: "CREATE TABLE " + catalogTable +
+		" (thread_id TEXT, display_title TEXT, source_updated_at REAL, source_kind TEXT)",
+		Rows: [][]any{{threadID, "a", 1.79e9, "chatgpt"}, {"short", "b", 1.79e9, "chatgpt"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "codex-dev.db")
+	if err := osfile.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	artifact := &input.Artifact{DiskPath: path, Original: "/alice/" + databaseRel, Rel: databaseRel,
+		Agent: "codex-cli", Home: &input.Home{}}
+	var texts []string
+	if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) {
+		if strings.HasPrefix(row.Text, "session ") || strings.HasPrefix(row.Text, parserkit.ProblemPrefix) {
+			texts = append(texts, row.Text)
+		}
+	}); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"session origin: remote chatgpt.com conversation " + cut + " (listed at sign-in; its transcript is server-side)",
+		"session synced: chatgpt.com holds conversation " + cut + ", no local transcript",
+		"session origin: remote chatgpt.com conversation short (listed at sign-in; its transcript is server-side)",
+		"session synced: chatgpt.com holds conversation short, no local transcript",
+		"parser: " + parserkit.CarriedProblem("thread_id", 1),
+	}
+	if !slices.Equal(texts, want) {
+		t.Errorf("got %d texts of %d bytes in all, want %d of %d bytes", len(texts), len(strings.Join(texts, "")),
+			len(want), len(strings.Join(want, "")))
 	}
 }

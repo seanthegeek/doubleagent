@@ -72,9 +72,12 @@ func readCatalog(artifact *input.Artifact, path string) ([]sqlitefile.Row, error
 	return records, nil
 }
 
-// conversationRows emits the three rows of one conversation.
-func (p *Parser) conversationRows(artifact *input.Artifact, record sqlitefile.Row, emit parserkit.Emit) {
+// conversationRows emits the three rows of one conversation, the thread
+// id in two of the texts passing through carried.
+func (p *Parser) conversationRows(artifact *input.Artifact, record sqlitefile.Row, carried *parserkit.Carried,
+	emit parserkit.Emit) {
 	threadID := parserkit.NonEmptyColumn(record.Get("thread_id"))
+	shownID := carried.Cut("thread_id", cmp.Or(threadID, "-"))
 	created := parserkit.ColumnTime(record.Get("source_created_at"))
 	updated := parserkit.ColumnTime(record.Get("source_updated_at"))
 	texts := []string{
@@ -83,9 +86,9 @@ func (p *Parser) conversationRows(artifact *input.Artifact, record sqlitefile.Ro
 			" created=" + cmp.Or(created, "-") + " updated=" + cmp.Or(updated, "-") +
 			" host=" + parserkit.ColumnOrDash(record.Get("host_id")) +
 			" (from " + databaseRel + " " + catalogTable + ")",
-		"session origin: remote chatgpt.com conversation " + cmp.Or(threadID, "-") +
+		"session origin: remote chatgpt.com conversation " + shownID +
 			" (listed at sign-in; its transcript is server-side)",
-		"session synced: chatgpt.com holds conversation " + cmp.Or(threadID, "-") +
+		"session synced: chatgpt.com holds conversation " + shownID +
 			", no local transcript",
 	}
 	for _, text := range texts {
@@ -96,18 +99,23 @@ func (p *Parser) conversationRows(artifact *input.Artifact, record sqlitefile.Ro
 	}
 }
 
-// Parse emits three system rows per ChatGPT conversation of the table.
+// Parse emits three system rows per ChatGPT conversation of the table,
+// then one problem row for the thread ids cut in their texts.
 func (p *Parser) Parse(artifact *input.Artifact, _ parserkit.Options, emit parserkit.Emit) error {
 	records, err := readCatalog(artifact, artifact.DiskPath)
 	if err != nil {
 		emit(p.ProblemRow(artifact, err.Error()))
 		return nil
 	}
+	carried := parserkit.NewCarried(artifact)
 	for _, record := range records {
 		if parserkit.TextColumn(record.Get("source_kind")) == "chatgpt" {
-			p.conversationRows(artifact, record, emit)
+			p.conversationRows(artifact, record, carried, emit)
 		}
 	}
+	var problems parserkit.Problems
+	carried.Report(0, &problems)
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 	return nil
 }
 
