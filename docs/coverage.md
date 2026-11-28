@@ -150,11 +150,14 @@ conversation ids of the state database, a Cline, Roo Code, Kilo Code or
 PearAI task directory against the task index, and a Continue or PearAI
 session file without a `sessionId` against `sessions.json`. When the
 evidence holds two ids that differ only in case, a name in a third
-spelling joins neither. Other joins still compare the name as written:
-Antigravity's brain directories, Hermes's session files, Copilot CLI's
-session directories, Letta's transcript and conversation directories,
-Claude Desktop's CLI transcripts, the names under an OpenCode or Kilo Code
-legacy `storage` directory, Gemini CLI's project directories, nanobot's
+spelling joins neither. Claude Code finds the saved output of a tool
+result in its session directory, and Claude Desktop the Claude Code
+transcript of a Code tab session and the record of a Cowork session
+directory with a short name, in any ASCII letter case too. Other joins
+still compare the name as written: Antigravity's brain directories,
+Hermes's session files, Copilot CLI's session directories, Letta's
+transcript and conversation directories, the names under an OpenCode or
+Kilo Code legacy `storage` directory, Gemini CLI's project directories, nanobot's
 session files, OpenHands's project digests and OpenClaw's transcripts. A
 file or directory of these renamed to another case gets its rows without
 the values joined from the evidence, or with the events a second copy
