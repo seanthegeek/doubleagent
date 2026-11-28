@@ -133,7 +133,8 @@ func standingEntries(rel string, document jsonvalue.Value, problems *parserkit.P
 
 // standing emits a "permission setting:" row per permission entry of a
 // standing permission file, at the file's modification time, then a
-// problem row per member that is not of the kind the format gives it.
+// problem row, with no time, per member that is not of the kind the format
+// gives it.
 func (p *Parser) standing(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	content, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
@@ -141,14 +142,14 @@ func (p *Parser) standing(artifact *input.Artifact, emit parserkit.Emit) {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return
 	}
-	mtime := parserkit.FileMtime(artifact)
 	document, err := parserkit.DecodeJSON(artifact, textlines.ValidUTF8(content))
 	if err != nil || !document.IsObject() {
-		row := p.SystemRow(artifact, "parser: unreadable "+artifact.Rel)
-		row.SourceLine, row.TimestampUTC = 1, mtime
+		row := p.ProblemRow(artifact, "unreadable "+artifact.Rel)
+		row.SourceLine = 1
 		emit(row)
 		return
 	}
+	mtime := parserkit.FileMtime(artifact)
 	entries := standingEntries(artifact.Rel, document, &problems)
 	// The entries of a list share its key, a sidecar's name in it.
 	carried := parserkit.NewCarried(artifact)
@@ -159,9 +160,5 @@ func (p *Parser) standing(artifact *input.Artifact, emit parserkit.Emit) {
 		emit(row)
 	}
 	carried.Report(0, &problems)
-	for _, found := range problems {
-		row := p.SystemRow(artifact, parserkit.ProblemPrefix+found.Message)
-		row.SourceLine, row.TimestampUTC = 1, mtime
-		emit(row)
-	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
