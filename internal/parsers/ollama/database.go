@@ -155,11 +155,9 @@ func attachmentLines(content string, files []attachment) string {
 
 // messageReader turns message rows into timeline rows. A message id is the
 // key of the messages table, so its tool calls and attachments are shown
-// once, with the first message of the id in the order the rows are read:
-// shown holds the kinds already given, by kind and key, and repeats counts
-// the later messages that met one. groups holds the group of each such
-// repeated id, by kind and key, whose parents are the messages of the id
-// and which settles which of them shows the calls or the attachments.
+// once, with the first message of the id: shown holds the kinds already
+// given, repeats counts the later messages that met one, and groups holds
+// the group of each repeated id (research/ollama.md).
 type messageReader struct {
 	parser   *Parser
 	artifact *input.Artifact
@@ -191,10 +189,8 @@ func attachmentsPointer(holder *timeline.Row, _ bool) string {
 }
 
 // user emits a user message's row: its content, then, with the message
-// that shows them, its attachments. Each message of a repeated id is a
-// parent of the id's group, its row holding the attachments only when the
-// group goes with it, as one shared text so that each message does not
-// hold its own copy of them.
+// that shows them, its attachments, as one shared text so that each
+// message of a repeated id does not hold its own copy.
 func (m *messageReader) user(message sqlitefile.Row, row timeline.Row, key string) {
 	content := parserkit.NonEmptyColumn(message.Get("content"))
 	files := m.files[key]
@@ -231,10 +227,7 @@ func (m *messageReader) toolUseID(call toolCall) string {
 // chat's model changes. After a moved model of the chat, the row reads
 // from that model when the calls are shown with its message, and from the
 // tracked one when they are not; a row of another group keeps the second.
-// Only the last such moved model is kept: after two or more of one id, the
-// row reads from the tracked one when the calls go with an earlier one,
-// since a row shown only when its group goes with none of several parents
-// is a form timeline.Group lacks (research/ollama.md says so).
+// Only the last moved model is kept (research/ollama.md).
 func (m *messageReader) modelRow(build func(turnType, text string) timeline.Row, model string) {
 	text := m.state.models.Change("model", m.state.chat, model)
 	moved := m.state.moved
