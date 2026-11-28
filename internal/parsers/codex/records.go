@@ -7,6 +7,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 )
 
 // callTypes and outputTypes are the response items of a tool call and of
@@ -83,12 +84,12 @@ var contextMarkers = [][3]string{
 
 // contextMarker returns the name of the harness wrapper text is, or "": the
 // text, stripped, starts with the open marker and ends with the close
-// marker, ignoring case.
+// marker, ignoring ASCII case only, as Codex does.
 func contextMarker(text string) string {
-	body := strings.ToLower(strings.TrimSpace(text))
+	body := textlines.LowerASCII(strings.TrimSpace(text))
 	for _, marker := range contextMarkers {
-		if strings.HasPrefix(body, strings.ToLower(marker[1])) &&
-			strings.HasSuffix(body, strings.ToLower(marker[2])) {
+		if strings.HasPrefix(body, textlines.LowerASCII(marker[1])) &&
+			strings.HasSuffix(body, textlines.LowerASCII(marker[2])) {
 			return marker[0]
 		}
 	}

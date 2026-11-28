@@ -149,13 +149,14 @@ func TestLogFieldsAreSeparatedBySpaceOrTabOnly(t *testing.T) {
 	}
 }
 
-func TestContextMarkersIgnoreCase(t *testing.T) {
+func TestContextMarkersIgnoreASCIICaseOnly(t *testing.T) {
 	tests := []struct{ name, text, want string }{
 		{"an upper-case open marker", "<SKILL>x</skill>", "skill"},
 		{"an upper-case close marker with spaces around", "  <environment_context>\n</ENVIRONMENT_CONTEXT>  ",
 			"environment_context"},
-		{"the Kelvin sign lowers to k", "<s\u212aill>x</skill>", "skill"},
-		{"a capital I with dot lowers to i", "<sk\u0130ll>x</skill>", "skill"},
+		{"the Kelvin sign is not k", "<s\u212aill>x</skill>", ""},
+		{"a capital I with dot is not i", "<sk\u0130ll>x</skill>", ""},
+		{"a Kelvin sign in the close marker", "<skill>x</s\u212aill>", ""},
 		{"a dotless i is not i", "<sk\u0131ll>x</skill>", ""},
 		{"the AGENTS.md heading", "# agents.md INSTRUCTIONS\n</instructions>", "agents_md_instructions"},
 		{"text before the marker", "hello <skill>x</skill>", ""},
