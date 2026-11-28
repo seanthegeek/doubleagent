@@ -187,16 +187,18 @@ func (w *eventWalk) sessionEvent(kind string, data jsonvalue.Value) {
 }
 
 // toolStart emits the tool_use row of a tool the model or the user started,
-// once per call id.
+// once per call id; a start with no call id always gives its row.
 func (w *eventWalk) toolStart(kind string, data jsonvalue.Value) {
 	callID, name := data.Get("toolCallId").Text(), data.Get("toolName").Text()
-	if _, held := w.names[callID]; callID != "" && name != "" && !held {
-		w.names[callID] = name
+	if callID != "" {
+		if _, held := w.names[callID]; name != "" && !held {
+			w.names[callID] = name
+		}
+		if kind == "tool.execution_start" && w.requested[callID] {
+			return
+		}
+		w.requested[callID] = true
 	}
-	if kind == "tool.execution_start" && w.requested[callID] {
-		return
-	}
-	w.requested[callID] = true
 	body := argsText(data.Get("arguments"))
 	if kind == "tool.user_requested" {
 		body = "user requested: " + body
