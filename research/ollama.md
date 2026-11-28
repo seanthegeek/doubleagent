@@ -917,7 +917,10 @@ at the file's modification time, with empty `session_id`:
 
 A file of either kind that is not a JSON object becomes one `system` row
 `parser: <path relative to the home> is not a JSON object` (or `is not readable JSON (<error>)`
-when it does not decode as UTF-8 JSON); one that cannot be read is
+when it does not decode as JSON; a byte that is not UTF-8 shows as U+FFFD and does not refuse the
+file, as Ollama's own loader reads `config.json` with `os.ReadFile` and `json.Unmarshal`,
+[`cmd/config/config.go:137-163`](https://github.com/ollama/ollama/blob/678722224b3d8c2a024a4fa5f530d83ce34db120/cmd/config/config.go#L137-L163));
+one that cannot be read is
 `parser: <file> could not be read (<reason>)`, `<file>` its name.
 The rows say what Ollama configured for the other agent; that agent's own parser reads what it
 did with it. The profile's other keys (`coworkEgressAllowedHosts`, the telemetry switches) are not

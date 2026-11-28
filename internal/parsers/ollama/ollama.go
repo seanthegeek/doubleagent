@@ -3,7 +3,6 @@ package ollama
 import (
 	"bytes"
 	"errors"
-	"fmt"
 	"strconv"
 	"unicode/utf8"
 
@@ -100,26 +99,27 @@ func (p *Parser) parseHistory(artifact *input.Artifact, emit parserkit.Emit) {
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
 
-// readObject returns the JSON object of a settings file, or an error whose
-// text is that of the `parser:` row that replaces its rows.
-func (p *Parser) readObject(artifact *input.Artifact) (jsonvalue.Value, error) {
+// readObject returns the JSON object of a settings file, or false after
+// emitting the `parser:` row that replaces its rows. Bytes that are not UTF-8
+// decode as U+FFFD.
+func (p *Parser) readObject(artifact *input.Artifact, emit parserkit.Emit) (jsonvalue.Value, bool) {
 	var problems parserkit.Problems
-	content, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
-	if !ok {
-		return jsonvalue.Value{}, errors.New(parserkit.ProblemPrefix + problems[0].Message)
+	content, _ := parserkit.FileBytes(artifact.DiskPath, &problems)
+	if problems.Damaged() {
+		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
+		return jsonvalue.Value{}, false
 	}
-	err := utf8Error(content)
-	var document jsonvalue.Value
-	if err == nil {
-		document, err = parserkit.DecodeJSONBytes(artifact, content)
-	}
+	document, err := parserkit.DecodeJSONBytes(artifact, content)
 	if err != nil {
-		return jsonvalue.Value{}, fmt.Errorf("%s%s is not readable JSON (%w)", parserkit.ProblemPrefix, artifact.Rel, err)
+		emit(p.SystemRow(artifact, parserkit.ProblemPrefix+artifact.Rel+" is not readable JSON ("+
+			parserkit.ReaderErrorText(artifact, err)+")"))
+		return jsonvalue.Value{}, false
 	}
 	if !document.IsObject() {
-		return jsonvalue.Value{}, errors.New(parserkit.ProblemPrefix + artifact.Rel + " is not a JSON object")
+		emit(p.SystemRow(artifact, parserkit.ProblemPrefix+artifact.Rel+" is not a JSON object"))
+		return jsonvalue.Value{}, false
 	}
-	return document, nil
+	return document, true
 }
 
 // setting returns a "permission setting:" row at the file's mtime.
@@ -133,9 +133,8 @@ func (p *Parser) setting(artifact *input.Artifact, text string) timeline.Row {
 // parseConfig emits one row per integration of .ollama/config.json that
 // sets automode; an integrations that is not an object adds a problem row.
 func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
-	document, err := p.readObject(artifact)
-	if err != nil {
-		emit(p.SystemRow(artifact, err.Error()))
+	document, ok := p.readObject(artifact, emit)
+	if !ok {
 		return
 	}
 	var problems parserkit.Problems
@@ -155,9 +154,8 @@ func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
 
 // parseProfile emits the autoModeEnabled row of the Claude Desktop profile.
 func (p *Parser) parseProfile(artifact *input.Artifact, emit parserkit.Emit) {
-	document, err := p.readObject(artifact)
-	if err != nil {
-		emit(p.SystemRow(artifact, err.Error()))
+	document, ok := p.readObject(artifact, emit)
+	if !ok {
 		return
 	}
 	if enabled, ok := document.Lookup("autoModeEnabled"); ok {
