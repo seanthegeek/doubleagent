@@ -115,12 +115,10 @@ func (p *Parser) recordCandidates(directory parserkit.Directory, name string, lo
 }
 
 // findRecord returns the session record of the session dir at session, a
-// path relative to the home, or false. The dir and its parents are found
-// where the collection holds them (Home.PathOf follows the collection's
-// staged paths). The record is in <org>/ or <org>/agent/, found by the
-// dir's full or short name, never through a link. A record that cannot be
-// read is skipped here: it is an artifact of its own, reported when it is
-// parsed.
+// path relative to the home, or false: the record in <org>/ or
+// <org>/agent/ by the dir's full or short name, never through a link. A
+// record that cannot be read is skipped here, since its own parse reports
+// it.
 func (p *Parser) findRecord(artifact *input.Artifact, session string) (jsonvalue.Value, bool) {
 	home := artifact.Home
 	if home == nil {
@@ -294,10 +292,9 @@ func (p *Parser) transcriptHeld(artifact *input.Artifact, projects, name string)
 }
 
 // sessionDirHolds reports whether the session dir called name in directory
-// is a plain directory holding an audit log or a transcript. The answer is
-// found once per session dir for the run, by the entry its path opens in
-// the home, since every record naming the dir asks, by any spelling, and
-// finding it lists the dir's .claude/projects and each slug below it.
+// is a plain directory holding an audit log or a transcript, answered once
+// per entry for the run, since every record naming the dir asks and the
+// answer lists each slug below it.
 func (p *Parser) sessionDirHolds(artifact *input.Artifact, directory parserkit.Directory, name string) bool {
 	path, ok := directory.Child(name)
 	if !ok {

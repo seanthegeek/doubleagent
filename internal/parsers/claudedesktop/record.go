@@ -88,8 +88,6 @@ func (s *sessionRecord) sessionRows() {
 // grants emits one "permission grant:" row per grant entry or key of the
 // record. The record keeps no time per grant, so the rows take
 // lastActivityAt (the grant held by then), else createdAt, and say which.
-// An alwaysAllowedReasons or sessionPermissionUpdates that is not an array
-// adds a problem row.
 func (s *sessionRecord) grants() {
 	timestamp, field := timeutil.FromValue(s.record.Get("lastActivityAt")), "lastActivityAt"
 	if timestamp == "" {
