@@ -23,12 +23,9 @@ const (
 	legacyConfigRel  = ".little-coder/config.json"
 )
 
-// The reasons an entry of a JSON array file is reported: a prompt that is
-// not a string, a snapshot that is not an object.
-var (
-	errNotString = errors.New("not a JSON string")
-	errNotObject = errors.New("not a JSON object")
-)
+// errNotString is the reason a prompt of a JSON array file that is not a
+// string is reported.
+var errNotString = errors.New("not a JSON string")
 
 // legacyDenied is the tool result of an operation the user refused in the
 // v0.0.x releases.
@@ -195,7 +192,7 @@ func (p *Parser) parseLegacySnapshots(artifact *input.Artifact, emit parserkit.E
 	var problems parserkit.Problems
 	for position, snapshot := range parserkit.JSONArray(artifact.DiskPath, &problems) {
 		if !snapshot.IsObject() {
-			problems.AddRaw(position, parserkit.UnparseableRecord(position, errNotObject), parserkit.JSONText(snapshot))
+			problems.AddRaw(position, parserkit.NotObjectRecord(position), parserkit.JSONText(snapshot))
 			continue
 		}
 		var files []string

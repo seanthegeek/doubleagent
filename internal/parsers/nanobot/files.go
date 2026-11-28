@@ -1,7 +1,6 @@
 package nanobot
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -96,7 +95,7 @@ func (p *Parser) parseSidebar(artifact *input.Artifact, emit parserkit.Emit) {
 	version := carried.Cut("index version", getOr(data, "version", ""))
 	for i, entry := range entries.Items() {
 		if !entry.IsObject() {
-			problems.AddRaw(0, fmt.Sprintf("unparseable record %d (not a JSON object)", i+1),
+			problems.AddRaw(0, parserkit.NotObjectRecord(i+1),
 				parserkit.JSONText(entry))
 			continue
 		}

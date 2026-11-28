@@ -125,12 +125,6 @@ func (p *Parser) parseDebugLog(artifact *input.Artifact, options parserkit.Optio
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, session.Problems, "", ""))
 }
 
-// notObjectRecord returns the message of an array element at a 1-based
-// position that is not an object.
-func notObjectRecord(position int) string {
-	return fmt.Sprintf("unparseable record %d (not a JSON object)", position)
-}
-
 // crashText returns a crash record's `crash:` row text, ending with source,
 // and the session id its sessionFile names.
 func (p *Parser) crashText(record jsonvalue.Value, source string) (string, string) {
@@ -154,7 +148,7 @@ func (p *Parser) parseCrashes(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	for index, record := range parserkit.JSONArray(artifact.DiskPath, &problems) {
 		if !record.IsObject() {
-			problems.AddRaw(index, notObjectRecord(index), parserkit.JSONText(record))
+			problems.AddRaw(index, parserkit.NotObjectRecord(index), parserkit.JSONText(record))
 			continue
 		}
 		text, sessionID := p.crashText(record, "(from "+artifact.Rel+", record timestamp)")

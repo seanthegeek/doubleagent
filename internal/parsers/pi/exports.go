@@ -125,7 +125,7 @@ func (p *Parser) parseHTMLExport(artifact *input.Artifact, options parserkit.Opt
 		if record.IsObject() {
 			session.Entries = append(session.Entries, Entry{Line: i + 1, Record: record})
 		} else {
-			problems.AddRaw(i+1, notObjectRecord(i+1), parserkit.JSONText(record))
+			problems.AddRaw(i+1, parserkit.NotObjectRecord(i+1), parserkit.JSONText(record))
 		}
 	}
 	sessionID, cwd := parserkit.Text(header.Get("id")), parserkit.Text(header.Get("cwd"))
