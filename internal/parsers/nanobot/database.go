@@ -9,7 +9,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/reason"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
@@ -121,12 +120,12 @@ func querySessionStore(database *sqlitefile.Database) (*sessionStore, error) {
 func readSessionStore(artifact *input.Artifact, path string) (*sessionStore, error) {
 	database, err := parserkit.OpenDatabase(artifact, path)
 	if err != nil {
-		return nil, reason.Wrap(parserkit.DatabaseError(err), err)
+		return nil, parserkit.WrapDatabaseError(err)
 	}
 	defer database.Close()
 	names, err := parserkit.TablesOf(database)
 	if err != nil {
-		return nil, reason.Wrap(parserkit.DatabaseError(err), err)
+		return nil, parserkit.WrapDatabaseError(err)
 	}
 	var missing []string
 	for _, name := range []string{"messages", "sessions"} {
@@ -139,7 +138,7 @@ func readSessionStore(artifact *input.Artifact, path string) (*sessionStore, err
 	}
 	store, err := querySessionStore(database)
 	if err != nil {
-		return nil, reason.Wrap(parserkit.DatabaseError(err), err)
+		return nil, parserkit.WrapDatabaseError(err)
 	}
 	return store, nil
 }

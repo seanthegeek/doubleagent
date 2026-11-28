@@ -6,7 +6,6 @@ import (
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/reason"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 )
 
@@ -52,23 +51,23 @@ func (p *Parser) Wants(artifact *input.Artifact) bool {
 func readCatalog(artifact *input.Artifact, path string) ([]sqlitefile.Row, error) {
 	database, err := parserkit.OpenDatabase(artifact, path)
 	if err != nil {
-		return nil, reason.Wrap(parserkit.DatabaseError(err), err)
+		return nil, parserkit.WrapDatabaseError(err)
 	}
 	defer database.Close()
 	names, err := parserkit.TablesOf(database)
 	if err != nil {
-		return nil, reason.Wrap(parserkit.DatabaseError(err), err)
+		return nil, parserkit.WrapDatabaseError(err)
 	}
 	if !names.Has(catalogTable) {
 		return nil, errors.New("no " + catalogTable + " table")
 	}
 	table, err := database.Table(catalogTable)
 	if err != nil {
-		return nil, reason.Wrap(parserkit.DatabaseError(err), err)
+		return nil, parserkit.WrapDatabaseError(err)
 	}
 	records, err := table.Select().OrderBy("rowid").All()
 	if err != nil {
-		return nil, reason.Wrap(parserkit.DatabaseError(err), err)
+		return nil, parserkit.WrapDatabaseError(err)
 	}
 	return records, nil
 }

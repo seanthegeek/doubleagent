@@ -11,7 +11,6 @@ import (
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/reason"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
@@ -146,23 +145,17 @@ func readLogs(database *sqlitefile.Database) ([]logRecord, error) {
 	return records, nil
 }
 
-// databaseError returns an error met reading a database as an error whose
-// text is its problem row (parserkit.DatabaseError).
-func databaseError(err error) error {
-	return reason.Wrap(parserkit.DatabaseError(err), err)
-}
-
 // readLogDatabase returns the log rows of the database at path, or an
 // error whose text is the problem row that replaces them.
 func readLogDatabase(artifact *input.Artifact, path string) ([]logRecord, error) {
 	database, err := parserkit.OpenDatabase(artifact, path)
 	if err != nil {
-		return nil, databaseError(err)
+		return nil, parserkit.WrapDatabaseError(err)
 	}
 	defer database.Close()
 	records, err := readLogs(database)
 	if err != nil {
-		return nil, databaseError(err)
+		return nil, parserkit.WrapDatabaseError(err)
 	}
 	return records, nil
 }

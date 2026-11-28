@@ -254,3 +254,25 @@ func TestADirectoryInPlaceOfTheSharedMemoryFileIsNoProblem(t *testing.T) {
 			}
 		}}})
 }
+
+func TestWrapDatabaseErrorWordsTheErrorAndKeepsIt(t *testing.T) {
+	tests := []struct {
+		name string
+		err  error
+		want string
+	}{
+		{"not a database", sqlitefile.ErrNotDatabase, "not a SQLite database"},
+		{"anything else", errors.New("boom"), "SQLite error: boom"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := WrapDatabaseError(test.err)
+			if got.Error() != test.want {
+				t.Errorf("the text is %q, want %q", got.Error(), test.want)
+			}
+			if !errors.Is(got, test.err) {
+				t.Errorf("the error does not wrap %v", test.err)
+			}
+		})
+	}
+}

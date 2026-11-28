@@ -69,16 +69,16 @@ type itemProblem struct {
 func readThreadHistory(artifact *input.Artifact, path string) ([]sqlitefile.Row, []sqlitefile.Row, error) {
 	database, err := parserkit.OpenDatabase(artifact, path)
 	if err != nil {
-		return nil, nil, databaseError(err)
+		return nil, nil, parserkit.WrapDatabaseError(err)
 	}
 	defer database.Close()
 	turns, err := selectRows(database, "thread_turns", turnColumns)
 	if err != nil {
-		return nil, nil, databaseError(err)
+		return nil, nil, parserkit.WrapDatabaseError(err)
 	}
 	items, err := selectRows(database, "thread_items", itemColumns)
 	if err != nil {
-		return nil, nil, databaseError(err)
+		return nil, nil, parserkit.WrapDatabaseError(err)
 	}
 	return turns, items, nil
 }

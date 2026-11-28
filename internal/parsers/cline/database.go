@@ -9,7 +9,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/reason"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 )
 
@@ -34,7 +33,7 @@ func openDatabase(artifact *input.Artifact, path, name string) (*sqlitefile.Data
 	case errors.Is(err, sqlitefile.ErrNotDatabase):
 		return nil, errors.New(name + " is not a SQLite database")
 	}
-	return nil, reason.Wrap(parserkit.DatabaseError(err), err)
+	return nil, parserkit.WrapDatabaseError(err)
 }
 
 // readSessions returns every row of the sessions table in rowid order, an

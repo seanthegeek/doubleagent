@@ -157,20 +157,20 @@ type stateTables struct {
 func readState(artifact *input.Artifact, path string) (stateTables, error) {
 	database, err := parserkit.OpenDatabase(artifact, path)
 	if err != nil {
-		return stateTables{}, databaseError(err)
+		return stateTables{}, parserkit.WrapDatabaseError(err)
 	}
 	defer database.Close()
 	var tables stateTables
 	if tables.threads, err = readThreads(database); err != nil {
-		return stateTables{}, databaseError(err)
+		return stateTables{}, parserkit.WrapDatabaseError(err)
 	}
 	if tables.enrollments, err = selectRows(database, "remote_control_enrollments",
 		enrollmentColumns); err != nil {
-		return stateTables{}, databaseError(err)
+		return stateTables{}, parserkit.WrapDatabaseError(err)
 	}
 	if tables.feedback, err = selectRows(database, "guardian_review_feedback",
 		feedbackColumns); err != nil {
-		return stateTables{}, databaseError(err)
+		return stateTables{}, parserkit.WrapDatabaseError(err)
 	}
 	return tables, nil
 }
