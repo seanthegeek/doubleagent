@@ -1,6 +1,8 @@
 package claudecode
 
 import (
+	"cmp"
+
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
@@ -125,10 +127,11 @@ func (r *Reader) registry(artifact *input.Artifact, emit parserkit.Emit) {
 	row.TimestampUTC = timeutil.FromValue(record.Get("startedAt"))
 	row.SessionID = record.Get("sessionId").Text()
 	row.ProjectPath = record.Get("cwd").Text()
-	row.Text = "claude-code process " + textOr(record.Get("pid"), pid) + " " + textOr(record.Get("kind"), "-") +
-		" status=" + textOr(record.Get("status"), "-") + " entrypoint=" + textOr(record.Get("entrypoint"), "-") +
-		" bridge=" + textOr(record.Get("bridgeSessionId"), "none") +
-		" host_session=" + textOr(record.Get("hostSessionId"), "none")
+	row.Text = "claude-code process " + cmp.Or(record.Get("pid").Text(), pid) + " " +
+		cmp.Or(record.Get("kind").Text(), "-") + " status=" + cmp.Or(record.Get("status").Text(), "-") +
+		" entrypoint=" + cmp.Or(record.Get("entrypoint").Text(), "-") +
+		" bridge=" + cmp.Or(record.Get("bridgeSessionId").Text(), "none") +
+		" host_session=" + cmp.Or(record.Get("hostSessionId").Text(), "none")
 	emit(row)
 	if bridge := record.Get("bridgeSessionId"); bridge.IsString() && bridge.StringValue() != "" {
 		sync := r.fileRow(artifact)

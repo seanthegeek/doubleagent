@@ -15,7 +15,7 @@
 //
 // A history line and its transcript record differ in form for slash
 // commands and pastes, and a command's record can come long after its line:
-// the parser declares deduplication hooks (MatchForm, MatchWindow) for that.
+// the parser declares deduplication hooks (matchForm, matchWindow) for that.
 //
 // Reader holds the readers of these formats under any agent name, since the
 // Claude Desktop app keeps the same transcripts; ToolSummary and ResultText

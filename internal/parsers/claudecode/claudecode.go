@@ -84,7 +84,7 @@ func (p *Parser) Secondary(artifact *input.Artifact) bool {
 // DedupHooks returns the match form and the forward window under which a
 // history line meets its transcript record.
 func (p *Parser) DedupHooks() parserkit.AgentHooks {
-	return parserkit.AgentHooks{Form: MatchForm, Window: MatchWindow}
+	return parserkit.AgentHooks{Form: matchForm, Window: matchWindow}
 }
 
 // Parse emits the rows of one Claude Code file.
