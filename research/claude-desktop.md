@@ -1057,7 +1057,8 @@ absent, null or empty member gives no row. A `scheduledTasks`, `entries` or `wor
 entries that are not objects gives one row for them all at `source_line` 1, and an audit line's
 `message.content` holding blocks that are not objects one at its line,
 `parser: <member> holds <n> entries that are not JSON objects`
-(`1 entry that is not a JSON object` for one), the other entries giving their rows.
+(`1 entry that is not a JSON object` for one), the other entries giving their rows. None of these
+rows has a time.
 
 #### Fixtures
 
