@@ -1,9 +1,6 @@
 package zed
 
 import (
-	"bytes"
-	"encoding/hex"
-	"strings"
 	"testing"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -14,46 +11,6 @@ import (
 // The rows of every store are checked by the golden output of the analysis
 // commands (internal/analyze), over inputs that hold every parsed agent;
 // these tests cover the helpers.
-
-// thread is the JSON every frame below holds.
-const threadJSON = `{"version":"0.3.0","messages":[]}`
-
-func TestDecompressReadsAFrameWithOrWithoutItsSize(t *testing.T) {
-	tests := []struct {
-		name  string
-		frame string
-		want  string
-	}{
-		{"a frame recording its content size",
-			"28b52ffd20210901007b2276657273696f6e223a22302e332e30222c226d65737361676573223a5b5d7d",
-			threadJSON},
-		{"a frame without its content size",
-			"28b52ffd00000901007b2276657273696f6e223a22302e332e30222c226d65737361676573223a5b5d7d",
-			threadJSON},
-		{"a frame cut off inside its only block gives no content and no error",
-			"28b52ffd00000901007b2276657273696f6e223a22302e332e30222c226d65737361676573223a", ""},
-		{"no bytes give no content", "", ""},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			frame, err := hex.DecodeString(test.frame)
-			if err != nil {
-				t.Fatal(err)
-			}
-			got, err := NewBudget(0, BudgetFloor).Decompress(frame)
-			if err != nil || string(got) != test.want {
-				t.Errorf("got %q, %v; want %q", got, err, test.want)
-			}
-		})
-	}
-}
-
-func TestDecompressRefusesDataThatIsNotZstd(t *testing.T) {
-	got, err := NewBudget(0, BudgetFloor).Decompress([]byte("hello world"))
-	if err == nil || got != nil || !strings.HasPrefix(err.Error(), "zstd: corrupt data (") {
-		t.Errorf("got %q, %v; want a corrupt-data error", got, err)
-	}
-}
 
 // decoded returns the JSON value of text, failing the test when it is not
 // JSON.
@@ -178,37 +135,4 @@ func TestWantsTheThreeKindsOfFile(t *testing.T) {
 			}
 		})
 	}
-}
-
-func FuzzDecompress(fuzz *testing.F) {
-	for _, seed := range []string{
-		"28b52ffd20210901007b2276657273696f6e223a22302e332e30222c226d65737361676573223a5b5d7d",
-		"28b52ffd00000901007b2276657273696f6e223a22302e332e30222c226d65737361676573223a",
-	} {
-		frame, _ := hex.DecodeString(seed)
-		fuzz.Add(frame)
-	}
-	whole, _ := hex.DecodeString(
-		"28b52ffd20210901007b2276657273696f6e223a22302e332e30222c226d65737361676573223a5b5d7d")
-	fuzz.Fuzz(func(t *testing.T, data []byte) {
-		out, err := NewBudget(0, BudgetFloor).Decompress(data)
-		if err == nil && len(out) > MaxDecompressed {
-			t.Errorf("%d bytes decoded, more than the limit", len(out))
-		}
-		// The budgets of a parse share a decoder: each blob gives what a
-		// decoder of its own gives, whatever came before it.
-		var parse SharedDecoder
-		if first, err := parse.Budget(0, BudgetFloor).Decompress(whole); err != nil || string(first) != threadJSON {
-			t.Fatalf("the first blob decoded to %q, %v", first, err)
-		}
-		budget := parse.Budget(0, BudgetFloor)
-		shared, sharedErr := budget.Decompress(data)
-		if (err == nil) != (sharedErr == nil) || !bytes.Equal(out, shared) {
-			t.Errorf("a shared decoder gave %d bytes, %v; a decoder of its own %d bytes, %v",
-				len(shared), sharedErr, len(out), err)
-		}
-		if next, err := budget.Decompress(whole); err == nil && string(next) != threadJSON {
-			t.Errorf("the blob after it decoded to %q", next)
-		}
-	})
 }

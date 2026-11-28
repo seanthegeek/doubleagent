@@ -14,6 +14,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
+	"github.com/seanthegeek/doubleagent/internal/zstdframe"
 )
 
 // sandboxFlags are the sandbox escapes of a thread's grants, each a row
@@ -76,7 +77,7 @@ func threadRecords(database *sqlitefile.Database) ([]sqlitefile.Row, error) {
 // a json row, decoded with replacement, or the stored bytes of a zstd row
 // as lowercase hex, since they have no faithful text form. A zstd row is
 // decompressed within the database's budget.
-func decodeThread(artifact *input.Artifact, record sqlitefile.Row, budget *Budget) (jsonvalue.Value, string, error) {
+func decodeThread(artifact *input.Artifact, record sqlitefile.Row, budget *zstdframe.Budget) (jsonvalue.Value, string, error) {
 	data := record.Get("data")
 	if data.IsNull() {
 		return jsonvalue.Value{}, "", errors.New("no data")
@@ -110,7 +111,7 @@ func decodeThread(artifact *input.Artifact, record sqlitefile.Row, budget *Budge
 // threadRows emits the rows of one thread: its start, remote, model and
 // grant rows, its scratch directory, its messages, its draft, then the
 // problems met in its blob.
-func (p *Parser) threadRows(artifact *input.Artifact, record sqlitefile.Row, budget *Budget,
+func (p *Parser) threadRows(artifact *input.Artifact, record sqlitefile.Row, budget *zstdframe.Budget,
 	options parserkit.Options, emit parserkit.Emit) {
 	context := &thread{artifact: artifact, rowid: record.Rowid,
 		sessionID: parserkit.NonEmptyColumn(record.Get("id")), project: firstFolder(record.Get("folder_paths")),
@@ -160,7 +161,7 @@ func (p *Parser) threadRows(artifact *input.Artifact, record sqlitefile.Row, bud
 func (p *Parser) parseThreads(artifact *input.Artifact, database *sqlitefile.Database,
 	options parserkit.Options, emit parserkit.Emit) {
 	records, err := threadRecords(database)
-	budget := NewBudget(int64(database.PageCount())*int64(database.PageSize()), p.budgetFloor)
+	budget := zstdframe.NewBudget(int64(database.PageCount())*int64(database.PageSize()), p.budgetFloor)
 	for _, record := range records {
 		p.threadRows(artifact, record, budget, options, emit)
 	}

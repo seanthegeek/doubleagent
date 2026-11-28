@@ -6,9 +6,9 @@ import (
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/parsers/zed"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
+	"github.com/seanthegeek/doubleagent/internal/zstdframe"
 )
 
 // windowSet holds the session_windows rows by session id, in the order the
@@ -33,7 +33,7 @@ type agentDatabase struct {
 	// they are read.
 	chunksBySession map[string][]sqlitefile.Row
 	// budget is what the database's compressed blobs may still decode to.
-	budget *zed.Budget
+	budget *zstdframe.Budget
 	// carried cuts the values every generation of a session copies from
 	// its window, and described holds them cut, by session id, so each is
 	// cut once however many generations copy it.
@@ -63,7 +63,7 @@ func (a *agentDatabase) table(name string, query func(*sqlitefile.Table) sqlitef
 
 // newAgentDatabase returns the reader of database, writing through out,
 // its blobs decoded within budget.
-func newAgentDatabase(out *writer, database *sqlitefile.Database, budget *zed.Budget) *agentDatabase {
+func newAgentDatabase(out *writer, database *sqlitefile.Database, budget *zstdframe.Budget) *agentDatabase {
 	return &agentDatabase{writer: out, database: database, store: newDatabaseState(),
 		windows: windowSet{byID: map[string][]sqlitefile.Row{}, repeats: map[string]*windowRepeat{}},
 		budget:  budget, carried: parserkit.NewCarried(out.artifact), described: map[string]windowText{},

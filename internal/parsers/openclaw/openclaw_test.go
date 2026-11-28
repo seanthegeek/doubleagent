@@ -8,8 +8,8 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/parsers/zed"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
+	"github.com/seanthegeek/doubleagent/internal/zstdframe"
 )
 
 // The rows of every store are checked by the golden output of the analysis
@@ -104,7 +104,7 @@ func FuzzTranscriptBlob(fuzz *testing.F) {
 	fuzz.Fuzz(func(t *testing.T, blob []byte) {
 		out := &writer{Parser: New(), artifact: &input.Artifact{}, options: parserkit.Options{IncludeThinking: true},
 			emit: func(timeline.Row) {}}
-		data, err := maybeZstd(blob, zed.NewBudget(int64(len(blob)), zed.BudgetFloor))
+		data, err := maybeZstd(blob, zstdframe.NewBudget(int64(len(blob)), zstdframe.BudgetFloor))
 		if err != nil {
 			return
 		}

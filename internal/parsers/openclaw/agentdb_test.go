@@ -12,9 +12,9 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/parsers/zed"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
+	"github.com/seanthegeek/doubleagent/internal/zstdframe"
 )
 
 // The databases under testdata are written by SQLite from the rows in
@@ -92,7 +92,7 @@ func TestAnEventPastTheDatabasesBudgetIsAProblemRow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	total := int(database.PageCount()) * database.PageSize() * zed.BudgetRatio
+	total := int(database.PageCount()) * database.PageSize() * zstdframe.BudgetRatio
 	database.Close()
 	if total < 2*decoded || total >= 3*decoded {
 		t.Fatalf("the fixture's budget %d does not hold exactly two events", total)
@@ -105,7 +105,7 @@ func TestAnEventPastTheDatabasesBudgetIsAProblemRow(t *testing.T) {
 		{"the third event passes the budget of the database's size", 0,
 			fmt.Sprintf("parser: event seq 2 could not be decompressed (zstd: not decompressed: this database's "+
 				"blobs reached the limit of %d bytes decompressed in all)", total)},
-		{"the floor holds all three events", zed.BudgetFloor, ""},
+		{"the floor holds all three events", zstdframe.BudgetFloor, ""},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

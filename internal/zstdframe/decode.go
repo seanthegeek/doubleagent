@@ -15,6 +15,9 @@ import (
 // decode takes at most this much plus a few hundred kilobytes.
 const MaxWindowSize = 128 << 20
 
+// Magic starts every zstd frame.
+const Magic = "\x28\xb5\x2f\xfd"
+
 var (
 	// ErrTruncated means the input ends inside a frame. A frame's four-byte
 	// magic number cannot be judged until it is whole, so input that ends one

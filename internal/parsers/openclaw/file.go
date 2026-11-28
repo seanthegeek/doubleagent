@@ -10,22 +10,19 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/parsers/zed"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
+	"github.com/seanthegeek/doubleagent/internal/zstdframe"
 )
 
 // errEventNotText is the reason a cold archive event whose event_json is
 // neither text nor empty is unreadable.
 var errEventNotText = errors.New("event_json is not text")
 
-// zstdMagic starts every zstd frame.
-const zstdMagic = "\x28\xb5\x2f\xfd"
-
 // maybeZstd returns a blob decompressed within budget when it is a zstd
 // frame, and anything else as it is; it fails only for a frame that does
 // not decode or would pass the budget.
-func maybeZstd(blob []byte, budget *zed.Budget) ([]byte, error) {
-	if !bytes.HasPrefix(blob, []byte(zstdMagic)) {
+func maybeZstd(blob []byte, budget *zstdframe.Budget) ([]byte, error) {
+	if !bytes.HasPrefix(blob, []byte(zstdframe.Magic)) {
 		return blob, nil
 	}
 	return budget.Decompress(blob)

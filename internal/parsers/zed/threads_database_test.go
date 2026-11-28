@@ -2,7 +2,6 @@ package zed
 
 import (
 	"fmt"
-	"math"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -14,6 +13,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
+	"github.com/seanthegeek/doubleagent/internal/zstdframe"
 )
 
 // The databases under testdata are written by SQLite from the rows in
@@ -76,27 +76,6 @@ func TestThreadsBeforeDamageAreReadInTimeOrder(t *testing.T) {
 	}
 }
 
-func TestTheDecompressionBudgetOfADatabaseIsRatioTimesItsSizeAndAtLeastTheFloor(t *testing.T) {
-	tests := []struct {
-		name  string
-		size  int64
-		floor int
-		want  int
-	}{
-		{"an empty database has the floor", 0, 100, 100},
-		{"a small database has the floor", 1, 100, 100},
-		{"a large database has the ratio times its size", 10, 100, 10 * BudgetRatio},
-		{"a size the ratio would overflow has no limit", math.MaxInt64, 100, math.MaxInt},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			if got := NewBudget(test.size, test.floor); got.total != test.want || got.left != test.want {
-				t.Errorf("got %+v, want %d", got, test.want)
-			}
-		})
-	}
-}
-
 // largeFrames returns the zstd blobs of large_threads.db, each of which
 // decompresses to 40000 bytes, and the database's size.
 func largeFrames(t *testing.T) ([][]byte, int64) {
@@ -135,7 +114,7 @@ func TestABudgetRefusesTheBlobThatWouldPassIt(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			budget := &Budget{total: test.total, left: test.total}
+			budget := zstdframe.NewBudget(0, test.total)
 			for i, frame := range frames {
 				out, err := budget.Decompress(frame)
 				switch {
@@ -153,7 +132,7 @@ func TestABudgetRefusesTheBlobThatWouldPassIt(t *testing.T) {
 
 func TestAThreadPastTheDatabasesBudgetIsAProblemRow(t *testing.T) {
 	_, size := largeFrames(t)
-	total := NewBudget(size, 0).total
+	total := int(size) * zstdframe.BudgetRatio
 	if total >= 3*40000 {
 		t.Fatalf("the fixture's budget %d holds all three threads", total)
 	}
