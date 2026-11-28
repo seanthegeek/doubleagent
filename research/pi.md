@@ -1391,8 +1391,9 @@ present but not an array is `parser: diagnostics.crashes is not a JSON array` or
 no row. Either list holding entries that are not objects, or an assistant message's `content`
 holding parts that are not, gives one row for them all,
 `parser: <member> holds <n> entries that are not JSON objects`
-(`1 entry that is not a JSON object` for one), the other entries giving their rows. An empty
-`settings.json` gives no row, since pi reads empty content as no settings
+(`1 entry that is not a JSON object` for one), the other entries giving their rows; the
+`content` row, like a bad line, comes at the end of the session's rows with the entry's line and
+an empty time. An empty `settings.json` gives no row, since pi reads empty content as no settings
 ([settings-manager.ts:377-379](https://github.com/earendil-works/pi/blob/2c8d1feb147f6b3d97e855da803bfe7b19f3c403/packages/coding-agent/src/core/settings-manager.ts#L377-L379)),
 while an empty `trust.json` gives the not-an-object row, as pi rejects it
 ([trust-manager.ts:111-117](https://github.com/earendil-works/pi/blob/2c8d1feb147f6b3d97e855da803bfe7b19f3c403/packages/coding-agent/src/core/trust-manager.ts#L111-L117)).

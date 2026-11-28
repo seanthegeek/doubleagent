@@ -135,7 +135,7 @@ func (w *entryWriter) system(text string) {
 }
 
 // entryWriter writes the rows of one session's entries, keeping the model
-// in force for the `model:` rows.
+// in force for the `model:` rows; problems is the session's list.
 type entryWriter struct {
 	base                   parserkit.Base
 	artifact               *input.Artifact
@@ -143,6 +143,7 @@ type entryWriter struct {
 	sessionID, projectPath string
 	models                 parserkit.Tracker
 	emit                   parserkit.Emit
+	problems               *parserkit.Problems
 	// The line and time of the entry being written.
 	line      int
 	timestamp string
@@ -208,12 +209,8 @@ func (w *entryWriter) assistant(message jsonvalue.Value) {
 	content := message.Get("content")
 	content = parserkit.ContentBlocks(content)
 	if content.IsArray() {
-		var problems parserkit.Problems
-		for _, part := range parserkit.EntriesOfKind(content, "content", jsonvalue.Object, w.line, &problems) {
+		for _, part := range parserkit.EntriesOfKind(content, "content", jsonvalue.Object, w.line, w.problems) {
 			w.assistantPart(part, model)
-		}
-		for _, problem := range problems {
-			w.put(timeline.TurnSystem, parserkit.ProblemPrefix+problem.Message, "", "", "")
 		}
 	}
 	if stop := message.Get("stopReason"); parserkit.IsText(stop, "error") || parserkit.IsText(stop, "aborted") {
@@ -313,11 +310,12 @@ func (w *entryWriter) entry(record jsonvalue.Value) {
 }
 
 // entryRows emits the rows of the session's entries less those whose
-// identity is in skip: the entries a fork copied from its parent.
+// identity is in skip, the entries a fork copied from its parent, and adds
+// the problems met inside an entry to the session's Problems.
 func entryRows(base parserkit.Base, artifact *input.Artifact, session *Session,
 	options parserkit.Options, sessionID, projectPath string, skip map[entryKey]bool, emit parserkit.Emit) {
 	writer := &entryWriter{base: base, artifact: artifact, options: options, sessionID: sessionID,
-		projectPath: projectPath, models: parserkit.Tracker{}, emit: emit}
+		projectPath: projectPath, models: parserkit.Tracker{}, emit: emit, problems: &session.Problems}
 	for _, entry := range session.Entries {
 		if len(skip) > 0 && skip[keyOf(entry.Record)] {
 			continue
@@ -328,7 +326,8 @@ func entryRows(base parserkit.Base, artifact *input.Artifact, session *Session,
 }
 
 // EntryRows emits the timeline rows of a pi-format session's entries, in
-// file order, each with the given session id and project path.
+// file order, each with the given session id and project path, and adds
+// the problems met inside an entry to the session's Problems.
 func EntryRows(base parserkit.Base, artifact *input.Artifact, session *Session,
 	options parserkit.Options, sessionID, projectPath string, emit parserkit.Emit) {
 	entryRows(base, artifact, session, options, sessionID, projectPath, nil, emit)

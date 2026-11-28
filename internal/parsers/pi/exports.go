@@ -116,16 +116,16 @@ func (p *Parser) parseHTMLExport(artifact *input.Artifact, options parserkit.Opt
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return
 	}
-	session := &Session{Header: header}
+	session := &Session{Header: header, Problems: problems}
 	entries := sessionData.Get("entries")
 	if !entries.IsArray() {
-		problems.Add(0, artifact.Rel+" session data has no entries array")
+		session.Problems.Add(0, artifact.Rel+" session data has no entries array")
 	}
 	for i, record := range entries.Items() {
 		if record.IsObject() {
 			session.Entries = append(session.Entries, Entry{Line: i + 1, Record: record})
 		} else {
-			problems.AddRaw(i+1, parserkit.NotObjectRecord(i+1), parserkit.JSONText(record))
+			session.Problems.AddRaw(i+1, parserkit.NotObjectRecord(i+1), parserkit.JSONText(record))
 		}
 	}
 	sessionID, cwd := parserkit.Text(header.Get("id")), parserkit.Text(header.Get("cwd"))
@@ -136,7 +136,7 @@ func (p *Parser) parseHTMLExport(artifact *input.Artifact, options parserkit.Opt
 	emit(p.systemRow(artifact, 0, timeutil.FromValue(header.Get("timestamp")), sessionID, cwd,
 		SessionStartText(header)))
 	p.copyRows(artifact, session, options, emit)
-	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, cwd))
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, session.Problems, sessionID, cwd))
 }
 
 // parseJSONLExport emits a JSONL export's `session exported:` row and the
@@ -250,7 +250,6 @@ func (p *Parser) parseBugZip(artifact *input.Artifact, options parserkit.Options
 	}
 	if data, ok := members["session.jsonl"]; ok {
 		session := ReadSessionBytes(data)
-		problems = append(problems, session.headerless(artifact.Rel+" member session.jsonl")...)
 		if session.HasHeader() {
 			if identifier := session.Header.Get("id"); !identifier.IsEmpty() {
 				sessionID = identifier.Text()
@@ -260,6 +259,7 @@ func (p *Parser) parseBugZip(artifact *input.Artifact, options parserkit.Options
 			}
 			p.copyRows(artifact, session, options, emit)
 		}
+		problems = append(problems, session.headerless(artifact.Rel+" member session.jsonl")...)
 	}
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, cwd))
 }
