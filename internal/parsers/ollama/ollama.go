@@ -147,9 +147,7 @@ func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
 		emit(p.setting(artifact, "permission setting: integrations."+name+".automode="+
 			parserkit.SettingValue(automode)+" (from "+artifact.Rel+", file mtime)"))
 	}
-	for _, found := range problems {
-		emit(p.SystemRow(artifact, parserkit.ProblemPrefix+found.Message))
-	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
 
 // parseProfile emits the autoModeEnabled row of the Claude Desktop profile.

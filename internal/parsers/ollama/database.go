@@ -60,13 +60,18 @@ func readAttachments(database *sqlitefile.Database) (map[string][]attachment, er
 	return files, err
 }
 
-// messageKey returns the key of a message's id, an empty id read as 0.
-func messageKey(message sqlitefile.Row) string {
+// messageIDOf returns a message's id, an empty id read as 0.
+func messageIDOf(message sqlitefile.Row) sqlitefile.Value {
 	messageID := message.Get("id")
 	if messageID.IsEmpty() {
 		messageID = sqlitefile.IntValue(0)
 	}
-	return parserkit.ColumnKey(messageID)
+	return messageID
+}
+
+// messageKey returns the key of a message's id.
+func messageKey(message sqlitefile.Row) string {
+	return parserkit.ColumnKey(messageIDOf(message))
 }
 
 // chatState is what the walk over the messages carries: the current chat,
@@ -398,10 +403,7 @@ func (m *messageReader) toolResult(message sqlitefile.Row, row timeline.Row) {
 
 // message emits the rows of one message.
 func (m *messageReader) message(message sqlitefile.Row) {
-	messageID := message.Get("id")
-	if messageID.IsEmpty() {
-		messageID = sqlitefile.IntValue(0)
-	}
+	messageID := messageIDOf(message)
 	sessionID := parserkit.NonEmptyColumn(message.Get("chat_id"))
 	if !m.state.started || sessionID != m.state.chat {
 		m.state.chat, m.state.started, m.state.pending, m.state.used = sessionID, true, nil, 0
@@ -473,9 +475,7 @@ func (p *Parser) databaseRows(database *sqlitefile.Database, artifact *input.Art
 	}
 	var problems parserkit.Problems
 	reader.cuts.Report(0, &problems)
-	for _, problem := range problems {
-		emit(p.SystemRow(artifact, parserkit.ProblemPrefix+problem.Message))
-	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 	return nil
 }
 
