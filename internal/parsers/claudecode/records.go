@@ -10,10 +10,9 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
-// permissionRow returns the "permission decision:" row of a user record:
-// the decision, its source and reason, the whole decision as JSON when it
-// holds more, and the denial kind and the person's feedback. A record with
-// a denial kind and no decision is a rejection that interrupted the turn.
+// permissionRow returns the "permission decision:" row of a user record. A
+// record with a denial kind and no decision is a rejection that interrupted
+// the turn.
 func (s *session) permissionRow(record, decision jsonvalue.Value) timeline.Row {
 	row := s.row(timeline.TurnSystem, "")
 	for _, block := range record.Get("message").Get("content").Items() {
@@ -153,8 +152,7 @@ func (s *session) user(record jsonvalue.Value, isTask bool) {
 	}
 }
 
-// modelRowOf emits a row of the current record with the turn type, model
-// and text given.
+// modelRowOf emits a row of the current record carrying model.
 func (s *session) modelRowOf(turnType, model, text string) {
 	row := s.row(turnType, text)
 	row.Model = model

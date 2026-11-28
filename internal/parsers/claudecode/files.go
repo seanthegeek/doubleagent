@@ -23,8 +23,7 @@ const (
 )
 
 // history emits one user row per line of history.jsonl, its paste
-// placeholders standing for their texts (expandPastes), then a row per
-// problem.
+// placeholders standing for their texts (expandPastes).
 func (r *Reader) history(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	// A directory the kit refuses comes back empty, and Under refuses that.
@@ -161,8 +160,7 @@ func (r *Reader) StandingRow(artifact *input.Artifact, timestamp, project, key s
 const PermissionSetting = "permission setting"
 
 // settings emits the permission, retention and model rows of a settings
-// file: the permissions lists one row per entry, then the scalars, then
-// the problem of a permissions or permissions list of the wrong kind.
+// file, then the problems of members of the wrong kind.
 func (r *Reader) settings(artifact *input.Artifact, emit parserkit.Emit) {
 	document, bad, ok := r.JSONObject(artifact, "settings file")
 	if !ok {
@@ -228,10 +226,9 @@ func (r *Reader) projectRows(artifact *input.Artifact, timestamp, projectPath st
 	}
 }
 
-// globalConfig emits the rows of ~/.claude.json: each project's allowed
-// tools, trust flags and Remote Control spawn mode, then the GitHub app
-// connection, the Remote Control machine id and the cloud flag, then the
-// problems of a projects, project or allowedTools of the wrong kind.
+// globalConfig emits the rows of ~/.claude.json: each project's, then the
+// GitHub app connection, Remote Control machine id and cloud flag, then
+// the problems of members of the wrong kind.
 func (r *Reader) globalConfig(artifact *input.Artifact, emit parserkit.Emit) {
 	document, bad, ok := r.JSONObject(artifact, ".claude.json")
 	if !ok {
