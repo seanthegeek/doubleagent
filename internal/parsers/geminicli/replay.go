@@ -174,13 +174,11 @@ func (r *replay) rewind(line int, target string) {
 		"rewind to " + target + ": " + strconv.Itoa(dropped) + " message(s) dropped"})
 }
 
-// texts returns the string items of a list.
+// texts returns the text of each string of a list.
 func texts(items []jsonvalue.Value) []string {
 	var out []string
 	for _, item := range items {
-		if item.IsString() {
-			out = append(out, item.StringValue())
-		}
+		out = append(out, item.StringValue())
 	}
 	return out
 }

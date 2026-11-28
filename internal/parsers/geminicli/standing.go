@@ -95,24 +95,11 @@ func TrustedFolderRows(base parserkit.Base, artifact *input.Artifact, emit parse
 }
 
 // dotted returns the value at a dotted key of nested objects, or null.
-func dotted(document jsonvalue.Value, key string) jsonvalue.Value {
-	value := document
+func dotted(value jsonvalue.Value, key string) jsonvalue.Value {
 	for part := range strings.SplitSeq(key, ".") {
-		if !value.IsObject() {
-			return jsonvalue.NewNull()
-		}
 		value = value.Get(part)
 	}
 	return value
-}
-
-// homeProject returns the project of a standing file: the project
-// directory that holds it, or "" for a user's home.
-func homeProject(artifact *input.Artifact) string {
-	if artifact.Home.Project {
-		return artifact.Home.Original
-	}
-	return ""
 }
 
 // settings emits the standing permission, sandbox and session retention
@@ -124,7 +111,7 @@ func (p *Parser) settings(artifact *input.Artifact, emit parserkit.Emit) {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return
 	}
-	timestamp, project := parserkit.FileMtime(artifact), homeProject(artifact)
+	timestamp, project := parserkit.FileMtime(artifact), parserkit.HomeProject(artifact)
 	setting := func(label, key string, value jsonvalue.Value) {
 		emit(standingRow(p.Base, artifact, timestamp, project, label+": "+key+"="+
 			parserkit.SettingValue(value)+" "+fromFile(artifact)))
@@ -220,7 +207,7 @@ func sandboxTexts(document *tomldoc.Table, rel, source string, problems *parserk
 // problem rows; a rule array holding entries that are not tables is one
 // problem for them all (wrongTables).
 func (p *Parser) policy(artifact *input.Artifact, emit parserkit.Emit) {
-	timestamp, project := parserkit.FileMtime(artifact), homeProject(artifact)
+	timestamp, project := parserkit.FileMtime(artifact), parserkit.HomeProject(artifact)
 	var problems parserkit.Problems
 	defer func() { parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project)) }()
 	data, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
