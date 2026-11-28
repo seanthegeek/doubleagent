@@ -111,7 +111,7 @@ func newExecPairs(execs []logRecord) *execPairs {
 		switch stamp := exec.timestamp; {
 		case stamp.Type == sqlitefile.Integer:
 			ints = append(ints, position)
-		case stamp.Type == sqlitefile.Float && !math.IsInf(stamp.Float, 0) && !math.IsNaN(stamp.Float):
+		case stamp.Type == sqlitefile.Float && !math.IsInf(stamp.Float, 0):
 			floats = append(floats, position)
 		}
 	}
@@ -163,7 +163,7 @@ func (p *execPairs) window(group *stampGroup, stamp sqlitefile.Value, request fl
 // at stamp, marking it taken, or -1 when none is near.
 func (p *execPairs) take(stamp sqlitefile.Value) int {
 	request, ok := numberOf(stamp)
-	if !ok || math.IsInf(request, 0) || math.IsNaN(request) {
+	if !ok || math.IsInf(request, 0) {
 		return -1
 	}
 	best, group := unset, (*stampGroup)(nil)
