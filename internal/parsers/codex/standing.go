@@ -79,9 +79,7 @@ func (p *Parser) parseLedger(artifact *input.Artifact, emit parserkit.Emit) {
 		row.TimestampUTC = timeutil.FromValue(record.Get("imported_at"))
 		emit(row)
 	}
-	for _, problem := range problems {
-		emit(p.ProblemRow(artifact, problem.Message))
-	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
 
 // tomlText returns a TOML value as row text: a string, date or time as its

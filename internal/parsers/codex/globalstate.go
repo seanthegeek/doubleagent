@@ -300,7 +300,5 @@ func (p *Parser) parseGlobalState(artifact *input.Artifact, emit parserkit.Emit)
 		}
 		emit(row)
 	}
-	for _, problem := range problems {
-		emit(p.ProblemRow(artifact, problem.Message))
-	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }

@@ -60,11 +60,6 @@ func compactColumn(value sqlitefile.Value) string {
 	return strings.TrimSpace(value.String())
 }
 
-// isColumnText reports whether a column holds the text text.
-func isColumnText(value sqlitefile.Value, text string) bool {
-	return value.Type == sqlitefile.Text && value.Text() == text
-}
-
 // threadCreated returns a thread's creation time: created_at_ms when set,
 // else created_at.
 func threadCreated(thread sqlitefile.Row) sqlitefile.Value {
@@ -102,7 +97,7 @@ func readThreads(database *sqlitefile.Database) ([]sqlitefile.Row, error) {
 // isSubagentThread reports whether a threads row is a subagent's.
 func isSubagentThread(thread sqlitefile.Row) bool {
 	source := parserkit.NonEmptyColumn(thread.Get("source"))
-	return isColumnText(thread.Get("thread_source"), "subagent") ||
+	return parserkit.TextColumn(thread.Get("thread_source")) == "subagent" ||
 		(strings.HasPrefix(source, "{") && strings.Contains(source, `"subagent"`))
 }
 
@@ -283,19 +278,20 @@ func (index threadIndex) member(threadID string, row *timeline.Row, takes timeli
 }
 
 // decodeColumnObject returns the JSON object a column holds as text or as
-// a UTF-8 blob, or false after adding the problem "unparseable record
-// <rowid> (<reason>)" with the stored value.
-func decodeColumnObject(artifact *input.Artifact, value sqlitefile.Value, rowid int, problems *parserkit.Problems) (jsonvalue.Value, bool) {
+// a UTF-8 blob, or false with the problem "unparseable record <rowid>
+// (<reason>)" and the stored value.
+func decodeColumnObject(artifact *input.Artifact, value sqlitefile.Value, rowid int) (jsonvalue.Value,
+	parserkit.Problem, bool) {
 	raw := value.UTF8Text()
 	record, err := parserkit.DecodeJSON(artifact, raw)
 	if err == nil && !record.IsObject() {
 		err = errNotObject
 	}
 	if err != nil {
-		problems.AddRaw(rowid, parserkit.UnparseableRecord(rowid, err), raw)
-		return jsonvalue.NewNull(), false
+		return jsonvalue.NewNull(), parserkit.Problem{Line: rowid, Message: parserkit.UnparseableRecord(rowid, err),
+			Raw: raw}, false
 	}
-	return record, true
+	return record, parserkit.Problem{}, true
 }
 
 // feedbackText returns the "permission decision:" text of a guardian
@@ -327,8 +323,9 @@ func (p *Parser) feedbackRows(artifact *input.Artifact, feedback []sqlitefile.Ro
 	var problems parserkit.Problems
 	for _, entry := range feedback {
 		rowid := int(entry.Rowid)
-		record, ok := decodeColumnObject(artifact, entry.Get("record"), rowid, &problems)
+		record, problem, ok := decodeColumnObject(artifact, entry.Get("record"), rowid)
 		if !ok {
+			problems = append(problems, problem)
 			continue
 		}
 		sessionID := parserkit.Text(record.Get("reviewed_thread_id"))

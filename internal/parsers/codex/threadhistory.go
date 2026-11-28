@@ -220,8 +220,7 @@ func (p *Parser) turnRow(artifact *input.Artifact, event historyEvent, thread *t
 	turnID := parserkit.NonEmptyColumn(turn.Get("turn_id"))
 	when, text := turn.Get("started_at"), "task_started turn="+turnID
 	if event.kind == turnEnd {
-		status := turn.Get("status")
-		if !isColumnText(status, "completed") && !isColumnText(status, "failed") {
+		if status := parserkit.TextColumn(turn.Get("status")); status != "completed" && status != "failed" {
 			return
 		}
 		when = turn.Get("completed_at")
@@ -323,15 +322,10 @@ func decodeItem(artifact *input.Artifact, row sqlitefile.Row) (jsonvalue.Value, 
 	rowid := int(row.Rowid)
 	value := row.Get("item_json")
 	if value.IsNull() {
-		message := "unparseable record " + strconv.Itoa(rowid) + " (no item_json)"
-		return jsonvalue.NewNull(), parserkit.Problem{Line: rowid, Message: message}, false
+		return jsonvalue.NewNull(), parserkit.Problem{Line: rowid,
+			Message: parserkit.UnparseableRecord(rowid, errors.New("no item_json"))}, false
 	}
-	var problems parserkit.Problems
-	item, ok := decodeColumnObject(artifact, value, rowid, &problems)
-	if !ok {
-		return jsonvalue.NewNull(), problems[0], false
-	}
-	return item, parserkit.Problem{}, true
+	return decodeColumnObject(artifact, value, rowid)
 }
 
 // parseThreadHistory emits the rows of thread_history_1.sqlite: the turns
