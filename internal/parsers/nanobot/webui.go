@@ -9,7 +9,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/parsers/openclaw"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
@@ -153,7 +152,7 @@ func toolEventRows(artifact *input.Artifact, toolEvents []jsonvalue.Value) []eve
 		switch {
 		case parserkit.IsText(phase, "start"):
 			events = append(events, event{timeline.TurnToolUse,
-				openclaw.ToolArgsText(artifact, entry.Get("arguments")), name, callID})
+				parserkit.CallArgumentsText(artifact, entry.Get("arguments")), name, callID})
 		case parserkit.IsText(phase, "end"):
 			result := entry.Get("result")
 			body := parserkit.JSONText(result)
