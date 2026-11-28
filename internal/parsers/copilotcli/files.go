@@ -182,13 +182,13 @@ func (p *Parser) parseSnapshots(artifact *input.Artifact, sessionID string, emit
 	var wrong parserkit.Problems
 	document := readJSON(artifact, artifact.DiskPath, &wrong)
 	if len(wrong) == 0 && !document.IsObject() {
-		wrong.Add(1, "rewind snapshot index is not a JSON object")
+		wrong.Add(0, "rewind snapshot index is not a JSON object")
 	}
 	if len(wrong) > 0 {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, sessionID, project))
 		return
 	}
-	for i, snapshot := range parserkit.ArrayMember(document.Get("snapshots"), "snapshots", 1, &wrong) {
+	for i, snapshot := range parserkit.ArrayMember(document.Get("snapshots"), "snapshots", 0, &wrong) {
 		number := i + 1
 		set := columns{timestamp: timeutil.FromValue(snapshot.Get("timestamp")), sessionID: sessionID,
 			project: project}
@@ -221,11 +221,11 @@ func (p *Parser) parseHistory(artifact *input.Artifact, emit parserkit.Emit) {
 		return
 	}
 	if !document.IsObject() {
-		emit(p.problem(artifact, "command history is not a JSON object"))
+		emit(p.ProblemRow(artifact, "command history is not a JSON object"))
 		return
 	}
 	var wrong parserkit.Problems
-	for i, entry := range parserkit.EntriesOfKind(document.Get("commandHistory"), "commandHistory", jsonvalue.String, 1,
+	for i, entry := range parserkit.EntriesOfKind(document.Get("commandHistory"), "commandHistory", jsonvalue.String, 0,
 		&wrong) {
 		if strings.TrimSpace(entry.StringValue()) != "" {
 			emit(p.row(artifact, i+1, timeline.TurnUser, entry.StringValue(), columns{}))
@@ -253,24 +253,24 @@ func (p *Parser) parsePermissions(artifact *input.Artifact, emit parserkit.Emit)
 		return
 	}
 	if !document.IsObject() {
-		emit(p.problem(artifact, "permissions-config.json is not a JSON object"))
+		emit(p.ProblemRow(artifact, "permissions-config.json is not a JSON object"))
 		return
 	}
 	timestamp := parserkit.FileMtime(artifact)
 	var wrong parserkit.Problems
 	carried := parserkit.NewCarried(artifact)
-	for _, location := range parserkit.ObjectMember(document.Get("locations"), "locations", 1, &wrong) {
+	for _, location := range parserkit.ObjectMember(document.Get("locations"), "locations", 0, &wrong) {
 		member := "locations." + location.Key
-		parserkit.ObjectMember(location.Value, member, 1, &wrong)
+		parserkit.ObjectMember(location.Value, member, 0, &wrong)
 		// Each grant's row repeats its location's key.
 		shown := "locations." + carried.Cut("locations key", location.Key)
 		for _, key := range []string{"tool_approvals", "allowed_directories"} {
-			for _, item := range parserkit.ArrayMember(location.Value.Get(key), member+"."+key, 1, &wrong) {
+			for _, item := range parserkit.ArrayMember(location.Value.Get(key), member+"."+key, 0, &wrong) {
 				emit(p.settingRow(artifact, timestamp, shown+"."+key, item, location.Key))
 			}
 		}
 	}
-	carried.Report(1, &wrong)
+	carried.Report(0, &wrong)
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, "", ""))
 }
 
@@ -286,13 +286,13 @@ func (p *Parser) parseSettings(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	document, err := parserkit.DecodeJSON(artifact, parserkit.StripJSONC(textlines.ValidUTF8(data)))
 	if err != nil || !document.IsObject() {
-		emit(p.problem(artifact, "settings.json is not a JSON object"))
+		emit(p.ProblemRow(artifact, "settings.json is not a JSON object"))
 		return
 	}
 	timestamp := parserkit.FileMtime(artifact)
 	var wrong parserkit.Problems
 	for _, key := range []string{"allowedUrls", "deniedUrls"} {
-		for _, item := range parserkit.EntriesOfKind(document.Get(key), key, jsonvalue.String, 1, &wrong) {
+		for _, item := range parserkit.EntriesOfKind(document.Get(key), key, jsonvalue.String, 0, &wrong) {
 			emit(p.settingRow(artifact, timestamp, key, item, ""))
 		}
 	}
@@ -346,6 +346,6 @@ func (p *Parser) parseSidebar(artifact *input.Artifact, emit parserkit.Emit) {
 		return
 	}
 	if !document.IsObject() {
-		emit(p.problem(artifact, "sidebar file is not a JSON object"))
+		emit(p.ProblemRow(artifact, "sidebar file is not a JSON object"))
 	}
 }

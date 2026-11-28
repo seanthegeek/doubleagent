@@ -1163,7 +1163,7 @@ An `events.jsonl` that cannot be read is one whole-file row
 file that cannot be read, `parser: <file> could not be read (<reason>)` with `source_line` 0 and no
 time, the session id from the path for the two session-directory files; every problem row of a
 rewind index also carries the project its snapshot rows take. A JSON file that reads but is not a
-JSON object is one row at `source_line` 1 with no time:
+JSON object is one row at `source_line` 0 with no time:
 `parser: rewind snapshot index is not a JSON object`,
 `parser: command history is not a JSON object`,
 `parser: permissions-config.json is not a JSON object`,
@@ -1183,7 +1183,7 @@ the event being one row, `parser: summary is not a JSON array in <n> entries`; e
 `parser: reasoningBlocks.blocks holds <n> entries that are not JSON objects`, and entries of a
 `summary` that are not objects one row for all the event's blocks,
 `parser: summary holds <n> entries that are not JSON objects`. In the JSON files,
-after their rows and at `source_line` 1 with no time: a `snapshots`
+after their rows and at `source_line` 0 with no time: a `snapshots`
 of the rewind index or a `commandHistory` that is not an array is
 `parser: snapshots is not a JSON array` or `parser: commandHistory is not a JSON array`, and a
 `commandHistory` holding entries that are not strings one row for them all,

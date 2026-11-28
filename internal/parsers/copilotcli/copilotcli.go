@@ -142,14 +142,6 @@ func (p *Parser) row(artifact *input.Artifact, line int, turn, text string, set 
 	return row
 }
 
-// problem returns the "parser: <message>" row of a problem with a whole
-// file, at line 1.
-func (p *Parser) problem(artifact *input.Artifact, message string) timeline.Row {
-	row := p.ProblemRow(artifact, message)
-	row.SourceLine = 1
-	return row
-}
-
 // argumentKeys are the arguments of a tool call that stand for the call, in
 // the order they are tried.
 var argumentKeys = []string{"command", "url", "query", "path", "input"}

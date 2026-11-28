@@ -2,6 +2,7 @@ package kiro
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -182,21 +183,33 @@ func TestASettingsFileThatIsNotAnObjectGivesOneRowWithNoTime(t *testing.T) {
 	tests := []struct {
 		name, rel, text, want string
 		timed                 bool
+		line                  int
 	}{
-		{"an agent configuration that is an array", agent, `[]`, "parser: agent configuration is not a JSON object", false},
-		{"a delegate record that does not parse", delegate, `{`, "parser: delegate record is not a JSON object", false},
+		{"an agent configuration that is an array", agent, `[]`, "parser: agent configuration is not a JSON object",
+			false, 0},
+		{"a delegate record that does not parse", delegate, `{`, "parser: delegate record is not a JSON object", false, 0},
 		{"an agent configuration's setting keeps the file's time", agent, `{"allowedTools": ["x"]}`,
-			"permission setting: allowedTools=x (from " + agent + ", file mtime)", true},
+			"permission setting: allowedTools=x (from " + agent + ", file mtime)", true, 1},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			rows := fileRows(t, test.rel, test.text)
-			if len(rows) != 1 || rows[0].Text != test.want || rows[0].SourceLine != 1 {
-				t.Fatalf("rows %+v, want one row %q at line 1", rows, test.want)
+			if len(rows) != 1 || rows[0].Text != test.want || rows[0].SourceLine != test.line {
+				t.Fatalf("rows %+v, want one row %q at line %d", rows, test.want, test.line)
 			}
 			if timed := rows[0].TimestampUTC != ""; timed != test.timed {
 				t.Errorf("row at %q, want a time: %v", rows[0].TimestampUTC, test.timed)
 			}
 		})
+	}
+}
+
+func TestAToolKeyCutInAnAgentConfigurationIsReportedAtLineZero(t *testing.T) {
+	const rel = ".aws/amazonq/cli-agents/a.json"
+	key := strings.Repeat("a", parserkit.CarriedLimit+1)
+	rows := fileRows(t, rel, `{"toolsSettings": {"`+key+`": {"allowedPaths": ["/srv"]}}}`)
+	last := rows[len(rows)-1]
+	if !strings.HasPrefix(last.Text, parserkit.ProblemPrefix) || last.SourceLine != 0 || last.TimestampUTC != "" {
+		t.Errorf("last row %+v, want the cut's problem row at line 0 with no time", last)
 	}
 }

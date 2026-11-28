@@ -3,6 +3,7 @@ package copilotcli
 import (
 	"maps"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -33,7 +34,7 @@ func parseFiles(t *testing.T, home, rel string, files map[string]string, options
 	return rows
 }
 
-func TestAStandingGrantFileProblemRowHasNoTime(t *testing.T) {
+func TestAWholeJSONFileProblemRowHasNoTimeAndNoLine(t *testing.T) {
 	tests := []struct {
 		name, rel, text, want string
 	}{
@@ -45,12 +46,18 @@ func TestAStandingGrantFileProblemRowHasNoTime(t *testing.T) {
 			"parser: settings.json is not a JSON object"},
 		{"a URL list of the wrong kind", ".copilot/settings.json", `{"allowedUrls": 5}`,
 			"parser: allowedUrls is not a JSON array"},
+		{"a command history that is not an object", ".copilot/command-history-state.json", `[]`,
+			"parser: command history is not a JSON object"},
+		{"a commandHistory of the wrong kind", ".copilot/command-history-state.json", `{"commandHistory": 5}`,
+			"parser: commandHistory is not a JSON array"},
+		{"a sidebar file that is not an object", ".copilot/sidebar-sessions-state/" + strings.Repeat("a", 64) + ".json",
+			`[]`, "parser: sidebar file is not a JSON object"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			rows := parseFiles(t, t.TempDir(), test.rel, map[string]string{test.rel: test.text}, parserkit.Options{})
-			if len(rows) != 1 || rows[0].Text != test.want || rows[0].TimestampUTC != "" || rows[0].SourceLine != 1 {
-				t.Errorf("rows %+v, want one %q at line 1 with no time", rows, test.want)
+			if len(rows) != 1 || rows[0].Text != test.want || rows[0].TimestampUTC != "" || rows[0].SourceLine != 0 {
+				t.Errorf("rows %+v, want one %q at line 0 with no time", rows, test.want)
 			}
 		})
 	}
@@ -80,8 +87,8 @@ func TestARewindIndexProblemRowCarriesTheSessionAndItsProject(t *testing.T) {
 			maps.Copy(files, workspace)
 			rows := parseFiles(t, t.TempDir(), rel, files, parserkit.Options{})
 			if len(rows) != 1 || rows[0].Text != test.want || rows[0].SessionID != sessionID ||
-				rows[0].ProjectPath != "/srv/proj" || rows[0].SourceLine != 1 {
-				t.Errorf("rows %+v, want one %q of session %s in /srv/proj", rows, test.want, sessionID)
+				rows[0].ProjectPath != "/srv/proj" || rows[0].SourceLine != 0 {
+				t.Errorf("rows %+v, want one %q of session %s in /srv/proj at line 0", rows, test.want, sessionID)
 			}
 		})
 	}
@@ -95,4 +102,15 @@ func TestARewindIndexProblemRowCarriesTheSessionAndItsProject(t *testing.T) {
 			t.Errorf("rows %+v, want one unreadable row of session %s in /srv/proj", rows, sessionID)
 		}
 	})
+}
+
+func TestALocationKeyCutInPermissionsConfigIsReportedAtLineZero(t *testing.T) {
+	const rel = ".copilot/permissions-config.json"
+	key := "/" + strings.Repeat("a", parserkit.CarriedLimit)
+	rows := parseFiles(t, t.TempDir(), rel, map[string]string{rel: `{"locations": {"` + key +
+		`": {"tool_approvals": ["shell"]}}}`}, parserkit.Options{})
+	last := rows[len(rows)-1]
+	if !strings.HasPrefix(last.Text, parserkit.ProblemPrefix) || last.SourceLine != 0 || last.TimestampUTC != "" {
+		t.Errorf("last row %+v, want the cut's problem row at line 0 with no time", last)
+	}
 }

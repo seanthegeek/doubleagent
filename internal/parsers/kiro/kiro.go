@@ -171,7 +171,6 @@ func (p *Parser) jsonDocument(artifact *input.Artifact, what string) (jsonvalue.
 		return document, nil
 	}
 	row := p.ProblemRow(artifact, what+" is not a JSON object")
-	row.SourceLine = 1
 	return jsonvalue.Value{}, &row
 }
 
@@ -214,7 +213,7 @@ func (p *Parser) parseAgentConfig(artifact *input.Artifact, emit parserkit.Emit)
 		}
 	}
 	var problems parserkit.Problems
-	carried.Report(1, &problems)
+	carried.Report(0, &problems)
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project))
 }
 

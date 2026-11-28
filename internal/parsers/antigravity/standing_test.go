@@ -38,7 +38,7 @@ func TestAStandingFilesProblemRowsHaveNoTimeAndItsSettingsTheFilesTime(t *testin
 		want       []string // the texts, a setting's at the file's time
 		line       int      // the problem row's source line
 	}{
-		{"a file that is not an object", `[]`, []string{"parser: unreadable " + project}, 1},
+		{"a file that is not an object", `[]`, []string{"parser: unreadable " + project}, 0},
 		{"a member of the wrong kind beside a setting", `{"permissionGrants": {"v2Migrated": true, "permissionGrants": []}}`,
 			[]string{"permission setting: permissionGrants.v2Migrated=true (from " + project + ", file mtime)",
 				"parser: permissionGrants.permissionGrants is not a JSON object"}, 0},

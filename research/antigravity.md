@@ -1783,7 +1783,7 @@ at the file the copy is read through (its first chunk for a chunked copy), with 
 its directory names; the chunks that can be read are still joined and parsed. A standing permission
 file that cannot be read is one row `parser: <file> could not be read (<reason>)`, `<file>` its
 name; one that reads but does not parse, or is not a JSON object, is one row
-`parser: unreadable <file>`, `<file>` its home-relative path, at line 1 with no time.
+`parser: unreadable <file>`, `<file>` its home-relative path, at line 0 with no time.
 
 A brain line's `tool_calls` that is present but not an array is one row
 `parser: tool_calls is not a JSON array` at the line. In a standing permission file a list or an

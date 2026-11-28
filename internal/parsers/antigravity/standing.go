@@ -136,9 +136,7 @@ func (p *Parser) standing(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	document, err := parserkit.DecodeJSON(artifact, textlines.ValidUTF8(content))
 	if err != nil || !document.IsObject() {
-		row := p.ProblemRow(artifact, "unreadable "+artifact.Rel)
-		row.SourceLine = 1
-		emit(row)
+		emit(p.ProblemRow(artifact, "unreadable "+artifact.Rel))
 		return
 	}
 	mtime := parserkit.FileMtime(artifact)
