@@ -58,7 +58,8 @@ type foundRecord struct {
 }
 
 // shortNamesOf returns the names of the directory's entries
-// local_<eight characters>-*.json by those eight characters, each list
+// local_<eight characters>-*.json by those eight characters in lower ASCII
+// case, as a session dir's name of any case looks them up, each list
 // sorted, made on first use for the run, since every session dir of an
 // org with a short name looks its record up there. A directory that cannot
 // be listed has none.
@@ -82,7 +83,8 @@ func (p *Parser) shortNamesOf(directory parserkit.Directory) map[string][]string
 		found := len(entryName) >= len(prefix) && textlines.EqualFoldASCII(entryName[:len(prefix)], prefix)
 		rest := entryName[min(len(prefix), len(entryName)):]
 		if found && len(rest) > short && rest[short] == '-' && textlines.HasSuffixFoldASCII(rest[short+1:], ".json") {
-			names[rest[:short]] = append(names[rest[:short]], entryName)
+			key := textlines.LowerASCII(rest[:short])
+			names[key] = append(names[key], entryName)
 		}
 	}
 	for _, list := range names {
@@ -102,7 +104,7 @@ func (p *Parser) recordCandidates(directory parserkit.Directory, name string, lo
 		}
 		return []string{candidate}
 	}
-	names := p.shortNamesOf(directory)[name]
+	names := p.shortNamesOf(directory)[textlines.LowerASCII(name)]
 	candidates := make([]string, 0, len(names))
 	for _, entryName := range names {
 		if candidate, ok := directory.Child(entryName); ok {

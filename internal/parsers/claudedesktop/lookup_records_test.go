@@ -81,3 +81,24 @@ func TestAShortNameTakesTheFirstOfItsRecordsByName(t *testing.T) {
 		})
 	}
 }
+
+func TestAShortNameFindsItsRecordInAnyASCIICase(t *testing.T) {
+	tests := []struct{ name, sessionDir, record string }{
+		{"a raised session dir", "ABCDEF12", "local_abcdef12-1111-4222-8333-444444444444"},
+		{"a raised record", "abcdef12", "local_ABCDEF12-1111-4222-8333-444444444444"},
+		{"one spelling", "abcdef12", "local_abcdef12-1111-4222-8333-444444444444"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			home := t.TempDir()
+			writeEmpty(t, home, cowork+"/"+test.sessionDir+"/audit.jsonl")
+			writeText(t, home, cowork+"/"+test.record+".json", `{"title": "found"}`)
+			record, found := New().sessionRecord(&input.Artifact{Home: &input.Home{DiskPath: home}},
+				cowork+"/"+test.sessionDir)
+			if !found || record.Get("title").Text() != "found" {
+				t.Errorf("got %v, %v, want the record", record, found)
+			}
+		})
+	}
+}
