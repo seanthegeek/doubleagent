@@ -230,7 +230,7 @@ More records of each chat sit inside the catalog's `User` entries; their content
 #### Other agents' records in these files
 
 Extensions keep their state inside the editor's own files, which the catalog attributes to `vscode`
-(or to the fork), so a `vscode` row can hold another agent's evidence; the analyzer's Cody and
+(or to the fork), so a `vscode` row can hold another agent's evidence; the Cody and
 Twinny parsers read their `state.vscdb` rows across that attribution, and leave the other files
 below unread:
 
@@ -327,7 +327,7 @@ A session from the Agents window records its folder as
 `workingDirectory` (a URI) in the session object and in its `chat.ChatSessionStore.index` entry;
 Copilot Chat's `session-store.db` has `sessions.cwd` and `sessions.repository`
 ([`sessionStore.ts:194-205`](https://github.com/microsoft/vscode/blob/4d22f4f922eb012217ac65672ccce02f59d63706/extensions/copilot/src/platform/chronicle/node/sessionStore.ts#L194-L205)).
-Both are JSON inside SQLite or a session file, so discovery leaves them to the analyzer.
+Both are JSON inside SQLite or a session file, so project discovery leaves them to the parsers.
 
 ## Parsing
 
@@ -382,7 +382,7 @@ cloud or cloud only; both remove the entry
 ([`remoteSessionExporter.ts:545-616`](https://github.com/microsoft/vscode/blob/661e013024de5052af476650250dabbebb4c1165/extensions/copilot/src/extension/chronicle/vscode-node/remoteSessionExporter.ts#L545-L616)).
 Neither delete path writes a log line: the exporter reports through telemetry only.
 
-The analyzer reads the `cloudSessions.json` entries, which also name sessions deleted here, the
+The parser reads the `cloudSessions.json` entries, which also name sessions deleted here, the
 `ownedTasks` list and the editing state, a secondary source whose `edit state:` rows keep the
 deleted chat's session id, edited files, request ids and model (see
 [Secondary sources](../docs/timeline-output.md#secondary-sources)); it does not read
@@ -865,9 +865,7 @@ thinking part, one `tool_use` plus `tool_result` per `toolInvocationSerialized`.
 
 #### Permission rows
 
-The parser writes these `system` rows
-([issue 96](https://github.com/seanthegeek/doubleagent/issues/96) and
-[issue 97](https://github.com/seanthegeek/doubleagent/issues/97)):
+The parser writes these `system` rows:
 
 - `permission mode: <mode>` and `permission mode: <old> -> <new>` from the request
   `modeInfo.telemetryModeId` (`ask`, `agent`, `edit`, `custom`), placed before the request's user
@@ -909,9 +907,7 @@ The keys are under [Standing permission grants](#standing-permission-grants).
 
 The parser writes `model: <id>` at the first request whose `modelId` is set and
 `model: <old> -> <new>` on every later request with a different `modelId`, as `system` rows before
-the request's user row, with its `timestamp`
-([issue 96](https://github.com/seanthegeek/doubleagent/issues/96) and
-[issue 97](https://github.com/seanthegeek/doubleagent/issues/97)). The model is chosen per request,
+the request's user row, with its `timestamp`. The model is chosen per request,
 so a session can change model at any request.
 
 Since the 2026-10-21 review, source-derived; not observed on any real install: the request's
@@ -924,8 +920,8 @@ use, and gets no row.
 
 #### Past-use rows and secondary sources
 
-The parser reads `chatEditingSessions/<key>/state.json` as a secondary source (`secondary()` true,
-`has_secondary` set), source-derived; not observed on any real install. Each entry of
+The parser reads `chatEditingSessions/<key>/state.json` as a secondary source, source-derived; not
+observed on any real install. Each entry of
 `recentSnapshot.entries` is one `system` row, `edit state: <Modified|Accepted|Rejected> <path>
 request=<requestId> model=<modelId> (from chatEditingSessions state.json, file mtime)`, with
 ` deleted=true` before the parenthesis when `isDeleted` is set and `-` for an absent value, at the
@@ -980,7 +976,7 @@ from the host: it began on GitHub's servers, and GitHub holds its copy as it hol
 session's, so for a responder it is a session the vendor can still produce. Its session reads
 `synced` `yes`. Only the origin differs, and it is a second row at the same time and session:
 `session origin: remote GitHub cloud agent (from state.vscdb GitHub.copilot-chat
-github.copilot.cloudAgent.ownedTasks, recordedAt)`. The parser sets `records_origin`, so a task's
+github.copilot.cloudAgent.ownedTasks, recordedAt)`. The parser records origin, so a task's
 session reads `origin` `remote` and every other VS Code session `local`. Both rows are fixture only:
 no real install has shown either file. A delete removes the marker
 ([What survives a delete](#what-survives-a-delete)).
@@ -1016,8 +1012,8 @@ No relay: the agent carries no session through a messaging platform.
 
 A chat in the Agents window runs in the workspace `User/agent-sessions.code-workspace`
 ([`environmentService.ts:280-281`](https://github.com/microsoft/vscode/blob/4d22f4f922eb012217ac65672ccce02f59d63706/src/vs/platform/environment/common/environmentService.ts#L280-L281)),
-so its project would be that file, under the catalog's `User` entry, which the analyzer classes as
-a scratch directory, while the real project is in `workingDirectory`. The parser takes the
+so its project would be that file, under the catalog's `User` entry, which the analysis commands
+class as a scratch directory, while the real project is in `workingDirectory`. The parser takes the
 session's `workingDirectory` first, then `workspace.json`'s `folder`, and never the `workspace`
 value, which names a `.code-workspace` file rather than a directory (a user's multi-root workspace
 file as well as the Agents window's); the workspace file is named in the session-start row as
@@ -1047,7 +1043,7 @@ one too.
 #### Bad-line rows
 
 A `.jsonl` session line that does not decode, or whose mutation cannot be applied, is a `system`
-row through `error_rows`, `parser: unparseable line (<reason>): <line>` or
+row, `parser: unparseable line (<reason>): <line>` or
 `parser: mutation not applied (<why>): <line>`, and a line that decodes to a JSON value other than
 an object is `parser: unparseable line (not a JSON object): <line>`. A set or push whose path and
 value together would nest the session's arrays and objects deeper than 10,000 levels, the deepest a
@@ -1060,7 +1056,7 @@ not decode is
 `parser: file is not valid JSON (<reason>)`; `workspace.json` errors are under
 [Scratch directory rows](#scratch-directory-rows). A chat editing `state.json` that does not
 decode is `parser: file is not valid JSON (<reason>)` and one that is not a JSON object
-`parser: state.json is not a JSON object`, whole-file rows through `error_rows` with the folder's
+`parser: state.json is not a JSON object`, whole-file rows with the folder's
 session id; a `settings.json` that is not a JSON object is
 `parser: User/<path>/settings.json is not a JSON object (<reason>)`; a `state.vscdb` that cannot be
 read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is
@@ -1069,8 +1065,8 @@ is not a SQLite database `parser: state.vscdb is not a SQLite database`, and a d
 or a value that is not JSON is `parser: state.vscdb unreadable: <message>` or
 `parser: ItemTable value for <key> is not valid JSON (<reason>)`, whose detail after the position is
 withheld with the secrets, since it can quote the value. A member the format gives a kind
-that is present with another (an absent, null or empty one gives no row) is a row through
-`error_rows`: a `.json` or `.jsonl` session whose state is not an object is
+that is present with another (an absent, null or empty one gives no row) is a row: a `.json` or
+`.jsonl` session whose state is not an object is
 `parser: <file> is not a JSON object` (`<file>` its name) and one whose `requests` is not an array
 `parser: requests is not a JSON array`, both at the line of the session's creation (0 for a `.json`
 session); a chat editing `state.json` whose `recentSnapshot` is not an object or whose
@@ -1091,10 +1087,10 @@ that are not objects gives one row for them all at the same place,
 `parser: cloudSessions.json is not a JSON object`, followed
 by the decoder's message in parentheses when it does not decode. A `.json` or `.jsonl` session, a
 chat editing `state.json`, `cloudSessions.json` or `settings.json` that cannot be read is one
-whole-file row `parser: <file> could not be read (<reason>)` through `error_rows`, `source_line` 0
+whole-file row `parser: <file> could not be read (<reason>)`, `source_line` 0
 (for a `.jsonl` session that fails mid-read, the last line read) and no time, with the session id
-the file's rows carry. When they are read, the transcript and debug-log readers go through
-`iter_jsonl` and `error_rows`, and `session-store.db` errors are whole-file `parser:` rows.
+the file's rows carry. When they are read, the transcript and debug-log readers report a bad line
+as a `parser:` row, and `session-store.db` errors are whole-file `parser:` rows.
 
 #### Fixtures
 
