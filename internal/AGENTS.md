@@ -157,7 +157,7 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   `error` field holds the innermost `*fs.PathError` text.
 - **State.** No package-level mutable state; a run's state lives in a struct
   passed down. The one exception is the version variable that `-ldflags -X`
-  sets. `init` only validates an embedded file. Timestamps come from one
+  sets. No package has an `init` function. Timestamps come from one
   injectable clock so tests can pin them.
 - **Goroutines.** Every goroutine is bounded by a `context.Context` and
   waited for; the caller decides output order, never scheduling. Every loop
