@@ -40,13 +40,17 @@ func regularFiles(directory string) []os.DirEntry {
 	return files
 }
 
-// rowFile returns the name of the file of a checkpoint directory, among
-// its regular files sorted by name, that gives the directory's row: the
-// first, passing over a snapshots.json that Parse reads as v0.0.x
-// snapshots (in a directory not named after a pi session file), which
-// never reaches parseCheckpoints. It is false when there is none.
+// isLegacySet reports whether a checkpoint directory holds v0.0.x
+// snapshots: its name is not a pi session file's.
+func (p *Parser) isLegacySet(setName string) bool {
+	return !p.sessionFile.MatchString(setName)
+}
+
+// rowFile returns the first of a checkpoint directory's regular files,
+// sorted by name, passing over the snapshots.json of a v0.0.x directory,
+// which Parse reads as snapshots; false when there is none.
 func (p *Parser) rowFile(files []os.DirEntry, setName string) (string, bool) {
-	snapshots := !p.sessionFile.MatchString(setName)
+	snapshots := p.isLegacySet(setName)
 	for _, file := range files {
 		if !snapshots || !textlines.EqualFoldASCII(file.Name(), "snapshots.json") {
 			return file.Name(), true
@@ -74,11 +78,9 @@ func describeFiles(files []os.DirEntry) ([]float64, []string) {
 	return mtimes, listed
 }
 
-// parseCheckpoints emits the system row of a checkpoint directory, on the
-// directory's first file by name that it is given (rowFile), so each
-// directory gives one row. Once a directory is listed, its other files are
-// passed over by name, and every file of one that could not be listed or
-// holds no such file ("" remembered) gives nothing.
+// parseCheckpoints emits the one system row of a checkpoint directory, on
+// its rowFile; the directory is listed once, and its other files give
+// nothing.
 func (p *Parser) parseCheckpoints(artifact *input.Artifact, emit parserkit.Emit) {
 	setName := p.checkpoint.FindStringSubmatch(artifact.Rel)[1]
 	key := checkpointKey{set: setName}

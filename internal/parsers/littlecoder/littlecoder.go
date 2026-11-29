@@ -189,7 +189,7 @@ func (p *Parser) parseLegacyConfig(artifact *input.Artifact, emit parserkit.Emit
 // not an object, or a backup in it that is neither an object nor null (no
 // backup, as a null backup_filename), adds a problem.
 func (p *Parser) parseLegacySnapshots(artifact *input.Artifact, emit parserkit.Emit) {
-	directorySession := strings.Split(artifact.Rel, "/")[2]
+	directorySession := p.checkpoint.FindStringSubmatch(artifact.Rel)[1]
 	var problems parserkit.Problems
 	for position, snapshot := range parserkit.JSONArray(artifact.DiskPath, &problems) {
 		if !snapshot.IsObject() {
@@ -240,7 +240,7 @@ func (p *Parser) Parse(artifact *input.Artifact, _ parserkit.Options, emit parse
 		p.parseLegacyHistory(artifact, emit)
 	case p.legacySession.MatchString(rel):
 		p.parseLegacySession(artifact, emit)
-	case p.legacySnapshots.MatchString(rel) && !p.sessionFile.MatchString(strings.Split(rel, "/")[2]):
+	case p.legacySnapshots.MatchString(rel) && p.isLegacySet(p.checkpoint.FindStringSubmatch(rel)[1]):
 		p.parseLegacySnapshots(artifact, emit)
 	default:
 		p.parseCheckpoints(artifact, emit)
