@@ -169,10 +169,10 @@ baseline ([Quality gates](../AGENTS.md#quality-gates)), breaches of the
 Observed bullet rules (label, build and earlier-builds sentence), the
 unobserved-marker rule and the version, duplication and documentation-link
 rules below, and each name of the earlier programs that its lists hold
-(`EARLIER_IDENTIFIERS` in a code span, `EARLIER_WORDS` in prose); with
-`--before <dir>` holding the previous copies it lists every citation, code
-span, fenced line, number, label, Observed label and key-table row a rewrite
-dropped.
+(`EARLIER_IDENTIFIERS` and `EARLIER_SCHEMA` in a code span, `EARLIER_WORDS`
+in prose); with `--before <dir>` holding the previous copies it lists every
+citation, code span, fenced line, number, label, Observed label and
+key-table row a rewrite dropped.
 
 The document opens with `# <agent>` (the catalog name) and one unheaded
 intro paragraph: what the agent is, its surfaces, its lineage and the
