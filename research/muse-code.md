@@ -973,7 +973,11 @@ A member the format makes an array that is present but not an array is one row a
 line, `parser: <member> is not a JSON array`, `<member>` being `children` (of a `retained_frame`),
 `model_messages` or `model_messages.content` (of a user intent) or `tool_calls` (of a committed
 tool-call event); a `trust.json` `projects` that is present but not an object is
-`parser: projects is not a JSON object` at line 1. An absent, null or empty member gives no row.
+`parser: projects is not a JSON object`. An absent, null or empty member gives no row. A
+`trust.json` that does not decode is `parser: trust.json is not JSON (<reason>)`, `<reason>` the
+decoder's, and one that decodes to something other than an object gives one row as well. The
+`trust.json` problem rows follow its permission rows, with an empty `timestamp_utc` and
+`source_line` 0.
 A `children`, `model_messages` or `model_messages.content` holding entries that are not objects,
 or a `projects` holding projects that are not, gives one row for them all at the same place,
 `parser: <member> holds <n> entries that are not JSON objects`

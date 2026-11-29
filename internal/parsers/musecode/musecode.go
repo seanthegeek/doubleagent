@@ -876,27 +876,26 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 }
 
 // parseTrust emits one "permission setting:" row per trusted project's
-// decision; a projects that is not an object adds a problem row.
+// decision, at the file's modification time, then the file's problems.
 func (p *Parser) parseTrust(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	content, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
-	if !ok {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
-		return
+	document := jsonvalue.NewNull()
+	if content, ok := parserkit.FileBytes(artifact.DiskPath, &problems); ok {
+		decoded, err := parserkit.DecodeJSON(artifact, textlines.ValidUTF8(content))
+		switch {
+		case err != nil:
+			problems.Add(0, "trust.json is not JSON ("+err.Error()+")")
+		case !decoded.IsObject():
+			problems.Add(0, "trust.json is not a JSON object")
+		default:
+			document = decoded
+		}
 	}
-	timestamp := parserkit.FileMtime(artifact)
 	row := p.SystemRow(artifact, "")
 	row.SourceLine = 1
-	row.TimestampUTC = timestamp
-	document, err := parserkit.DecodeJSON(artifact, textlines.ValidUTF8(content))
-	if err != nil || !document.IsObject() {
-		row.Text = "parser: trust.json is not a JSON object"
-		emit(row)
-		return
-	}
-	var wrong parserkit.Problems
-	for project, decision := range parserkit.MembersOfKind(document.Get("projects"), "projects", jsonvalue.Object, 1,
-		&wrong) {
+	row.TimestampUTC = parserkit.FileMtime(artifact)
+	for project, decision := range parserkit.MembersOfKind(document.Get("projects"), "projects", jsonvalue.Object, 0,
+		&problems) {
 		if !decision.Has("decision") {
 			continue
 		}
@@ -906,11 +905,7 @@ func (p *Parser) parseTrust(artifact *input.Artifact, emit parserkit.Emit) {
 			", file mtime)")
 		emit(row)
 	}
-	row.ProjectPath = ""
-	for _, found := range wrong {
-		row.Text = parserkit.ProblemPrefix + found.Message
-		emit(row)
-	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
 
 // parseHistory emits one user row per prompt of the TUI history, with its
