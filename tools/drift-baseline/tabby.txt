@@ -1,11 +1,5 @@
 check_parser_research|pattern-undocumented|^(?:\.tabby/)?events/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$
 check_research_structure|bare-doc-reference|All claims from source except the JetBrains settings directory, which is from JetBrains documentation.
-check_research_structure|earlier-program-name|reads_agents
-check_research_structure|earlier-program-name|the analyzer
-check_research_structure|not-observed-without-install|Also read, source-derived; not observed on any real install:
-check_research_structure|not-observed-without-install|The parser yields, at the record's own time and source-derived; not observed on any real install:
-check_research_structure|not-observed-without-install|The volume form is source-derived; not observed on any real install.
-check_research_structure|not-observed-without-install|These rows are source-derived; not observed on any real install.
 check_tables_research|line-unnamed|home .config/JetBrains/*/options/intellij-tabby*.xml
 check_tables_research|line-unnamed|home AppData/Roaming/JetBrains/*/options/intellij-tabby*.xml
 check_tables_research|line-unnamed|home Library/Application Support/JetBrains/*/options/intellij-tabby*.xml
