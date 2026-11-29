@@ -16,10 +16,9 @@ A cloud agent is an agent conversation that runs on a virtual machine of Cursor'
 repository, not on the host; Cursor's internal name for it is background composer, so its id is
 `bc-<uuid>` and its keys carry `bc` or `backgroundComposer`. Cursor Origin is Cursor's own git
 hosting service, into which a GitHub repository is mirrored before a cloud agent can use it
-([Source-host integration](#source-host-integration)). The analyzer parses the IDE's conversations
-([issue 51](https://github.com/seanthegeek/doubleagent/issues/51)) and the files a CLI session
-shares with the IDE; the Agent CLI's own chat store is not parsed yet
-([issue 235](https://github.com/seanthegeek/doubleagent/issues/235)).
+([Source-host integration](#source-host-integration)). The `cursor` parser reads the IDE's
+conversations and the files a CLI session shares with the IDE; the Agent CLI's own chat store is
+not parsed yet ([issue 235](https://github.com/seanthegeek/doubleagent/issues/235)).
 
 ## Source and evidence
 
@@ -70,9 +69,7 @@ shown:
 
 ### Observed
 
-- macOS, Cursor IDE, 2026-10-19 and 2026-10-20
-  ([issue 6](https://github.com/seanthegeek/doubleagent/issues/6) and
-  [issue 51](https://github.com/seanthegeek/doubleagent/issues/51)): `Cursor.app`, bundle id
+- macOS, Cursor IDE, 2026-10-19 and 2026-10-20: `Cursor.app`, bundle id
   `com.todesktop.230313mzl4w4u92`, 3.24.18 at first launch, 3.25.9 after an in-app update and
   3.26.13 after a second, in the author's macOS lab VM (macOS 26.6.2, Darwin 25.6.0, arm64), one
   user, one project (a git repository with one commit, `README.md` and `calc.py`), the agent pane
@@ -1001,7 +998,7 @@ removes, and whether it reaches the transcript JSONL, was not observed. A quit r
 them; the remote workspace's `workspace.json` of a cloud agent, its `state.vscdb` kept; and, as on
 Linux, an untitled window's `workspaceStorage\<epoch ms>\`.
 
-The analyzer reads the surviving header, the transcript JSONL, the `agentKv` blobs
+The parser reads the surviving header, the transcript JSONL, the `agentKv` blobs
 and `ai-code-tracking.db`, and for an archived cloud agent the cached text and the agent's
 record
 ([Past-use rows and secondary sources](#past-use-rows-and-secondary-sources);
@@ -1021,7 +1018,7 @@ standing allow list, the model selection and its history, `agent-cli-state.json`
 `skills-cursor/`. Removing the project directory afterwards changed nothing under `~/.cursor`: the
 sessions stayed, their `meta.json` `cwd` naming the removed path, and so did the empty session's
 `meta.json`, the `projects/` entry, whose name is the readable sanitized path, and the tracking
-rows. The analyzer reads the transcript JSONL, `ai-code-tracking.db` and `cli-config.json` of such
+rows. The parser reads the transcript JSONL, `ai-code-tracking.db` and `cli-config.json` of such
 a session; the chat store waits for [issue 235](https://github.com/seanthegeek/doubleagent/issues/235).
 
 ### Record schema
@@ -2136,8 +2133,8 @@ and `prompt_history.json`.
 
 ### Parser plan
 
-`wants()` by `artifact.rel`, with `(?:Library/Application Support|\.config|AppData/Roaming)/Cursor`
-written `<ide>`:
+Files are chosen by their path relative to the home, with
+`(?:Library/Application Support|\.config|AppData/Roaming)/Cursor` written `<ide>`:
 
 ```text
 ^<ide>/User/globalStorage/state\.vscdb$
@@ -2149,9 +2146,9 @@ written `<ide>`:
 ^<ide>/User/globalStorage/mcp-oauth-attempts/[^/]+\.json$
 ```
 
-SQLite files are opened through `sqlite_util.py`. In `state.vscdb` the parser reads every
-`composerData:` row; a composer with `status` `none` and an empty header list in both layouts is a
-draft and yields nothing but its `composerDraft:` row. For the others it walks the header list
+SQLite files are read with their `-wal` and `-journal` files. In `state.vscdb` the parser reads
+every `composerData:` row; a composer with `status` `none` and an empty header list in both layouts
+is a draft and yields nothing but its `composerDraft:` row. For the others it walks the header list
 (`fullConversationHeadersOnly` when non-empty, else every `composerConvHeaders:<composerId>:*`
 chunk in suffix order, concatenated) and reads `bubbleId:<composerId>:<entry bubbleId>` for each
 entry.
@@ -2160,7 +2157,7 @@ entry.
 | --- | --- |
 | `composerHeaders` row or `composerData` with `name` | `system`, `session name: <name>` at `createdAt` |
 | user bubble (`type` 1) | `user`, `text`, at `createdAt` |
-| sub-bubble with `thinking.text` | `thinking`, `thinking.text` (only with `include_thinking`) |
+| sub-bubble with `thinking.text` | `thinking`, `thinking.text` (only with `--include-thinking`) |
 | sub-bubble with non-empty `text` | `assistant`, `text`, at `createdAt` (else `startedAtMs`) |
 | tool bubble | `tool_use`, `toolFormerData.params` (else `rawArgs`), at `startedAtMs`; then the permission row when `additionalData.reviewData` is present; then `tool_result`, `toolFormerData.result`, prefixed `[rejected] ` when `additionalData.status` is `rejected`, at `completedAtMs` |
 | first user bubble with `modelInfo.modelName`; a later one with another | `system`, `model: <id>`; `model: <old> -> <new>` |
@@ -2207,8 +2204,7 @@ durable record of that choice: on Linux the standing list never gained the entry
 still waiting at its prompt when the store was copied: its `selectedOption` is the preset
 `rejectAndTellWhatToDoDifferently`, so it yields no decision but `permission prompt pending:
 <tool_name> reason=<blockReason> options=<allowlistOptions ids>`, joined on `tool_use_id`, and
-no `tool_result` row unless its `result` is non-empty
-([issue 237](https://github.com/seanthegeek/doubleagent/issues/237)). On Windows (3.26.13) such
+no `tool_result` row unless its `result` is non-empty. On Windows (3.26.13) such
 a bubble also had `additionalData.status` `pending`, and its `allowlistOptions` was `[]`, so the
 row's `options=` is empty and its `reason=` is `Shell allowlist is empty`. A call that ran under
 auto-run (`additionalData` without `reviewData`, whatever its `status`, `error` included) or with
@@ -2293,7 +2289,7 @@ and `model: <old> -> <new>` on a change, with the selection (`meta.0.lastUsedMod
 
 #### Past-use rows and secondary sources
 
-- Transcript JSONL (secondary; `secondary()` true), `session_id` from the file name and
+- Transcript JSONL (read as a secondary source), `session_id` from the file name and
   `project_path` from the composer when the database has it. The name is looked up among the
   composer ids ignoring ASCII case, since a disk that ignores case can hold it in another
   spelling: a match gives `session_id` the database's spelling, so the copies are found, while
@@ -2306,10 +2302,9 @@ and `model: <old> -> <new>` on a change, with the selection (`meta.0.lastUsedMod
   `tool_use` row per tool block (`tool_name` the transcript's own CamelCase name, `text` the
   compact JSON of `input`), with an empty `timestamp_utc`, so they match on text alone; the
   mapping to the IDE's names in [Agent transcript JSONL](#agent-transcript-jsonl) was observed on
-  one install and is not applied. `turn_ended` lines yield nothing. `secondary_tolerance()` is at
-  least 60 seconds, because the tag has minute precision and the bubble's `createdAt` has
-  milliseconds. The
-  file survives a delete.
+  one install and is not applied. `turn_ended` lines yield nothing. Rows match within 60 seconds,
+  because the tag has minute precision and the bubble's `createdAt` has milliseconds. The file
+  survives a delete.
 - `agentKv` blobs (secondary): a JSON blob whose `content` contains the id of a composer with a
   `composerHeaders` row but no `composerData` (a deleted conversation) yield `user` and
   `assistant` rows from `content`, with an empty `timestamp_utc` and `source_line` the rowid. A
@@ -2371,8 +2366,8 @@ The IDE recorded no sync of a local conversation (3.26.13, macOS 2026-10-20 and 
 conversations and the key absent on Windows, and every `AgentStores` `files` table empty (those
 stores sync files such as skills, not transcripts). The parser yields `session origin: remote
 <agentLocation.type>` when `agentLocation.type` is present and not `local` (bundle-derived: only
-`local` was seen) and sets `records_origin`, so a local conversation's `origin` reads `local`,
-and `records_sync`, so a local conversation's `synced` reads `no`.
+`local` was seen) and records origin, so a local conversation's `origin` reads `local`,
+and records sync, so a local conversation's `synced` reads `no`.
 Relay: the agent records none. The CLI recorded no sync either (2026.10.19-6bbf2c4,
 2026-10-20): it has no share command, and `agent worker start`, which runs a private cloud worker
 and is the CLI's remote surface, was not exercised.
@@ -2425,10 +2420,9 @@ record)` when `remoteAgentHost.enrolled.<account>` is true, the name from
 `remoteAgentHost.displayName.<account>`, the host name on Windows. The enrolment row is a
 standing capability of the install, not a user action and not a relay or a sync; no `remote agent
 device paired:` row can exist, because pairing leaves no local record
-([Remote control](#remote-control)). Both rows have an empty `session_id` and are added in
-analyzer 0.20.1. Only these keys are read: the cached GitHub token, the computer key and the
-cloud agent's connection token are never read. The Cursor GitHub app connection records nothing
-to yield.
+([Remote control](#remote-control)). Both rows have an empty `session_id`. Only these keys are
+read: the cached GitHub token, the computer key and the cloud agent's connection token are never
+read. The Cursor GitHub app connection records nothing to yield.
 
 #### Scratch directory rows
 
@@ -2456,16 +2450,15 @@ deletion row is yielded for it.
 
 #### Bad-line rows
 
-The transcript JSONL is read with `iter_jsonl`, and each bad line becomes its own `system` row
-through `error_rows`. A `cursorDiskKV` or `ItemTable` value that is not JSON (when it should be) is
-appended to the errors list with its rowid and key, and a header entry with no bubble row has its
-own row (table above). Each bubble is read once per conversation, at the first header entry naming
-it: a later entry naming the same bubble gives no row, and such entries are one row per
-conversation at the `composerData` rowid,
+In the transcript JSONL, each bad line becomes its own `system` row. A `cursorDiskKV` or `ItemTable`
+value that is not JSON (when it should be) is appended to the errors list with its rowid and key,
+and a header entry with no bubble row has its own row (table above). Each bubble is read once per
+conversation, at the first header entry naming it: a later entry naming the same bubble gives no
+row, and such entries are one row per conversation at the `composerData` rowid,
 `parser: <n> header entries name a bubble an earlier entry names`
 (`1 header entry names a bubble an earlier entry names` for one). A value or member the format
-gives a kind that is present with another (an
-absent, null or empty one gives no row) is a row through `error_rows` at the value's rowid: a
+gives a kind that is present with another (an absent, null or empty one gives no row) is a row at
+the value's rowid: a
 `cloudAgentRepository.agents.<account>`, `cloudEnvironmentTemplate.githubRepos`,
 `cursor.plugins.installedIds.<team>|<scope>`, `composerConvHeaders:<id>:<NNNNNN>` or
 `github-<login>-usages` value that is not an array, or a `cloudAgentRepository.mcpAuthResolution`
@@ -2575,7 +2568,7 @@ and `--match` keep, else the first.
 
 A transcript JSONL, a `cli-config.json` or `permissions.json`, or an
 `mcp-oauth-attempts/<uuid>.json` file that cannot be read is one whole-file row
-`parser: <file> could not be read (<reason>)` through `error_rows`, `<file>` its name, with
+`parser: <file> could not be read (<reason>)`, `<file>` its name, with
 `source_line` 0 and an empty `timestamp_utc`; a project's `permissions.json` carries the project as
 `project_path`.
 
@@ -2631,7 +2624,7 @@ user lines match the bubbles `u1` and `u2` (10:00Z and 10:01Z, written at UTC-4)
 {"type": "turn_ended", "status": "success"}
 ```
 
-followed by a truncated line written with `write_bad_line`; and
+followed by a truncated line; and
 `.cursor/projects/srv-proj/agent-transcripts/c3/c3.jsonl`, the deleted conversation's:
 
 ```json
@@ -2647,7 +2640,7 @@ followed by a truncated line written with `write_bad_line`; and
 Noise files
 the parser must not want: `.cursor/statsig-cache.json` and
 `.cursor/projects/srv-proj/mcps/cursor-ide-browser/SERVER_METADATA.json`. Expected: for `c1`, a
-`session name:` row, `model: grok-4.6`, the user row, a thinking row only with `include_thinking`,
+`session name:` row, `model: grok-4.6`, the user row, a thinking row only with `--include-thinking`,
 the read's `tool_use` and `tool_result` with no permission row, the assistant row, `model:
 grok-4.6 -> grok-4.7`, three commands each with `tool_use`, a `permission decision:` row
 (`run`, `skip` with a `[rejected] ` result, `allowlistCommands` with `allowlisted=curl,head`)
@@ -2816,7 +2809,7 @@ with `cli-config.json` `permissions.allow` `["Shell(ls)", "Shell(python3)"]` and
 `modelSelectionHistory` `["grok-4.7", "default"]`. Expected, by the plan of the issue: a session
 `s1` with `project_path` `/srv/proj` from `meta.json`, `session name: Run python`, `model:
 grok-4.7-high-fast` (with the selection `grok-4.7` beside it), the `user` row with the wrapper
-stripped, a thinking row only with `include_thinking`, two `tool_use` rows (`Shell`, `tc5` and
+stripped, a thinking row only with `--include-thinking`, two `tool_use` rows (`Shell`, `tc5` and
 `tc6`), a `tool_result` for `tc5` and a `[rejected] ` one for `tc6` with its permission row, a
 standing row for the trust grant at 12:58Z, a standing row for `isRunEverything` false, the
 history's two prompts as secondary `user` rows with empty `timestamp_utc`, nothing for the
@@ -2824,7 +2817,7 @@ protobuf blob, and `s0` reported as an empty start or not at all.
 
 #### Cursor Agent CLI parser
 
-The `cursor` parser as it stands (analyzer 0.20.0) reads a CLI session through the files the CLI
+The `cursor` parser as it stands reads a CLI session through the files the CLI
 shares with the IDE: the transcript JSONL's user lines (timed to the minute by their tags),
 assistant text and `tool_use` blocks with the CamelCase names, every row marked `recovered`,
 since no `state.vscdb` holds the session; the `source` `cli` rows of `ai-code-tracking.db` as `ai

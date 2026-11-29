@@ -1,14 +1,5 @@
 check_parser_research|parser-message-undocumented|pearai.pearai-roo-cline global state is not a JSON object
 check_parser_research|parser-message-undocumented|unparseable record (before the first separator)
-check_research_structure|earlier-program-name|ContinueParser
-check_research_structure|earlier-program-name|PearAIParser
-check_research_structure|earlier-program-name|error_rows
-check_research_structure|earlier-program-name|read_index
-check_research_structure|earlier-program-name|the analyzer
-check_research_structure|earlier-program-name|the collector
-check_research_structure|not-observed-without-install|Source-derived; not observed on any real install.
-check_research_structure|not-observed-without-install|Source-derived; not observed on any real install: the output channel log's model setting yields model: <id> and model: <old> -> <new> rows tracked over the file, with no session, and each dev_data/tokens_generated.jsonl line a system row tokens generated: model=<model> provider=<provider> promptTokens=<n> generatedTokens=<n> with the model in the model column.
-check_research_structure|not-observed-without-install|Source-derived; not observed on any real install: the task's taskHistory row ends | creator mode: newProjectType=<type> newProjectPath=<path> for such a task.
 check_tables_research|line-unnamed|home AppData/Roaming/PearAI/User
 check_tables_research|line-unnamed|home Library/Application Support/PearAI/User
 check_tables_research|parsing-fact-under-collection|taskHistory

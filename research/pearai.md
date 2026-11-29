@@ -9,8 +9,8 @@ upstreams, so the record shapes differ in ways a parser must handle. The single 
 fact: **`~/.pearai` is both the editor's `dataFolderName` (extensions) and the Continue fork's
 global directory (chat sessions, config, API keys).** PearAI writes two independent transcript
 stores, one per bundled extension: chat sessions from its Continue fork in `~/.pearai/sessions`,
-and agent tasks from its Roo Code fork in the editor's `globalStorage`. The analyzer parses both,
-from source and fixtures only.
+and agent tasks from its Roo Code fork in the editor's `globalStorage`. The `pearai` parser
+reads both, from source and fixtures only.
 
 ## Source and evidence
 
@@ -38,7 +38,7 @@ its own:
 
 ### Observed
 
-- No real install.
+- No real install: every claim is from source at the commits above.
 
 ### Source reviews
 
@@ -319,12 +319,12 @@ log session directory ([Output channel log](#output-channel-log));
 `dev_data/chat.jsonl`, the rated prompts with their `sessionId` and no time;
 `dev_data/tokens_generated.jsonl`, which names the models used; the `/share` Markdown exports; and
 `pearai_memories.json`, derived from chats but naming none. PearAI's analytics may hold the ids of
-tasks deleted locally, but nothing on disk marks a deletion. The analyzer reads the output channel
+tasks deleted locally, but nothing on disk marks a deletion. The parser reads the output channel
 log and `dev_data/chat.jsonl` as secondary sources of the chat sessions, so a deleted session's
 logged prompts and replies and its rated replies are kept, and `dev_data/tokens_generated.jsonl` for
 the models used (see [Secondary sources](../docs/timeline-output.md#secondary-sources) and
 [Past-use rows and secondary sources](#past-use-rows-and-secondary-sources)); the `/share` exports
-and `pearai_memories.json` are not read. A deleted agent task leaves nothing the analyzer reads,
+and `pearai_memories.json` are not read. A deleted agent task leaves nothing the parser reads,
 since its `taskHistory` entry goes with its directory.
 
 ### Record schema
@@ -433,7 +433,7 @@ so they sit in the extension's row of `state.vscdb` beside `taskHistory`; and ea
 
 ### Other stores
 
-`dev_data/devdata.sqlite` (token counts, excluded by the collector);
+`dev_data/devdata.sqlite` (token counts, excluded by the catalog);
 `index/*.sqlite` (code index, excluded). The agent's `taskHistory` is in
 `state.vscdb`.
 
@@ -545,7 +545,7 @@ tokens are written to these files; they are in SecretStorage.
 ### Parser plan
 
 Globs (home-relative): `.pearai/sessions/*.json` (read `sessions.json`
-as the index through the Continue parser's `read_index`; see [Bad-line rows](#bad-line-rows)),
+as the index through the Continue parser's index reader; see [Bad-line rows](#bad-line-rows)),
 `*/User/globalStorage/pearai.pearai-roo-cline/tasks/*/{ui_messages,api_conversation_history,task_metadata}.json`
 (read through the shared Cline task mapping, with the XML-in-text tool calls handled by the PearAI
 parser), `*/User/globalStorage/state.vscdb` (the `pearai.pearai-roo-cline` row),
@@ -566,7 +566,7 @@ parser), `*/User/globalStorage/state.vscdb` (the `pearai.pearai-roo-cline` row),
 
 #### Permission rows
 
-Source-derived; not observed on any real install. Agent surface, from the texts in
+Agent surface, from the texts in
 [Permission records](#permission-records): the `tool_result` row of a result whose first block
 after the `Result:` line starts `The user denied this operation.` is followed by a `system` row
 `permission decision: denied`, one starting `The user denied this operation and provided the
@@ -589,15 +589,13 @@ Model rows, typed `system`, chat sessions only: the first item whose
 one yields `model: <old> -> <new>`. Mid-session switching is not
 researched: the format has no switch record, so a change shows only as a
 different value between items. Agent tasks record no model (the Roo fork
-writes no `modelInfo` and no `model_usage`). Source-derived; not observed on any real install: the
+writes no `modelInfo` and no `model_usage`). The
 output channel log's `model` setting yields `model: <id>` and `model: <old> -> <new>` rows tracked
 over the file, with no session, and each `dev_data/tokens_generated.jsonl` line a `system` row
 `tokens generated: model=<model> provider=<provider> promptTokens=<n> generatedTokens=<n>` with the
 model in the `model` column.
 
 #### Past-use rows and secondary sources
-
-Source-derived; not observed on any real install.
 
 - The `PearAI` output channel log ([Output channel log](#output-channel-log)), secondary: a
   request in the `<role>` block form gives its last `<user>` block as a `user` row and its
@@ -671,9 +669,9 @@ in both clones' `core/`, `gui/src`, `extensions/vscode/src`, `src/` and `webview
 
 None. Creator mode's project directory ([Scratch directories](#scratch-directories)) is the user's
 new project and appears as the task's `workspace` and `creatorModeConfig.newProjectPath`
-([Where the project path is recorded](#where-the-project-path-is-recorded)). Source-derived; not
-observed on any real install: the task's `taskHistory` row ends ` | creator mode:
-newProjectType=<type> newProjectPath=<path>` for such a task.
+([Where the project path is recorded](#where-the-project-path-is-recorded)). The task's
+`taskHistory` row ends ` | creator mode: newProjectType=<type> newProjectPath=<path>` for such a
+task.
 
 #### Deletion rows
 
@@ -682,7 +680,7 @@ what survives it is in [What survives a delete](#what-survives-a-delete).
 
 #### Bad-line rows
 
-Source-derived; not observed on any real install. Each line of `dev_data/chat.jsonl` and
+Each line of `dev_data/chat.jsonl` and
 `dev_data/tokens_generated.jsonl` that does not decode is its own `parser: unparseable line
 (<reason>): <line>` row, the lines around it still read. In the output channel log, a write that
 starts with neither `Settings:` nor `Completion:`, or a `Settings:` write with no `#` rule (cut off
@@ -698,7 +696,7 @@ present but not an array is `parser: taskHistory is not a JSON array`. A session
 (`source_line` 0), and an item's `promptLogs` that is not one gives the same text at the item's
 position; an absent, null or empty member gives no row. A session file's problem rows carry its
 session id and project path and no time. The chat surface's `sessions.json` index
-is read through the Continue parser's index reader (`PearAIParser` keeps a `ContinueParser` for it),
+is read through the Continue parser's index reader (the PearAI parser shares it),
 which yields rows for what it loses, with the texts of
 [Bad-line rows in `continue.md`](continue.md#bad-line-rows); an unreadable index leaves the sessions
 without their `dateCreated` time. The fork's writer, like Continue's, updates the first entry of a
@@ -709,7 +707,7 @@ so a second entry of one id is damage or an edit, read as Continue's is: each en
 row, and the session's rows and its `dev_data/chat.jsonl` rows go with one entry.
 
 A `dev_data/chat.jsonl` or `dev_data/tokens_generated.jsonl` that cannot be read is one whole-file
-row `parser: <file> could not be read (<reason>)` through `error_rows`, `<file>` its name. So is a
+row `parser: <file> could not be read (<reason>)`, `<file>` its name. So is a
 task file, the output channel log or a `.pearai/sessions/<id>.json` session file that cannot be
 read, with the task id or the session id of the file name.
 

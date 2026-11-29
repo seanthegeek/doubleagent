@@ -55,7 +55,7 @@ Every shape below marked **bundle** rests on the code that writes or reads it; s
 ### Observed
 
 All three installs are Claude Desktop 2.31226.1, read for file names, sizes, key names and value
-types only ([issue 73](https://github.com/seanthegeek/doubleagent/issues/73)).
+types only.
 
 - macOS, Code tab: the author's install of the standard build (`CFBundleShortVersionString` of
   `/Applications/Claude.app`) on macOS 26.4.1 arm64, 2026-10-11. One Code-tab session on a project
@@ -197,7 +197,7 @@ Not confirmed: that `XDG_CONFIG_HOME` moves the data directory was not observed 
   as `C:\Users\<user>\AppData\Roaming\Claude\...` and MSIX filesystem virtualisation redirects them
   (`main.log`: `[MSIX] Filesystem virtualization active`,
   `user_data_location: 'package_localcache'`), so `%APPDATA%\Claude` does not exist on disk and
-  every other process, the collector included, sees only the Packages path. The bundle names a
+  every other process, `collect` included, sees only the Packages path. The bundle names a
   second package family, `AnthropicPBC.Claude_fnn82j28hfe8t`
   ([Other stores](#other-stores)), not observed.
 - Logs on that install are in `%LOCALAPPDATA%\Claude\logs\` (`main.log`, `mcp.log`, `ssh.log`,
@@ -337,7 +337,7 @@ the issues cited in [Source and evidence](#source-and-evidence):
   ([`spaces-present` link key](#spaces-present-link-key)).
 - `~/.claude/sessions/<pid>.<sha256>.key` (139 bytes on Linux, 108 bytes on macOS) beside
   `~/.claude/sessions/<pid>.json` belongs to the Claude Code CLI the Code tab launches (observed
-  with CLI 2.1.295, [issue 76](https://github.com/seanthegeek/doubleagent/issues/76)) and is
+  with CLI 2.1.295) and is
   described in [`claude-code.md`](claude-code.md).
 - Not credentials (real install):
   - `buddy-tokens.json` is a daily token-usage counter (`index.chunk-Cyt2WTko.js@5079810`).
@@ -506,7 +506,7 @@ alone (a transcript never written, removed, excluded by size or not collected), 
 record's `initialMessage` keeps the first prompt when both are gone. A chat in the merged
 Chat/Cowork surface that ran as a remote Cowork session left only `remote-session-spaces.json`
 locally, its transcript being server-side
-([`remote-session-spaces.json`](#remote-session-spacesjson)). The analyzer reads
+([`remote-session-spaces.json`](#remote-session-spacesjson)). The parser reads
 the audit log and the record's `initialMessage` as secondary sources (a Code-tab record's prompt
 only when its transcript was not collected) and the records' own `system` rows always; it does not
 read the logs, the LevelDB stores or `archived-sessions.idx` (see
@@ -667,8 +667,7 @@ Imported records (`finishRegisterExternalSession`, `@1686493`) also carry `index
 
 #### Remote Control state in the Code-tab record
 
-Remote Control is another device driving the session's CLI through a bridge
-([issue 80](https://github.com/seanthegeek/doubleagent/issues/80)); the CLI side is in
+Remote Control is another device driving the session's CLI through a bridge; the CLI side is in
 [`claude-code.md`](claude-code.md), [Remote Control](claude-code.md#remote-control). The serializer
 `dk` (`app.asar:.vite/build/index.chunk-epGqPC4W.js@549559`, keys from `@554789` `bridgeSessionIds`
 to `@555190` `peerMessaged`) persists `remoteControlUserEnabled`, `remoteControlUserRequested`,
@@ -774,8 +773,8 @@ task, so tasks set from a chat are server-side too.
 
 - Audit line to transcript line: both carry the SDK `uuid` for `assistant` and `user` messages;
   whether the values are equal was not determined (no audit file on disk to compare). The parser
-  therefore pairs them as the secondary-source rule of
-  [issue 122](https://github.com/seanthegeek/doubleagent/issues/122) does
+  therefore pairs them as the
+  [secondary-source rule](../docs/timeline-output.md#secondary-sources) does
   ([Parser plan](#parser-plan)): same `turn_type` and text, the same `session_id` (the record's
   `cliSessionId` on both sides, the transcript's file name and JSONL `sessionId`), and times at most
   2 seconds apart. The audit time is the desktop prompt's `timestamp` (set as the desktop sends it)
@@ -914,7 +913,7 @@ without `_audit_redactions`.
 
 A `claude-desktop` parser that reuses the claude-code reader for the transcripts (as little-coder
 reuses pi's), plus small readers for the session records, `audit.jsonl` and the two index files.
-Select by `artifact.rel` relative to the userData root (any of the catalog bases):
+Select by path relative to the userData root (any of the catalog bases):
 
 ```text
 TRANSCRIPT_PATTERN       (local-agent-mode-sessions|claude-code-sessions)/[^/]+/[^/]+/(agent/)?[^/]+/\.claude/projects/[^/]+/[^/]+\.jsonl$
@@ -935,8 +934,7 @@ Not parsed: LevelDB stores, logs, `spaces.json`, memory Markdown, `rpm/`, caches
 
 #### Permission rows
 
-The session record row of either kind
-([issue 93](https://github.com/seanthegeek/doubleagent/issues/93)) ends with
+The session record row of either kind ends with
 ` permission_mode=<permissionMode> effort=<effort>`, `-` for an absent key (the Cowork key list in
 [Record schema](#record-schema) has `effortOverride` and `pinnedSpawnEffort` but no `effort`, so a
 Cowork row usually reads `effort=-`). Then the per-session grants, all `system` rows with the
@@ -955,7 +953,7 @@ string, and the bundle reading in [Record schema](#record-schema) did not cover 
 fixture's entries (a rule string, and an object shaped like the CLI's permission update
 `{type, rules, behavior, destination}`) are invented ([Confidence](#confidence)).
 
-Cowork grants ([issue 97](https://github.com/seanthegeek/doubleagent/issues/97)), after those rows
+Cowork grants, after those rows
 and at the same time with the same `(as of <field>)` suffix: `approvedToolNames`,
 `webFetchAllowedUrls`, `egressAllowedDomains`, `userApprovedFileAccessPaths`, `enabledMcpTools` and
 `fileDeleteApprovedMounts`. [Record schema](#record-schema) types them only as "arrays and objects",
@@ -978,9 +976,7 @@ The audit log's permission events give `permission request:`, `permission respon
 
 The audit log's `system` `init` line gives `model: <model>` the first time a session's model is
 seen, and an `assistant` line whose `message.model` differs from the session's last one is preceded
-by `model: <old> -> <new>`, one tracker per session id in the file
-([issue 96](https://github.com/seanthegeek/doubleagent/issues/96) and
-[issue 97](https://github.com/seanthegeek/doubleagent/issues/97)); `model_refusal_fallback` lines
+by `model: <old> -> <new>`, one tracker per session id in the file; `model_refusal_fallback` lines
 are printed as recorded ([Audit log](#audit-log)). The session record and scheduled-task rows fill
 the `model` column. The transcripts' model rows are the claude-code reader's
 ([Model in `claude-code.md`](claude-code.md#model-rows)).
@@ -989,7 +985,7 @@ the `model` column. The transcripts' model rows are the claude-code reader's
 
 The transcript is the primary store: the CLI writes it and the desktop itself reads it back to show
 the session (the lookup in [Transcript stores](#transcript-stores)). `audit.jsonl` is a secondary
-source of it ([issue 122](https://github.com/seanthegeek/doubleagent/issues/122)): the desktop
+source of it (see [Secondary sources](../docs/timeline-output.md#secondary-sources)): the desktop
 writes the same SDK messages beside it, append-only, so its `user`, `assistant` and tool lines
 repeat the transcript's turns. Every line is read on every run, whether or not a transcript exists,
 and the timeline's deduplication drops the rows the transcript also yields. What the audit log
@@ -1005,7 +1001,7 @@ the desktop stamped it.
 
 If a Cowork record has `initialMessage`, also yield it as a `user` row, always, with an empty
 `timestamp_utc`: the record keeps no time for the prompt (`createdAt` is the session's). The record
-is a secondary source ([issue 122](https://github.com/seanthegeek/doubleagent/issues/122)), so the
+is a [secondary source](../docs/timeline-output.md#secondary-sources), so the
 row drops when the audit log or the transcript holds the same prompt in the same session, and
 survives when both are gone; the record's `system` rows have no twin and are always kept. A Code-tab
 record's `initialMessage` is yielded at `createdAt` only when the session's transcript was not
@@ -1034,15 +1030,14 @@ marker is stated ([What survives a delete](#what-survives-a-delete)).
 #### Bad-line rows
 
 A line that does not parse becomes its own `system` row after the file's other rows, carrying the
-line in full (`parser: unparseable line (<decoder message>): <line>`,
-[issue 136](https://github.com/seanthegeek/doubleagent/issues/136)), and reading continues. The
+line in full (`parser: unparseable line (<decoder message>): <line>`), and reading continues. The
 transcripts go through the claude-code reader and its bad-line rows
 ([Bad lines in `claude-code.md`](claude-code.md#bad-line-rows)); a `remote-session-spaces.json` that
 is not a JSON object is one whole-file row ([Remote session folders](#remote-session-folders)). The
-fixture adds a truncated last line written with `write_bad_line` ([Fixtures](#fixtures)).
+fixture adds a truncated last line ([Fixtures](#fixtures)).
 
 A transcript or `audit.jsonl` that cannot be read is one whole-file row
-`parser: <file> could not be read (<reason>)` through `error_rows`, `<file>` its name. A session
+`parser: <file> could not be read (<reason>)`, `<file>` its name. A session
 record, `scheduled-tasks.json`, `git-worktrees.json` or `remote-session-spaces.json` that cannot be
 read gives the same row, `source_line` 0 and no time. One that reads but is not a JSON object keeps
 its own row at `source_line` 1 with no time: `parser: session record is not a JSON object`,
@@ -1106,13 +1101,11 @@ fixture need not verify):
 
 The first prompt has no twin in the transcript beside it; the last prompt, `thanks`, and the `init`
 line's `model: claude-fable-5-1` repeat the transcript's last `user` record and its first `model:`
-row, so the timeline drops those two audit rows
-([issue 122](https://github.com/seanthegeek/doubleagent/issues/122)).
+row, so the timeline drops those two audit rows.
 
 The `decision` values are `deny`, `once`, `always` and `scheduled`
 ([Record schema](#record-schema)). Add a second session dir with only `audit.jsonl` (no
-`.claude/projects`) for a session whose transcript is gone, and a truncated last line written with
-`write_bad_line`.
+`.claude/projects`) for a session whose transcript is gone, and a truncated last line.
 
 - `Library/Application Support/Claude/claude-code-sessions/aaaaaaaa-0000-4000-8000-000000000001/bbbbbbbb-0000-4000-8000-000000000002/local_e2e2e2e2-9999-4aaa-8bbb-cccccccccccc.json`:
 
@@ -1149,8 +1142,7 @@ only ignoring ASCII case, in the same order, each group by name; the first whose
 `local_<uuid>` and that is a regular file holding a JSON object is the record:
 
 - `project_path`: the first `userSelectedFolders` entry when present, because the JSONL `cwd` is the
-  guest path `/sessions/<name>` in VM mode; else the JSONL `cwd`. Say in the docstring that it is
-  taken from the record.
+  guest path `/sessions/<name>` in VM mode; else the JSONL `cwd`.
 - `session_id`: keep the JSONL `sessionId` (= record `cliSessionId`), so rows join to the file name
   and to the Code-tab record.
 
@@ -1162,11 +1154,11 @@ only ignoring ASCII case, in the same order, each group by name; the first whose
 | `system` `permission_response` | `system` | `permission response: <tool_name> <decision> granted=<bool>` | `tool_name` |
 | `system` `permission_auto_approved` / `_denied` | `system` | `permission auto-approved: <tool_name> (<source or scheduled_task_id>)` | `tool_name` |
 | `result` | `system` | `result: <subtype> turns=<num_turns> error=<is_error>` | |
-| `system` `init` | `system` | `model: <model>` the first time a session's model is seen ([issue 96](https://github.com/seanthegeek/doubleagent/issues/96) and [issue 97](https://github.com/seanthegeek/doubleagent/issues/97)) | `model` the line's `model`; one tracker per session id in the file |
+| `system` `init` | `system` | `model: <model>` the first time a session's model is seen | `model` the line's `model`; one tracker per session id in the file |
 | `system` `model_refusal_fallback` | `system` | `model_refusal_fallback: <compact JSON of the line less type, subtype, uuid, session_id, timestamp and the _audit_ keys>` | the subtype is in the bundle loop above, but its fields are not recorded, so the parser prints them as they are rather than a `model: <old> -> <new>` row |
 
 The turns, from every audit log: `user` lines with `client_platform` `desktop_app` and no
-`isSynthetic` become `user` rows (`text_of(message.content)`), synthetic ones `system`
+`isSynthetic` become `user` rows (the message's text), synthetic ones `system`
 (`context: notification:`), `assistant` content blocks become `assistant`, `tool_use` (`tool_name` =
 `name`, `tool_use_id` = `id`) and `thinking` (opt-in), `user` `tool_result` blocks become
 `tool_result` rows joined on `tool_use_id`, `system` `init` becomes one `system` row (after its
