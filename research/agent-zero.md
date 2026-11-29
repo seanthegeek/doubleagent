@@ -1003,9 +1003,12 @@ give their rows. The connector's `.env` gives no bad-line rows: it
 is a secret file, and the
 connector's own reader skips a line without `=` too. Any of these files that cannot be read is one
 row `parser: <file> could not be read (<reason>)`, `<file>` its name, a `chat.json` row carrying the
-chat directory's name as its session id. A message file under `messages/` that exists but cannot be
-read gives the same row, naming the message file, at the `chat.json` that names it, after the chat's
-other rows, and its tool result falls back to the history or log text.
+chat directory's name as its session id. A message file under `messages/` that cannot be looked at
+or read, though not absent, gives the same row, naming the message file, at the `chat.json` that
+names it, after the chat's other rows, and its tool result falls back to the history or log text; the
+chat's other rows stay. A message file's leading byte-order mark is not part of its text. A chat
+file the Telegram map names that cannot be looked at, though not absent, gives the same row at
+`state.json`, naming the chat file, after the deletion rows, and that entry gives no deletion row.
 
 #### Fixtures
 

@@ -95,7 +95,7 @@ func (p *Parser) Parse(artifact *input.Artifact, options parserkit.Options, emit
 	case p.tasks.MatchString(rel):
 		p.parseTasks(artifact, emit)
 	case p.telegram.MatchString(rel):
-		return p.parseTelegram(artifact, emit)
+		p.parseTelegram(artifact, emit)
 	case p.policy.MatchString(rel):
 		p.parsePolicy(artifact, p.policy.FindStringSubmatch(rel), emit)
 	case p.toggle.MatchString(rel):
@@ -103,7 +103,7 @@ func (p *Parser) Parse(artifact *input.Artifact, options parserkit.Options, emit
 	case p.connector.MatchString(rel):
 		p.parseConnector(artifact, emit)
 	default:
-		return p.parseChat(artifact, options, emit)
+		p.parseChat(artifact, options, emit)
 	}
 	return nil
 }

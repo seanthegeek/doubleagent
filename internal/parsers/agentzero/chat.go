@@ -9,7 +9,6 @@ import (
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
-	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
@@ -351,8 +350,7 @@ func (p *Parser) warningDecision(item jsonvalue.Value) (string, string) {
 }
 
 // chat is the state of one chat file's parse: the row every row of it starts
-// from, what the history holds, the models seen and the first failure that
-// stops the parse.
+// from, what the history holds and the models seen.
 type chat struct {
 	parser   *Parser
 	artifact *input.Artifact
@@ -392,7 +390,6 @@ type chat struct {
 	// Directory when there is none.
 	messages parserkit.Directory
 	problems parserkit.Problems
-	failure  error
 }
 
 // zeroAgent reports whether an agent number is the main agent's: null, zero,
@@ -834,11 +831,11 @@ func (c *chat) chosenText(current *logItem, how joined, shown string, source gro
 	return chosen
 }
 
-// messageFileText returns the text of a message file, "" when it is absent
-// or not a regular file. A file is looked for once per chat, by the entry
-// it opens, so every spelling of its name that opens it gives the text of
-// that one read. A file that exists but cannot be read adds its unreadable
-// problem; a failure to look for it stops the parse.
+// messageFileText returns the text of a message file, "" when it is absent,
+// a link or not a regular file (parserkit.ReadText). A file is read once per
+// chat, by the entry it opens, so every spelling of its name that opens it
+// gives the text of that one read; a file that cannot be looked at or read
+// adds its unreadable problem.
 func (c *chat) messageFileText(ref fileRef) string {
 	if text, ok := c.fileTexts[ref.key]; ok {
 		return text
@@ -846,23 +843,10 @@ func (c *chat) messageFileText(ref fileRef) string {
 	if c.fileTexts == nil {
 		c.fileTexts = map[parserkit.EntryKey]string{}
 	}
-	c.fileTexts[ref.key] = ""
-	info, err := osfile.Lstat(ref.path)
-	if err != nil {
-		if !absentLookup(err) {
-			c.failure = err
-		}
-		return ""
+	text, ok := parserkit.ReadText(ref.path, &c.problems)
+	if ok {
+		c.work.Add("message files read", 1)
 	}
-	if !info.Mode().IsRegular() {
-		return ""
-	}
-	c.work.Add("message files read", 1)
-	data, ok := parserkit.FileBytes(ref.path, &c.problems)
-	if !ok {
-		return ""
-	}
-	text := textlines.ValidUTF8(data)
 	c.fileTexts[ref.key] = text
 	return text
 }
@@ -899,7 +883,7 @@ func (c *chat) joinedRow(current *logItem, how joined,
 	}
 	hasText := full != "" || how.suffix != ""
 	key := c.keys[current.itemID]
-	if !shows || !c.grouped[key] || c.failure != nil {
+	if !shows || !c.grouped[key] {
 		return row(how.turn, full+how.suffix), hasText
 	}
 	group, later := c.groups[key]
@@ -1018,9 +1002,6 @@ func (c *chat) toolLogRows(current *logItem, row func(turn, text string) timelin
 			}
 			return contentText(current.content), false
 		}}, row)
-	if c.failure != nil {
-		return
-	}
 	if hasResult || current.hasMessage {
 		made.ToolName, made.ToolUseID = name, toolID
 		c.emit(made)
@@ -1061,9 +1042,6 @@ func (c *chat) otherLogRows(current *logItem, row func(turn, text string) timeli
 func (c *chat) logRows(logs []jsonvalue.Value) {
 	c.groupKeys(logs)
 	for _, item := range logs {
-		if c.failure != nil {
-			return
-		}
 		current := c.newLogItem(item)
 		if _, seen := c.firstItems[current.itemID]; current.hasMessage && !seen {
 			c.firstItems[current.itemID] = logPlace{current.timestamp, current.line}
@@ -1084,9 +1062,7 @@ func (c *chat) logRows(logs []jsonvalue.Value) {
 			c.otherLogRows(current, row)
 		}
 	}
-	if c.failure == nil {
-		c.laterRows()
-	}
+	c.laterRows()
 }
 
 // chatRows emits the rows of a chat that decoded.
@@ -1109,16 +1085,12 @@ func (c *chat) chatRows(document jsonvalue.Value, fallbackID string) {
 		c.trimmedRows(logs, ordered)
 	}
 	c.logRows(logs)
-	if c.failure == nil {
-		parserkit.EmitAll(c.emit, c.parser.ErrorRows(c.artifact, c.problems, c.base.SessionID,
-			c.base.ProjectPath))
-	}
+	parserkit.EmitAll(c.emit, c.parser.ErrorRows(c.artifact, c.problems, c.base.SessionID,
+		c.base.ProjectPath))
 }
 
-// parseChat emits the rows of a chat file. A failure to look for a message
-// file, other than the file being absent, stops the parse and is returned:
-// the run reports it as a problem with the whole artifact.
-func (p *Parser) parseChat(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) error {
+// parseChat emits the rows of a chat file.
+func (p *Parser) parseChat(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
 	name := filepath.Base(artifact.DiskPath)
 	legacy := !p.chat.MatchString(artifact.Rel)
 	fallbackID := ""
@@ -1137,7 +1109,7 @@ func (p *Parser) parseChat(artifact *input.Artifact, options parserkit.Options, 
 	content, ok := parserkit.FileBytes(artifact.DiskPath, &state.problems)
 	if !ok {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, state.problems, fallbackID, ""))
-		return nil
+		return
 	}
 	raw := textlines.ValidUTF8(content)
 	document, err := parserkit.DecodeJSON(artifact, raw)
@@ -1154,11 +1126,10 @@ func (p *Parser) parseChat(artifact *input.Artifact, options parserkit.Options, 
 		emit(state.row(timeline.TurnSystem, "parser: chat.json did not parse ("+reason+
 			"); log items recovered without history", 0, ""))
 		state.logRows(p.recoverLogs(artifact, raw))
-		return state.failure
+		return
 	}
 	if !legacy {
 		state.messages = messagesBeside(artifact)
 	}
 	state.chatRows(document, fallbackID)
-	return state.failure
 }

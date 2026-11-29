@@ -131,66 +131,51 @@ func (p *Parser) parseTasks(artifact *input.Artifact, emit parserkit.Emit) {
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
 
-// absentLookup reports whether a failed look at a path is as good as the
-// path being absent.
-func absentLookup(err error) bool {
-	return errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) ||
-		errors.Is(err, syscall.ELOOP)
-}
-
-// chatPresent reports whether the chat of a context id is among the files:
-// usr/chats/<id>/chat.json or usr/chats/<id>.json as a regular file, usr
-// being two levels above the state file's directory, which the state file's
-// path (plugins/_telegram_integration/state.json at the least) always has
-// below its home. An id that is not a plain file name is a chat that is not
-// there. A failure other than the path being absent is returned.
-func chatPresent(artifact *input.Artifact, contextID string) (bool, error) {
+// chatAbsent reports whether the chat of a context id is known to be
+// missing: neither usr/chats/<id>/chat.json nor usr/chats/<id>.json is a
+// regular file, usr being two levels above the state file's directory,
+// which the state file's path always has below its home. An id that is not
+// a plain file name is a chat that is not there. A path that cannot be
+// looked at adds its unreadable problem, and the chat is then not known to
+// be missing.
+func chatAbsent(artifact *input.Artifact, contextID string, problems *parserkit.Problems) bool {
 	name, named := parserkit.Component(contextID)
 	if !named {
-		return false, nil
+		return true
 	}
 	nested, _ := parserkit.Above(artifact, 2, "chats", name, "chat.json")
 	flat, _ := parserkit.Above(artifact, 2, "chats", name+".json")
 	for _, path := range []string{nested, flat} {
 		info, err := osfile.Lstat(path)
-		if err != nil {
-			if absentLookup(err) {
-				continue
-			}
-			return false, err
-		}
-		if info.Mode().IsRegular() {
-			return true, nil
+		switch {
+		case errors.Is(err, fs.ErrNotExist), errors.Is(err, syscall.ENOTDIR):
+		case err != nil:
+			problems.AddUnreadable(0, path, err)
+			return false
+		case info.Mode().IsRegular():
+			return false
 		}
 	}
-	return false, nil
+	return true
 }
 
 // parseTelegram emits a "session deleted:" row per Telegram chat whose chat
-// file is not in the input. A failure to look for a chat file, other than
-// the file being absent, stops the parse and is returned.
-func (p *Parser) parseTelegram(artifact *input.Artifact, emit parserkit.Emit) error {
+// file is not in the input.
+func (p *Parser) parseTelegram(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	document, why := loadDocument(artifact, &problems)
 	if len(problems) > 0 {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
-		return nil
+		return
 	}
 	chats := document.Get("chats")
 	if !chats.IsObject() {
 		emit(p.fileRow(artifact, "parser: state.json "+cmp.Or(why, "has no chats map"), "", "", ""))
-		return nil
+		return
 	}
 	for _, member := range chats.Members() {
 		contextID := parserkit.Text(member.Value)
-		if contextID == "" {
-			continue
-		}
-		present, err := chatPresent(artifact, contextID)
-		if err != nil {
-			return err
-		}
-		if present {
+		if contextID == "" || !chatAbsent(artifact, contextID, &problems) {
 			continue
 		}
 		bot, user, chat := member.Key, "-", "-"
@@ -202,7 +187,7 @@ func (p *Parser) parseTelegram(artifact *input.Artifact, emit parserkit.Emit) er
 			" ctxid "+contextID+" (from state.json, no chat.json in the input, file mtime)",
 			parserkit.FileMtime(artifact), contextID, ""))
 	}
-	return nil
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
 
 // settingRow returns the "permission setting:" row of a plugin file.

@@ -119,6 +119,20 @@ func TestAMessageFileNamedTwiceIsReadOnce(t *testing.T) {
 	}
 }
 
+func TestAMessageFileLosesALeadingByteOrderMark(t *testing.T) {
+	directory := t.TempDir()
+	writeFile(t, directory, "messages/1.txt", "\xEF\xBB\xBFout\xEF\xBB\xBF")
+	messages, ok := parserkit.DirectoryAt(&input.Artifact{}, filepath.Join(directory, "messages"))
+	if !ok {
+		t.Fatal("the messages directory was refused")
+	}
+	state := &chat{messages: messages, work: parserkit.CountingWork()}
+	content := jsonvalue.NewObject(jsonvalue.Member{Key: "file", Value: jsonvalue.NewString("1.txt")})
+	if got := namedFileText(state, content); got != "out\xEF\xBB\xBF" {
+		t.Errorf("got %q, want only the leading mark removed", got)
+	}
+}
+
 // joinChat returns a chat.json whose history holds a user message "u" and
 // a tool message "t", each with its text in the history, and whose log is
 // logs.
