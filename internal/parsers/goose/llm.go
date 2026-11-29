@@ -1,7 +1,6 @@
 package goose
 
 import (
-	"slices"
 	"strconv"
 	"strings"
 
@@ -34,28 +33,16 @@ type assembly struct {
 	blocks    *streamed
 }
 
-// withMember returns a copy of an object with key set to value, in the
-// key's place or at the end.
-func withMember(object jsonvalue.Value, key string, value jsonvalue.Value) jsonvalue.Value {
-	members := slices.Clone(object.Members())
-	for i := range members {
-		if members[i].Key == key {
-			members[i].Value = value
-			return jsonvalue.NewObject(members...)
-		}
-	}
-	return jsonvalue.NewObject(append(members, jsonvalue.Member{Key: key, Value: value})...)
-}
-
 // close sets the text and signature gathered for the last block on it.
 func (s *streamed) close() {
 	if s.field == "" {
 		return
 	}
 	s.work.Add("bytes copied", s.text.Len())
-	last := withMember(s.blocks[len(s.blocks)-1], s.field, jsonvalue.NewString(s.text.String()))
+	last := parserkit.CopyObject(s.blocks[len(s.blocks)-1])
+	last.Set(s.field, jsonvalue.NewString(s.text.String()))
 	if s.signed {
-		last = withMember(last, "signature", s.signature)
+		last.Set("signature", s.signature)
 	}
 	s.blocks[len(s.blocks)-1] = last
 	s.field, s.signed = "", false
