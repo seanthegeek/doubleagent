@@ -31,8 +31,8 @@ doubleagent help
   together are longer than the system allows; run the command from a
   shorter directory.
 - `OUTPUT_DIR` of `timeline` is a directory that does not exist yet, or an
-  empty one, outside the input. It is created with any missing parents,
-  and those are removed again when the run fails before writing into them.
+  empty one, outside the input. Missing parents are created, and removed
+  again if the run fails before writing into them.
   A symbolic link is refused as not a directory. The path is cleaned by
   name before it is checked, so `link/../out` names `out`.
 - Each `INPUT` of `fleet` is a saved output of
@@ -54,9 +54,9 @@ doubleagent help
 | `-i`, `--ignore-case` | `timeline` | off | Make every `--match` pattern ignore case. |
 | `--host HOST` | `detect`, `timeline` | the collection's host name | Host name to record for every home. It replaces the `hostname` of `collection.json` when the input has one; a loose tree has none, and shows `(unknown)` without this option. |
 | `--user USER` | `detect`, `timeline` | none | User name to record for each home whose user cannot be told from the manifest or the path. |
-| `--work-dir DIR` | `detect`, `timeline` | the system's temporary directory | Where an archive is extracted: a new `doubleagent-*` directory is made inside `DIR`, which is created if missing. It is removed when the command ends unless `--keep-extracted` is given, and so are the directories made for `DIR` while they are empty. An empty `DIR` is refused. |
+| `--work-dir DIR` | `detect`, `timeline` | the system's temporary directory | Where an archive is extracted: a new `doubleagent-*` directory inside `DIR`, which is created if missing, removed as [The work directory](inputs.md#the-work-directory) says. An empty `DIR` is refused. |
 | `--keep-extracted` | `detect`, `timeline` | off | Keep the extracted archive, and print `extracted to: <path>` on stderr. An interrupted run removes it anyway. |
-| `--no-secrets` | `detect`, `timeline` | off | Replace the secrets the command identifies with a placeholder. `timeline` replaces the credentials of URLs, the value of a URL parameter named as a credential (`token`, `key`, `sig` and the like), the tokens, keys, passwords and cookie values the parsers identify by the field that holds them, and the detail of a reader's error that could quote a file holding keys. `detect` reads none of the agents' files, so it replaces only URL credentials and credential parameters, and a token in a file name or path stays. A credential in free text that nothing identifies, such as one pasted into a prompt, is shown either way. [Secrets](timeline-output.md#secrets) gives the full rule. |
+| `--no-secrets` | `detect`, `timeline` | off | Replace the secrets the command identifies with a placeholder: URL credentials and URL parameters named as a credential (`token`, `key`, `sig` and the like), and, for `timeline`, the values the parsers identify by their field (tokens, keys, passwords, cookies) and the detail of a reader's error that could quote a file holding keys. `detect` reads no agent's files, so it replaces only the URL ones. A credential in free text that nothing identifies is shown either way. [Secrets](timeline-output.md#secrets) gives the full rule. |
 | `--redaction-placeholder TEXT` | `detect`, `timeline` | `REDACTED` | With `--no-secrets`, the text each secret is replaced by; `""` leaves nothing in its place. Without `--no-secrets` it is refused. |
 | `-o CSV`, `--output CSV` | `fleet` | `fleet-inventory.csv` in the current directory | The CSV to write; missing parent directories are created. Refused when it is a symbolic link, one of the input files, or inside an input directory. |
 | `--agents` | `catalog` | off | Print each catalog agent with `parser` or `detect only` instead of the catalog text. |
@@ -103,15 +103,14 @@ mistyped value costs no extraction.
 A run interrupted with Ctrl-C (`SIGINT`) or `SIGTERM` prints `interrupted`
 and exits `130`. It removes the extracted archive whatever
 `--keep-extracted` says; `fleet` stops before its next input file and writes
-no CSV. On Linux and macOS a command started with `SIGINT` ignored, as a
-shell that is not interactive starts a background job (`&`), is not
-interrupted by it.
+no CSV. On Linux and macOS a background job (`&`) of a shell that is not
+interactive ignores Ctrl-C, as that shell starts it with `SIGINT` ignored
+([Signals](internals.md#signals)).
 
-When the reader of standard output goes away before the command has
-written everything, as `head` does in `doubleagent detect ARCHIVE | head`,
-the command prints `error: the output could not be written: REASON` on
-stderr and exits `2`, and removes the extracted archive as on any other
-ending; on Linux and macOS it is not ended by the `SIGPIPE` signal.
+When the reader of standard output goes away early, as `head` does in
+`doubleagent detect ARCHIVE | head`, the command prints
+`error: the output could not be written: REASON` on stderr, exits `2` and
+removes the extracted archive.
 
 `doubleagent` with no command, or with a name that is not a command,
 prints the list of commands on stderr and exits `1`.
