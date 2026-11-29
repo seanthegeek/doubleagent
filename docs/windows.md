@@ -60,13 +60,14 @@ Every file is opened with shared access for reading, writing and deletion,
 so a file held open by a running editor or agent (Cursor's `state.vscdb`,
 Electron LevelDB stores) still copies. A file that a running program opened
 without sharing, or with a byte range locked, cannot be read and gets an
-`error_copy` row with Windows's reason. While an Electron agent app runs
-(Claude Desktop, Antigravity, the ChatGPT desktop app), expect this for its
-Chromium cookie store `Network\Cookies` and `Cookies-journal`, and for the
-`LOCK` files of its `Local Storage\leveldb` and `Session Storage` LevelDB
-stores (LevelDB is the key-value store Chromium keeps them in). The ChatGPT
-app also locks its package's settings hive `Settings\settings.dat` with its
-`.LOG1` and `.LOG2` logs, and its bundled Codex the
+`error_copy` row with Windows's reason. On live hosts this has been the
+case, in the profiles of Electron agent apps such as Claude Desktop,
+Antigravity and the ChatGPT desktop app, for the Chromium cookie store
+`Network\Cookies` and `Cookies-journal`, and for the `LOCK` files of the
+`Local Storage\leveldb` and `Session Storage` LevelDB stores (LevelDB is
+the key-value store Chromium keeps them in). The ChatGPT app also held its
+package's settings hive `Settings\settings.dat` with its `.LOG1` and
+`.LOG2` logs, and its bundled Codex the
 `.codex\.sqlite-maintenance.lock` and
 `.codex\thread-writer-locks\<uuid>.lock` files. The lock files are empty,
 so what is lost is the cookie store (the agent's session cookies, flagged
