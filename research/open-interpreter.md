@@ -504,7 +504,7 @@ listed in [Credentials](#credentials).
 ### Parser plan
 
 The `open-interpreter` parser is the shared Codex rollout reader with Open Interpreter's home and
-import ledger, as the `codex` parser is with Codex's, and reads
+import ledger, as the `codex-cli` parser is with Codex's, and reads
 `.openinterpreter/sessions/` and `.openinterpreter/archived_sessions/` rollouts, plain or
 `.jsonl.zst`, and `.openinterpreter/history.jsonl` with agent `open-interpreter`; the shared
 rollout reader reads `archived_sessions/` and `.jsonl.zst` for both agents.

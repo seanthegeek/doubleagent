@@ -10,7 +10,7 @@ of Cline, and still reads the Roo-style task directories that pre-fork installs 
 "Kilo Cloud" below is Kilo's web service at `app.kilo.ai`. This document rests on Kilo Code 7.8.25
 at commit
 [`0a9faef`](https://github.com/Kilo-Org/kilocode/commit/0a9faeff69fff8712da184ee5188bb7985c6f057).
-The `kilocode` parser parses its `kilo.db` sessions, the cloud session marker, the TUI's prompt
+The `kilo-code` parser parses its `kilo.db` sessions, the cloud session marker, the TUI's prompt
 history, stash and pinned sessions, the standing settings, the retention state, the project memory
 digests, the remote control log lines and the pre-fork extension's tasks, from source and fixtures
 only.
