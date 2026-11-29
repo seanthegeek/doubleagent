@@ -30,13 +30,12 @@ The layout under the home directory is therefore the Codex layout described in
 reference to the Python-era paths (`platformdirs` `open-interpreter` config, `profiles/*.yaml`,
 `conversations/*.json`); a grep of the tree for them finds nothing. Those paths are still on disk
 wherever the Python tool was used, so they were researched separately in the agent framework sweep
-for [issue 64](https://github.com/seanthegeek/doubleagent/issues/64) (see
-[frameworks.md](frameworks.md)) and are described under
+(see [frameworks.md](frameworks.md)) and are described under
 [Legacy Python SDK and CLI (0.x)](#legacy-python-sdk-and-cli-0x).
 
 ### Observed
 
-- No real install.
+- No real install: every claim is from source at the commits above.
 
 ### Source reviews
 
@@ -173,7 +172,7 @@ Under it:
   `interpreter.chat()`, by default (`conversation_history=True`)
   ([core.py:62-64](https://github.com/openinterpreter/openinterpreter/blob/13061d2ce0ac35344f04c5285e795415cccf259d/interpreter/core/core.py#L62-L64),
   [261-290](https://github.com/openinterpreter/openinterpreter/blob/13061d2ce0ac35344f04c5285e795415cccf259d/interpreter/core/core.py#L261-L290)).
-  This is not a Codex rollout, and the analyzer's Open Interpreter parser
+  This is not a Codex rollout, and the `open-interpreter` parser
   does not read it.
 - `profiles/default.yaml` and other `profiles/*.yaml`, `.py` or `.json`,
   created on first run; they may hold `llm.api_key`
@@ -200,9 +199,9 @@ Older layouts stay in place, because the migration copies and never deletes:
 ([profiles.py:682-686](https://github.com/openinterpreter/openinterpreter/blob/13061d2ce0ac35344f04c5285e795415cccf259d/interpreter/terminal_interface/profiles/profiles.py#L682-L686),
 [709-739](https://github.com/openinterpreter/openinterpreter/blob/13061d2ce0ac35344f04c5285e795415cccf259d/interpreter/terminal_interface/profiles/profiles.py#L709-L739),
 [756-765](https://github.com/openinterpreter/openinterpreter/blob/13061d2ce0ac35344f04c5285e795415cccf259d/interpreter/terminal_interface/profiles/profiles.py#L756-L765)).
-The catalog covers all of these since collector 1.10.0 (`.config/Open Interpreter*` and its macOS
+The catalog covers all of these (`.config/Open Interpreter*` and its macOS
 and Windows equivalents); `open-interpreter` and `Open Interpreter` differ by hyphen and space, not
-only by case, so [issue 29](https://github.com/seanthegeek/doubleagent/issues/29) does not apply.
+only by case.
 The legacy tool runs shell commands through a subprocess, with `auto_run=False` by default
 ([shell.py:8-20](https://github.com/openinterpreter/openinterpreter/blob/13061d2ce0ac35344f04c5285e795415cccf259d/interpreter/core/computer/terminal/languages/shell.py#L8-L20),
 [core.py:46](https://github.com/openinterpreter/openinterpreter/blob/13061d2ce0ac35344f04c5285e795415cccf259d/interpreter/core/core.py#L46)).
@@ -239,9 +238,8 @@ under `config.toml` `[desktop] git-worktree-root`
 ([`codex-rs/worktree/src/settings.rs:12`](https://github.com/openinterpreter/openinterpreter/blob/ac1fcc8fe57aba51fcc3c79afd57a0883237fe87/codex-rs/worktree/src/settings.rs#L12),
 [`44`](https://github.com/openinterpreter/openinterpreter/blob/ac1fcc8fe57aba51fcc3c79afd57a0883237fe87/codex-rs/worktree/src/settings.rs#L44)).
 The default location is excluded ([Exclusions](#exclusions)); project discovery reads
-`.openinterpreter/sessions` and `archived_sessions` and, from collector 1.18.0, drops a `cwd` under
-`<home>/.openinterpreter/worktrees`
-([issue 222](https://github.com/seanthegeek/doubleagent/issues/222)), so only a worktree under a
+`.openinterpreter/sessions` and `archived_sessions` and drops a `cwd` under
+`<home>/.openinterpreter/worktrees`, so only a worktree under a
 configured `git-worktree-root` is discovered as a project. The `.zcode/cli/artifacts` spill
 directory is the agent's own output, under the catalog line.
 
@@ -369,7 +367,7 @@ from Claude Code or Cursor. The memories files (off by default) and
 `db-backups/` exist as in Codex
 ([Memories and database backups](#memories-and-database-backups)); what a delete does to them is
 not stated in this document. No deletion marker is
-written. The analyzer reads `history.jsonl`, `state_5.sqlite`,
+written. The parser reads `history.jsonl`, `state_5.sqlite`,
 `thread_history_1.sqlite` and the `db-backups/` copies of `state_5.sqlite` as secondary sources,
 the memory rollout summaries as a source of their own and the import ledger to
 mark imported rollouts
@@ -450,7 +448,7 @@ the rollouts are the primary record. zstd for `.jsonl.zst` rollouts.
 
 `state_5.sqlite` and `thread_history_1.sqlite` are parsed as secondary
 sources by the shared Codex reader
-([issue 122](https://github.com/seanthegeek/doubleagent/issues/122)); their record shapes, joins and
+([Secondary sources](../docs/timeline-output.md#secondary-sources)); their record shapes, joins and
 what they survive are in [Other stores in `codex-cli.md`](codex-cli.md#other-stores). The fork's
 `threads` migrations that the parser reads match Codex's
 ([`state/migrations/0001_threads.sql:1-19`](https://github.com/openinterpreter/openinterpreter/blob/2767e5f20d6927500b8f1938c773c61afb823245/codex-rs/state/migrations/0001_threads.sql#L1-L19),
@@ -505,10 +503,11 @@ listed in [Credentials](#credentials).
 
 ### Parser plan
 
-`OpenInterpreterParser` subclasses the shared `RolloutParser`, as `CodexParser` does, and reads
+The `open-interpreter` parser is the shared Codex rollout reader with Open Interpreter's home and
+import ledger, as the `codex` parser is with Codex's, and reads
 `.openinterpreter/sessions/` and `.openinterpreter/archived_sessions/` rollouts, plain or
 `.jsonl.zst`, and `.openinterpreter/history.jsonl` with agent `open-interpreter`; the shared
-`RolloutParser` reads `archived_sessions/` and `.jsonl.zst` for both agents.
+rollout reader reads `archived_sessions/` and `.jsonl.zst` for both agents.
 
 | Column | Source |
 | --- | --- |
@@ -532,9 +531,8 @@ never stores
 
 The standing grants of `rules/*.rules` and `config.toml` ([Standing grants](#standing-grants))
 give one `permission setting:` row per rule statement and per standing key, from the shared reader,
-as in Codex ([Permission rows in `codex-cli.md`](codex-cli.md#permission-rows)); source-derived;
-not observed on any real install. The per-call decisions the fork logs, and its lack of a
-`guardian_review_feedback` table, are in
+as in Codex ([Permission rows in `codex-cli.md`](codex-cli.md#permission-rows)). The per-call
+decisions the fork logs, and its lack of a `guardian_review_feedback` table, are in
 [Approval decisions in the logs](#approval-decisions-in-the-logs).
 
 #### Model rows
@@ -553,8 +551,7 @@ rollout summaries, the `db-backups/` copies of `state_5.sqlite`
 events, which the fork persists in the rollout as Codex does
 ([`codex-rs/rollout/src/policy.rs:114`](https://github.com/openinterpreter/openinterpreter/blob/ac1fcc8fe57aba51fcc3c79afd57a0883237fe87/codex-rs/rollout/src/policy.rs#L114)), are read by the
 shared reader with Codex's roles and rows
-([Past-use rows in `codex-cli.md`](codex-cli.md#past-use-rows-and-secondary-sources));
-source-derived; not observed on any real install.
+([Past-use rows in `codex-cli.md`](codex-cli.md#past-use-rows-and-secondary-sources)).
 
 #### Sync, relay and origin rows
 
@@ -634,7 +631,7 @@ The import ledger `external_agent_session_imports.json`:
 
 #### Source host rows
 
-The agent records no source-host integration in a file the collector gathers (source at
+The agent records no source-host integration in a file `collect` gathers (source at
 [`ac1fcc8`](https://github.com/openinterpreter/openinterpreter/commit/ac1fcc8fe57aba51fcc3c79afd57a0883237fe87),
 grepped for `github`, `gitlab`, `bitbucket`, `oauth`, `installation`, `repositor` and `clone`): as
 in Codex ([Source host rows in `codex-cli.md`](codex-cli.md#source-host-rows)), `codex cloud` looks
