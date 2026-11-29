@@ -746,10 +746,11 @@ def earlier_name_findings(lines: list[str]) -> list[tuple[str, str, int, str]]:
     """Return (kind, detail, line, message) of each name of the earlier programs.
 
     A name is an `EARLIER_IDENTIFIERS` entry as a whole word inside a code span or an
-    `EARLIER_SCHEMA` span, detail as listed, or `EARLIER_WORDS` in prose outside code spans, links' targets, URLs and one-line quotes,
-    detail in lower case with its white space collapsed; the line is where the name starts. A
-    word is reported wherever it stands, since a document that means another program's collector
-    names its kind ("the OpenTelemetry collector"), which no listed word matches.
+    `EARLIER_SCHEMA` span, detail as listed, or `EARLIER_WORDS` in prose outside code spans,
+    links' targets, URLs and one-line quotes, detail in lower case with its white space
+    collapsed; the line is where the name starts. A word is reported wherever it stands, since a
+    document that means another program's collector names its kind ("the OpenTelemetry
+    collector"), which no listed word matches.
     """
     text = "\n".join(lines)
     found: list[tuple[str, str, int, str]] = []
@@ -777,8 +778,8 @@ def not_observed_findings(lines: list[str], spans: list[Span]) -> list[tuple[str
     """Return (kind, detail, line, message) of each `NOT_OBSERVED` sentence with no install.
 
     A document whose Observed section has a `No real install` entry (`NO_INSTALL`) and no bold
-    platform label (`observed_label`) rests every layout on that evidence, so a Parsing sentence marking
-    one as unobserved repeats it; the detail is the sentence, code spans kept.
+    platform label (`observed_label`) rests every layout on that evidence, so a Parsing sentence
+    marking one as unobserved repeats it; the detail is the sentence, code spans kept.
     """
     observed = span_of(spans, "Source and evidence", "Observed")
     bullets = observed_bullets(lines, observed) if observed else []

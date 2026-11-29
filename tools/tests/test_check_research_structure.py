@@ -446,10 +446,11 @@ def test_earlier_program_words_are_reported_wherever_they_stand(tmp_path, capsys
     assert (status, kinds(output)) == (0, []), output
 
 
-def test_earlier_program_words_skip_link_titles_and_angle_bracket_urls(tmp_path, capsys):
+def test_earlier_program_words_skip_link_titles_and_urls(tmp_path, capsys):
+    """Unmasked, the title reads "the analyzer" and the URL's last segment starts one."""
     clean = (
         "See [x](https://e.com 'the analyzer') for `.alpha`.",
-        "See <https://e.com/collector 1.2> for `.alpha`.",
+        "See https://e.com/the analyzer output for `.alpha`.",
     )
     for storage in clean:
         write_document(tmp_path, document(storage=storage))
@@ -537,6 +538,14 @@ def test_earlier_schema_table_is_the_name_alone_or_its_subscript(tmp_path, capsy
         write_document(tmp_path, document(schema=schema))
         status, output = run(tmp_path, capsys)
         assert (status, kinds(output)) == (0, []), schema
+
+
+def test_earlier_schema_table_reports_the_line_it_is_on(tmp_path, capsys):
+    text = document(schema="First line.\nThe parser's `SCHEMA` lists them.")
+    write_document(tmp_path, text)
+    _, output = run(tmp_path, capsys)
+    number = text.split("\n").index("The parser's `SCHEMA` lists them.") + 1
+    assert "research/alpha.md:%d: earlier-program-name [alpha]: SCHEMA - " % number in output
 
 
 def test_earlier_program_identifier_detail_is_each_name(tmp_path, capsys):
