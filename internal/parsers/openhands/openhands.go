@@ -316,10 +316,11 @@ func (p *Parser) parseEvent(artifact *input.Artifact, options parserkit.Options,
 		return
 	}
 	if !decoded || !event.IsObject() {
-		if err == nil {
-			err = errFileNotObject
+		message := parserkit.WrongKind("event file", jsonvalue.Object)
+		if err != nil {
+			message = "event file " + err.Error()
 		}
-		problems.Add(1, "event file "+err.Error())
+		problems.Add(1, message)
 		return
 	}
 	timestamp := conv.timestamp(event.Get("timestamp"))

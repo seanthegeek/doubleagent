@@ -2,7 +2,6 @@ package openhands
 
 import (
 	"cmp"
-	"errors"
 	"fmt"
 	"io/fs"
 	"math"
@@ -11,12 +10,10 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
-	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
@@ -82,39 +79,17 @@ type conversation struct {
 	scratch  string
 }
 
-// ignoredLookupError reports whether a failed look at a path is as good as
-// the path being absent: it does not exist, or a part of it is not a
-// directory or is a link loop.
-func ignoredLookupError(err error) bool {
-	return errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) ||
-		errors.Is(err, syscall.ELOOP)
-}
-
-// errFileNotObject is the problem of a JSON file that holds something other
-// than an object.
-var errFileNotObject = errors.New("is not a JSON object")
-
-// loadJSON returns the JSON in the regular file at path and whether it
-// decoded, or the error that says why it did not: "could not be decoded
-// (<reason>)". A file that exists but cannot be read adds its unreadable
-// problem to problems. A missing file, a link or a directory gives nothing
-// and no error, since the CLI writes no meta.json and that is not an error.
+// loadJSON returns the JSON in the file at path, read as parserkit.ReadText
+// reads it, and whether it decoded, or the error "could not be decoded
+// (<reason>)". The repeats go to the caller, since meta.json's and
+// base_state.json's belong to their own parses; a missing file is silent,
+// since the CLI writes no meta.json.
 func loadJSON(repeats *jsonvalue.Repeats, path string, problems *parserkit.Problems) (jsonvalue.Value, bool, error) {
-	info, err := osfile.Lstat(path)
-	if err != nil {
-		if !ignoredLookupError(err) {
-			problems.AddUnreadable(0, path, err)
-		}
-		return jsonvalue.NewNull(), false, nil
-	}
-	if !info.Mode().IsRegular() {
-		return jsonvalue.NewNull(), false, nil
-	}
-	data, ok := parserkit.FileBytes(path, problems)
+	text, ok := parserkit.ReadText(path, problems)
 	if !ok {
 		return jsonvalue.NewNull(), false, nil
 	}
-	document := jsonvalue.NewDocument(string(data))
+	document := jsonvalue.NewDocument(text)
 	value, err := document.Decode()
 	if err != nil {
 		return jsonvalue.NewNull(), false, fmt.Errorf("could not be decoded (%w)", err)
@@ -134,11 +109,11 @@ func loadObject(repeats *jsonvalue.Repeats, path string, problems *parserkit.Pro
 		*problems = append(*problems, unread...)
 		return jsonvalue.NewNull()
 	}
-	if err == nil && decoded && !value.IsObject() {
-		err = errFileNotObject
-	}
-	if err != nil {
-		problems.Add(1, filepath.Base(path)+" "+err.Error())
+	switch name := filepath.Base(path); {
+	case err != nil:
+		problems.Add(1, name+" "+err.Error())
+	case decoded && !value.IsObject():
+		problems.Add(1, parserkit.WrongKind(name, jsonvalue.Object))
 	}
 	if value.IsObject() {
 		return value

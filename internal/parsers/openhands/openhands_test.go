@@ -151,16 +151,6 @@ func TestWantsEventStateHistoryAndLegacyFiles(t *testing.T) {
 	}
 }
 
-func TestAJSONFileWithAByteOrderMarkDoesNotDecode(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "meta.json")
-	if err := osfile.WriteFile(path, []byte("\xef\xbb\xbf{}"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if _, decoded, err := loadJSON(&jsonvalue.Repeats{}, path, new(parserkit.Problems)); decoded || err == nil {
-		t.Errorf("decoded %v with error %v", decoded, err)
-	}
-}
-
 // writeTree writes each file of files, by path relative to home, and
 // returns home.
 func writeTree(t *testing.T, home string, files map[string]string) string {
@@ -296,5 +286,23 @@ func TestALegacyEventFileThatIsNotAnObjectIsReported(t *testing.T) {
 				t.Errorf("rows %+v, want the session row first", rows)
 			}
 		})
+	}
+}
+
+func TestAJSONFileLedByAByteOrderMarkDecodes(t *testing.T) {
+	const conversation = ".openhands/conversations/0123456789abcdef0123456789abcdef/"
+	const event = conversation + "events/event-00000-0123abcd.json"
+	home := writeTree(t, t.TempDir(), map[string]string{
+		conversation + "meta.json":       "\xef\xbb\xbf" + `{"title": "t"}`,
+		conversation + "base_state.json": "\xef\xbb\xbf" + `{"workspace": {"working_dir": "/srv/proj"}}`,
+		event:                            "\xef\xbb\xbf" + `{"kind": "MessageEvent", "llm_message": {"role": "user", "content": "hi"}}`,
+	})
+	rows := parseRel(t, home, event)
+	if problems := problemTexts(rows); problems != nil {
+		t.Errorf("problem rows %q, want none", problems)
+	}
+	if len(rows) != 2 || !strings.Contains(rows[0].Text, "| t |") || rows[1].Text != "hi" ||
+		rows[1].ProjectPath != "/srv/proj" {
+		t.Errorf("rows %+v, want the header with the title and the user row in /srv/proj", rows)
 	}
 }
