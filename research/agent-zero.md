@@ -983,7 +983,10 @@ gives `parser: unparseable record <N> (not a JSON object): <record>` and the tas
 still read, and a file that is not JSON or has no `tasks` list gives one
 `parser: scheduler tasks file ...` row. `state.json` and the policy files give one whole-file
 `parser:` row when they are not JSON objects; a `_tool_access` policy's `allowed` or `blocked` that
-is present but not an array is `parser: <list> is not a JSON array`. A `chat.json` whose `log`,
+is present but not an array is `parser: <list> is not a JSON array`. Under `--no-secrets` the JSON
+reader's detail after its line and column is replaced in each of these whole-file rows, as in a
+`chat.json` that does not parse and an agent history that does not parse, since the files can hold
+keys and tokens. A `chat.json` whose `log`,
 `data`, `data.telegram_bot_cfg`, `data.chat_model_override` or a slot of the override (`chat`,
 `utility`, `embedding`) is present but not an object is `parser: <member> is not a JSON object`
 (`log`, `data`, `telegram_bot_cfg`, `chat_model_override`, `chat_model_override.<slot>`), and one

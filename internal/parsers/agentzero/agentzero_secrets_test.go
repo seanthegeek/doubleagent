@@ -164,6 +164,31 @@ func TestAChatThatIsNotJSONGivesTheReadersDetailUnlessWithheld(t *testing.T) {
 	}
 }
 
+func TestAPluginConfigOrHistoryThatIsNotJSONGivesTheReadersDetailUnlessWithheld(t *testing.T) {
+	const config = "agent-zero/usr/plugins/_tool_access/config.json"
+	const detail = ": invalid escape sequence `\\q` in string"
+	tests := []struct {
+		name, rel, text, position string
+	}{
+		{"a plugin config", config, `{"mode": "a\qFIXTURE"}`,
+			"parser: " + config + " not JSON (invalid JSON at line 1, column 13"},
+		{"an agent history", "agent-zero/usr/chats/ctx/chat.json",
+			`{"agents": [{"number": 0, "history": "{\"a\": \"\\qFIXTURE\"}"}]}`,
+			"parser: history of agent 0 did not parse (invalid JSON at line 1, column 9"},
+	}
+	for _, test := range tests {
+		wants := []string{detail, ": REDACTED", ": [withheld]", ""}
+		for i, mode := range secretModes() {
+			t.Run(test.name+" "+mode.name, func(t *testing.T) {
+				got := parseWith(t, mode.setting, test.rel, test.text)
+				if want := test.position + wants[i] + ")"; !slices.Contains(got, want) {
+					t.Errorf("got %q, want a row %q", got, want)
+				}
+			})
+		}
+	}
+}
+
 func TestTheConnectorsHostAndFlagsStayWholeWhenWithheld(t *testing.T) {
 	// The last chat's host is the instance's own, and a flag is one byte:
 	// neither is a credential, so both rows read the same in every mode.

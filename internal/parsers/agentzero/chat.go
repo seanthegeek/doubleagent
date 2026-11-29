@@ -517,7 +517,7 @@ func (c *chat) agentHistories(document jsonvalue.Value, summaries bool) []histor
 				decoded, err := parserkit.DecodeJSON(c.artifact, text)
 				if err != nil {
 					c.emit(c.row(timeline.TurnSystem, "parser: history of agent "+number.Text()+
-						" did not parse ("+err.Error()+")", 0, ""))
+						" did not parse ("+parserkit.ReaderErrorText(c.artifact, err)+")", 0, ""))
 					continue
 				}
 				history = decoded

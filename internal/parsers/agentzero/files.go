@@ -61,7 +61,9 @@ func (p *Parser) fileRow(artifact *input.Artifact, text, timestamp, sessionID, p
 }
 
 // loadDocument returns the file as JSON and whether it decoded, or why it
-// did not: "not JSON (<reason>)". A file that cannot be read adds its
+// did not: "not JSON (<reason>)", through parserkit.ReaderErrorText, since
+// a plugin config or the scheduler's tasks can hold keys and tokens the
+// reader's error could quote. A file that cannot be read adds its
 // unreadable problem to problems.
 func loadDocument(artifact *input.Artifact, problems *parserkit.Problems) (jsonvalue.Value, string) {
 	content, ok := parserkit.FileBytes(artifact.DiskPath, problems)
@@ -70,7 +72,7 @@ func loadDocument(artifact *input.Artifact, problems *parserkit.Problems) (jsonv
 	}
 	document, err := parserkit.DecodeJSONBytes(artifact, content)
 	if err != nil {
-		return jsonvalue.NewNull(), "not JSON (" + err.Error() + ")"
+		return jsonvalue.NewNull(), "not JSON (" + parserkit.ReaderErrorText(artifact, err) + ")"
 	}
 	return document, ""
 }
