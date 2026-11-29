@@ -6,6 +6,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
+	"github.com/seanthegeek/doubleagent/internal/zstdframe"
 )
 
 // The data and config directories below a home, on each platform and in
@@ -38,14 +39,14 @@ type Parser struct {
 	files  patterns
 	denial *regexp.Regexp
 	// budgetFloor is the least decompression budget of a database
-	// (BudgetFloor; a test lowers it).
+	// (zstdframe.BudgetFloor; a test lowers it).
 	budgetFloor int
 }
 
 // New returns the parser.
 func New() *Parser {
 	return &Parser{Base: parserkit.NewBase("zed", "zed"), files: newPatterns(),
-		denial: newDenialPattern(), budgetFloor: BudgetFloor}
+		denial: newDenialPattern(), budgetFloor: zstdframe.BudgetFloor}
 }
 
 // Kinds returns the threads database, the workspace database and the

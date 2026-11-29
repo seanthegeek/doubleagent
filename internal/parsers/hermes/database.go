@@ -27,19 +27,6 @@ func messagingSources() []string {
 		"wecom", "wecom_callback", "weixin", "bluebubbles", "qqbot", "yuanbao", "relay"}
 }
 
-// rowObject returns a row as parserkit.RowObject does, with the rowid, when
-// it is the first column selected, keyed _rowid.
-func rowObject(row sqlitefile.Row) jsonvalue.Value {
-	record := parserkit.RowObject(row)
-	members := record.Members()
-	if len(members) == 0 || members[0].Key != "rowid" {
-		return record
-	}
-	renamed := slices.Clone(members)
-	renamed[0].Key = "_rowid"
-	return jsonvalue.NewObject(renamed...)
-}
-
 // recordError is a problem of one stored record, reported after the file's
 // other rows under its session and project; member says the project is
 // the session's, not the record's own.
@@ -82,7 +69,7 @@ func (s *stateReader) each(table string, withRowid bool, keep func(sqlitefile.Ro
 		query = query.Where(keep)
 	}
 	return query.OrderBy(order...).Each(func(row sqlitefile.Row) error {
-		record := rowObject(row)
+		record := parserkit.RowObject(row)
 		if withRowid {
 			rowid := jsonvalue.Member{Key: "_rowid", Value: parserkit.ColumnValue(sqlitefile.IntValue(row.Rowid))}
 			record = jsonvalue.NewObject(append([]jsonvalue.Member{rowid}, record.Members()...)...)
@@ -215,12 +202,9 @@ func (s *stateReader) sessionRows(session jsonvalue.Value, seen parserkit.Tracke
 }
 
 // readSessions emits the rows of the sessions table by started_at. The id
-// is the table's key, so a repeat is damage: each row of a repeated id is a
-// parent of the id's group (timeline.Group), and the id's usage rows,
-// messages and deletion fences its members, shown once with the project,
-// branch and model of the row the group goes with. The usage rows give
-// their model rows after the id's first row, each later row its model from
-// its own model column, and the table one problem row.
+// is the table's key, so each row of a repeated id is a parent of the id's
+// group (timeline.Group), whose members are the id's usage rows, messages
+// and deletion fences (research/hermes.md, Parser plan).
 func (s *stateReader) readSessions() error {
 	var sessions []jsonvalue.Value
 	counts := map[string]int{}
@@ -278,17 +262,17 @@ func jsonObject(artifact *input.Artifact, value jsonvalue.Value) (jsonvalue.Valu
 
 // retiredRows emits one "session deleted:" row per state_meta deletion
 // fence (key gateway.retired_session.v1.<session id>, matched with SQL's
-// LIKE, so the prefix's letters match in either case), at its retired_at; " sweep" follows the id
-// when a sweep, not a delete, retired it.
+// LIKE, so the prefix's letters match in either case), at its retired_at;
+// " sweep" follows the id when a sweep, not a delete, retired it.
 func (s *stateReader) retiredRows() error {
 	table, err := s.handle.Table("state_meta")
 	if err != nil {
 		return err
 	}
-	return table.Select("rowid", "key", "value").Where(func(row sqlitefile.Row) bool {
+	return table.Select("key", "value").Where(func(row sqlitefile.Row) bool {
 		return sqlitefile.Like(row.Get("key"), retiredPrefix+"%")
 	}).OrderBy("rowid").Each(func(row sqlitefile.Row) error {
-		record := rowObject(row)
+		record := parserkit.RowObject(row)
 		key := record.Get("key").Text()
 		characters := []rune(key)
 		sessionID := string(characters[min(utf8.RuneCountInString(retiredPrefix), len(characters)):])
@@ -298,8 +282,8 @@ func (s *stateReader) retiredRows() error {
 		}
 		value, err := jsonObject(s.artifact, record.Get("value"))
 		if err != nil {
-			s.addError(sessionID, projectOf(session), record.Get("_rowid"), "unparseable record "+
-				record.Get("_rowid").Text()+" (state_meta.value: "+err.Error()+")", parserkit.Text(record.Get("value")))
+			s.addError(sessionID, projectOf(session), jsonvalue.NewInt(row.Rowid), "unparseable record "+
+				strconv.FormatInt(row.Rowid, 10)+" (state_meta.value: "+err.Error()+")", parserkit.Text(record.Get("value")))
 			s.errors[len(s.errors)-1].member = true
 			return nil
 		}
@@ -328,7 +312,7 @@ func (s *stateReader) generationRows() error {
 	}
 	return table.Select("rowid", "source", "session_key", "generation").OrderBy("rowid").
 		Each(func(row sqlitefile.Row) error {
-			record := rowObject(row)
+			record := parserkit.RowObject(row)
 			s.emit(s.parser.system(s.artifact, int(row.Rowid), noSession(), "relay peer: "+
 				parserkit.SettingOrDash(record.Get("source"))+" "+parserkit.SettingOrDash(record.Get("session_key"))+" generation "+
 				parserkit.SettingOrDash(record.Get("generation"))+" (from state.db conversation_generations)"))
@@ -340,9 +324,7 @@ func (s *stateReader) generationRows() error {
 func (s *stateReader) cutRows(carried *parserkit.Carried) {
 	var problems parserkit.Problems
 	carried.Report(0, &problems)
-	for _, problem := range problems {
-		s.emit(s.parser.system(s.artifact, 0, noSession(), parserkit.ProblemPrefix+problem.Message))
-	}
+	parserkit.EmitAll(s.emit, s.parser.ErrorRows(s.artifact, problems, "", ""))
 }
 
 // roomJSON returns hosted_room_events.<column> of an event as a JSON
@@ -375,7 +357,7 @@ func (s *stateReader) roomRows() error {
 			return err
 		}
 		err = table.Select("room_id", "name").Each(func(row sqlitefile.Row) error {
-			record := rowObject(row)
+			record := parserkit.RowObject(row)
 			names[record.Get("room_id").Text()] = carried.Cut("room name", parserkit.Text(record.Get("name")))
 			return nil
 		})
@@ -494,13 +476,13 @@ func (s *stateReader) rows(options parserkit.Options) error {
 func (p *Parser) parseDatabase(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
 	handle, err := parserkit.OpenDatabase(artifact, artifact.DiskPath)
 	if err != nil {
-		emit(p.system(artifact, 0, noSession(), parserkit.ProblemPrefix+parserkit.DatabaseError(err)))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 		return
 	}
 	defer handle.Close()
 	reader := &stateReader{parser: p, artifact: artifact, handle: handle,
 		sessions: map[string]jsonvalue.Value{}, groups: map[string]*timeline.Group{}, emit: emit}
 	if err := reader.rows(options); err != nil {
-		emit(p.system(artifact, 0, noSession(), parserkit.ProblemPrefix+parserkit.DatabaseError(err)))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 	}
 }

@@ -93,7 +93,7 @@ func present(label string, value jsonvalue.Value) string {
 // partSummary returns the system row text of a part that is not text,
 // reasoning or a tool call.
 func partSummary(kind, data jsonvalue.Value) string {
-	switch textOf(kind) {
+	switch kind.StringValue() {
 	case "step-finish":
 		tokens := parserkit.ObjectOrEmpty(data.Get("tokens"))
 		return join("step-finish", parserkit.Labelled("reason=", data.Get("reason")),
@@ -140,14 +140,14 @@ func (b *partRows) tool(where origin, data jsonvalue.Value, timestamp string) {
 	state := parserkit.ObjectOrEmpty(data.Get("state"))
 	times := parserkit.ObjectOrEmpty(state.Get("time"))
 	name, callID := parserkit.Text(data.Get("tool")), parserkit.Text(data.Get("callID"))
-	summary := ToolSummary(state.Get("input"))
+	summary := toolSummary(state.Get("input"))
 	if summary == "" {
 		summary = parserkit.Text(state.Get("title"))
 	}
 	started := timeutil.FromValue(times.Get("start"))
 	b.named(b.add(where, cmp.Or(started, timestamp), timeline.TurnToolUse, summary),
 		name, callID)
-	status := textOf(state.Get("status"))
+	status := state.Get("status").StringValue()
 	if status != "completed" && status != "error" {
 		return
 	}
@@ -174,7 +174,7 @@ func (b *partRows) tool(where origin, data jsonvalue.Value, timestamp string) {
 // part adds the rows of one part other than a user's text.
 func (b *partRows) part(where origin, data jsonvalue.Value, timestamp string) {
 	kind, text := data.Get("type"), data.Get("text")
-	switch textOf(kind) {
+	switch kind.StringValue() {
 	case "text":
 		switch {
 		case !data.Get("synthetic").IsEmpty():

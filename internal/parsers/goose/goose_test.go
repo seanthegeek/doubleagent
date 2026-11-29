@@ -53,6 +53,8 @@ func TestCreatedTimesAboveTenBillionAreMilliseconds(t *testing.T) {
 		{"17723556000", "1970-07-25T03:12:36.000Z"},
 		{"1772355600", "2026-03-01T09:00:00.000Z"},
 		{"1772355600.5", "2026-03-01T09:00:00.500Z"},
+		{"9999999999", "2286-11-20T17:46:39.000Z"},
+		{"10000000001", "1970-04-26T17:46:40.001Z"},
 		{`"2026-03-01T09:00:00Z"`, "2026-03-01T09:00:00.000Z"},
 		{"true", ""},
 		{"null", ""},
@@ -64,8 +66,22 @@ func TestCreatedTimesAboveTenBillionAreMilliseconds(t *testing.T) {
 			}
 		})
 	}
-	if got := epochColumn(sqlitefile.IntValue(1772355600000)); got != "2026-03-01T09:00:00.000Z" {
-		t.Errorf("a millisecond column gave %q", got)
+	columns := []struct {
+		value sqlitefile.Value
+		want  string
+	}{
+		{sqlitefile.IntValue(1772355600000), "2026-03-01T09:00:00.000Z"},
+		{sqlitefile.IntValue(9999999999), "2286-11-20T17:46:39.000Z"},
+		{sqlitefile.IntValue(10000000001), "1970-04-26T17:46:40.001Z"},
+		{sqlitefile.IntValue(100000000001), "1973-03-03T09:46:40.001Z"},
+		{sqlitefile.FloatValue(1772355600.25), "2026-03-01T09:00:00.250Z"},
+		{sqlitefile.FloatValue(10000000001.5), "1970-04-26T17:46:40.001Z"},
+		{sqlitefile.TextValue("2026-03-01T09:00:00Z"), "2026-03-01T09:00:00.000Z"},
+	}
+	for _, column := range columns {
+		if got := epochColumn(column.value); got != column.want {
+			t.Errorf("column %s gave %q, want %q", column.value, got, column.want)
+		}
 	}
 }
 

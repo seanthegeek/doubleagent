@@ -60,8 +60,8 @@ type Parser struct {
 	parserkit.Base
 	files patterns
 	text  textPatterns
-	// markers holds each .workspace file read, by its state.
-	markers map[markerState]*markerText
+	// markers holds each .workspace file read, per home, by its path.
+	markers *parserkit.PerHome[map[string]*markerText]
 	// namespaces holds each sessions directory's namespaces, by its path,
 	// listed once for the run, since every WebUI chat looks in all of them.
 	namespaces map[string]*parserkit.ChildListings
@@ -70,7 +70,9 @@ type Parser struct {
 // New returns the parser.
 func New() *Parser {
 	return &Parser{Base: parserkit.NewBase("nanobot", "nanobot"), files: newPatterns(),
-		text: newTextPatterns()}
+		text: newTextPatterns(), markers: parserkit.NewPerHome(func() map[string]*markerText {
+			return map[string]*markerText{}
+		})}
 }
 
 // Marks says the parser records sessions relayed through a messaging
@@ -87,7 +89,7 @@ func (p *Parser) isRun(artifact *input.Artifact) bool {
 	if match == nil {
 		return false
 	}
-	return group(p.files.run, match, "state") != "" || (artifact.Home != nil && artifact.Home.Project)
+	return group(p.files.run, match, "state") != "" || parserkit.HomeProject(artifact) != ""
 }
 
 // Kinds returns the session files, the memory history, the WebUI mirror,

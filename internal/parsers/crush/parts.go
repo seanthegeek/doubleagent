@@ -199,7 +199,7 @@ func metadata(artifact *input.Artifact, value jsonvalue.Value) jsonvalue.Value {
 // decision, naming the hooks that made it (all of them when none is
 // marked), or "" for a decision that is neither allow, deny nor halt.
 func hookDecision(hook jsonvalue.Value) string {
-	decision := textOnly(hook.Get("decision"))
+	decision := hook.Get("decision").StringValue()
 	if !hook.Get("halt").IsEmpty() {
 		decision = "halt"
 	}
@@ -222,7 +222,7 @@ func hookDecision(hook jsonvalue.Value) string {
 	}
 	var names []string
 	for _, entry := range chosen {
-		if name := textOnly(entry.Get("name")); name != "" {
+		if name := entry.Get("name").StringValue(); name != "" {
 			names = append(names, name)
 		}
 	}
@@ -230,7 +230,7 @@ func hookDecision(hook jsonvalue.Value) string {
 	if len(names) > 0 {
 		text += " " + strings.Join(names, ",")
 	}
-	if reason := textOnly(hook.Get("reason")); reason != "" {
+	if reason := hook.Get("reason").StringValue(); reason != "" {
 		text += " reason=" + reason
 	}
 	return text
@@ -242,7 +242,7 @@ func hookDecision(hook jsonvalue.Value) string {
 // starts with a hook's block or halt message stands for it when the
 // metadata is missing. A hook decision of none without a halt is not one.
 func permissionText(artifact *input.Artifact, data jsonvalue.Value) string {
-	content := textOnly(data.Get("content"))
+	content := data.Get("content").StringValue()
 	isError := !data.Get("is_error").IsEmpty()
 	if isError && content == denied {
 		return "permission decision: denied by user"

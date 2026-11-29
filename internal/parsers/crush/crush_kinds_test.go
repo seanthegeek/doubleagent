@@ -96,3 +96,23 @@ func TestACrushJSONMemberOfTheWrongKindIsReported(t *testing.T) {
 		})
 	}
 }
+
+func TestACrushJSONProblemHasNoTimeOrLineAndKeepsItsProject(t *testing.T) {
+	tests := []struct{ name, config, want string }{
+		{"a file that is not an object", `[]`, "parser: .crush/crush.json is not a JSON object"},
+		{"a member of the wrong kind", `{"permissions": 1}`, "parser: permissions is not a JSON object"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "crush.json")
+			if err := osfile.WriteFile(path, []byte(test.config), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			rows := configRows(t, path, ".crush/crush.json")
+			if len(rows) != 1 || rows[0].Text != test.want || rows[0].TimestampUTC != "" ||
+				rows[0].SourceLine != 0 || rows[0].ProjectPath != "/srv/Proj" {
+				t.Errorf("rows %+v, want one %q with no time, line 0 and project /srv/Proj", rows, test.want)
+			}
+		})
+	}
+}

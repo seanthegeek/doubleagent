@@ -959,6 +959,10 @@ row), and `active`, `index` and `fts` rows of the generation's indexes, each und
 - Session: `transcript_events.session_id = session_windows.session_id`, and the header `id` equals
   it. Generations of one conversation share `session_key` and chain through
   `previous_session_id`; `session_nodes.current_session_id` names the live one.
+- Legacy files: a transcript's name, less its suffix, is joined with the `sessionId` values of the
+  sibling `sessions.json` for its session key, ignoring ASCII case, since a copy made on a disk that
+  ignores case may spell the name otherwise; its rows take the `sessionId`'s spelling until the
+  header's `id` replaces it, and two values that differ only in case join neither.
 - The session key encodes the origin: `agent:<agentId>:<channel>:<accountId>:direct:<peerId>`,
   `agent:<agentId>:<channel>:direct:<peerId>`, `agent:<agentId>:direct:<peerId>`,
   `agent:<agentId>:<channel>:<peerKind>:<peerId>`, or `agent:<agentId>:main`-style keys
@@ -1551,8 +1555,10 @@ chunk whose `archive_blob` is NULL is
 `parser: cold archive <archive_name> has no stored bytes`. A zstd blob decompresses to at most
 256 MiB, and the blobs of one database to at most 64 times its size (at least 1 GiB) in all; a blob
 past either limit is a `could not be decompressed (<reason>)` row, the reason saying which limit it
-met. The rows below rest on source alone;
-each subsection says which are fixture only.
+met: `parser: event seq <seq> could not be decompressed (<reason>)` for a `transcript_events` row,
+`parser: archive <archive_name> could not be decompressed (<reason>)` and
+`parser: cold archive <archive_name> could not be decompressed (<reason>)` for a blob. The rows
+below rest on source alone; each subsection says which are fixture only.
 
 `session_windows.session_id` is the table's key (`session_id TEXT NOT NULL PRIMARY KEY`,
 [`openclaw-agent-schema.sql:140-141`](https://github.com/openclaw/openclaw/blob/fc3490aa24e624f0182ae5e29482611fee5736fb/src/state/openclaw-agent-schema.sql#L140-L141)),
@@ -1820,7 +1826,9 @@ or `parser: sessions.json is not a JSON object`; the transcript's own rows are s
 without the session key. A transcript file (the live JSONL, a checkpoint, a `.bak` repair copy or a
 reset or deleted archive, compressed or not) that cannot be read is one row
 `parser: <file> could not be read (<reason>)`, `<file>` its name, with `source_line` 0 and the
-session id its name gives, followed by the `sessions.json` row when there is one. A line that is
+session id its name gives, followed by the `sessions.json` row when there is one; one that starts
+as a zstd frame and does not decode is one row `parser: could not be decompressed (<reason>)`, with
+`source_line` 0 and that session id, before the `sessions.json` row. A line that is
 valid JSON but not an object (an array, a string, a number, `null`), in a JSONL file or an archive
 blob, is its own row like any other bad line, `parser: unparseable line (not a JSON object): <line>`
 (prefixed `archive <name> line <n>: ` inside a blob, the name cut as a carried value when it is
@@ -1832,7 +1840,8 @@ An `openclaw-agent.sqlite` or `state/openclaw.sqlite` that cannot be read, or wh
 or `-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`, `<file>` the
 name of the file that failed; one that is not a SQLite database is `parser: not a SQLite database`
 for the agent database and `parser: state/openclaw.sqlite is not a SQLite database` for the state
-database.
+database; one that fails as it is opened or read (a damaged page, a table without a column the
+parser reads) is `parser: SQLite error: <reason>` for either.
 
 In an `exec_approvals_config` row a `raw_json` that decodes but is not an object, a `socket` or an
 `agents` that is present but not an object, a `defaults` or `agents.<id>` policy that is not an
@@ -1847,6 +1856,11 @@ and neither text nor an array (an object, a number, a boolean) is
 `parser: content is not a JSON array` at its line. A cold archive `event` record whose `row` is
 present but not an object is `parser: row is not a JSON object`, and one whose `event_json`
 decodes to something other than an object `parser: event_json is not a JSON object`, at its line.
+
+A problem met inside a session (a line, an event, an archive or cold archive blob, or a member of
+the wrong kind) is a row with an empty `timestamp_utc`, the session's id and `cwd` and the line it
+was met at, after the session's other rows: after the transcript's in a file, after the session's
+`transcript_events` rows, and after the rows of its archive or cold archive row in the database.
 
 #### Fixtures
 

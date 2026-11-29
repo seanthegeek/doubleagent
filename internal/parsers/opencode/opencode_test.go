@@ -50,7 +50,7 @@ func TestToolSummaryNamesTheCallsAction(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			if got := ToolSummary(decoded(t, test.input)); got != test.want {
+			if got := toolSummary(decoded(t, test.input)); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})

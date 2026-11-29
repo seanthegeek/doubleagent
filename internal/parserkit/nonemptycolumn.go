@@ -10,3 +10,13 @@ func NonEmptyColumn(value sqlitefile.Value) string {
 	}
 	return value.String()
 }
+
+// LabelledColumn returns label followed by a column value's row text, or ""
+// for an empty value, so an optional field of a row's text is left out
+// whole.
+func LabelledColumn(label string, value sqlitefile.Value) string {
+	if value.IsEmpty() {
+		return ""
+	}
+	return label + value.String()
+}

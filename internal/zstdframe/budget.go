@@ -1,4 +1,4 @@
-package zed
+package zstdframe
 
 import (
 	"bytes"
@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"math"
 	"strings"
-
-	"github.com/seanthegeek/doubleagent/internal/zstdframe"
 )
 
 // MaxDecompressed is the most bytes Budget.Decompress returns for one blob: far
@@ -37,27 +35,27 @@ var errBlobTooLarge = errors.New("zstd: the content is larger than the decoder a
 // to limit bytes, and how many bytes were decoded, the content returned or
 // not. A frame cut off before its end gives the whole blocks decoded
 // before the cut and no error. Past the limit the error wraps
-// zstdframe.ErrTooLarge, and so it does for a frame announcing a window
+// ErrTooLarge, and so it does for a frame announcing a window
 // above limit, before the window is made, even when its content would fit:
 // the window bounds how far back the frame may copy from, not its content,
 // and a frame may announce more than it uses. Data that is not zstd or is
 // corrupt is an error in the binary's own words.
-func decompress(decoder *zstdframe.Decoder, blob []byte, limit int) ([]byte, int, error) {
+func decompress(decoder *Decoder, blob []byte, limit int) ([]byte, int, error) {
 	var out bytes.Buffer
 	err := decoder.DecodeStream(bytes.NewReader(blob), uint64(limit), func(chunk []byte) error {
 		if out.Len()+len(chunk) > limit {
-			return zstdframe.ErrTooLarge
+			return ErrTooLarge
 		}
 		out.Write(chunk)
 		return nil
 	})
 	switch {
-	case err == nil, errors.Is(err, zstdframe.ErrTruncated):
+	case err == nil, errors.Is(err, ErrTruncated):
 		return out.Bytes(), out.Len(), nil
-	case errors.Is(err, zstdframe.ErrTooLarge):
+	case errors.Is(err, ErrTooLarge):
 		return nil, limit, err
 	}
-	detail := strings.TrimPrefix(err.Error(), zstdframe.ErrCorrupt.Error()+": ")
+	detail := strings.TrimPrefix(err.Error(), ErrCorrupt.Error()+": ")
 	return nil, out.Len(), errors.New("zstd: corrupt data (" + detail + ")")
 }
 
@@ -80,7 +78,7 @@ type Budget struct {
 // It runs in the calling goroutine and holds only memory, so it needs no
 // closing, and it is for one goroutine at a time.
 type SharedDecoder struct {
-	decoder *zstdframe.Decoder
+	decoder *Decoder
 }
 
 // Budget returns the budget of a database or file of size bytes, decoding
@@ -114,7 +112,7 @@ func (b *Budget) Decompress(blob []byte) ([]byte, error) {
 		b.shared = new(SharedDecoder)
 	}
 	if b.shared.decoder == nil {
-		decoder, err := zstdframe.NewDecoder()
+		decoder, err := NewDecoder()
 		if err != nil {
 			return nil, err
 		}
@@ -123,7 +121,7 @@ func (b *Budget) Decompress(blob []byte) ([]byte, error) {
 	limit := min(MaxDecompressed, b.left)
 	out, decoded, err := decompress(b.shared.decoder, blob, limit)
 	b.left -= decoded
-	if !errors.Is(err, zstdframe.ErrTooLarge) {
+	if !errors.Is(err, ErrTooLarge) {
 		return out, err
 	}
 	if limit == MaxDecompressed {

@@ -61,7 +61,7 @@ type store struct {
 	sessionAt        map[string]int
 	// repeats holds the session ids a session table holds in more than
 	// one row, which only damage or an edit writes.
-	repeats map[string]*sessionRepeat
+	repeats map[string]*repeat
 	scopes  map[string]*scope
 	// shares holds the ids of the sessions with a session_share row.
 	shares map[string]bool
@@ -124,7 +124,7 @@ func (s *store) sessionStart(each *session) {
 		return
 	}
 	notice := start
-	each.parent = repeated.start(&start, &notice)
+	each.parent = repeated.startSession(&start, &notice)
 	s.emit(start)
 	s.emit(notice)
 }
@@ -195,6 +195,15 @@ func (s *store) projectKey(value sqlitefile.Value) string {
 	return parserkit.CollatedKey(value, s.projectCollation)
 }
 
+// worktreeColumn returns a project row's worktree column as text, "" when
+// it is "/", as worktreeText does for the JSON tree.
+func worktreeColumn(worktree sqlitefile.Value) string {
+	if text := parserkit.NonEmptyColumn(worktree); text != "/" {
+		return text
+	}
+	return ""
+}
+
 // addProject indexes one project row's worktree by its id, made once
 // however many sessions name the project: "" when it is empty or "/". A
 // row whose id is NULL is left out: NULL equals nothing in SQL, so no
@@ -215,11 +224,7 @@ func (s *store) addProject(row sqlitefile.Row, counts map[string]int) {
 	if _, met := s.projects[key]; met {
 		return
 	}
-	worktree := parserkit.NonEmptyColumn(row.Get("worktree"))
-	if worktree == "/" {
-		worktree = ""
-	}
-	s.projects[key] = worktree
+	s.projects[key] = worktreeColumn(row.Get("worktree"))
 }
 
 // storedOrder returns the order the stored rows of a project or session
@@ -309,7 +314,7 @@ func (s *store) projectRepeatOf(record sqlitefile.Row) *projectRepeat {
 // readSessions reads session_v2 then session, each ordered by its time
 // and id. An id session_v2 holds is left out of session, where a
 // migration leaves it; an id one table holds in more than one row is a
-// repeat (sessionRepeat), each of its rows kept.
+// repeat, each of its rows kept.
 func (s *store) readSessions() error {
 	for _, name := range []string{"session_v2", "session"} {
 		if !s.tables.Has(name) {
@@ -342,7 +347,7 @@ func (s *store) readSessions() error {
 		}
 		for key, count := range counts {
 			if count > 1 {
-				s.repeats[key] = newSessionRepeat(name, count)
+				s.repeats[key] = newRepeat(name, count)
 			}
 		}
 	}
@@ -403,7 +408,7 @@ func (p *Parser) database(artifact *input.Artifact, options parserkit.Options, e
 		reading := &store{owner: p, artifact: artifact, options: options, emit: emit,
 			database: database, label: databaseLabel(artifact), projects: map[string]string{},
 			projectRepeats: map[string]*projectRepeat{},
-			sessionAt:      map[string]int{}, repeats: map[string]*sessionRepeat{}, scopes: map[string]*scope{},
+			sessionAt:      map[string]int{}, repeats: map[string]*repeat{}, scopes: map[string]*scope{},
 			shares: map[string]bool{}}
 		err = reading.read()
 		if closeErr := database.Close(); err == nil {

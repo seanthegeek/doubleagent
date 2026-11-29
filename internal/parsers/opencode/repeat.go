@@ -7,20 +7,20 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
-// repeat is a message id a table holds in more than one row, which only
-// damage or an edit writes, since the id is unique in OpenCode's tables.
-// Its rows are a group (timeline.Group): each stored row of the id is a
-// parent, with a `parser:` row of its own saying so, at its time and with
-// its session, project and model, beside its own model, agent and error
-// rows; the rows of the id's parts are members, gathered once and shown
-// with the parent the group goes with.
+// repeat is a message or session id a table holds in more than one row,
+// which only damage or an edit writes, since the id is unique in
+// OpenCode's tables. Its rows are a group (timeline.Group): each stored row
+// of the id is a parent, with a `parser:` row of its own saying so beside
+// its own rows; the rows of what the id holds (a message's parts, a
+// session's messages, shares and problems) are members, gathered once and
+// shown with the parent the group goes with.
 type repeat struct {
 	group *timeline.Group
 	table string
 	count int
 }
 
-// newRepeat returns the group of a message id table holds in count rows.
+// newRepeat returns the group of an id table holds in count rows.
 func newRepeat(table string, count int) *repeat {
 	return &repeat{group: timeline.NewGroup(), table: table, count: count}
 }
@@ -76,29 +76,10 @@ func (l *link) problem(row *timeline.Row) {
 	}
 }
 
-// sessionRepeat is a session id one session table holds in more than one
-// row, which only damage or an edit writes, since the id is the table's
-// key. Its rows are a group (timeline.Group): each stored row of the id is
-// a parent, giving its own session-start, archive and permission rows and
-// a `parser:` row saying so, with its own project; the session's
-// messages, shares and problems are members, shown once with the project
-// of the row the group goes with.
-type sessionRepeat struct {
-	group *timeline.Group
-	table string
-	count int
-}
-
-// newSessionRepeat returns the group of a session id table holds in count
-// rows.
-func newSessionRepeat(table string, count int) *sessionRepeat {
-	return &sessionRepeat{group: timeline.NewGroup(), table: table, count: count}
-}
-
-// start makes start, the "session start:" row of one stored row of the
-// id, a new parent of the group, and notice, a copy of it, that parent's
-// `parser:` row, and returns the parent.
-func (r *sessionRepeat) start(start, notice *timeline.Row) *timeline.Parent {
+// startSession makes start, the "session start:" row of one stored row of
+// a session id, a new parent of the group, and notice, a copy of it, that
+// parent's `parser:` row, and returns the parent.
+func (r *repeat) startSession(start, notice *timeline.Row) *timeline.Parent {
 	parent := r.group.Parent(start)
 	prefix := parserkit.ProblemPrefix + r.table + " holds " + strconv.Itoa(r.count) +
 		" rows of this row's id; its messages and shares are shown once, with "
@@ -108,13 +89,9 @@ func (r *sessionRepeat) start(start, notice *timeline.Row) *timeline.Parent {
 }
 
 // projectRepeat is a project id the project table holds in more than one
-// row, which only damage or an edit writes, since the id is the table's
-// key. Its rows are a group (timeline.Group): each stored row of the id
-// is a parent, with a `parser:` row of its own at its time and with its
-// worktree; the rows whose project path is the project's worktree (the
-// rows of a session naming no directory of its own and the saved grants
-// of the project) are members, shown once with the worktree of the row the
-// group goes with.
+// row, grouped as a repeat is; its members are the rows whose project path
+// is the project's worktree (a session naming no directory of its own, the
+// project's saved grants).
 type projectRepeat struct {
 	group *timeline.Group
 	count int
@@ -140,11 +117,7 @@ func (r *projectRepeat) member(row *timeline.Row, takes timeline.Takes) {
 func (s *store) projectNotices() {
 	for _, row := range s.repeatedProjects {
 		found := s.projectRepeats[s.projectKey(row.Get("id"))]
-		worktree := parserkit.NonEmptyColumn(row.Get("worktree"))
-		if worktree == "/" {
-			worktree = ""
-		}
-		notice := s.systemAt(newScope("", worktree), row.Rowid, row.Get("time_created"), "")
+		notice := s.systemAt(newScope("", worktreeColumn(row.Get("worktree"))), row.Rowid, row.Get("time_created"), "")
 		prefix := parserkit.ProblemPrefix + "project holds " + strconv.Itoa(found.count) +
 			" rows of this row's id; its sessions and saved grants are shown once, with "
 		found.group.Parent(&notice).Texts(&notice, timeline.RowText{Text: prefix + "this row"},

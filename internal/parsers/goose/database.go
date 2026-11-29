@@ -9,9 +9,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
-	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
-	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
 
 // storedJSON is a decoded JSON column of sessions.db: the value (JSON null
@@ -27,20 +25,16 @@ type storedJSON struct {
 // set, else an object; a blob is read as UTF-8 with replacement, and JSON
 // null is accepted.
 func readStored(artifact *input.Artifact, column sqlitefile.Value, array bool) storedJSON {
-	var text string
 	switch column.Type {
 	case sqlitefile.Null:
 		return storedJSON{}
 	case sqlitefile.Integer, sqlitefile.Float:
 		return storedJSON{reason: "not JSON text", raw: column.String()}
-	case sqlitefile.Blob:
-		text = textlines.ValidUTF8(column.Bytes)
-	default:
-		text = column.Text()
 	}
 	if len(column.Bytes) == 0 {
 		return storedJSON{}
 	}
+	text := column.UTF8Text()
 	decoded, err := parserkit.DecodeJSON(artifact, text)
 	switch {
 	case err != nil:
@@ -54,13 +48,13 @@ func readStored(artifact *input.Artifact, column sqlitefile.Value, array bool) s
 	return storedJSON{value: decoded, raw: text}
 }
 
-// epochColumn returns a created_timestamp column as epochNumber reads a
-// number, text as timeutil reads it.
+// epochColumn returns a created_timestamp column, a float or an integer
+// above millisecondsAbove as epochNumber reads it.
 func epochColumn(value sqlitefile.Value) string {
 	switch value.Type {
 	case sqlitefile.Integer:
-		if value.Int > 10_000_000_000 {
-			return timeutil.FromEpoch(float64(value.Int) / 1000.0)
+		if value.Int > millisecondsAbove {
+			return epochNumber(float64(value.Int))
 		}
 	case sqlitefile.Float:
 		return epochNumber(value.Float)
@@ -85,15 +79,12 @@ type database struct {
 }
 
 // sessionRepeat is a session id the sessions table holds in more than one
-// row, which only damage or an edit writes, since the id is the table's
-// key. Its rows are a group (timeline.Group): each stored row is a parent,
-// giving its own rows and a `parser:` row saying so with its own project
-// and model; the session's messages are members, shown once with the
-// project, and the model where they name none, of the row the group goes
-// with. The model rows of the stored rows and of the messages are not
-// chained: each stored row's reads from its own model, and the messages'
-// first from none, since which stored row the messages follow is settled
-// only once the output's rows are known.
+// row, which only damage or an edit writes. Its rows are a group
+// (timeline.Group): each stored row is a parent with its own rows and a
+// `parser:` row; the session's messages are members, shown once with the
+// row the group goes with. The model rows of the stored rows and of the
+// messages are not chained, since which stored row the messages follow is
+// settled only once the output's rows are known.
 type sessionRepeat struct {
 	group *timeline.Group
 	count int
@@ -111,15 +102,6 @@ func (r *sessionRepeat) start(start *timeline.Row, emit parserkit.Emit) {
 	parent.Texts(&notice, timeline.RowText{Text: prefix + "this row"},
 		timeline.RowText{Text: prefix + "another of them"})
 	emit(notice)
-}
-
-// labelled returns label and the column's text when the column is not
-// empty, else "".
-func labelled(label string, value sqlitefile.Value) string {
-	if value.IsEmpty() {
-		return ""
-	}
-	return label + value.String()
 }
 
 // gatewayText returns the "session relayed:" text of a gateway session, ""
@@ -173,10 +155,10 @@ func (d *database) session(session sqlitefile.Row, repeat *sessionRepeat) {
 		parserkit.ColumnTime(session.Get("created_at")))
 	row.TurnType = timeline.TurnSystem
 	row.Text = timeline.Compact(parserkit.JoinNonEmpty(" | ", "session start", parserkit.NonEmptyColumn(session.Get("name")),
-		parserkit.NonEmptyColumn(session.Get("description")), labelled("type=", session.Get("session_type")),
-		labelled("parent=", session.Get("parent_session_id")),
-		labelled("schedule=", session.Get("schedule_id")),
-		labelled("archived=", session.Get("archived_at"))))
+		parserkit.NonEmptyColumn(session.Get("description")), parserkit.LabelledColumn("type=", session.Get("session_type")),
+		parserkit.LabelledColumn("parent=", session.Get("parent_session_id")),
+		parserkit.LabelledColumn("schedule=", session.Get("schedule_id")),
+		parserkit.LabelledColumn("archived=", session.Get("archived_at"))))
 	models, modes := d.models, d.modes
 	if repeat != nil {
 		models, modes = parserkit.Tracker{}, parserkit.Tracker{}
@@ -266,28 +248,22 @@ func (d *database) emitProblems(problems parserkit.Problems, sessionID, projectP
 	}
 }
 
-// inferredModel returns the model a message's inference metadata names,
-// the resolved one else the requested one, after its provider.
+// resolvedModel returns the model a message's inference metadata names:
+// the resolved one, else the requested one.
+func resolvedModel(inference jsonvalue.Value) string {
+	return cmp.Or(parserkit.Text(inference.Get("resolvedModel")), parserkit.Text(inference.Get("requestedModel")))
+}
+
+// inferredModel returns resolvedModel after the inference's provider.
 func inferredModel(inference jsonvalue.Value) string {
-	resolved := parserkit.Text(inference.Get("resolvedModel"))
-	if resolved == "" {
-		resolved = parserkit.Text(inference.Get("requestedModel"))
-	}
-	return modelName(parserkit.Text(inference.Get("provider")), resolved)
+	return modelName(parserkit.Text(inference.Get("provider")), resolvedModel(inference))
 }
 
 // messageModel returns the model of a message from its inference
 // metadata, else its session's, and emits the model row of a change.
 func (d *database) messageModel(base timeline.Row, inference jsonvalue.Value) string {
-	resolved := parserkit.Text(inference.Get("resolvedModel"))
-	if resolved == "" {
-		resolved = parserkit.Text(inference.Get("requestedModel"))
-	}
-	provider := parserkit.Text(inference.Get("provider"))
-	base.Model = modelName(provider, resolved)
-	if base.Model == "" {
-		base.Model = d.byModel[base.SessionID]
-	}
+	resolved, provider := resolvedModel(inference), parserkit.Text(inference.Get("provider"))
+	base.Model = cmp.Or(modelName(provider, resolved), d.byModel[base.SessionID])
 	suffix := ""
 	if provider != "" {
 		suffix = " provider=" + provider
@@ -397,14 +373,9 @@ func (d *database) rows() error {
 // each message's. A database error ends the rows with one `parser:` row;
 // the rows before it stay.
 func (p *Parser) parseDatabase(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
-	problem := func(message string) {
-		row := p.row(artifact, 0, "", "", "", "")
-		row.TurnType, row.Text = timeline.TurnSystem, parserkit.ProblemPrefix+message
-		emit(row)
-	}
 	handle, err := parserkit.OpenDatabase(artifact, artifact.DiskPath)
 	if err != nil {
-		problem(parserkit.DatabaseError(err))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 		return
 	}
 	defer handle.Close()
@@ -412,6 +383,6 @@ func (p *Parser) parseDatabase(artifact *input.Artifact, options parserkit.Optio
 		sessions: map[string]sqlitefile.Row{}, models: parserkit.Tracker{}, modes: parserkit.Tracker{},
 		byModel: map[string]string{}, repeats: map[string]*sessionRepeat{}, emit: emit}
 	if err := reader.rows(); err != nil {
-		problem(parserkit.DatabaseError(err))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 	}
 }

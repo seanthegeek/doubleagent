@@ -12,6 +12,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/seanthegeek/doubleagent/internal/zstdframe"
 )
 
 // tarBlockSize is the size of one tar header block.
@@ -89,7 +91,7 @@ func openTarStream(file *os.File, path string) (*tar.Reader, *tar.Header, error)
 	switch {
 	case bytes.HasPrefix(magic, []byte{0xfd, '7', 'z', 'X', 'Z', 0}):
 		return nil, nil, cannotExtract(path, "xz-compressed tar archives are not supported")
-	case bytes.HasPrefix(magic, []byte{0x28, 0xb5, 0x2f, 0xfd}):
+	case bytes.HasPrefix(magic, []byte(zstdframe.Magic)):
 		return nil, nil, cannotExtract(path, "zstd-compressed tar archives are not supported")
 	}
 	return nil, nil, notAnArchive(path)

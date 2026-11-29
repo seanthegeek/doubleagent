@@ -33,10 +33,8 @@ func (p *Parser) setting(artifact *input.Artifact, line int, text, timestamp str
 
 // readJSON returns the JSON document of the artifact, or false after
 // adding a whole-file problem: its unreadable problem, or
-// "<name> did not parse (<reason>)". For a file that holds secrets the
-// reason goes through parserkit.ReaderErrorText, which returns it as written
-// and records the reader's detail for the output to replace under
-// --no-secrets.
+// "<name> did not parse (<reason>)", the reason through
+// parserkit.ReaderErrorText for a file that holds secrets.
 func (p *Parser) readJSON(artifact *input.Artifact, name string, holdsSecrets bool,
 	problems *parserkit.Problems) (jsonvalue.Value, bool) {
 	content, ok := parserkit.FileBytes(artifact.DiskPath, problems)
@@ -233,22 +231,17 @@ func (p *Parser) parseTrajectory(artifact *input.Artifact, emit parserkit.Emit) 
 	var problems parserkit.Problems
 	project := parserkit.HomeProject(artifact)
 	name := path.Base(artifact.Rel)
-	for number, raw := range parserkit.Lines(artifact.DiskPath, &problems) {
-		if len(strings.Trim(string(raw), textlines.ASCIIWhitespace)) == 0 {
-			continue
+	var last []byte
+	lines := func(yield func(int, []byte) bool) {
+		for number, raw := range parserkit.Lines(artifact.DiskPath, &problems) {
+			if last = raw; !yield(number, raw) {
+				return
+			}
 		}
-		record, err := parserkit.DecodeJSONBytes(artifact, raw)
-		reason := ""
-		switch {
-		case err != nil:
-			reason = err.Error()
-		case !record.IsObject():
-			reason = "not a JSON object"
-		case !record.Get("conversations").IsArray():
-			reason = "conversations is not a list"
-		}
-		if reason != "" {
-			problems.AddRaw(number, "unparseable line ("+reason+")", parserkit.LineText(raw))
+	}
+	for number, record := range parserkit.JSONRecordsIn(artifact, lines, &problems) {
+		if !record.Get("conversations").IsArray() {
+			problems.AddRaw(number, "unparseable line (conversations is not a list)", parserkit.LineText(last))
 			continue
 		}
 		p.trajectoryRows(artifact, number, project, name, record, emit)
@@ -274,11 +267,9 @@ func headersText(artifact *input.Artifact, value jsonvalue.Value) string {
 }
 
 // plainSecret returns the value of a connection's secret envelope that the
-// app wrote in plain text, {"encoding": "plain", "value": <secret>}, which
-// the row shows as parserkit.SecretJSONText gives it (a headers object as
-// compact text, the value of each header that names a credential recorded
-// too; headersText for headers stored as JSON text). An envelope of another encoding is ciphertext of the operating
-// system's key store and is not read.
+// app wrote in plain text, {"encoding": "plain", "value": <secret>}. An
+// envelope of another encoding is ciphertext of the operating system's key
+// store and is not read.
 func plainSecret(envelope jsonvalue.Value) (jsonvalue.Value, bool) {
 	value := envelope.Get("value")
 	if !parserkit.IsText(envelope.Get("encoding"), "plain") || value.IsEmpty() {

@@ -883,7 +883,10 @@ A member that the format makes an array or an object but that is present with an
 for `sessionsByServer`, `permissions` and `env` of a settings file; an absent, null or empty one
 gives no row. A `tasks`, `results` or a routing file's `routes` holding entries that are not objects
 gives one row for them all, `parser: <member> holds <n> entries that are not JSON objects`
-(`1 entry that is not a JSON object` for one), the other entries giving their rows.
+(`1 entry that is not a JSON object` for one), the other entries giving their rows. A local-backend
+`messages.jsonl` assistant message whose `content` holds parts that are not objects gives the same
+row for `content`, read by the pi parser's reader; like a bad line, it comes at the end of the
+conversation's rows with the entry's line and an empty time.
 
 #### Fixtures
 

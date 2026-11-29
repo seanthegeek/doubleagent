@@ -23,12 +23,9 @@ const (
 	legacyConfigRel  = ".little-coder/config.json"
 )
 
-// The reasons an entry of a JSON array file is reported: a prompt that is
-// not a string, a snapshot that is not an object.
-var (
-	errNotString = errors.New("not a JSON string")
-	errNotObject = errors.New("not a JSON object")
-)
+// errNotString is the reason a prompt of a JSON array file that is not a
+// string is reported.
+var errNotString = errors.New("not a JSON string")
 
 // legacyDenied is the tool result of an operation the user refused in the
 // v0.0.x releases.
@@ -153,15 +150,16 @@ func (p *Parser) parseLegacyConfig(artifact *input.Artifact, emit parserkit.Emit
 		return
 	}
 	document, err := parserkit.DecodeJSONBytes(artifact, data)
+	if err != nil || !document.IsObject() {
+		problems.Add(0, artifact.Rel+" is not a JSON object")
+		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
+		return
+	}
 	timestamp := parserkit.FileMtime(artifact)
 	put := func(text string) {
 		row := p.SystemRow(artifact, text)
 		row.SourceLine, row.TimestampUTC = 1, timestamp
 		emit(row)
-	}
-	if err != nil || !document.IsObject() {
-		put("parser: " + artifact.Rel + " is not a JSON object")
-		return
 	}
 	source := " (from " + artifact.Rel + ", file mtime)"
 	if gist := document.Get("cloudsave_last_gist_id"); parserkit.Present(gist) {
@@ -191,11 +189,11 @@ func (p *Parser) parseLegacyConfig(artifact *input.Artifact, emit parserkit.Emit
 // not an object, or a backup in it that is neither an object nor null (no
 // backup, as a null backup_filename), adds a problem.
 func (p *Parser) parseLegacySnapshots(artifact *input.Artifact, emit parserkit.Emit) {
-	directorySession := strings.Split(artifact.Rel, "/")[2]
+	directorySession := p.checkpoint.FindStringSubmatch(artifact.Rel)[1]
 	var problems parserkit.Problems
 	for position, snapshot := range parserkit.JSONArray(artifact.DiskPath, &problems) {
 		if !snapshot.IsObject() {
-			problems.AddRaw(position, parserkit.UnparseableRecord(position, errNotObject), parserkit.JSONText(snapshot))
+			problems.AddRaw(position, parserkit.NotObjectRecord(position), parserkit.JSONText(snapshot))
 			continue
 		}
 		var files []string
@@ -242,7 +240,7 @@ func (p *Parser) Parse(artifact *input.Artifact, _ parserkit.Options, emit parse
 		p.parseLegacyHistory(artifact, emit)
 	case p.legacySession.MatchString(rel):
 		p.parseLegacySession(artifact, emit)
-	case p.legacySnapshots.MatchString(rel) && !p.sessionFile.MatchString(strings.Split(rel, "/")[2]):
+	case p.legacySnapshots.MatchString(rel) && p.isLegacySet(p.checkpoint.FindStringSubmatch(rel)[1]):
 		p.parseLegacySnapshots(artifact, emit)
 	default:
 		p.parseCheckpoints(artifact, emit)

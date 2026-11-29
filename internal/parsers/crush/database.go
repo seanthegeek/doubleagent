@@ -64,22 +64,16 @@ func orZero(value sqlitefile.Value) string {
 // MCP channel, its relay row.
 func (s *store) sessionStart(session sqlitefile.Row) {
 	sessionID := parserkit.NonEmptyColumn(session.Get("id"))
-	parent, count := "", ""
-	if value := session.Get("parent_session_id"); !value.IsEmpty() {
-		parent = "parent=" + value.String()
-	}
+	count := ""
 	if value := session.Get("message_count"); !value.IsNull() {
 		count = value.String() + " messages"
 	}
 	tokens := "tokens in=" + orZero(session.Get("prompt_tokens")) + " out=" +
 		orZero(session.Get("completion_tokens"))
-	cost := ""
-	if value := session.Get("cost"); !value.IsEmpty() {
-		cost = "cost=" + value.String()
-	}
 	s.emit(s.system(session.Rowid, sessionID, parserkit.ColumnTime(session.Get("created_at")),
-		timeline.Compact(parserkit.JoinNonEmpty(" | ", "session start", parserkit.NonEmptyColumn(session.Get("title")), parent, count,
-			tokens, cost))))
+		timeline.Compact(parserkit.JoinNonEmpty(" | ", "session start", parserkit.NonEmptyColumn(session.Get("title")),
+			parserkit.LabelledColumn("parent=", session.Get("parent_session_id")), count,
+			tokens, parserkit.LabelledColumn("cost=", session.Get("cost"))))))
 	if channel := session.Get("channel"); channel.Type == sqlitefile.Text && len(channel.Bytes) > 0 {
 		s.emit(s.system(session.Rowid, sessionID, updatedOrCreated(session),
 			timeline.Compact("session relayed: channel "+channel.String()+
@@ -229,20 +223,19 @@ func (s *store) rows(options parserkit.Options) error {
 // with one `parser:` row; the rows before it stay.
 func (p *Parser) parseDatabase(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
 	projectPath := p.projectOf(artifact.Original)
-	problem := func(message string) {
-		row := p.system(artifact, parserkit.ProblemPrefix+message, 0)
-		row.ProjectPath = projectPath
-		emit(row)
+	problem := func(err error) {
+		parserkit.EmitAll(emit, p.ErrorRows(artifact, parserkit.Problems{{Message: parserkit.DatabaseError(err)}},
+			"", projectPath))
 	}
 	database, err := parserkit.OpenDatabase(artifact, artifact.DiskPath)
 	if err != nil {
-		problem(parserkit.DatabaseError(err))
+		problem(err)
 		return
 	}
 	defer database.Close()
 	reader := &store{parser: p, artifact: artifact, database: database, projectPath: projectPath,
 		emit: emit}
 	if err := reader.rows(options); err != nil {
-		problem(parserkit.DatabaseError(err))
+		problem(err)
 	}
 }

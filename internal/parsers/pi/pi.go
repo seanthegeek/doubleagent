@@ -65,9 +65,7 @@ func (p *Parser) Marks() parserkit.Marks {
 	return parserkit.Marks{Sync: true}
 }
 
-// Kinds returns the trust, settings, debug log and crashes files, the
-// sessions, the experimental session metadata, the crash logs and the
-// three export forms.
+// Kinds returns the kinds of file the parser reads.
 func (p *Parser) Kinds() []parserkit.Kind {
 	return []parserkit.Kind{parserkit.RelKind("trust.json", trustRel), parserkit.RelKind("settings.json", settingsRel),
 		parserkit.RelKind("pi-debug.log", debugRel), parserkit.RelKind("crashes.json", crashesRel),
@@ -76,8 +74,7 @@ func (p *Parser) Kinds() []parserkit.Kind {
 		parserkit.PatternKind("JSONL export", p.jsonlExport), parserkit.PatternKind("bug report zip", p.bugZip)}
 }
 
-// Wants reports whether the artifact is a session, trust, settings, debug,
-// crash, metadata or export file.
+// Wants reports whether the artifact is of one of the kinds.
 func (p *Parser) Wants(artifact *input.Artifact) bool {
 	return parserkit.WantsAny(p.Kinds(), artifact)
 }
@@ -158,15 +155,16 @@ func (p *Parser) parentKeys(artifact *input.Artifact, parent string) map[entryKe
 	return parents[key]
 }
 
-// SessionStartText returns the `session start:` row text of a session
-// header: its version (1 when unset), cwd and, for a fork, parent session.
-func SessionStartText(header jsonvalue.Value) string {
+// sessionStartText returns the `session start:` row text of a session
+// header: its version (1 when unset), cwd and, for a fork, parent, the
+// parent session as the row writes it.
+func sessionStartText(header jsonvalue.Value, parent string) string {
 	version := "1"
 	if value := header.Get("version"); !value.IsEmpty() {
 		version = value.Text()
 	}
 	text := "session start: version=" + version + " cwd=" + parserkit.Text(header.Get("cwd"))
-	if parent := parserkit.Text(header.Get("parentSession")); parent != "" {
+	if parent != "" {
 		text += " parentSession=" + parent
 	}
 	return text
@@ -262,7 +260,9 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 		return p.systemRow(artifact, session.HeaderLine, timeutil.FromValue(header.Get("timestamp")),
 			sessionID, cwd, text)
 	}
-	emit(headerRow(SessionStartText(header)))
+	carried := parserkit.NewCarried(artifact)
+	shownParent := carried.Cut("parentSession", parent)
+	emit(headerRow(sessionStartText(header, shownParent)))
 	skip := p.parentKeys(artifact, parent)
 	dropped := 0
 	for _, entry := range session.Entries {
@@ -272,12 +272,13 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 	}
 	if dropped > 0 {
 		emit(headerRow(fmt.Sprintf("fork: %d entries copied from the parent session %s omitted; "+
-			"they are in the parent's rows", dropped, parent)))
+			"they are in the parent's rows", dropped, shownParent)))
 	}
 	entryRows(p.Base, artifact, session, options, sessionID, cwd, skip, emit)
 	if why := littleCoderMarkers(artifact, session); len(why) > 0 {
 		emit(headerRow("session driven by little-coder (pi launcher): " + strings.Join(why, "; ")))
 	}
+	carried.Report(session.HeaderLine, &session.Problems)
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, session.Problems, sessionID, cwd))
 }
 

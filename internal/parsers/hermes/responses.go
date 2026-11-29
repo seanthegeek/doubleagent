@@ -1,6 +1,7 @@
 package hermes
 
 import (
+	"cmp"
 	"slices"
 	"strconv"
 
@@ -69,7 +70,7 @@ func storedResponses(artifact *input.Artifact, handle *sqlitefile.Database, prob
 	}
 	var stored []storedResponse
 	err = table.Select("rowid", "response_id", "data").Each(func(row sqlitefile.Row) error {
-		record := rowObject(row)
+		record := parserkit.RowObject(row)
 		data, err := jsonObject(artifact, record.Get("data"))
 		if err != nil {
 			problems.AddRaw(int(row.Rowid), "unparseable record "+strconv.FormatInt(row.Rowid, 10)+
@@ -81,17 +82,7 @@ func storedResponses(artifact *input.Artifact, handle *sqlitefile.Database, prob
 		return nil
 	})
 	slices.SortStableFunc(stored, func(left, right storedResponse) int {
-		switch {
-		case left.created < right.created:
-			return -1
-		case left.created > right.created:
-			return 1
-		case left.rowid < right.rowid:
-			return -1
-		case left.rowid > right.rowid:
-			return 1
-		}
-		return 0
+		return cmp.Or(cmp.Compare(left.created, right.created), cmp.Compare(left.rowid, right.rowid))
 	})
 	return stored, err
 }
@@ -117,7 +108,7 @@ func readResponses(artifact *input.Artifact, handle *sqlitefile.Database, carrie
 			return nil, nil, "", err
 		}
 		err = table.Select("name", "response_id").Each(func(row sqlitefile.Row) error {
-			record := rowObject(row)
+			record := parserkit.RowObject(row)
 			names[record.Get("response_id").Text()] = carried.Cut("conversation name", record.Get("name").Text())
 			return nil
 		})
@@ -137,7 +128,7 @@ func readResponses(artifact *input.Artifact, handle *sqlitefile.Database, carrie
 func (p *Parser) parseResponses(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
 	handle, err := parserkit.OpenDatabase(artifact, artifact.DiskPath)
 	if err != nil {
-		emit(p.system(artifact, 0, noSession(), parserkit.ProblemPrefix+parserkit.DatabaseError(err)))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 		return
 	}
 	defer handle.Close()
@@ -146,10 +137,10 @@ func (p *Parser) parseResponses(artifact *input.Artifact, options parserkit.Opti
 	names, stored, message, err := readResponses(artifact, handle, carried, &problems)
 	switch {
 	case err != nil:
-		emit(p.system(artifact, 0, noSession(), parserkit.ProblemPrefix+parserkit.DatabaseError(err)))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 		return
 	case message != "":
-		emit(p.system(artifact, 0, noSession(), parserkit.ProblemPrefix+message))
+		emit(p.ProblemRow(artifact, message))
 		return
 	}
 	seen := map[string]map[string]bool{}

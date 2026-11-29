@@ -48,20 +48,19 @@ func NewFor(config Config) *Parser {
 	for i, prefix := range config.DatabasePrefixes {
 		prefixes[i] = regexp.QuoteMeta(prefix)
 	}
-	compile := func(pattern string) *parserkit.RelPattern { return parserkit.MustRelPattern(pattern) }
 	return &Parser{
 		Base:         parserkit.NewBase(config.Agent, config.Agent),
 		nextDatabase: config.NextDatabase,
 		trees:        parserkit.NewPerHome(newTreeIndex),
 		patterns: patterns{
-			history:    compile(`^` + state + `/prompt-history\.jsonl\z`),
-			stash:      compile(`^` + state + `/prompt-stash\.jsonl\z`),
-			pinned:     compile(`^` + state + `/session\.json\z`),
-			database:   compile(`^` + data + `/(?:` + strings.Join(prefixes, "|") + `)(?:-[^/]+)?\.db\z`),
-			session:    compile(`^` + data + `/storage/session/[^/]+/[^/]+\.json\z`),
-			message:    compile(`^` + data + `/storage/message/[^/]+/[^/]+\.json\z`),
-			oldSession: compile(`^` + data + `/project/[^/]+/storage/session/info/[^/]+\.json\z`),
-			oldMessage: compile(`^` + data + `/project/[^/]+/storage/session/message/[^/]+/[^/]+\.json\z`),
+			history:    parserkit.MustRelPattern(`^` + state + `/prompt-history\.jsonl\z`),
+			stash:      parserkit.MustRelPattern(`^` + state + `/prompt-stash\.jsonl\z`),
+			pinned:     parserkit.MustRelPattern(`^` + state + `/session\.json\z`),
+			database:   parserkit.MustRelPattern(`^` + data + `/(?:` + strings.Join(prefixes, "|") + `)(?:-[^/]+)?\.db\z`),
+			session:    parserkit.MustRelPattern(`^` + data + `/storage/session/[^/]+/[^/]+\.json\z`),
+			message:    parserkit.MustRelPattern(`^` + data + `/storage/message/[^/]+/[^/]+\.json\z`),
+			oldSession: parserkit.MustRelPattern(`^` + data + `/project/[^/]+/storage/session/info/[^/]+\.json\z`),
+			oldMessage: parserkit.MustRelPattern(`^` + data + `/project/[^/]+/storage/session/message/[^/]+/[^/]+\.json\z`),
 		},
 	}
 }

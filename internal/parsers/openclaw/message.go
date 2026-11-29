@@ -51,7 +51,7 @@ func (w *writer) block(current *session, line int, timestamp string, block jsonv
 		}
 		row = w.row(current, line, timestamp, timeline.TurnThinking, thinking)
 	case parserkit.IsText(blockType, "toolCall"):
-		row = w.row(current, line, timestamp, timeline.TurnToolUse, ToolArgsText(w.artifact, block.Get("arguments")))
+		row = w.row(current, line, timestamp, timeline.TurnToolUse, parserkit.CallArgumentsText(w.artifact, block.Get("arguments")))
 		row.ToolName, row.ToolUseID = parserkit.Text(block.Get("name")), parserkit.Text(block.Get("id"))
 	case parserkit.IsText(blockType, "image"):
 		row = w.row(current, line, timestamp, timeline.TurnAssistant, "[image]")
@@ -81,23 +81,15 @@ func (w *writer) assistant(current *session, line int, timestamp string, message
 		}
 	}
 	content := message.Get("content")
-	if content.IsString() {
-		content = jsonvalue.NewArray(jsonvalue.NewObject(
-			jsonvalue.Member{Key: "type", Value: jsonvalue.NewString("text")},
-			jsonvalue.Member{Key: "text", Value: content}))
-	}
-	var problems parserkit.Problems
+	content = parserkit.ContentBlocks(content)
 	if content.IsArray() {
-		for _, block := range parserkit.EntriesOfKind(content, "content", jsonvalue.Object, line, &problems) {
+		for _, block := range parserkit.EntriesOfKind(content, "content", jsonvalue.Object, line, &current.problems) {
 			if row, ok := w.block(current, line, timestamp, block, model); ok {
 				w.emitLent(current, row, lent)
 			}
 		}
 	} else {
-		parserkit.ArrayMember(content, "content", line, &problems)
-	}
-	for _, problem := range problems {
-		w.bad(current, problem.Line, problem.Message, timestamp)
+		parserkit.ArrayMember(content, "content", line, &current.problems)
 	}
 	stop := message.Get("stopReason")
 	errorMessage := message.Get("errorMessage")

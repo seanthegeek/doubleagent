@@ -69,7 +69,7 @@ func triggerRun(record jsonvalue.Value, end string) runRecord {
 		parserkit.Text(record.Get("trigger_id")) + ") delivery " +
 		parserkit.Text(parserkit.FirstNonEmpty(record.Get("delivery_id"), record.Get("run_id"))) +
 		" status=" + parserkit.Text(record.Get("status")) + " attempts=" +
-		getOr(record, "attempts", "")
+		record.Get("attempts").Text()
 	return runRecord{prompt: prompt, start: start, status: status}
 }
 
@@ -82,7 +82,7 @@ func (p *Parser) parseRun(artifact *input.Artifact, emit parserkit.Emit) {
 	match := p.files.run.FindStringSubmatch(artifact.Rel)
 	kind := group(p.files.run, match, "kind")
 	project := ""
-	if group(p.files.run, match, "ws") != "" || (artifact.Home != nil && artifact.Home.Project) {
+	if group(p.files.run, match, "ws") != "" || parserkit.HomeProject(artifact) != "" {
 		if original := p.files.originalRun.FindStringSubmatch(artifact.Original); original != nil {
 			project = original[1]
 		}

@@ -69,6 +69,13 @@ func UnparseableRecord(position int, err error) string {
 	return "unparseable record " + strconv.Itoa(position) + " (" + err.Error() + ")"
 }
 
+// NotObjectRecord returns the message of the record at a 1-based position
+// that is not a JSON object: "unparseable record <position> (not a JSON
+// object)".
+func NotObjectRecord(position int) string {
+	return UnparseableRecord(position, errNotObject)
+}
+
 // ErrorRows returns one system row per problem, in list order, with the
 // given session id and project path. The text is "parser: <message>: <raw>",
 // or "parser: <message>" when the problem has no raw text, and the row's

@@ -21,22 +21,15 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 	var problems parserkit.Problems
 	project := ""
 	if marker, ok := p.namespaceFile(artifact, ".workspace"); ok {
-		project = p.marker(marker, &problems)
+		project = p.marker(artifact.Home, marker, &problems)
 	}
 	var records []numbered
 	for line, record := range parserkit.JSONLines(artifact.DiskPath, &problems) {
 		records = append(records, numbered{line, record})
 	}
-	sessionID := p.sessionRows(artifact, options, DecodeStem(group(p.files.session, match, "stem")),
+	sessionID := p.sessionRows(artifact, options, decodeStem(group(p.files.session, match, "stem")),
 		project, records, nil, emit, &problems)
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, project))
-}
-
-// fileRow returns a whole-file `parser:` row with the given project path.
-func (p *Parser) fileRow(artifact *input.Artifact, project, message string) timeline.Row {
-	row := p.ProblemRow(artifact, message)
-	row.ProjectPath = project
-	return row
 }
 
 // sessionStore holds the rows of a sessions.sqlite3: its sessions by
@@ -195,25 +188,25 @@ func databaseRecords(artifact *input.Artifact, head *sqlitefile.Row, messages []
 
 // parseDatabase emits the rows of every session of a sessions.sqlite3,
 // messages whose session row is gone included, after the problems of the
-// .workspace marker beside it.
+// .workspace marker beside it and of the database as a whole.
 func (p *Parser) parseDatabase(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
-	var markerProblems parserkit.Problems
+	var fileProblems parserkit.Problems
 	project := ""
 	if marker, ok := parserkit.Beside(artifact, ".workspace"); ok {
-		project = p.marker(marker, &markerProblems)
+		project = p.marker(artifact.Home, marker, &fileProblems)
 	}
-	parserkit.EmitAll(emit, p.ErrorRows(artifact, markerProblems, "", project))
 	store, err := readSessionStore(artifact, artifact.DiskPath)
 	if err != nil {
-		emit(p.fileRow(artifact, project, err.Error()))
+		fileProblems.Add(0, err.Error())
+	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, fileProblems, "", project))
+	if err != nil {
 		return
 	}
 	heads := sessionHeads(store)
-	// A key is the sessions table's key, so only damage repeats one: its
-	// messages are shown once, after its first row, as members of the key's
-	// group (timeline.Group), whose parents are the key's rows; each later
-	// row gives its own rows, counted for the problem row only when the key
-	// has messages to leave out.
+	// Only damage repeats a key: its messages are shown once, as members of
+	// the key's group (timeline.Group) whose parents are the key's rows, and
+	// a repeat that leaves messages out is counted for the problem row.
 	counts := map[string]int{}
 	for _, each := range heads {
 		counts[each.key]++

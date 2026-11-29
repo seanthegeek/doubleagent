@@ -45,7 +45,7 @@ func (s *stateRows) projects() {
 // backupText returns the `backup uploaded:` text of a successful upload or
 // Git backup, else "": a failed run, a local archive or a Git push that
 // failed gives none. The key is a Git backup's remote URL.
-func backupText(artifact *input.Artifact, run sqlitefile.Row, manifest jsonvalue.Value) string {
+func backupText(run sqlitefile.Row, manifest jsonvalue.Value) string {
 	if parserkit.TextColumn(run.Get("status")) != "ok" {
 		return ""
 	}
@@ -80,7 +80,7 @@ func (s *stateRows) backups() {
 		if !manifest.IsObject() {
 			manifest = jsonvalue.NewObject()
 		}
-		if text := backupText(s.artifact, run, manifest); text != "" {
+		if text := backupText(run, manifest); text != "" {
 			s.row(run, parserkit.ColumnTime(run.Get("created_at")), text, "")
 		}
 	}
@@ -127,7 +127,7 @@ func grantText(record sqlitefile.Row) string {
 // publicationText returns the `source host:` text of a GitHub publication
 // request: the account the Gateway pushed or opened the pull request as,
 // and what it published, with the pull request's URL.
-func publicationText(artifact *input.Artifact, table string, record sqlitefile.Row) string {
+func publicationText(table string, record sqlitefile.Row) string {
 	value := func(name string) string { return cmp.Or(parserkit.NonEmptyColumn(record.Get(name)), "-") }
 	account := "-"
 	if identifier := record.Get("identity_account_id"); !identifier.IsNull() {
@@ -167,7 +167,7 @@ func (s *stateRows) emitAll() {
 	}
 	for _, table := range githubPublicationTables() {
 		for _, record := range s.data[table] {
-			s.row(record, parserkit.ColumnTime(record.Get("created_at_ms")), publicationText(s.artifact, table, record),
+			s.row(record, parserkit.ColumnTime(record.Get("created_at_ms")), publicationText(table, record),
 				parserkit.NonEmptyColumn(record.Get("session_id")))
 		}
 	}

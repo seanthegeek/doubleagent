@@ -21,14 +21,16 @@ func mergeByCopy(blocks, added []jsonvalue.Value) []jsonvalue.Value {
 	switch {
 	case parserkit.IsText(kind, "text") && parserkit.IsText(block.Get("type"), "text") &&
 		jsonvalue.Equal(audience(last), audience(block)):
-		blocks[len(blocks)-1] = withMember(last, "text",
-			jsonvalue.NewString(parserkit.Text(last.Get("text"))+parserkit.Text(block.Get("text"))))
+		merged := parserkit.CopyObject(last)
+		merged.Set("text", jsonvalue.NewString(parserkit.Text(last.Get("text"))+parserkit.Text(block.Get("text"))))
+		blocks[len(blocks)-1] = merged
 	case parserkit.IsText(kind, "thinking") && parserkit.IsText(block.Get("type"), "thinking") &&
 		(last.Get("signature").IsEmpty() || jsonvalue.Equal(block.Get("signature"), last.Get("signature"))):
-		merged := withMember(last, "thinking",
+		merged := parserkit.CopyObject(last)
+		merged.Set("thinking",
 			jsonvalue.NewString(parserkit.Text(last.Get("thinking"))+parserkit.Text(block.Get("thinking"))))
 		if signature := block.Get("signature"); !signature.IsEmpty() {
-			merged = withMember(merged, "signature", signature)
+			merged.Set("signature", signature)
 		}
 		blocks[len(blocks)-1] = merged
 	default:

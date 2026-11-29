@@ -1,4 +1,4 @@
-package openclaw
+package parserkit
 
 import (
 	"testing"
@@ -6,7 +6,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 )
 
-func TestToolArgsTextGivesTheRowText(t *testing.T) {
+func TestCallArgumentsTextGivesTheRowText(t *testing.T) {
 	tests := []struct {
 		name      string
 		arguments string
@@ -36,7 +36,7 @@ func TestToolArgsTextGivesTheRowText(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := ToolArgsText(nil, arguments); got != test.want {
+			if got := CallArgumentsText(nil, arguments); got != test.want {
 				t.Errorf("got %q, want %q", got, test.want)
 			}
 		})

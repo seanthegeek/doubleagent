@@ -58,8 +58,8 @@ func jsonStem(name string) string {
 	return name
 }
 
-// children returns the names of the regular .json files of directory,
-// sorted; none when it cannot be listed.
+// children returns the names of the regular .json files of directory, in
+// the kit's listing order; none when it cannot be listed.
 func children(directory parserkit.Directory) []string {
 	entries, err := parserkit.ReadDir(directory.Path())
 	if err != nil {
@@ -74,12 +74,12 @@ func children(directory parserkit.Directory) []string {
 			names = append(names, entry.Name())
 		}
 	}
-	slices.Sort(names)
 	return names
 }
 
 // subdirectories returns the names of the directories of directory that
-// are not links, sorted; none when it cannot be listed or is a link.
+// are not links, in the kit's listing order; none when it cannot be listed
+// or is a link.
 func subdirectories(directory string) []string {
 	entries, err := parserkit.ReadDir(directory)
 	if err != nil {
@@ -91,7 +91,6 @@ func subdirectories(directory string) []string {
 			names = append(names, entry.Name())
 		}
 	}
-	slices.Sort(names)
 	return names
 }
 
@@ -196,21 +195,6 @@ func (p *Parser) sessionFile(artifact *input.Artifact, old bool, emit parserkit.
 	emit(p.sessionRow(artifact, scoped, jsonLookup(session),
 		timeutil.FromValue(parserkit.ObjectOrEmpty(session.Get("time")).Get("created")), 1, ""))
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, scoped.sessionID, scoped.projectPath))
-}
-
-// readSide returns a JSON file read beside the one parsed, decoded as an
-// object, with an error saying why it is not one. A file that is absent,
-// a link or not a regular file is silent; one that cannot be read adds its
-// unreadable problem and gives no error.
-func readSide(artifact *input.Artifact, path string, ok bool, problems *parserkit.Problems) (jsonvalue.Value, error) {
-	if !ok || !parserkit.RegularFile(path) {
-		return jsonvalue.NewNull(), nil
-	}
-	data, read := parserkit.FileBytes(path, problems)
-	if !read {
-		return jsonvalue.NewNull(), nil
-	}
-	return decodeText(artifact, textlines.ValidUTF8(data))
 }
 
 // partFiles returns the decoded part files of the directory names leads

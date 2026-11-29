@@ -85,6 +85,8 @@ type session struct {
 	// goes with.
 	repeat *windowRepeat
 	lent   bool
+	// problems are those met in the session's rows, reported after them.
+	problems parserkit.Problems
 }
 
 // newSession returns the state of a transcript of the given session id.
@@ -139,9 +141,11 @@ func (w *writer) emitAttached(current *session, attached attachedRow) {
 	w.emit(row)
 }
 
-// bad emits the `parser:` row of a problem inside a transcript.
-func (w *writer) bad(current *session, line int, text, timestamp string) {
-	w.emit(w.row(current, line, timestamp, timeline.TurnSystem, parserkit.ProblemPrefix+text))
+// report emits the `parser:` rows of the session's problems and empties
+// the list.
+func (w *writer) report(current *session) {
+	parserkit.EmitAll(w.emit, w.ErrorRows(w.artifact, current.problems, current.sessionID, current.cwd))
+	current.problems = nil
 }
 
 // start emits the session-start row, then a `model:` row when the window

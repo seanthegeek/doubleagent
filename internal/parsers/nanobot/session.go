@@ -7,7 +7,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/parsers/openclaw"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
@@ -184,7 +183,7 @@ func (s *session) assistant(line int, record jsonvalue.Value, text string) {
 	for _, call := range parserkit.EntriesOfKind(record.Get("tool_calls"), "tool_calls", jsonvalue.Object, line,
 		s.problems) {
 		function := call.Get("function")
-		s.row(line, timeline.TurnToolUse, openclaw.ToolArgsText(s.artifact, function.Get("arguments")),
+		s.row(line, timeline.TurnToolUse, parserkit.CallArgumentsText(s.artifact, function.Get("arguments")),
 			parserkit.Text(function.Get("name")), parserkit.Text(call.Get("id")))
 	}
 }

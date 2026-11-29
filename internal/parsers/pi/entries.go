@@ -32,10 +32,10 @@ func argumentKeys() []string {
 }
 
 // ArgsSummary returns a tool call's most identifying argument: for an
-// object, the first of command, path, file_path, pattern, code, url and
-// query that is neither null nor empty, as text when it is a string and as
-// compact JSON otherwise, else the whole object as compact JSON; for any
-// other value, "" when it is null or empty, else the value as text or JSON.
+// object, the first of argumentKeys that is neither null nor empty, else
+// the whole object as compact JSON; for any other value, "" when it is
+// null or empty. A value is written as text when it is a string, else as
+// compact JSON.
 func ArgsSummary(arguments jsonvalue.Value) string {
 	if arguments.IsObject() {
 		for _, key := range argumentKeys() {
@@ -55,14 +55,6 @@ func ArgsSummary(arguments jsonvalue.Value) string {
 // or a number equal to zero.
 func exitSucceeded(value jsonvalue.Value) bool {
 	return value.IsNull() || ((value.IsNumber() || value.IsBool()) && value.IsEmpty())
-}
-
-// label returns "<prefix>: <text>", or the prefix alone when text is empty.
-func label(prefix, text string) string {
-	if text == "" {
-		return prefix
-	}
-	return prefix + ": " + text
 }
 
 // ModelText returns the text of the `model:` row when model is new or
@@ -94,11 +86,11 @@ func SwitchText(seen parserkit.Tracker, key, model, provider string) string {
 	return text
 }
 
-// BugReportText returns the row text of a pi.bug-report entry's data:
+// bugReportText returns the row text of a pi.bug-report entry's data:
 // "session synced:" for a report uploaded, "bug report exported:" for one
 // saved as a zip, and "" for any other delivery or data that is not an
 // object. The hint is not written.
-func BugReportText(data jsonvalue.Value) string {
+func bugReportText(data jsonvalue.Value) string {
 	if !data.IsObject() {
 		return ""
 	}
@@ -135,7 +127,7 @@ func (w *entryWriter) system(text string) {
 }
 
 // entryWriter writes the rows of one session's entries, keeping the model
-// in force for the `model:` rows.
+// in force for the `model:` rows; problems is the session's list.
 type entryWriter struct {
 	base                   parserkit.Base
 	artifact               *input.Artifact
@@ -143,6 +135,7 @@ type entryWriter struct {
 	sessionID, projectPath string
 	models                 parserkit.Tracker
 	emit                   parserkit.Emit
+	problems               *parserkit.Problems
 	// The line and time of the entry being written.
 	line      int
 	timestamp string
@@ -156,17 +149,17 @@ func entryText(kind string, record jsonvalue.Value) (string, bool) {
 	case "thinking_level_change":
 		return "thinking_level_change: " + field("thinkingLevel"), true
 	case "compaction":
-		return label("compaction: tokensBefore="+field("tokensBefore"), field("summary")), true
+		return parserkit.JoinNonEmpty(": ", "compaction: tokensBefore="+field("tokensBefore"), field("summary")), true
 	case "branch_summary":
-		return label("branch_summary from "+field("fromId"), field("summary")), true
+		return parserkit.JoinNonEmpty(": ", "branch_summary from "+field("fromId"), field("summary")), true
 	case "custom_message":
-		return label("custom_message "+field("customType"), parserkit.TextOf(record.Get("content"))), true
+		return parserkit.JoinNonEmpty(": ", "custom_message "+field("customType"), parserkit.TextOf(record.Get("content"))), true
 	case "context_edit":
 		what := "omitted from context"
 		if replacement := record.Get("replacement"); replacement.IsObject() {
 			what = parserkit.TextOf(replacement.Get("content"))
 		}
-		return label("context_edit target="+field("targetId"), what), true
+		return parserkit.JoinNonEmpty(": ", "context_edit target="+field("targetId"), what), true
 	case "session_info":
 		return "session_info: name=" + field("name"), true
 	}
@@ -206,22 +199,14 @@ func (w *entryWriter) assistant(message jsonvalue.Value) {
 		w.put(timeline.TurnSystem, text, model, "", "")
 	}
 	content := message.Get("content")
-	if content.IsString() {
-		content = jsonvalue.NewArray(jsonvalue.NewObject(
-			jsonvalue.Member{Key: "type", Value: jsonvalue.NewString("text")},
-			jsonvalue.Member{Key: "text", Value: content}))
-	}
+	content = parserkit.ContentBlocks(content)
 	if content.IsArray() {
-		var problems parserkit.Problems
-		for _, part := range parserkit.EntriesOfKind(content, "content", jsonvalue.Object, w.line, &problems) {
+		for _, part := range parserkit.EntriesOfKind(content, "content", jsonvalue.Object, w.line, w.problems) {
 			w.assistantPart(part, model)
-		}
-		for _, problem := range problems {
-			w.put(timeline.TurnSystem, parserkit.ProblemPrefix+problem.Message, "", "", "")
 		}
 	}
 	if stop := message.Get("stopReason"); parserkit.IsText(stop, "error") || parserkit.IsText(stop, "aborted") {
-		w.put(timeline.TurnSystem, label("assistant stopReason="+stop.StringValue(),
+		w.put(timeline.TurnSystem, parserkit.JoinNonEmpty(": ", "assistant stopReason="+stop.StringValue(),
 			parserkit.Text(message.Get("errorMessage"))), model, "", "")
 	}
 }
@@ -281,11 +266,11 @@ func (w *entryWriter) message(message, record jsonvalue.Value) {
 	case parserkit.IsText(role, "bashExecution"):
 		w.bash(message, parserkit.Text(record.Get("id")))
 	case parserkit.IsText(role, "system"):
-		w.system(label("system prompt", parserkit.TextOf(content)))
+		w.system(parserkit.JoinNonEmpty(": ", "system prompt", parserkit.TextOf(content)))
 	case parserkit.IsText(role, "custom"):
-		w.system(label("custom "+parserkit.Text(message.Get("customType")), parserkit.TextOf(content)))
+		w.system(parserkit.JoinNonEmpty(": ", "custom "+parserkit.Text(message.Get("customType")), parserkit.TextOf(content)))
 	case parserkit.IsText(role, "branchSummary"), parserkit.IsText(role, "compactionSummary"):
-		w.system(label(role.StringValue(), parserkit.Text(message.Get("summary"))))
+		w.system(parserkit.JoinNonEmpty(": ", role.StringValue(), parserkit.Text(message.Get("summary"))))
 	}
 }
 
@@ -305,7 +290,7 @@ func (w *entryWriter) entry(record jsonvalue.Value) {
 		}
 	case parserkit.IsText(kind, "custom"):
 		if parserkit.IsText(record.Get("customType"), bugReportType) {
-			if text := BugReportText(record.Get("data")); text != "" {
+			if text := bugReportText(record.Get("data")); text != "" {
 				w.system(text)
 			}
 		}
@@ -317,11 +302,12 @@ func (w *entryWriter) entry(record jsonvalue.Value) {
 }
 
 // entryRows emits the rows of the session's entries less those whose
-// identity is in skip: the entries a fork copied from its parent.
+// identity is in skip, the entries a fork copied from its parent, and adds
+// the problems met inside an entry to the session's Problems.
 func entryRows(base parserkit.Base, artifact *input.Artifact, session *Session,
 	options parserkit.Options, sessionID, projectPath string, skip map[entryKey]bool, emit parserkit.Emit) {
 	writer := &entryWriter{base: base, artifact: artifact, options: options, sessionID: sessionID,
-		projectPath: projectPath, models: parserkit.Tracker{}, emit: emit}
+		projectPath: projectPath, models: parserkit.Tracker{}, emit: emit, problems: &session.Problems}
 	for _, entry := range session.Entries {
 		if len(skip) > 0 && skip[keyOf(entry.Record)] {
 			continue
@@ -332,7 +318,8 @@ func entryRows(base parserkit.Base, artifact *input.Artifact, session *Session,
 }
 
 // EntryRows emits the timeline rows of a pi-format session's entries, in
-// file order, each with the given session id and project path.
+// file order, each with the given session id and project path, and adds
+// the problems met inside an entry to the session's Problems.
 func EntryRows(base parserkit.Base, artifact *input.Artifact, session *Session,
 	options parserkit.Options, sessionID, projectPath string, emit parserkit.Emit) {
 	entryRows(base, artifact, session, options, sessionID, projectPath, nil, emit)

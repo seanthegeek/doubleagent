@@ -1,7 +1,6 @@
 package goose
 
 import (
-	"slices"
 	"strconv"
 	"strings"
 
@@ -11,10 +10,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
-// llmLog is the state of one request log being read: the last request's
-// row, the rows after it, the model of the last request, the message
-// being assembled from streamed chunks (its first chunk's row, its id, its
-// role and its content blocks so far) and the problems met.
+// llmLog is the state of one request log being read.
 type llmLog struct {
 	parser   *Parser
 	artifact *input.Artifact
@@ -34,28 +30,16 @@ type assembly struct {
 	blocks    *streamed
 }
 
-// withMember returns a copy of an object with key set to value, in the
-// key's place or at the end.
-func withMember(object jsonvalue.Value, key string, value jsonvalue.Value) jsonvalue.Value {
-	members := slices.Clone(object.Members())
-	for i := range members {
-		if members[i].Key == key {
-			members[i].Value = value
-			return jsonvalue.NewObject(members...)
-		}
-	}
-	return jsonvalue.NewObject(append(members, jsonvalue.Member{Key: key, Value: value})...)
-}
-
 // close sets the text and signature gathered for the last block on it.
 func (s *streamed) close() {
 	if s.field == "" {
 		return
 	}
 	s.work.Add("bytes copied", s.text.Len())
-	last := withMember(s.blocks[len(s.blocks)-1], s.field, jsonvalue.NewString(s.text.String()))
+	last := parserkit.CopyObject(s.blocks[len(s.blocks)-1])
+	last.Set(s.field, jsonvalue.NewString(s.text.String()))
 	if s.signed {
-		last = withMember(last, "signature", s.signature)
+		last.Set("signature", s.signature)
 	}
 	s.blocks[len(s.blocks)-1] = last
 	s.field, s.signed = "", false
@@ -184,7 +168,7 @@ func (s *streamed) merge(added []jsonvalue.Value) {
 // content (usage or metadata) adds nothing; a content that is neither
 // text nor an array adds a problem.
 func (l *llmLog) chunk(number int, data jsonvalue.Value) {
-	content := textBlocks(data.Get("content"))
+	content := parserkit.ContentBlocks(data.Get("content"))
 	if !content.IsArray() {
 		if !content.IsNull() {
 			l.problems.Add(number, parserkit.WrongKind("data.content", jsonvalue.Array))

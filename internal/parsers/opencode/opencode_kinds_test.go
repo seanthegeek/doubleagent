@@ -1,6 +1,7 @@
 package opencode
 
 import (
+	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -24,6 +25,18 @@ func problemTexts(rows []timeline.Row) []string {
 	return texts
 }
 
+// checkProblemPlaces fails the test for a "parser:" row with a time or at
+// a source line other than line.
+func checkProblemPlaces(t *testing.T, rows []timeline.Row, line int) {
+	t.Helper()
+	for _, row := range rows {
+		if strings.HasPrefix(row.Text, parserkit.ProblemPrefix) && (row.TimestampUTC != "" || row.SourceLine != line) {
+			t.Errorf("row %q at %q line %d, want no time and line %d", row.Text, row.TimestampUTC,
+				row.SourceLine, line)
+		}
+	}
+}
+
 // assistantProblems returns the "parser:" rows of a 2.x assistant record
 // with the given data, which the database fixtures cannot give since a
 // session_message table is built by a fixture script.
@@ -34,8 +47,9 @@ func assistantProblems(t *testing.T, data string) []string {
 		t.Fatal(err)
 	}
 	var rows []timeline.Row
-	New().recordRows(&input.Artifact{Rel: databaseRel}, newScope("s", ""), "assistant", value, 3, "",
-		parserkit.Options{}, itemRows{}, func(row timeline.Row) { rows = append(rows, row) })
+	New().recordRows(&input.Artifact{Rel: databaseRel}, newScope("s", ""), "assistant", value, 3,
+		"2026-01-01T00:00:00.000Z", parserkit.Options{}, itemRows{}, func(row timeline.Row) { rows = append(rows, row) })
+	checkProblemPlaces(t, rows, 3)
 	return problemTexts(rows)
 }
 
@@ -121,11 +135,16 @@ func TestAPinnedListThatIsNotAnArrayIsReported(t *testing.T) {
 		{"an empty array", `[]`, nil},
 		{"absent", ``, nil},
 		{"ids that are not text", `["ses_1", 7, {}]`, []string{"parser: pinned holds 2 entries that are not JSON strings"}},
+		{"a file that is not an object", `-`, []string{"parser: " + rel + " is not a JSON object"}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			text := `{}`
-			if test.pinned != "" {
+			switch test.pinned {
+			case "-":
+				text = `[]`
+			case "":
+			default:
 				text = `{"pinned": ` + test.pinned + `}`
 			}
 			home := t.TempDir()
@@ -145,6 +164,41 @@ func TestAPinnedListThatIsNotAnArrayIsReported(t *testing.T) {
 			if got := problemTexts(rows); !slices.Equal(got, test.want) {
 				t.Errorf("rows %q, want %q", got, test.want)
 			}
+			checkProblemPlaces(t, rows, 0)
 		})
+	}
+}
+
+func TestTheProblemsOfARepeatedIdKeepTheirPlaceInItsGroup(t *testing.T) {
+	item, err := jsonvalue.DecodeString(`{"type": "tool", "id": "c", "name": "bash", "state": ` +
+		`{"status": "completed", "content": 7}}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := jsonvalue.DecodeString(`{"content": 7}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows []timeline.Row
+	New().recordRows(&input.Artifact{Rel: databaseRel}, newScope("s", "/srv/proj"), "assistant", data, 3,
+		"2026-01-01T00:00:00.000Z", parserkit.Options{},
+		itemRows{repeated: newRepeat("session_message", 2), items: []jsonvalue.Value{item}},
+		func(row timeline.Row) { rows = append(rows, row) })
+	member := map[string]bool{}
+	for _, row := range rows {
+		if strings.HasPrefix(row.Text, parserkit.ProblemPrefix+"state.content") ||
+			strings.HasPrefix(row.Text, parserkit.ProblemPrefix+"content") {
+			checkProblemPlaces(t, []timeline.Row{row}, 3)
+			if row.Group == nil || row.Group.TakesField("timestamp_utc") || row.Group.TakesField("model") {
+				t.Errorf("row %q is not grouped without a time and a model", row.Text)
+				continue
+			}
+			member[row.Text] = row.Group.TakesField("session_id")
+		}
+	}
+	want := map[string]bool{"parser: state.content is not a JSON array": true,
+		"parser: content is not a JSON array": false}
+	if !maps.Equal(member, want) {
+		t.Errorf("rows taken as members %v, want %v", member, want)
 	}
 }

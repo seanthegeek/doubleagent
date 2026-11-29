@@ -29,15 +29,6 @@ func orObject(value jsonvalue.Value) jsonvalue.Value {
 	return jsonvalue.NewObject()
 }
 
-// textBlocks returns content as its blocks: a string is one text block.
-func textBlocks(content jsonvalue.Value) jsonvalue.Value {
-	if content.IsString() {
-		return jsonvalue.NewArray(jsonvalue.NewObject(jsonvalue.Member{Key: "type", Value: jsonvalue.NewString("text")},
-			jsonvalue.Member{Key: "text", Value: content}))
-	}
-	return content
-}
-
 // toolRequest fills the row of a toolRequest block and returns its text,
 // remembering the tool's name for the response.
 func (r *blockReader) toolRequest(row *timeline.Row, block jsonvalue.Value) string {
@@ -187,7 +178,7 @@ func (r *blockReader) block(base timeline.Row, role, textType string, visible bo
 // longer than parserkit.CarriedLimit, which each text block's row repeats.
 func (r *blockReader) blocks(base timeline.Row, role string, content jsonvalue.Value,
 	visible bool, answered map[string]bool, problems *parserkit.Problems, emit parserkit.Emit) {
-	content = textBlocks(content)
+	content = parserkit.ContentBlocks(content)
 	if !content.IsArray() {
 		return
 	}

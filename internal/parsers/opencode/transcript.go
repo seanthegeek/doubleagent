@@ -51,10 +51,8 @@ func partCounts(stored []storedMessage) map[int64]int {
 	return counts
 }
 
-// partLookup returns the part table's rows ordered by id, by message id.
-// It pairs a part with its message as a join of the two id columns
-// compares them, which is how a bound message id compares too while both
-// columns hold text, as OpenCode's schema declares them.
+// partLookup returns the part table's rows ordered by id, by message id,
+// comparing the two id columns as an SQL join does.
 func (s *store) partLookup() (*sqlitefile.Lookup, error) {
 	table, err := s.database.Table("part")
 	if err != nil {

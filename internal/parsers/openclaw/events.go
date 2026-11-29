@@ -9,15 +9,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 )
 
-// columnBytes returns the bytes of a text or blob column, nil for any
-// other value.
-func columnBytes(value sqlitefile.Value) []byte {
-	if value.Type == sqlitefile.Text || value.Type == sqlitefile.Blob {
-		return value.Bytes
-	}
-	return nil
-}
-
 // startOnce emits the session-start row unless the session has one.
 func (a *agentDatabase) startOnce(current *session, line int, timestamp string) {
 	if !current.started {
@@ -31,12 +22,12 @@ func (a *agentDatabase) event(current *session, row sqlitefile.Row) {
 	line, createdAt := int(row.Rowid), parserkit.ColumnTime(row.Get("created_at"))
 	seq := row.Get("seq").String()
 	raw := row.Get("event_json")
-	data := columnBytes(raw)
+	data := raw.Bytes
 	if raw.IsNull() && !row.Get("event_zstd").IsNull() {
-		decoded, err := maybeZstd(columnBytes(row.Get("event_zstd")), a.budget)
+		decoded, err := maybeZstd(row.Get("event_zstd").Bytes, a.budget)
 		if err != nil {
 			a.startOnce(current, line, createdAt)
-			a.bad(current, line, "event seq "+seq+" could not be decompressed ("+err.Error()+")", createdAt)
+			current.problems.Add(line, "event seq "+seq+" could not be decompressed ("+err.Error()+")")
 			return
 		}
 		data = decoded
@@ -51,7 +42,7 @@ func (a *agentDatabase) event(current *session, row sqlitefile.Row) {
 		reason = err.Error()
 	}
 	a.startOnce(current, line, createdAt)
-	a.bad(current, line, "event seq "+seq+" unreadable: "+reason, createdAt)
+	current.problems.Add(line, "event seq "+seq+" unreadable: "+reason)
 }
 
 // events emits the entries of transcript_events, by session then seq, each
@@ -68,33 +59,37 @@ func (a *agentDatabase) events() error {
 	for _, row := range rows {
 		sessionID := parserkit.NonEmptyColumn(row.Get("session_id"))
 		if current == nil || current.sessionID != sessionID {
+			if current != nil {
+				a.report(current)
+			}
 			current = a.windowSession(sessionID, "", "")
 		}
 		a.event(current, row)
 	}
+	if current != nil {
+		a.report(current)
+	}
 	return nil
 }
 
-// blob emits the rows of an archive blob, zstd-compressed or not, then the
-// problems of its lines, each labelled with the blob's kind and name, the
-// name cut ("archive name") since each of its lines' problems repeats it.
-// Every row's source line is the rowid of the row that held it.
-func (a *agentDatabase) blob(current *session, line int, kind, name string, blob []byte, timestamp string) {
+// blob emits the rows of an archive blob, zstd-compressed or not, and adds
+// the problems of its lines to the session's, each labelled with the blob's
+// kind and name, the name cut ("archive name") since each of its lines'
+// problems repeats it. Every row's source line is the rowid of the row that
+// held it.
+func (a *agentDatabase) blob(current *session, line int, kind, name string, blob []byte) {
 	label := kind + " " + a.carried.Cut("archive name", name)
 	data, err := maybeZstd(blob, a.budget)
 	if err != nil {
-		a.bad(current, line, label+" could not be decompressed ("+err.Error()+")", timestamp)
+		current.problems.Add(line, label+" could not be decompressed ("+err.Error()+")")
 		return
 	}
 	var problems parserkit.Problems
 	a.records(current, blobLines(a.artifact, data, &problems), line)
-	located := make(parserkit.Problems, len(problems))
-	for i, problem := range problems {
-		located[i] = parserkit.Problem{Line: line,
-			Message: fmt.Sprintf("%s line %d: %s", label, problem.Line, problem.Message),
-			Raw:     problem.Raw}
+	for _, problem := range problems {
+		current.problems.AddRaw(line, fmt.Sprintf("%s line %d: %s", label, problem.Line, problem.Message),
+			problem.Raw)
 	}
-	parserkit.EmitAll(a.emit, a.ErrorRows(a.artifact, located, current.sessionID, current.cwd))
 }
 
 // archives emits the transcripts of the reset and deleted generations in
@@ -114,24 +109,22 @@ func (a *agentDatabase) archives() error {
 		extra := "archive=" + parserkit.NonEmptyColumn(row.Get("reason")) + " name=" + name
 		current := a.windowSession(sessionID, parserkit.NonEmptyColumn(row.Get("session_key")), extra)
 		line, createdAt := int(row.Rowid), parserkit.ColumnTime(row.Get("created_at"))
-		a.blob(current, line, "archive", cmp.Or(name, sessionID), columnBytes(row.Get("archive_blob")),
-			createdAt)
+		a.blob(current, line, "archive", cmp.Or(name, sessionID), row.Get("archive_blob").Bytes)
 		if parserkit.TextColumn(row.Get("reason")) == "deleted" {
 			a.system(current, line, createdAt, "session deleted: "+cmp.Or(sessionID, "-")+
 				" archive "+cmp.Or(name, "-")+
 				" (from openclaw-agent.sqlite session_transcript_archives reason deleted, created_at)", "")
 		}
+		a.report(current)
 	}
 	return nil
 }
 
 // chunks returns the chunks of a session's cold archive, by chunk_index:
-// the rows whose session_id is the session id as text, the key the agent
-// gives a cold archive and its chunks. The chunks table is read once, on
-// first use, and grouped by session id. The match is on the exact text,
-// not the column's affinity and collation: research/openclaw.md "Archive
-// tables" gives session_id as a string the agent writes as text, so the two
-// differ only for a schema the agent never writes.
+// the rows whose session_id is the session id as text, read once and
+// grouped by session id. The match is on the exact text, not the column's
+// affinity and collation, since the agent writes session_id as text
+// (research/openclaw.md "Archive tables").
 func (a *agentDatabase) chunks(sessionID string) ([]namedBlob, error) {
 	if a.chunksBySession == nil {
 		rows, err := a.table("session_transcript_cold_archive_chunks", func(table *sqlitefile.Table) sqlitefile.Query {
@@ -163,12 +156,9 @@ type namedBlob struct {
 }
 
 // cold emits the cold archives stored in the database, by archived_at,
-// chunk by chunk when the chunks table exists. Every row of an archive
-// carries the archive's rowid, the chunks table having none; an archive or
-// chunk whose blob is NULL has lost its bytes and is one `parser:` row.
-// The chunks name only their session, so they are read for the first
-// archive of a session; a later archive of that session, which the agent's
-// schema does not allow, is read from its own blob.
+// chunk by chunk when the chunks table exists, each row with the archive's
+// rowid. The chunks name only their session, so they go to its first
+// archive and a later one reads its own blob; a NULL blob is one problem.
 func (a *agentDatabase) cold() error {
 	rows, err := a.table("session_transcript_cold_archives", func(table *sqlitefile.Table) sqlitefile.Query {
 		return table.Select("session_id", "archive_name", "archived_at", "archive_blob").
@@ -182,7 +172,7 @@ func (a *agentDatabase) cold() error {
 	for _, row := range rows {
 		sessionID := parserkit.NonEmptyColumn(row.Get("session_id"))
 		current := a.windowSession(sessionID, "", "cold_archive="+parserkit.NonEmptyColumn(row.Get("archive_name")))
-		line, archivedAt := int(row.Rowid), parserkit.ColumnTime(row.Get("archived_at"))
+		line := int(row.Rowid)
 		blobs := []namedBlob{{cmp.Or(parserkit.NonEmptyColumn(row.Get("archive_name")), sessionID), row.Get("archive_blob")}}
 		if a.names.Has("session_transcript_cold_archive_chunks") && !chunked[sessionID] {
 			chunked[sessionID] = true
@@ -196,11 +186,12 @@ func (a *agentDatabase) cold() error {
 		}
 		for _, each := range blobs {
 			if each.blob.IsNull() {
-				a.bad(current, line, "cold archive "+each.name+" has no stored bytes", archivedAt)
+				current.problems.Add(line, "cold archive "+each.name+" has no stored bytes")
 				continue
 			}
-			a.blob(current, line, "cold archive", each.name, columnBytes(each.blob), archivedAt)
+			a.blob(current, line, "cold archive", each.name, each.blob.Bytes)
 		}
+		a.report(current)
 	}
 	return nil
 }

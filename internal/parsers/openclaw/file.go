@@ -8,24 +8,20 @@ import (
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
-	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/parsers/zed"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
+	"github.com/seanthegeek/doubleagent/internal/zstdframe"
 )
 
 // errEventNotText is the reason a cold archive event whose event_json is
 // neither text nor empty is unreadable.
 var errEventNotText = errors.New("event_json is not text")
 
-// zstdMagic starts every zstd frame.
-const zstdMagic = "\x28\xb5\x2f\xfd"
-
 // maybeZstd returns a blob decompressed within budget when it is a zstd
 // frame, and anything else as it is; it fails only for a frame that does
 // not decode or would pass the budget.
-func maybeZstd(blob []byte, budget *zed.Budget) ([]byte, error) {
-	if !bytes.HasPrefix(blob, []byte(zstdMagic)) {
+func maybeZstd(blob []byte, budget *zstdframe.Budget) ([]byte, error) {
+	if !bytes.HasPrefix(blob, []byte(zstdframe.Magic)) {
 		return blob, nil
 	}
 	return budget.Decompress(blob)
@@ -88,37 +84,40 @@ func (w *writer) records(current *session, records []numbered, fixedLine int) {
 		}
 		if !inner.IsObject() {
 			if !inner.IsNull() {
-				w.bad(current, line, parserkit.WrongKind("row", jsonvalue.Object), "")
+				current.problems.Add(line, parserkit.WrongKind("row", jsonvalue.Object))
 			}
 			continue
 		}
 		createdAt := timeutil.FromValue(inner.Get("created_at"))
 		entry, err := eventJSON(w.artifact, inner.Get("event_json"))
 		if err != nil {
-			w.bad(current, line, "cold archive event seq "+inner.Get("seq").Text()+
-				" unreadable: "+err.Error(), createdAt)
+			current.problems.Add(line, "cold archive event seq "+inner.Get("seq").Text()+
+				" unreadable: "+err.Error())
 			continue
 		}
 		switch {
 		case entry.IsObject():
 			w.entry(current, line, entry, createdAt)
 		case !entry.IsNull():
-			w.bad(current, line, parserkit.WrongKind("event_json", jsonvalue.Object), createdAt)
+			current.problems.Add(line, parserkit.WrongKind("event_json", jsonvalue.Object))
 		}
 	}
 }
 
-// readLegacyIndex reads and indexes the sessions.json at path, once for
-// the parser's life, noting its repeated member names in the parse of
-// artifact, the first to read it.
+// readLegacyIndex reads and indexes the sessions.json at path as a side
+// file (parserkit.ReadText), noting its repeated member names in the parse
+// of artifact, the first to read it. An absent file is an empty index.
 func (p *Parser) readLegacyIndex(artifact *input.Artifact, path string) *legacyIndex {
-	p.Work.Add("sessions.json reads", 1)
 	var problems parserkit.Problems
-	content, ok := parserkit.FileBytes(path, &problems)
-	if !ok {
+	content, ok := parserkit.ReadText(path, &problems)
+	switch {
+	case problems.Damaged():
 		return &legacyIndex{err: errors.New(problems[0].Message)}
+	case !ok:
+		return &legacyIndex{}
 	}
-	data, err := parserkit.DecodeJSONBytes(artifact, content)
+	p.Work.Add("sessions.json reads", 1)
+	data, err := parserkit.DecodeJSON(artifact, content)
 	switch {
 	case err != nil:
 		return &legacyIndex{err: fmt.Errorf("sessions.json unparseable (%w)", err)}
@@ -130,48 +129,41 @@ func (p *Parser) readLegacyIndex(artifact *input.Artifact, path string) *legacyI
 		sessionID := member.Value.Get("sessionId")
 		if _, held := index.keys[sessionID.StringValue()]; member.Value.IsObject() && sessionID.IsString() && !held {
 			index.keys[sessionID.StringValue()] = member.Key
+			index.ids.Add(sessionID.StringValue())
 		}
 	}
 	return index
 }
 
-// legacyKey returns the session key of sessionID from the sibling legacy
-// sessions.json, or an error whose text is the message of the `parser:`
-// row of a sessions.json that cannot be read, does not decode or is not a
-// JSON object. A missing file is no error. The file is read once per state
-// of it for the parser's life, since every transcript beside it asks.
-func (p *Parser) legacyKey(artifact *input.Artifact, sessionID string) (string, error) {
+// legacyKey returns the spelling the sibling legacy sessions.json gives
+// sessionID, a name from the disk (sessionID itself when it gives none),
+// and its session key, or an error whose text is the message of the
+// `parser:` row of a sessions.json that cannot be read, does not decode or
+// is not a JSON object. A missing file is no error. Each sessions.json is
+// read once per home (parserkit.PerHome), however many transcripts ask.
+func (p *Parser) legacyKey(artifact *input.Artifact, sessionID string) (string, string, error) {
 	store, found := parserkit.Beside(artifact, "sessions.json")
-	if !found || !parserkit.RegularFile(store) {
-		return "", nil
+	if !found {
+		return sessionID, "", nil
 	}
-	info, err := osfile.Lstat(store)
-	if err != nil {
-		return "", nil
-	}
-	key := fileState{path: store, mtime: info.ModTime().UnixNano(), size: info.Size()}
-	index, ok := p.legacyIndexes[key]
+	indexes := p.legacyIndexes.For(artifact.Home)
+	index, ok := indexes[store]
 	if !ok {
 		index = p.readLegacyIndex(artifact, store)
-		if p.legacyIndexes == nil {
-			p.legacyIndexes = map[fileState]*legacyIndex{}
-		}
-		p.legacyIndexes[key] = index
+		indexes[store] = index
 	}
-	return index.keys[sessionID], index.err
-}
-
-// fileState names a file as read: its path, modification time in
-// nanoseconds and size, the key of what is read from it once.
-type fileState struct {
-	path        string
-	mtime, size int64
+	if spelling, held := index.ids.Spelling(sessionID); held {
+		return spelling, index.keys[spelling], index.err
+	}
+	return sessionID, "", index.err
 }
 
 // legacyIndex is a legacy sessions.json read once: the first member key of
-// each sessionId, and the error reading or decoding it met.
+// each sessionId, the sessionId values, and the error reading or decoding
+// it met.
 type legacyIndex struct {
 	keys map[string]string
+	ids  parserkit.EvidenceIDs
 	err  error
 }
 
@@ -195,22 +187,21 @@ func (p *Parser) parseFile(artifact *input.Artifact, options parserkit.Options, 
 	carried := parserkit.NewCarried(artifact)
 	if ok {
 		var key string
-		key, keyError = p.legacyKey(artifact, current.sessionID)
+		current.sessionID, key, keyError = p.legacyKey(artifact, current.sessionID)
 		current.key = carried.Cut("session key", key)
 	}
-	var problems parserkit.Problems
-	raw, read := parserkit.FileBytes(artifact.DiskPath, &problems)
+	raw, read := parserkit.FileBytes(artifact.DiskPath, &current.problems)
 	if read {
 		data, err := maybeZstd(raw, p.decoder.Budget(int64(len(raw)), p.budgetFloor))
 		if err != nil {
-			out.bad(current, 1, "could not decompress ("+err.Error()+")", "")
+			current.problems.Add(0, "could not be decompressed ("+err.Error()+")")
 		} else {
-			out.records(current, blobLines(artifact, data, &problems), 0)
+			out.records(current, blobLines(artifact, data, &current.problems), 0)
 		}
 	}
 	if keyError != nil {
-		problems.Add(0, keyError.Error())
+		current.problems.Add(0, keyError.Error())
 	}
-	carried.Report(0, &problems)
-	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, current.sessionID, current.cwd))
+	carried.Report(0, &current.problems)
+	out.report(current)
 }

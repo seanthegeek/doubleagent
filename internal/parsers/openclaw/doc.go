@@ -20,6 +20,5 @@
 //
 // Entries share pi's format and model rows (pi.ModelText, pi.SwitchText).
 // A PostgreSQL anchor database is one `parser:` row; credential tables are
-// never read. ToolArgsText is shared with the nanobot parser. See
-// research/openclaw.md.
+// never read. See research/openclaw.md.
 package openclaw

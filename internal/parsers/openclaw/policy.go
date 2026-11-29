@@ -19,11 +19,7 @@ func policySettings(policy jsonvalue.Value, name string, line int, problems *par
 	var out []string
 	for _, key := range []string{"security", "ask", "askFallback", "autoAllowSkills"} {
 		value := policy.Get(key)
-		switch {
-		case value.IsNull():
-		case value.IsBool():
-			out = append(out, key+"="+value.JSON())
-		default:
+		if !value.IsNull() {
 			out = append(out, key+"="+value.Text())
 		}
 	}
@@ -79,14 +75,10 @@ func (s *stateRows) execDocument(rowid int64, document jsonvalue.Value, timestam
 	}
 }
 
-// execConfig emits one `permission setting:` row per policy setting of the
-// migrated exec approvals in exec_approvals_config: each default and
-// per-agent policy field, allowlist entry and MCP tool grant, then one row
-// for the approvals socket's token through parserkit.SecretText when the file
-// holds one; a raw_json that does not decode is reported with the reader's error
-// through parserkit.ReaderErrorText, since the reader can quote that token,
-// and a raw_json, socket, agents, policy, allowlist or mcpTools of the
-// wrong kind adds a problem.
+// execConfig emits the `permission setting:` rows of the migrated exec
+// approvals in an exec_approvals_config row (execDocument); a raw_json that
+// does not decode is reported through parserkit.ReaderErrorText, since the
+// reader can quote the socket's token.
 func (s *stateRows) execConfig(record sqlitefile.Row) {
 	document, err := parserkit.DecodeJSON(s.artifact, parserkit.TextColumn(record.Get("raw_json")))
 	if err != nil {

@@ -15,18 +15,14 @@ import (
 )
 
 // The patterns over the artifact's rel and original path, and over a
-// relayed message's text.
+// relayed message's text; configPattern takes every crush.json scope the
+// catalog collects.
 const (
 	databasePattern = `(?:\A|/)\.crush/crush\.db\z`
 	projectsPattern = `\A(?:\.local/share/crush|AppData/Local/crush)/projects\.json\z`
 	originalPattern = `\A(.*)[\\/]\.crush[\\/]crush\.db\z`
-	// Every crush.json scope the catalog collects: the global config, the
-	// global data file, the workspace file in a data directory, and a
-	// project's own.
-	configPattern = `\A(?:\.config/crush/crush\.json|\.local/share/crush/crush\.json` +
+	configPattern   = `\A(?:\.config/crush/crush\.json|\.local/share/crush/crush\.json` +
 		`|AppData/Local/crush/crush\.json|\.crush/crush\.json|\.?crush\.json)\z`
-	// The global shell config beside crush.json, and a project's crushrc or
-	// .crushrc.
 	crushrcPattern        = `\A(?:\.config/crush/crushrc|\.?crushrc)\z`
 	configOriginalPattern = `\A(.*)[\\/]\.crush[\\/]crush\.json\z`
 	channelPattern        = `\A<channel[ \t\r\n]([^>]*)>`
@@ -103,11 +99,8 @@ func (p *Parser) parseProjects(artifact *input.Artifact, emit parserkit.Emit) {
 		row := p.system(artifact, "", position+1)
 		row.TimestampUTC = timeutil.FromValue(project.Get("last_accessed"))
 		row.ProjectPath = parserkit.Text(project.Get("path"))
-		dataDir := ""
-		if value := project.Get("data_dir"); !value.IsEmpty() {
-			dataDir = "data_dir=" + value.Text()
-		}
-		row.Text = timeline.Compact(parserkit.JoinNonEmpty(" | ", "crush project last accessed", dataDir))
+		row.Text = timeline.Compact(parserkit.JoinNonEmpty(" | ", "crush project last accessed",
+			parserkit.Labelled("data_dir=", project.Get("data_dir"))))
 		emit(row)
 	}
 }
@@ -137,21 +130,21 @@ func (p *Parser) settingRow(artifact *input.Artifact, timestamp, key string, val
 // this order: permissions.allowed_tools, options.disabled_tools, each
 // MCP server's disabled_tools and enabled_tools, and each hook event. A
 // permissions, options, mcp or hooks that is not an object, and MCP servers
-// that are not objects, add a problem at line 1.
+// that are not objects, add a problem.
 func configLists(document jsonvalue.Value, problems *parserkit.Problems) []settingList {
 	var lists []settingList
 	for _, pair := range [][2]string{{"permissions", "allowed_tools"}, {"options", "disabled_tools"}} {
 		block := document.Get(pair[0])
-		if parserkit.ObjectMember(block, pair[0], 1, problems); block.IsObject() {
+		if parserkit.ObjectMember(block, pair[0], 0, problems); block.IsObject() {
 			lists = append(lists, settingList{pair[0] + "." + pair[1], block.Get(pair[1])})
 		}
 	}
-	for name, server := range parserkit.MembersOfKind(document.Get("mcp"), "mcp", jsonvalue.Object, 1, problems) {
+	for name, server := range parserkit.MembersOfKind(document.Get("mcp"), "mcp", jsonvalue.Object, 0, problems) {
 		for _, key := range []string{"disabled_tools", "enabled_tools"} {
 			lists = append(lists, settingList{"mcp." + name + "." + key, server.Get(key)})
 		}
 	}
-	for _, event := range parserkit.ObjectMember(document.Get("hooks"), "hooks", 1, problems) {
+	for _, event := range parserkit.ObjectMember(document.Get("hooks"), "hooks", 0, problems) {
 		lists = append(lists, settingList{"hooks." + event.Key, event.Value})
 	}
 	return lists
@@ -173,14 +166,12 @@ func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	document, err := parserkit.DecodeJSONBytes(artifact, content)
 	if err != nil || !document.IsObject() {
-		text := parserkit.ProblemPrefix + artifact.Rel + " is not a JSON object"
+		message := artifact.Rel + " is not a JSON object"
 		if err != nil {
-			text += " (" + parserkit.ReaderErrorText(artifact, err) + ")"
+			message += " (" + parserkit.ReaderErrorText(artifact, err) + ")"
 		}
-		row := p.system(artifact, text, 1)
-		row.TimestampUTC = timestamp
-		row.ProjectPath = p.configProject(artifact)
-		emit(row)
+		problems.Add(0, message)
+		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", p.configProject(artifact)))
 		return
 	}
 	var wrong parserkit.Problems
@@ -188,13 +179,13 @@ func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
 	for _, list := range configLists(document, &wrong) {
 		// Each entry's row repeats its list's key, a server's or hook's name in it.
 		key := carried.Cut("settings key", list.key)
-		for _, entry := range parserkit.ArrayMember(list.entries, list.key, 1, &wrong) {
+		for _, entry := range parserkit.ArrayMember(list.entries, list.key, 0, &wrong) {
 			emit(p.settingRow(artifact, timestamp, key, entry, artifact.Rel, 1))
 		}
 	}
-	carried.Report(1, &wrong)
+	carried.Report(0, &wrong)
 	var keys []string
-	for name, provider := range parserkit.MembersOfKind(document.Get("providers"), "providers", jsonvalue.Object, 1,
+	for name, provider := range parserkit.MembersOfKind(document.Get("providers"), "providers", jsonvalue.Object, 0,
 		&wrong) {
 		if key := parserkit.Text(provider.Get("api_key")); key != "" {
 			keys = append(keys, "providers."+name+".api_key="+parserkit.SecretText(artifact, key))
@@ -207,21 +198,15 @@ func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
 		row.ProjectPath = p.configProject(artifact)
 		emit(row)
 	}
-	for _, problem := range wrong {
-		row := p.system(artifact, parserkit.ProblemPrefix+problem.Message, problem.Line)
-		row.TimestampUTC = timestamp
-		row.ProjectPath = p.configProject(artifact)
-		emit(row)
-	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, wrong, "", p.configProject(artifact)))
 }
 
 // parseCrushrc emits one "permission setting:" row per tool on a crushrc
-// "permissions allow" or "permissions deny" line: allow adds to
-// permissions.allowed_tools, deny to options.disabled_tools. Such a line is
-// read as written, whatever condition is around it. A line is split into
-// words when it starts, after blanks, with the text "permissions" (so
-// permissions_note='x also is), and one that does not split into shell
-// words is a bad line; only a first word of exactly "permissions" gives rows.
+// "permissions allow" or "permissions deny" line, whatever condition is
+// around it: allow adds to permissions.allowed_tools, deny to
+// options.disabled_tools. A line starting, after blanks, with the text
+// "permissions" that does not split into shell words is a bad line;
+// only a first word of exactly "permissions" gives rows.
 func (p *Parser) parseCrushrc(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	content, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
@@ -231,9 +216,8 @@ func (p *Parser) parseCrushrc(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	timestamp := parserkit.FileMtime(artifact)
 	keys := map[string]string{"allow": "permissions.allowed_tools", "deny": "options.disabled_tools"}
-	for i, line := range strings.Split(textlines.ValidUTF8(content), "\n") {
+	for i, line := range textlines.Split(textlines.ValidUTF8(content)) {
 		number := i + 1
-		line = strings.TrimSuffix(line, "\r")
 		if !strings.HasPrefix(strings.TrimLeftFunc(line, unicode.IsSpace), "permissions") {
 			continue
 		}
@@ -280,14 +264,6 @@ func (p *Parser) Parse(artifact *input.Artifact, options parserkit.Options, emit
 func (p *Parser) projectOf(original string) string {
 	if match := p.original.FindStringSubmatch(original); match != nil {
 		return match[1]
-	}
-	return ""
-}
-
-// textOnly returns a value's text when it is a string, else "".
-func textOnly(value jsonvalue.Value) string {
-	if value.IsString() {
-		return value.StringValue()
 	}
 	return ""
 }

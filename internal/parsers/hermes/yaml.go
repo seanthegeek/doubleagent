@@ -43,11 +43,9 @@ func quotedScalar(value string) (string, bool) {
 	return decoded.StringValue(), true
 }
 
-// yamlScalar returns a one-line YAML scalar as a string, or false for
-// anything else: a double-quoted scalar (JSON's escapes), a single-quoted
-// one (a doubled single quote for a quote) and a plain one (a trailing " #" comment removed)
-// are read; a mapping, a flow collection, an alias, a block scalar or an
-// unterminated quote is not.
+// yamlScalar returns a one-line YAML scalar, double-quoted, single-quoted
+// or plain, as a string, or false for anything else (a mapping, a flow
+// collection, an alias, a block scalar, an unterminated quote).
 func (p *Parser) yamlScalar(value string) (string, bool) {
 	if strings.HasPrefix(value, "'") || strings.HasPrefix(value, `"`) {
 		return quotedScalar(value)

@@ -158,7 +158,7 @@ func (a *agentDatabase) deliveries(nodes []node) error {
 	carried := parserkit.NewCarried(a.artifact)
 	defer carried.Report(0, &a.problems)
 	for _, row := range rows {
-		if conversation, found := firstConversation(byID, row); found {
+		if conversation, found := byID.First(row, "conversation_id"); found {
 			channel := sqlitefile.TextValue(carried.Cut("conversations.channel",
 				parserkit.NonEmptyColumn(conversation.Get("channel"))))
 			key := parserkit.NonEmptyColumn(row.Get("source_session_key"))

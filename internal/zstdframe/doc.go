@@ -12,6 +12,9 @@
 // start of another: fewer than the four of a magic number are truncation,
 // four or more that are none are corruption.
 //
+// Budget bounds the bytes the blobs of one database or file decompress to
+// in all, for parsers whose stores hold zstd blobs.
+//
 // Dictionaries are not supported: a frame that names one is reported as
 // corrupt.
 //

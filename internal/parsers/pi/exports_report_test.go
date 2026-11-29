@@ -29,7 +29,7 @@ func TestABugReportsTextIsBuiltWithoutCopyingItPerTurn(t *testing.T) {
 	var before, after runtime.MemStats
 	var problems parserkit.Problems
 	runtime.ReadMemStats(&before)
-	text := bugReportRowText(jsonvalue.NewObject(), diagnostics, "(from r)", &problems)
+	text := bugReportRowText(jsonvalue.NewObject(), diagnostics, "-", "(from r)", &problems)
 	runtime.ReadMemStats(&after)
 	if got := strings.Count(text, "\nfailed assistant turn e at t: stopReason=error boom"); got != turns {
 		t.Fatalf("the text has %d turn lines, want %d", got, turns)

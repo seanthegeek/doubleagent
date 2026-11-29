@@ -100,39 +100,36 @@ func (p *Parser) parsePermissionYAML(artifact *input.Artifact, emit parserkit.Em
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
 
-// readJSONFile returns a whole-file JSON store, or false after emitting
-// the rows of a file that cannot be read; message says why a readable one
-// is not JSON.
-func (p *Parser) readJSONFile(artifact *input.Artifact, emit parserkit.Emit) (jsonvalue.Value, string, bool) {
+// readJSONFile returns a whole-file JSON store of the kind want, or false
+// after emitting the `parser:` row of a file that cannot be read, is not
+// JSON or is another kind.
+func (p *Parser) readJSONFile(artifact *input.Artifact, want jsonvalue.Kind, emit parserkit.Emit,
+) (jsonvalue.Value, bool) {
 	var problems parserkit.Problems
-	content, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
-	if !ok {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
-		return jsonvalue.Value{}, "", false
+	if content, ok := parserkit.FileBytes(artifact.DiskPath, &problems); ok {
+		document, err := parserkit.DecodeJSONBytes(artifact, content)
+		switch {
+		case err != nil:
+			problems.Add(0, artifact.Rel+" is not JSON ("+err.Error()+")")
+		case document.Kind() != want:
+			problems.Add(0, parserkit.WrongKind(artifact.Rel, want))
+		default:
+			return document, true
+		}
 	}
-	document, err := parserkit.DecodeJSONBytes(artifact, content)
-	if err != nil {
-		return jsonvalue.Value{}, artifact.Rel + " is not JSON (" + err.Error() + ")", true
-	}
-	return document, "", true
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
+	return jsonvalue.Value{}, false
 }
 
 // parseRoamingTrust emits one "permission setting:" row per allowed peer
 // and revoked key of roaming_trust.json; an allowed or revoked_keys that is
 // not an array adds a problem.
 func (p *Parser) parseRoamingTrust(artifact *input.Artifact, emit parserkit.Emit) {
-	document, message, ok := p.readJSONFile(artifact, emit)
+	document, ok := p.readJSONFile(artifact, jsonvalue.Object, emit)
 	if !ok {
 		return
 	}
 	timestamp := parserkit.FileMtime(artifact)
-	if message == "" && !document.IsObject() {
-		message = artifact.Rel + " is not a JSON object"
-	}
-	if message != "" {
-		emit(p.standingRow(artifact, 0, timestamp, parserkit.ProblemPrefix+message))
-		return
-	}
 	var problems parserkit.Problems
 	for _, key := range []string{"allowed", "revoked_keys"} {
 		for _, peer := range parserkit.ArrayMember(document.Get(key), key, 0, &problems) {
@@ -140,9 +137,7 @@ func (p *Parser) parseRoamingTrust(artifact *input.Artifact, emit parserkit.Emit
 				parserkit.SettingValue(peer)+" (from "+artifact.Rel+", file mtime)"))
 		}
 	}
-	for _, found := range problems {
-		emit(p.standingRow(artifact, found.Line, timestamp, parserkit.ProblemPrefix+found.Message))
-	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
 
 // scheduleText returns the "scheduled task:" text of one job; "-" stands
@@ -166,18 +161,11 @@ func scheduleText(job jsonvalue.Value, rel string) string {
 // parseSchedule emits one "scheduled task:" row per job of schedule.json,
 // then a bad-record row per entry that is not an object.
 func (p *Parser) parseSchedule(artifact *input.Artifact, emit parserkit.Emit) {
-	document, message, ok := p.readJSONFile(artifact, emit)
+	document, ok := p.readJSONFile(artifact, jsonvalue.Array, emit)
 	if !ok {
 		return
 	}
 	timestamp := parserkit.FileMtime(artifact)
-	if message == "" && !document.IsArray() {
-		message = artifact.Rel + " is not a JSON array"
-	}
-	if message != "" {
-		emit(p.standingRow(artifact, 0, timestamp, parserkit.ProblemPrefix+message))
-		return
-	}
 	var problems parserkit.Problems
 	for i, job := range document.Items() {
 		if !job.IsObject() {

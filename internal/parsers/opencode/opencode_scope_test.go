@@ -83,8 +83,8 @@ func TestASessionsSideFilesAreReadOnceForAllItsMessages(t *testing.T) {
 }
 
 // Every session file of a project names the project's file, so it is read
-// once per state of it for the home, and a damaged one is still reported on
-// each session file as a fresh read would report it.
+// once for the home, and a damaged one is still reported on each session
+// file as a fresh read would report it.
 func TestAProjectFileIsReadOnceForAllItsSessions(t *testing.T) {
 	const storage = ".local/share/opencode/storage"
 	const sessions = 20

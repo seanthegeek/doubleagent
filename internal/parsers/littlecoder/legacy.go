@@ -77,11 +77,9 @@ func messageRows(message jsonvalue.Value, tally *parserkit.EntryTally,
 }
 
 // legacyRows emits a `session saved:` row, then each message's rows, all at
-// the session's saved_at. sessionPosition is the session's position in
-// history.json, which every row takes as its line, or 0 for a session file,
-// whose rows take their message's position. A message's tool_calls of the
-// wrong kind adds a problem at its message's position in a session file,
-// and once for the session at its position in history.json.
+// the session's saved_at. sessionPosition, the session's place in
+// history.json, is every row's and problem's line there; in a session file
+// (0) each message's position is.
 func (p *Parser) legacyRows(artifact *input.Artifact, session jsonvalue.Value,
 	messages iter.Seq2[int, jsonvalue.Value], sessionID, savedAt string, sessionPosition int,
 	problems *parserkit.Problems, emit parserkit.Emit) {

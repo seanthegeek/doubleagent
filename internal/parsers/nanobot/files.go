@@ -1,7 +1,6 @@
 package nanobot
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -14,9 +13,8 @@ import (
 
 // loadObject returns the JSON object of a whole-file artifact, or false
 // and the `parser:` row that says why there is none; what names the file
-// in that row. For config.json, which holds API keys, the reason goes
-// through parserkit.ReaderErrorText, which returns it as written and records
-// the reader's detail for the output to replace under --no-secrets.
+// in that row. For config.json, which holds API keys, the decoder's reason
+// goes through parserkit.ReaderErrorText.
 func (p *Parser) loadObject(artifact *input.Artifact, what string) (jsonvalue.Value, timeline.Row, bool) {
 	var problems parserkit.Problems
 	content, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
@@ -53,7 +51,7 @@ func (p *Parser) parseHistory(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	for line, record := range parserkit.JSONLines(artifact.DiskPath, &problems) {
 		row := p.settingRow(artifact, timeutil.FromValue(record.Get("timestamp")),
-			"memory history #"+getOr(record, "cursor", "")+": "+
+			"memory history #"+record.Get("cursor").Text()+": "+
 				parserkit.Text(record.Get("content")), parserkit.Text(record.Get("session_key")))
 		row.SourceLine = line
 		row.ProjectPath = project
@@ -93,10 +91,10 @@ func (p *Parser) parseSidebar(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	carried := parserkit.NewCarried(artifact)
 	// Each entry's row repeats the index's version.
-	version := carried.Cut("index version", getOr(data, "version", ""))
+	version := carried.Cut("index version", data.Get("version").Text())
 	for i, entry := range entries.Items() {
 		if !entry.IsObject() {
-			problems.AddRaw(0, fmt.Sprintf("unparseable record %d (not a JSON object)", i+1),
+			problems.AddRaw(0, parserkit.NotObjectRecord(i+1),
 				parserkit.JSONText(entry))
 			continue
 		}
@@ -178,7 +176,7 @@ func configExecKeys() [][]string {
 // firstKey returns the first of names the object holds, with its value.
 func firstKey(object jsonvalue.Value, names []string) (string, jsonvalue.Value, bool) {
 	for _, name := range names {
-		if value, ok := object.Lookup(name); ok && object.IsObject() {
+		if value, ok := object.Lookup(name); ok {
 			return name, value, true
 		}
 	}

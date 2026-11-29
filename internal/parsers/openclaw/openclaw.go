@@ -3,8 +3,8 @@ package openclaw
 import (
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
-	"github.com/seanthegeek/doubleagent/internal/parsers/zed"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
+	"github.com/seanthegeek/doubleagent/internal/zstdframe"
 )
 
 // The state directory and the sessions directory below a home, and the
@@ -65,19 +65,20 @@ type Parser struct {
 	parserkit.Base
 	files patterns
 	// budgetFloor is the least decompression budget of a database or file
-	// (zed.BudgetFloor; a test lowers it).
+	// (zstdframe.BudgetFloor; a test lowers it).
 	budgetFloor int
 	// decoder decodes the zstd blobs of every database and file the parser
 	// reads, so the window a frame announces is reserved once for the run.
-	decoder zed.SharedDecoder
-	// legacyIndexes holds each legacy sessions.json read, by its state.
-	legacyIndexes map[fileState]*legacyIndex
+	decoder zstdframe.SharedDecoder
+	// legacyIndexes holds each legacy sessions.json read, by home and path.
+	legacyIndexes *parserkit.PerHome[map[string]*legacyIndex]
 }
 
 // New returns the parser.
 func New() *Parser {
 	return &Parser{Base: parserkit.NewBase("openclaw", "openclaw"), files: newPatterns(),
-		budgetFloor: zed.BudgetFloor}
+		budgetFloor:   zstdframe.BudgetFloor,
+		legacyIndexes: parserkit.NewPerHome(func() map[string]*legacyIndex { return map[string]*legacyIndex{} })}
 }
 
 // Marks says the parser records synced and relayed sessions.

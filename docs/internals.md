@@ -804,7 +804,7 @@ The tests that hold parsers to this are named in
 | `internal/sqlitefile` | SQLite files read without SQL and without writing, with their `-wal` and `-journal` sidecars. |
 | `internal/vscodestate` | Extension global state in a VS Code family `state.vscdb`, never its `secret://` rows. |
 | `internal/protowire` | Protocol buffer messages from hand-written schemas of the fields a parser reads. |
-| `internal/zstdframe` | zstd data, over the vendored `github.com/klauspost/compress/zstd`, with the concurrency and window limits set once and a cut-off input told apart from a corrupt one; a caller that limits the decoded size does so in the function it passes for the decoded bytes. |
+| `internal/zstdframe` | zstd data, over the vendored `github.com/klauspost/compress/zstd`, with the concurrency and window limits set once and a cut-off input told apart from a corrupt one, and the budget that bounds the bytes the zstd blobs of one database or file decompress to in all (the Zed and OpenClaw parsers); a caller that limits the decoded size of one input does so in the function it passes for the decoded bytes. |
 | `internal/gitmeta` | A collected repository's remotes and branch, from the text of `.git/config` and `.git/HEAD`; git is never run, since a repository found in evidence could run its hooks or configured programs. |
 | `internal/textlines` | Lines ended at LF or CRLF only, a file read a line at a time with each line over a bound skipped unkept, and the ASCII sets the formats trim. |
 | `internal/timeutil` | Timestamps in the one form the timeline writes, `YYYY-MM-DDTHH:MM:SS.mmmZ`, milliseconds cut, never rounded. |

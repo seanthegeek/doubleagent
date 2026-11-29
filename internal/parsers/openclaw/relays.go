@@ -33,15 +33,6 @@ func (a *agentDatabase) windowRelays(sessionID string, window sqlitefile.Row, pa
 	return attached
 }
 
-// firstConversation returns the first conversations row whose
-// conversation_id is the one row names, and false when none is. The id is
-// the conversations table's key, so a second row of one id, which only a
-// file the agent did not write holds, is not joined again to every row
-// naming it, nor gathered again for each.
-func firstConversation(byID *sqlitefile.Lookup, row sqlitefile.Row) (sqlitefile.Row, bool) {
-	return byID.First(row, "conversation_id")
-}
-
 // conversationRelays attaches one `session relayed:` row per platform
 // conversation linked to a generation, by first_seen_at, and marks the
 // generation relayed.
@@ -65,8 +56,10 @@ func (a *agentDatabase) conversationRelays(relayed map[string]bool) error {
 	// The join copies a conversation's columns onto each link's row.
 	carried := parserkit.NewCarried(a.artifact)
 	defer carried.Report(0, &a.problems)
+	// conversation_id is the conversations table's key, so a second row of
+	// one id, which only a file the agent did not write holds, is not joined.
 	for _, link := range links {
-		conversation, found := firstConversation(byID, link)
+		conversation, found := byID.First(link, "conversation_id")
 		if !found {
 			continue
 		}

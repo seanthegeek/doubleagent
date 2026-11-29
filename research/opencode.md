@@ -1573,15 +1573,15 @@ it names its own `directory`, a saved grant naming none has no project, and a wo
 names its project `-`.
 
 A 2.x assistant record whose `content` is present but not an array is a `system` row
-`parser: content is not a JSON array` at the record's rowid, and a tool item whose `state.content`
-is present but not an array is `parser: state.content is not a JSON array` after the record's
-rows, one row for the record however many of its tool items hold it so (more than one gives
-`parser: state.content is not a JSON array in <n> entries`, and their chunks that are not objects
-are counted together in one `holds <n> entries` row);
-a `session.json` whose `pinned` is present but not an array is
-`parser: pinned is not a JSON array` at `source_line` 1. An absent, null or empty member gives no
-row. A `content` or `state.content` holding items that are not objects, or a `pinned` holding ids
-that are not strings, gives one row for them all at the same place,
+`parser: content is not a JSON array` at the record's rowid with an empty time, and a tool item
+whose `state.content` is present but not an array is `parser: state.content is not a JSON array`
+after the record's rows, one row for the record however many of its tool items hold it so (more than
+one gives `parser: state.content is not a JSON array in <n> entries`, and their chunks that are not
+objects are counted together in one `holds <n> entries` row); a `session.json` that is not a JSON
+object is `parser: <file> is not a JSON object`, and one whose `pinned` is present but not an array
+`parser: pinned is not a JSON array`, each with an empty time and `source_line` 0. An absent, null
+or empty member gives no row. A `content` or `state.content` holding items that are not objects, or
+a `pinned` holding ids that are not strings, gives one row for them all at the same place,
 `parser: <member> holds <n> entries that are not JSON objects` (or `JSON strings`; `1 entry` for
 one), the other entries giving their rows.
 
@@ -1619,7 +1619,11 @@ part directory, and a project file, is the one the path opens: on a disk that ma
 regard to letter case (accented and non-Latin letters included) or, on macOS, to whether an accented
 letter is written as one character or as a letter and a combining accent, message files whose ids
 are such spellings of one id name one part directory, whose parts the first of them in the home
-shows, and sessions naming one project file in several spellings read it once.
+shows, and sessions naming one project file in several spellings read it once. A message file's
+session file, `session/<projectID>/<sessionID>.json`, is the one spelled as the message's
+`sessionID`, from the first project directory in name order where it decodes; only when no project
+directory holds that spelling is one in another ASCII letter case taken, since ids that differ in
+case name distinct sessions.
 
 The last two rows are for a session id that one `session_v2` or `session` table holds in more
 than one row: one row of each stored row of the id, after its `session start:` row, with its

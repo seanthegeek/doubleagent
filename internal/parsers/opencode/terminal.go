@@ -47,7 +47,7 @@ func (p *Parser) stash(artifact *input.Artifact, emit parserkit.Emit) {
 		if prompt := record.Get("prompt"); prompt.IsObject() {
 			text = prompt.Get("text")
 		}
-		stripped := strings.TrimSpace(textOf(text))
+		stripped := strings.TrimSpace(text.StringValue())
 		if !text.IsString() || stripped == "" {
 			continue
 		}
@@ -75,8 +75,7 @@ func readObject(artifact *input.Artifact, path string, problems *parserkit.Probl
 // pinned emits one "session pinned:" row per id of session.json's pinned
 // list, at the file's modification time. The id stays after the session is
 // deleted, so a pinned session with no other row is a trace of a deleted
-// one. A file that is not a JSON object is one `parser:` row, and a pinned
-// that is not an array is another.
+// one.
 func (p *Parser) pinned(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	document, ok := readObject(artifact, artifact.DiskPath, &problems)
@@ -84,19 +83,15 @@ func (p *Parser) pinned(artifact *input.Artifact, emit parserkit.Emit) {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return
 	}
-	timestamp := parserkit.FileMtime(artifact)
 	if !ok {
-		emit(p.systemRow(artifact, newScope("", ""), 1, timestamp,
-			"parser: "+artifact.Rel+" is not a JSON object"))
+		emit(p.ProblemRow(artifact, artifact.Rel+" is not a JSON object"))
 		return
 	}
-	var wrongKind parserkit.Problems
-	ids := parserkit.ListOfKind(document.Get("pinned"), "pinned", jsonvalue.String, 1, &wrongKind)
-	for _, found := range wrongKind {
-		emit(p.systemRow(artifact, newScope("", ""), found.Line, timestamp, parserkit.ProblemPrefix+found.Message))
-	}
+	ids := parserkit.ListOfKind(document.Get("pinned"), "pinned", jsonvalue.String, 0, &problems)
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
+	timestamp := parserkit.FileMtime(artifact)
 	for _, identifier := range ids {
-		if !isFilled(identifier) {
+		if identifier.StringValue() == "" {
 			continue
 		}
 		emit(p.systemRow(artifact, newScope(identifier.StringValue(), ""), 1, timestamp,

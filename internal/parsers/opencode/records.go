@@ -87,11 +87,16 @@ func recordSummary(kind string, data jsonvalue.Value) string {
 	return join(kind+":", parserkit.JSONText(parserkit.Without(data, "time")))
 }
 
-// problemRows emits a "parser:" row for each problem, which is how a member
-// of the wrong kind is reported.
+// problemRows emits the record's problems as the kit's rows, with no time,
+// in the record's place in a repeated id's group.
 func (b *recordRows) problemRows(problems parserkit.Problems) {
-	for _, found := range problems {
-		b.add(timeline.TurnSystem, parserkit.ProblemPrefix+found.Message, "")
+	for _, row := range b.owner.ErrorRows(b.artifact, problems, b.scoped.sessionID, b.scoped.projectPath) {
+		if b.linked != nil && b.linked.members {
+			b.linked.problem(&row)
+		} else {
+			b.linked.place(&row, false)
+		}
+		b.emit(row)
 	}
 }
 
@@ -102,9 +107,9 @@ func (b *recordRows) problemRows(problems parserkit.Problems) {
 func (b *recordRows) tool(item jsonvalue.Value, tally *parserkit.EntryTally) {
 	state, times := parserkit.ObjectOrEmpty(item.Get("state")), parserkit.ObjectOrEmpty(item.Get("time"))
 	name, callID := parserkit.Text(item.Get("name")), parserkit.Text(item.Get("id"))
-	b.add(timeline.TurnToolUse, ToolSummary(state.Get("input")),
+	b.add(timeline.TurnToolUse, toolSummary(state.Get("input")),
 		timeutil.FromValue(times.Get("created")), name, callID)
-	status := textOf(state.Get("status"))
+	status := state.Get("status").StringValue()
 	if status != "completed" && status != "error" {
 		return
 	}
@@ -135,12 +140,12 @@ func (b *recordRows) tool(item jsonvalue.Value, tally *parserkit.EntryTally) {
 // that is not an array adds a problem row.
 func (b *recordRows) items(content jsonvalue.Value) {
 	var problems parserkit.Problems
-	items := parserkit.ListOfKind(content, "content", jsonvalue.Object, 0, &problems)
+	items := parserkit.ListOfKind(content, "content", jsonvalue.Object, b.line, &problems)
 	b.problemRows(problems)
 	var tally parserkit.EntryTally
 	for _, item := range items {
 		text := item.Get("text")
-		switch textOf(item.Get("type")) {
+		switch item.Get("type").StringValue() {
 		case "text":
 			if !text.IsEmpty() {
 				b.add(timeline.TurnAssistant, text.Text(), "")
@@ -154,7 +159,7 @@ func (b *recordRows) items(content jsonvalue.Value) {
 		}
 	}
 	var wrong parserkit.Problems
-	tally.Report(0, &wrong)
+	tally.Report(b.line, &wrong)
 	b.problemRows(wrong)
 }
 
@@ -206,7 +211,7 @@ func (b *recordRows) shell(data jsonvalue.Value) {
 	if output.IsObject() {
 		output = output.Get("output")
 	}
-	text := textOf(output)
+	text := output.StringValue()
 	switch {
 	case parserkit.IsText(status, "timeout") || parserkit.IsText(status, "killed"):
 		text = join("["+status.StringValue()+"]", text)
