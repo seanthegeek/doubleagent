@@ -117,8 +117,10 @@ A pattern is searched in each row's full text, including a long text that
 several rows share, such as a paste that several prompt-history lines name,
 although the output writes that text once and a pointer in the later rows
 ([A long text that many rows name](timeline-output.md#a-long-text-that-many-rows-name)).
-Many rows naming one long text therefore cost that text once per row, and
-whether a row is kept does not depend on which row holds the text. The
+A pattern can therefore match across the boundary between a row's own
+words and the shared text, many rows naming one long text cost that text
+once per row, and whether a row is kept does not depend on which row
+holds the text. The
 time to match is linear in the length of the text searched, so no pattern
 can make a search take longer than that.
 
