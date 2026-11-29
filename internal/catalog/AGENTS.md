@@ -219,9 +219,6 @@ parser's agent name are the same string.
    reading the `skipped_excluded` and `secret: true` rows.
 
 Source validation gets the lines into the tables; a per-step real-install
-round on every platform and surface the agent ships, one listing diff (the
-change between listings of the agent's directories before and after a user
-action) per user action, completes the addition
-([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)). An agent
-added from source alone gets its round filed as an issue, and its evidence
-cell in the index table names a real install only after the round.
+round on every platform and surface the agent ships completes the
+addition, and may follow it as an issue
+([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)).

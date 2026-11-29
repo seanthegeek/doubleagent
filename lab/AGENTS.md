@@ -21,12 +21,15 @@ direct download), and a cell is one surface on one platform.
 A round covers every surface the agent ships on every platform it ships it
 for; each cell is its own round, and has one Observed bullet, kept current
 ([Research document structure](../research/AGENTS.md#research-document-structure)).
-A round is required, before any table, document or parser changes, when an
-agent is added to the catalog, when its coverage is extended (a cell
-without an Observed bullet, a feature the documents do not mention), and
-when a version newer than the last Observed bullet's is in use. A newer
-build is a new round of its cell, never a confirmation of the old one: it
-rewrites the bullet for that build, moves the older build into the
+Every agent gets a round, closed-source agents queued first, by
+popularity. An agent may be added to the catalog, and given a parser, from
+its source, with its round filed as an issue. A round is required before a
+research document's Observed bullet, or the evidence cell of the index
+table in [`research/README.md`](../research/README.md), names a real install
+for a cell, and when a build newer than the cell's Observed bullet is in
+use, or an install of another build differs from what the bullet records.
+A newer build is a new round of its cell, never a confirmation of the old
+one: it rewrites the bullet for that build, moves the older build into the
 bullet's earlier-builds sentence, and moves what the older build wrote
 differently into Format versions.
 

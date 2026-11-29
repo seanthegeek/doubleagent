@@ -219,12 +219,11 @@ says, a source file at its cited commit rather than the default branch, and
 note any drift in the package comment. Rechecking a citation is not redoing
 the research.
 
-A per-step round (an install in a clean VM with a listing after every user
-action; [Real-install rounds](../../lab/AGENTS.md#real-install-rounds))
-comes first for an agent whose research rests on source alone, a newer agent
-version, and a [surface](../../lab/AGENTS.md#real-install-rounds) not yet
-exercised. Its line types and key sets go into the Record schema and Parser
-plan, and the parser is written from them.
+[Real-install rounds](../../lab/AGENTS.md#real-install-rounds) says when a
+parser may be written from source and when a per-step round (an install in
+a clean VM with a listing after every user action) comes first. A round's
+line types and key sets go into the Record schema and Parser plan, and the
+parser is written from them.
 
 1. Create the package `internal/parsers/<name>`, named for the agent, with a
    type that embeds `parserkit.Base` (`parserkit.NewBase(agent, name)`) and

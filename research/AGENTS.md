@@ -40,8 +40,7 @@ before any install.
    formats (`agent|glob` for `CATALOG`, globs for `EXCLUDES` and
    `SECRET_GLOBS`, `project|glob` for `PROJECT_CATALOG`), dropped when the
    lines land. The build named in an Observed bullet is the version the
-   evidence rests on; an install of another build that differs from it means
-   a new round.
+   evidence rests on.
 4. **Evidence order.** Best first; the report names each claim's level, and
    the evidence column of the index table in
    [`research/README.md`](README.md) records it.
@@ -68,10 +67,9 @@ before any install.
       and the round stay with the project.
 
    When sources disagree, a real install settles it; before one, the
-   shipped package beats the page, and the document records both. Every
-   agent gets a round; closed-source agents are queued first, by
-   popularity, and an open-source agent is added from source with its round
-   filed as an issue.
+   shipped package beats the page, and the document records both. Which
+   agent gets a round when, and what may be added from source before it, is
+   under [Real-install rounds](../lab/AGENTS.md#real-install-rounds).
 
    A change written from a research document (table lines, discovery, a
    parser, a fixture) rechecks each claim it builds on against every source
