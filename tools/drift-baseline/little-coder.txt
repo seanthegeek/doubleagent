@@ -4,13 +4,5 @@ check_parser_research|pattern-undocumented|.little-coder/input_history.txt
 check_parser_research|pattern-undocumented|.little-coder/sessions/history.json
 check_parser_research|pattern-undocumented|.little-coder/sessions/mr_sessions/session_latest.json
 check_parser_research|pattern-undocumented|^\.little-coder/sessions/(?:[^/]+/)*[^/]+\.json$
-check_research_structure|earlier-program-name|collector 1.14.0
-check_research_structure|earlier-program-name|error_rows
-check_research_structure|earlier-program-name|records_relay
-check_research_structure|earlier-program-name|records_sync
-check_research_structure|earlier-program-name|the analyzer
-check_research_structure|not-observed-without-install|All these rows are source-derived; not observed on any real install.
-check_research_structure|not-observed-without-install|Both rows are source-derived; not observed on any real install.
-check_research_structure|not-observed-without-install|v0.0.x, source-derived; not observed on any real install: the daily and /save session files are primary; session_latest.json and history.json, which repeat them under the same session id and saved_at, and input_history.txt (user rows with no time, session or project, matched on text alone) are secondary.
 check_tables_research|line-unnamed|home .pi/agent/little-coder-prompt-history.json
 check_tables_research|parsing-fact-under-collection|permission_mode

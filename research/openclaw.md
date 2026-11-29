@@ -559,7 +559,7 @@ migrated, the legacy `.clawdbot`:
 
 The agent database uses a WAL journal
 ([`infra/sqlite-wal.ts:216`](https://github.com/openclaw/openclaw/blob/fc3490aa24e624f0182ae5e29482611fee5736fb/src/infra/sqlite-wal.ts#L216)),
-read through `sqlite_util.py` with its sidecars. An entry of at least 1 KiB and at most 4 MiB is
+read as SQLite with its `-wal` and `-journal` files. An entry of at least 1 KiB and at most 4 MiB is
 stored as `event_zstd` (one zstd frame, level 1, with checksum, no dictionary) with `event_json`
 NULL when the frame and its `navigation_json` save at least the larger of 64 bytes and a tenth of
 the size; a header entry, an entry holding `\u` escapes or a NUL, and every entry on PostgreSQL
@@ -567,7 +567,7 @@ stay in `event_json`
 ([`config/sessions/transcript-payload.ts:500-575`](https://github.com/openclaw/openclaw/blob/fc3490aa24e624f0182ae5e29482611fee5736fb/src/config/sessions/transcript-payload.ts#L500-L575);
 [`transcript-payload-read.ts:7`](https://github.com/openclaw/openclaw/blob/fc3490aa24e624f0182ae5e29482611fee5736fb/src/config/sessions/transcript-payload-read.ts#L7);
 [`infra/zstd-codec.ts:13-20`](https://github.com/openclaw/openclaw/blob/fc3490aa24e624f0182ae5e29482611fee5736fb/src/infra/zstd-codec.ts#L13-L20)).
-`event_utf8_bytes` is the decoded length. The parser needs `zstandard`. `archive_blob` in the
+`event_utf8_bytes` is the decoded length. `archive_blob` in the
 archive tables is JSONL, zstd when `encoding` is `zstd`, and always zstd in the cold tables.
 
 #### What survives a delete
@@ -599,7 +599,7 @@ session; pending inputs cascade away with the session; a public share grant is l
 session row ([Other stores](#other-stores),
 [Sync, relay and origin rows](#sync-relay-and-origin-rows)). There is no prompt-history file.
 
-The analyzer reads the archive blobs as primary and the published `.jsonl.deleted.*` and
+The parser reads the archive blobs as primary and the published `.jsonl.deleted.*` and
 `.jsonl.reset.*` files as secondary. A deleted archive gives an `archive=deleted.<ts>`
 session-start row and a `session deleted:` row, a tombstone a `session forgotten from memory:`
 row, an archived session a `session archived:` row; the full-text index gives the entries the
@@ -1724,7 +1724,7 @@ entry by text.
 Sync: OpenClaw keeps no copy of a session on a vendor service. Session content leaves the Gateway
 host in three ways, all operator actions; the first two leave a local record
 ([Sharing, backup and placement records](#sharing-backup-and-placement-records)), and both are
-parsed (`records_sync`).
+parsed, and the parser records sync.
 
 - Public link: `entry_json` `publicShare` marks a session whose user messages and final answers
   anyone with the URL can read, served by the Gateway, opt-in per session
@@ -1770,7 +1770,7 @@ OpenTelemetry export carries no prompt or response text, and log message bodies 
 `diagnostics.otel.captureContent` is `true`, to the operator's own collector
 ([`docs/gateway/opentelemetry/privacy-and-trace-context.md:47-56`](https://github.com/openclaw/openclaw/blob/fc3490aa24e624f0182ae5e29482611fee5736fb/docs/gateway/opentelemetry/privacy-and-trace-context.md#L47-L56)).
 
-Relay (`records_relay`; fixture only): the records are under
+Relay (fixture only): the records are under
 [Joins and timestamps](#joins-and-timestamps). After a generation's start row the parser yields
 one
 `session relayed: <channel> account <account_id> <kind> peer <peer_id> thread <thread_id> role <role> (from openclaw-agent.sqlite session_conversations and conversations, first_seen_at)`
@@ -1797,8 +1797,8 @@ so the gap is visible.
 
 #### Scratch directory rows
 
-The [scratch directories](#scratch-directories) are under the state directory, which the
-analyzer's catalog rule classes as scratch. Proposed, not yet a row: a `scratch directory:` row per
+The [scratch directories](#scratch-directories) are under the state directory, which the analysis
+commands' catalog rule classes as scratch. Proposed, not yet a row: a `scratch directory:` row per
 `state/openclaw.sqlite` `projects` row whose `source` is `cloned` and per `worktrees` row, so a
 state directory moved by `OPENCLAW_STATE_DIR` is classed too.
 

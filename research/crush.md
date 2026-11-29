@@ -8,7 +8,7 @@ and goose migrations, and keeps one database per project where OpenCode keeps on
 ([OpenCode's permission records](opencode.md#permission-records)), no agent or mode recorded per
 message ([OpenCode's messages](opencode.md#session-messages)), and file history in a `files` table
 instead of git snapshots. Hyper is Charm's hosted model gateway, and its Prism router picks a model
-per request. The analyzer parses the per-project `crush.db`, every `crush.json` scope and the
+per request. The `crush` parser parses the per-project `crush.db`, every `crush.json` scope and the
 `crushrc` shell configs, from source and fixtures only.
 
 ## Source and evidence
@@ -22,7 +22,7 @@ lines of `internal/config/load.go` moved about 50 lines up; every path it names 
 
 ### Observed
 
-No real install.
+No real install: every claim is from source at the commit above.
 
 ### Source reviews
 
@@ -285,7 +285,7 @@ counts the deleted session, outlive the delete. The `session deleted` telemetry 
 vendor without a session id
 ([`internal/session/session.go:173`](https://github.com/charmbracelet/crush/blob/12f96b4acd8f36312befbbf6fe7459da9ca07a72/internal/session/session.go#L173),
 [`internal/event/all.go:28-30`](https://github.com/charmbracelet/crush/blob/12f96b4acd8f36312befbbf6fe7459da9ca07a72/internal/event/all.go#L28-L30)),
-and nothing on disk records it. The analyzer reads the database, the sub-agent sessions included,
+and nothing on disk records it. The parser reads the database, the sub-agent sessions included,
 and writes a `session deleted:` row for each parent a sub-agent session names that is gone
 ([Deletion rows](#deletion-rows)); it reads neither the log nor the stats page (see
 [Secondary sources](../docs/timeline-output.md#secondary-sources)).
@@ -402,9 +402,8 @@ through Hyper's Prism router, from its response headers
 ([`:1085`](https://github.com/charmbracelet/crush/blob/7f799fbc1fdaf0a931a4ff73e6539bafee59d3da/internal/agent/agent.go#L1085),
 [`:1914-1929`](https://github.com/charmbracelet/crush/blob/7f799fbc1fdaf0a931a4ff73e6539bafee59d3da/internal/agent/agent.go#L1914-L1929);
 [`20260902000000_add_prism_model_to_messages.sql:3-8`](https://github.com/charmbracelet/crush/blob/7f799fbc1fdaf0a931a4ff73e6539bafee59d3da/internal/db/migrations/20260902000000_add_prism_model_to_messages.sql#L3-L8)).
-So `model` is the request and `prism_model_id` the resolved id. The Prism layout is not observed
-on any real install, source-derived. No per-session model and no switch record exist; the plan and
-code modes and yolo mode the TUI toggles are in memory only
+So `model` is the request and `prism_model_id` the resolved id. No per-session model and no switch
+record exist; the plan and code modes and yolo mode the TUI toggles are in memory only
 ([`internal/ui/model/ui.go:4762-4790`](https://github.com/charmbracelet/crush/blob/7f799fbc1fdaf0a931a4ff73e6539bafee59d3da/internal/ui/model/ui.go#L4762-L4790)),
 and the reasoning effort and thinking flag reach only telemetry.
 
@@ -561,7 +560,7 @@ Rows: one per part in `parts`.
 
 #### Permission rows
 
-Parsed; source-derived; not observed on any real install.
+Parsed.
 
 Per call (primary). After a `tool_result` row, with its `tool_name` and `tool_use_id`, the parser
 writes `permission decision: denied by user` when the error content is `User denied permission`;
@@ -624,7 +623,7 @@ wrote, per session) and `read_files` (each file read, per session, with `read_at
 with their session, are parsed, as `file version: <path> version=<n> bytes=<length> (from crush.db
 files)` at the snapshot's `created_at` (the content stays in the database; `<length>` is its size in
 bytes) and `file read: <path>
-(from crush.db read_files, read_at)` at `read_at`, source-derived; not observed on any real install.
+(from crush.db read_files, read_at)` at `read_at`.
 Neither repeats a transcript event, so neither is secondary. `logs/crush.log` and
 `stats/index.html` ([Data directory files](#data-directory-files)), which outlive the session, are
 not parsed. Compaction (`is_summary_message`)
@@ -689,9 +688,9 @@ model calls:
 
 The parser plan proposes no sync row.
 
-Relay (primary, parsed; source-derived; not observed on any real install). A session whose
+Relay (primary, parsed). A session whose
 `sessions.channel` is set, or whose user text starts with `<channel source=`, was driven by an MCP
-channel ([Channels (relay)](#channels-relay)). The parser sets `records_relay` and writes `session
+channel ([Channels (relay)](#channels-relay)). The parser records relay and writes `session
 relayed: channel <server> (from crush.db sessions.channel, as of updated_at)` after the session
 start of a bound session, at its `updated_at`, and `session relayed: channel <source> sender
 <sender> group <group> (from crush.db message <id>)` after the first user message of a session for
@@ -709,7 +708,7 @@ database's location, no scratch path can become a project; no `scratch directory
 
 #### Deletion rows
 
-Parsed; source-derived; not observed on any real install. A session whose `parent_session_id`
+Parsed. A session whose `parent_session_id`
 names no session is the trace of a deleted parent
 ([What survives a delete](#what-survives-a-delete)). The parser writes one row per such parent,
 `session deleted: <parent> (parent_session_id of sub-agent session <id> names no session in
@@ -748,8 +747,8 @@ time and, for the configuration files, the project the file belongs to. A `messa
 that does not decode (not JSON, or JSON that is not an array) is one `system` row
 `parser: unparseable record <rowid> (message <id> parts: <reason>): <parts>`, carrying the stored
 value in full, with the message's session and project, an empty timestamp and `source_line` set to
-the rowid; the session's other messages are still yielded
-([issue 166](https://github.com/seanthegeek/doubleagent/issues/166)). A `messages.parts` array
+the rowid; the session's other messages are still yielded.
+A `messages.parts` array
 holding entries that are not objects gives one row for them all, in the same place,
 `parser: message <id> parts holds <n> entries that are not JSON objects`
 (`1 entry that is not a JSON object` for one), before the message's rows from its other parts.
