@@ -57,8 +57,23 @@ def test_a_span_outside_a_table_keeps_its_backslash() -> None:
 
 
 def test_a_fenced_block_keeps_its_backslash() -> None:
-    text = TABLE_HEAD + "\n```text\n| `x\\|y` | z |\n```\n"
+    text = "```text\n\n" + TABLE_HEAD + "| `x\\|y` | z |\n```\n"
     assert rewrite(text) == text
+
+
+def test_a_table_right_after_a_fenced_block_is_rewritten() -> None:
+    out = rewrite("```text\nx\n```\n\n" + TABLE_HEAD + "| `x\\|y` | z |\n")
+    assert "<code>x&#124;y</code>" in out
+
+
+def test_a_setext_heading_with_a_pipe_is_not_a_table() -> None:
+    text = "a | `b\\|c`\n---\n"
+    assert rewrite(text) == text
+
+
+def test_a_backtick_left_open_in_one_cell_does_not_pair_across_the_pipe() -> None:
+    out = rewrite(TABLE_HEAD + "| `a | `b\\|c` |\n")
+    assert out.split("\n")[2] == "| `a | <code>b&#124;c</code> |"
 
 
 def test_a_table_with_no_escaped_pipe_is_unchanged() -> None:

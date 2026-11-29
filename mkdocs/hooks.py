@@ -149,7 +149,7 @@ def _rewrite_spans(text: str, in_table: bool = False) -> str:
 def _is_table(block: str) -> bool:
     """Return whether a block of lines is a table: a row, then a delimiter row."""
     lines = block.strip("\n").split("\n")
-    return len(lines) > 1 and "|" in lines[0] and DELIMITER_ROW.match(lines[1]) is not None
+    return len(lines) > 1 and DELIMITER_ROW.match(lines[1]) is not None
 
 
 def _rewrite_table(block: str) -> str:
@@ -166,11 +166,10 @@ def _rewrite_table(block: str) -> str:
 
 def _rewrite_chunk(text: str) -> str:
     """Rewrite the spans of each block of text outside fences, tables cell by cell."""
-    parts = BLOCK_BREAK.split(text)
-    for index in range(0, len(parts), 2):
-        block = parts[index]
-        parts[index] = _rewrite_table(block) if _is_table(block) else _rewrite_spans(block)
-    return "".join(parts)
+    return "".join(
+        _rewrite_table(part) if _is_table(part) else _rewrite_spans(part)
+        for part in BLOCK_BREAK.split(text)
+    )
 
 
 def on_page_markdown(markdown: str, page: Any, config: Any, files: Any) -> str:
