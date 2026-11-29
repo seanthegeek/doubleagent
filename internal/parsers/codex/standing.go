@@ -197,8 +197,8 @@ type configSetting struct {
 }
 
 // configSettings returns every configPermissionPaths entry the document
-// holds, path by path in that order, tables in document order. A key that
-// holds a table is not a setting.
+// holds, path by path in that order, each table's keys in byte order. A
+// key that holds a table is not a setting.
 func configSettings(document *tomldoc.Table) []configSetting {
 	var found []configSetting
 	for _, path := range configPermissionPaths {

@@ -800,7 +800,7 @@ The tests that hold parsers to this are named in
 | Package | What it owns |
 | --- | --- |
 | `internal/jsonvalue` | A JSON document as an ordered value: keys in document order, numbers as their source text, at most 10,000 levels deep without recursion; the member names an object repeats; `IsEmpty` and `Equal`. |
-| `internal/tomldoc` | A TOML 1.1 document with its tables and keys in document order where the module's key list gives it, over `github.com/BurntSushi/toml`. |
+| `internal/tomldoc` | A TOML 1.1 document as typed values, its tables' keys in byte order and its arrays in document order, over `github.com/BurntSushi/toml`, with size and depth bounds checked before the module reads it. |
 | `internal/sqlitefile` | SQLite files read without SQL and without writing, with their `-wal` and `-journal` sidecars. |
 | `internal/vscodestate` | Extension global state in a VS Code family `state.vscdb`, never its `secret://` rows. |
 | `internal/protowire` | Protocol buffer messages from hand-written schemas of the fields a parser reads. |
@@ -825,21 +825,17 @@ file, an index SQLite rebuilds, is never read, so it never stands in the way. A 
 (`parserkit.DatabaseError`). Damage gives an error wrapping `sqlitefile.ErrMalformed`, never
 a panic.
 
-**The TOML reader takes its order from the module's key list.** `github.com/BurntSushi/toml`
-returns tables as unordered maps, and every value and every array's length is the
-module's own; `internal/tomldoc` walks the list of keys the module reports in document
-order to rebuild each table. A table keeps the walk's order when the walk holds exactly its
-keys, and otherwise has its keys in byte order, as does every table under it. The walk
-holds a table's exact keys for the tables of headers, arrays of tables and dotted keys,
-for inline tables outside arrays, and for the inline tables of an array that is a key's
-own value when nothing in the array holds a table except those inline tables, whose
-values hold none. Other inline tables in arrays are in byte order, unless the module
-returns the array as an array of tables (one of its inline tables holds the empty key):
-the walk then keeps a table's document order wherever it holds exactly that table's keys.
-`Parse` refuses a document over one mebibyte before reading it: the module allocates
-several hundred bytes per input byte, and a 16 MiB document of nested inline tables was
-measured at 42 seconds and 2.85 GB resident, so the bound keeps one file's cost to about a
-second, far above the few kilobytes of the TOML files agents write.
+**The TOML reader sorts each table's keys.** `github.com/BurntSushi/toml` returns tables
+as unordered maps; every value and every array is the module's own, an array's elements
+(arrays of tables included) in document order. `internal/tomldoc` gives every table its keys
+in byte order, so one document gives the same rows, and the same keys in a value written as
+JSON, on every run. `Parse` refuses a document over one mebibyte, or whose keys, tables and
+arrays nest more than 32 levels deep, before the module reads it, since the module has no
+bound of its own: a document of inline tables nested 30 deep, one per line, read through
+the module alone took 0.3 seconds, 0.8 GB allocated and 0.35 GB resident at one mebibyte,
+and 5.4 seconds, 13 GB allocated and 5.3 GB resident at 16 MiB (Apple M-series, Go 1.27).
+The bound keeps one file's cost under a second, far above the few kilobytes of the TOML
+files agents write.
 
 ## Rows, deduplication and output
 
@@ -881,7 +877,7 @@ its package comment says what it does differently; the reasons in short:
 | `internal/walk` | `filepath.WalkDir`, `os.ReadDir` | Directory order rather than name order, and the root check before each directory. |
 | `internal/evidencepath` | `path/filepath` | The rules of the machine that wrote the evidence, not of the host. |
 | `internal/jsonvalue` | `encoding/json` into `any` | Key order and number text kept. |
-| `internal/tomldoc` | `toml.Decode` into a map | Key order kept. |
+| `internal/tomldoc` | `toml.Decode` into a map | Size and depth bounds checked before the module reads the document, and a typed value whose tables' keys are in byte order. |
 | `internal/sqlitefile` | `database/sql` and a driver | No SQL, no write, no cgo or `unsafe`. |
 | `internal/protowire` | `google.golang.org/protobuf` | A damaged field costs only itself, where the module refuses the whole message; the module would also be one more dependency for one parser. |
 | `internal/zstdframe` | the vendored `zstd` package used directly | Concurrency and window limits and the sorting of errors set once. |

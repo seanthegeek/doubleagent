@@ -24,7 +24,7 @@ const (
 	KindLocalTime
 	// KindArray is an array, or the elements of an array of tables.
 	KindArray
-	// KindTable is a table, whose entries are in document order.
+	// KindTable is a table, whose entries are in byte order of key.
 	KindTable
 )
 
@@ -67,14 +67,13 @@ type Entry struct {
 	Value Value
 }
 
-// Table is a TOML table: its entries in the order the document first wrote
-// them.
+// Table is a TOML table: its entries in byte order of key.
 type Table struct {
 	entries []Entry
 	byKey   map[string]int
 }
 
-// Entries returns the table's entries in document order.
+// Entries returns the table's entries in byte order of key.
 func (t *Table) Entries() []Entry {
 	return append([]Entry(nil), t.entries...)
 }

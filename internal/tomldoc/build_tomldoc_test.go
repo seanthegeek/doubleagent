@@ -136,7 +136,7 @@ func TestSettingTextFormats(t *testing.T) {
 	}
 	want := map[string]string{
 		"a": "true", "b": "text", "c": "7", "d": "1", "e": `[1,2.5,"é\n"]`,
-		"f": `{"z":1,"a":{"y":false}}`, "g": "1e+16", "h": "1e-05",
+		"f": `{"a":{"y":false},"z":1}`, "g": "1e+16", "h": "1e-05",
 		"i": "1979-05-27T07:32:00Z", "j": "[]", "k": "{}",
 	}
 	for _, entry := range table.Entries() {
@@ -211,17 +211,25 @@ func TestSyntaxErrorKeepsTheReadersError(t *testing.T) {
 	}
 }
 
-func TestInlineTableKeyOrder(t *testing.T) {
+func TestTablesHaveTheirKeysInByteOrderAndArraysTheDocumentsOrder(t *testing.T) {
 	tests := []struct {
 		name, text, want string
 	}{
-		{"an inline table in a key's array keeps document order", "y = [1, {z=1,a=2}]\n", "{79=[1,{7a=1;61=2}]}"},
-		{"a sibling holding a table sorts the keys", "y = [1, {z=1,a=2}, [{c=1}]]\n", "{79=[1,{61=2;7a=1},[{63=1}]]}"},
-		{"an inline table holding a table sorts the keys", "y = [{z=1,a={b=1}}]\n", "{79=[{61={62=1};7a=1}]}"},
-		{"an array inside an array sorts the keys", "y = [[{z=1,a=2}]]\n", "{79=[[{61=2;7a=1}]]}"},
+		{"an inline table in a key's array sorts its keys", "y = [1, {z=1,a=2}]\n", "{79=[1,{61=2;7a=1}]}"},
+		{"an inline table beside an array holding a table sorts its keys",
+			"y = [1, {z=1,a=2}, [{c=1}]]\n", "{79=[1,{61=2;7a=1},[{63=1}]]}"},
+		{"an inline table holding a table sorts its keys", "y = [{z=1,a={b=1}}]\n", "{79=[{61={62=1};7a=1}]}"},
+		{"an inline table in an array inside an array sorts its keys", "y = [[{z=1,a=2}]]\n",
+			"{79=[[{61=2;7a=1}]]}"},
+		{"tables written out of byte order have their keys sorted", "[z]\nb = 1\na = 2\n[a]\nc = 3\n",
+			"{61={63=3};7a={61=2;62=1}}"},
+		{"an array of tables keeps the document's order", "[[x]]\nz = 1\n[[x]]\na = 2\n[[x]]\nm = 3\n",
+			"{78=[{7a=1},{61=2},{6d=3}]}"},
+		{"an array keeps the document's order", "y = [3, 1, 2]\n", "{79=[3,1,2]}"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			table, err := Parse(test.text)
 			if err != nil {
 				t.Fatal(err)

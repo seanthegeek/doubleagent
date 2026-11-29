@@ -63,7 +63,8 @@ func sameScalar(value Value, raw any) bool {
 // differenceFromReader returns where a parsed value differs from the
 // reader's own map of the same document, or "" when it holds the same
 // tables with the same keys, the same arrays with the same lengths and the
-// same scalars; only the order of a table's keys may differ.
+// same scalars, each table's keys in byte order and each array in the
+// reader's order.
 func differenceFromReader(value Value, raw any, place string) string {
 	switch expected := raw.(type) {
 	case map[string]any:
@@ -89,6 +90,13 @@ func differenceFromReader(value Value, raw any, place string) string {
 func tableDifference(value Value, raw map[string]any, place string) string {
 	if value.kind != KindTable || value.table.Len() != len(raw) {
 		return fmt.Sprintf("%s: got %s, the reader has a table of %d keys", place, render(value), len(raw))
+	}
+	keys := []string{}
+	for _, entry := range value.table.Entries() {
+		keys = append(keys, entry.Key)
+	}
+	if !slices.IsSorted(keys) {
+		return fmt.Sprintf("%s: keys %q are not in byte order", place, keys)
 	}
 	for _, entry := range value.table.Entries() {
 		child, ok := raw[entry.Key]
@@ -187,7 +195,7 @@ func readerMap(t *testing.T, text string) map[string]any {
 	return mapping
 }
 
-func TestParseGivesTheReadersValuesWithTheDocumentsOrder(t *testing.T) {
+func TestParseGivesTheReadersValuesWithKeysInByteOrder(t *testing.T) {
 	texts := generatedDocuments(4000)
 	for _, test := range loadDocuments(t) {
 		texts = append(texts, test.text)
@@ -206,48 +214,5 @@ func TestParseGivesTheReadersValuesWithTheDocumentsOrder(t *testing.T) {
 	}
 	if accepted < len(texts)/8 {
 		t.Fatalf("only %d of %d documents were accepted, too few to test", accepted, len(texts))
-	}
-}
-
-// tableOf returns a table of the keys, in that order, each holding 0.
-func tableOf(keys ...string) *Table {
-	table := &Table{}
-	for _, key := range keys {
-		table.set(key, Value{kind: KindInteger})
-	}
-	return table
-}
-
-func TestATableWhoseOrderTheWalkCannotGiveHasItsKeysSorted(t *testing.T) {
-	tests := []struct {
-		name   string
-		raw    map[string]any
-		walked *Table
-		want   []string
-	}{
-		{"no walk sorts the keys", map[string]any{"b": int64(1), "a": int64(2)}, nil, []string{"a", "b"}},
-		{"a walk with a key the reader lacks sorts the keys", map[string]any{"b": int64(1), "a": int64(2)},
-			tableOf("b", "a", "c"), []string{"a", "b"}},
-		{"a walk missing a key sorts the keys", map[string]any{"b": int64(1), "a": int64(2)},
-			tableOf("b"), []string{"a", "b"}},
-		{"a walk with the same number of other keys sorts the keys",
-			map[string]any{"b": int64(1), "a": int64(2)}, tableOf("b", "c"), []string{"a", "b"}},
-		{"a walk of exactly the keys keeps its order", map[string]any{"b": int64(1), "a": int64(2)},
-			tableOf("b", "a"), []string{"b", "a"}},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			table := orderedTable(test.raw, test.walked)
-			keys := []string{}
-			for _, entry := range table.Entries() {
-				keys = append(keys, entry.Key)
-			}
-			if !slices.Equal(keys, test.want) {
-				t.Fatalf("got keys %q, want %q", keys, test.want)
-			}
-			if difference := differenceFromReader(Value{kind: KindTable, table: table}, test.raw, ""); difference != "" {
-				t.Fatal(difference)
-			}
-		})
 	}
 }

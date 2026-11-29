@@ -2,6 +2,7 @@ package codex
 
 import (
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -48,5 +49,39 @@ func TestEveryRowOfAProjectsOwnConfigCarriesTheProject(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestConfigSettingsComeInByteOrderOfKeyWithinEachPath(t *testing.T) {
+	directory := t.TempDir()
+	path := filepath.Join(directory, ".codex", "config.toml")
+	if err := osfile.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	text := "approval_policy = \"never\"\n[projects.\"/srv/zeta\"]\ntrust_level = \"trusted\"\n" +
+		"[projects.\"/srv/alpha\"]\ntrust_level = \"untrusted\"\n" +
+		"[mcp_servers.zulu.tools.write_file]\napproval_mode = \"approve\"\n" +
+		"[mcp_servers.zulu.tools.delete_file]\napproval_mode = \"prompt\"\n"
+	if err := osfile.WriteFile(path, []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	artifact := &input.Artifact{DiskPath: path, Original: "/home/alice/.codex/config.toml",
+		Rel: ".codex/config.toml", Home: &input.Home{DiskPath: directory, Original: "/home/alice"}}
+	var got []string
+	if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) {
+		got = append(got, row.Text)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	const source = " (from .codex/config.toml, file mtime)"
+	want := []string{
+		"permission setting: approval_policy=never" + source,
+		"permission setting: projects./srv/alpha.trust_level=untrusted" + source,
+		"permission setting: projects./srv/zeta.trust_level=trusted" + source,
+		"permission setting: mcp_servers.zulu.tools.delete_file.approval_mode=prompt" + source,
+		"permission setting: mcp_servers.zulu.tools.write_file.approval_mode=approve" + source,
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q\nwant %q", got, want)
 	}
 }

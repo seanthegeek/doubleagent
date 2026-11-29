@@ -159,7 +159,7 @@ func tableSetting(table *tomldoc.Table, key string) string {
 }
 
 // ruleText returns the row text of one [[rule]] table: its decision and
-// tool, "-" when absent, then its other keys in file order.
+// tool, "-" when absent, then its other keys in byte order.
 func ruleText(rule *tomldoc.Table, source string) string {
 	fields := []string{"permission setting: policy", tableSetting(rule, "decision"),
 		tableSetting(rule, "toolName")}
@@ -172,10 +172,10 @@ func ruleText(rule *tomldoc.Table, source string) string {
 }
 
 // sandboxTexts returns the row texts of sandbox.toml: one per table of
-// modes, then one per table of commands, each table's keys in file order
-// as the CLI's sandbox policy manager wrote them. A modes or commands, or
-// a grant in one, that is present but not a table adds the problem "<file>
-// <key> is not a table", as a rule that is not an array does.
+// modes, then one per table of commands, each table's keys in byte order.
+// A modes or commands, or a grant in one, that is present but not a table
+// adds the problem "<file> <key> is not a table", as a rule that is not an
+// array does.
 func sandboxTexts(document *tomldoc.Table, rel, source string, problems *parserkit.Problems) []string {
 	var out []string
 	for _, section := range []struct{ label, key string }{{"mode", "modes"}, {"command", "commands"}} {
