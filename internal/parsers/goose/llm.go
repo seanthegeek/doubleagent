@@ -10,10 +10,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
-// llmLog is the state of one request log being read: the last request's
-// row, the rows after it, the model of the last request, the message
-// being assembled from streamed chunks (its first chunk's row, its id, its
-// role and its content blocks so far) and the problems met.
+// llmLog is the state of one request log being read.
 type llmLog struct {
 	parser   *Parser
 	artifact *input.Artifact

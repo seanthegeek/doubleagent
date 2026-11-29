@@ -48,9 +48,8 @@ func readStored(artifact *input.Artifact, column sqlitefile.Value, array bool) s
 	return storedJSON{value: decoded, raw: text}
 }
 
-// epochColumn returns a created_timestamp column: a float, or an integer
-// above millisecondsAbove, as epochNumber reads it, anything else as
-// parserkit.ColumnTime does.
+// epochColumn returns a created_timestamp column, a float or an integer
+// above millisecondsAbove as epochNumber reads it.
 func epochColumn(value sqlitefile.Value) string {
 	switch value.Type {
 	case sqlitefile.Integer:
@@ -80,15 +79,12 @@ type database struct {
 }
 
 // sessionRepeat is a session id the sessions table holds in more than one
-// row, which only damage or an edit writes, since the id is the table's
-// key. Its rows are a group (timeline.Group): each stored row is a parent,
-// giving its own rows and a `parser:` row saying so with its own project
-// and model; the session's messages are members, shown once with the
-// project, and the model where they name none, of the row the group goes
-// with. The model rows of the stored rows and of the messages are not
-// chained: each stored row's reads from its own model, and the messages'
-// first from none, since which stored row the messages follow is settled
-// only once the output's rows are known.
+// row, which only damage or an edit writes. Its rows are a group
+// (timeline.Group): each stored row is a parent with its own rows and a
+// `parser:` row; the session's messages are members, shown once with the
+// row the group goes with. The model rows of the stored rows and of the
+// messages are not chained, since which stored row the messages follow is
+// settled only once the output's rows are known.
 type sessionRepeat struct {
 	group *timeline.Group
 	count int
