@@ -17,12 +17,10 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
 
-// The files outside the session logs, and how far into a parent log the
-// search for its workspace reads.
+// The files outside the session logs.
 const (
-	historyRel      = ".local/share/muse/tui-history.jsonl"
-	trustRel        = ".config/muse/trust.json"
-	parentScanLines = 2000
+	historyRel = ".local/share/muse/tui-history.jsonl"
+	trustRel   = ".config/muse/trust.json"
 )
 
 // argumentKeys are the arguments of a tool call that stand for the call, in
@@ -47,7 +45,8 @@ var subagentControl = []string{"subagent.control.spawn_accepted",
 	"subagent.control.start_attested"}
 
 // Parser reads Muse Code's files. It keeps the workspaces of the parent logs
-// it has read, by the log's path on disk.
+// it has read, by the log's path on disk, so a parent log is read whole once
+// a run however many subagent logs it has.
 type Parser struct {
 	parserkit.Base
 	session     *parserkit.RelPattern
@@ -212,14 +211,10 @@ func branchOf(facts jsonvalue.Value) string {
 
 // workspace returns the project path and branch from a session log's
 // records: the last metadata workspace_root (else the route facts' cwd) and
-// the branch the last branch record gives. limit caps the lines read, 0
-// reads them all.
-func workspace(log iter.Seq2[int, jsonvalue.Value], limit int) (string, string) {
+// the branch the last branch record gives.
+func workspace(log iter.Seq2[int, jsonvalue.Value]) (string, string) {
 	var project, cwd, branch string
-	for number, record := range log {
-		if limit > 0 && number > limit {
-			break
-		}
+	for _, record := range log {
 		payload := record.Get("payload")
 		facts := fact(payload)
 		switch parserkit.Text(record.Get("payload_type")) {
@@ -261,7 +256,7 @@ func (p *Parser) parentWorkspace(artifact *input.Artifact) (string, string) {
 			var ignored parserkit.Problems
 			// The parent log is parsed as its own artifact, whose parse
 			// reports its repeated member names.
-			project, branch := workspace(records(nil, log, &ignored), parentScanLines)
+			project, branch := workspace(records(nil, log, &ignored))
 			found = [2]string{project, branch}
 			p.parentCache[log] = found
 		}
@@ -850,7 +845,7 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 		approvals: map[string][2]string{}, models: parserkit.Tracker{}, modes: parserkit.Tracker{},
 		carried: parserkit.NewCarried(artifact)}
 	pass.prepass()
-	pass.project, _ = workspace(seqOf(entries), 0)
+	pass.project, _ = workspace(seqOf(entries))
 	if pass.isSubagent && pass.project == "" {
 		pass.project, pass.branch = p.parentWorkspace(artifact)
 	}

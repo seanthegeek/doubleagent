@@ -29,9 +29,9 @@ func nameRecord(name string) string {
 // metadataRecord is a session metadata line naming the workspace root.
 var metadataRecord = sessionLog("runtime.session.metadata", `{"kind": "metadata", "record": {"workspace_root": "/srv/proj"}}`)
 
-// branchesOf writes each log at its path under a new home, parses the last
-// one and returns the git_branch of each "session name:" row.
-func branchesOf(t *testing.T, logs [][2]string) []string {
+// namedRows writes each log at its path under a new home, parses the last
+// one and returns its "session name:" rows.
+func namedRows(t *testing.T, logs [][2]string) []timeline.Row {
 	t.Helper()
 	home := t.TempDir()
 	var artifact *input.Artifact
@@ -46,14 +46,25 @@ func branchesOf(t *testing.T, logs [][2]string) []string {
 		artifact = &input.Artifact{DiskPath: path, Original: "/h/" + log[0], Rel: log[0], Agent: "musecode",
 			Home: &input.Home{DiskPath: home}, Manifest: jsonvalue.NewNull()}
 	}
-	var branches []string
+	var rows []timeline.Row
 	emit := func(row timeline.Row) {
 		if row.TurnType == timeline.TurnSystem && strings.HasPrefix(row.Text, "session name: ") {
-			branches = append(branches, row.GitBranch)
+			rows = append(rows, row)
 		}
 	}
 	if err := New().Parse(artifact, parserkit.Options{}, emit); err != nil {
 		t.Fatal(err)
+	}
+	return rows
+}
+
+// branchesOf returns the git_branch of each "session name:" row namedRows
+// gives.
+func branchesOf(t *testing.T, logs [][2]string) []string {
+	t.Helper()
+	var branches []string
+	for _, row := range namedRows(t, logs) {
+		branches = append(branches, row.GitBranch)
 	}
 	return branches
 }
@@ -88,5 +99,14 @@ func TestASubagentTakesTheBranchItsParentEndsOn(t *testing.T) {
 				t.Errorf("branches %q, want %q", got, test.want)
 			}
 		})
+	}
+}
+
+func TestASubagentTakesTheProjectItsParentNamesPastLineTwoThousand(t *testing.T) {
+	subagentRel := filepath.ToSlash(filepath.Join(filepath.Dir(sessionRel), "subagent", "a1", "session.jsonl"))
+	parent := strings.Repeat(nameRecord("parent"), 2000) + metadataRecord + branchRecord("branch", "main")
+	rows := namedRows(t, [][2]string{{sessionRel, parent}, {subagentRel, nameRecord("child")}})
+	if len(rows) != 1 || rows[0].ProjectPath != "/srv/proj" || rows[0].GitBranch != "main" {
+		t.Errorf("rows %+v, want one with project /srv/proj and branch main", rows)
 	}
 }
