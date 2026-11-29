@@ -88,8 +88,8 @@ func TestReadSettingsKeepsOnlyPermissionAndModelKeys(t *testing.T) {
 	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
 		t.Errorf("got %v, want %v", got, want)
 	}
-	if len(problems) != 1 || problems[0].Line != 3 || problems[0].Raw != "" ||
-		problems[0].Message != `unparseable line 3 (no "=" separator): bad line` {
+	if len(problems) != 1 || problems[0].Line != 3 || problems[0].Raw != "bad line" ||
+		problems[0].Message != `unparseable line 3 (no "=" separator)` {
 		t.Errorf("got problems %+v", problems)
 	}
 }
