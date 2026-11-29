@@ -92,13 +92,11 @@ below; the others are the reviewer's.
   whole lines (`|` sorts after `-`, so a whole-line sort puts `pi-x|`
   before `pi|`): `CATALOG`, `PROJECT_CATALOG` and `DOCKER_VOLUMES` by agent,
   then glob; `RELOCATION_VARS` by agent, variable, then replaced path;
-  `EXCLUDES` and `SECRET_GLOBS` by glob, the `volume|` lines after the
-  others; `STARTUP_FILES` by scope, then glob. A new line goes in its sorted place (`TestEveryTableIsSorted`).
-  `catalog.Parse` sorts each table by the same keys after reading it, so
-  no outcome depends on where a line sits in the file; the file is held to
-  that order because `collect --list` and `catalog` print it as written,
-  and code never gives meaning to the order of a table's lines beyond
-  these keys.
+  `EXCLUDES` and `SECRET_GLOBS` by glob, the `volume|` lines last;
+  `STARTUP_FILES` by scope, then glob (`TestEveryTableIsSorted`). The order
+  is for whoever reads `collect --list` and `catalog`, which print the file
+  as written: `catalog.Parse` re-sorts each table by these keys, and no
+  code gives line order any other meaning.
 - **Comments.** A comment run sits directly above a table line and covers
   that line and the lines of the same agent below it (of the same scope in
   `STARTUP_FILES`; only that line in `EXCLUDES` and `SECRET_GLOBS`) up to
@@ -125,14 +123,15 @@ parser's agent name are the same string.
    under
    [Validating catalog entries from source](../../research/AGENTS.md#validating-catalog-entries-from-source),
    read the paths module, and cite file and line in the issue. For a
-   closed-source tool, follow the evidence order there (documentation, then
-   the shipped bundle or binary, then forums and write-ups) and say which
-   level each claim came from.
+   closed-source tool, follow the evidence order there and say which level
+   each claim came from.
 2. Identify transcripts, history, config, credentials and anything large
    (binaries, model weights, caches, indexes, shadow git checkpoints,
    worktrees, marketplace clones). Many tools use `~/.config` and
-   `~/.local/share` on macOS and Windows too, and several keep credentials
-   in the OS keychain with a file fallback only on headless hosts.
+   `~/.local/share` on every platform
+   ([Research checks](../../research/AGENTS.md#research-checks)), and
+   several keep credentials in the OS keychain with a file fallback only on
+   headless hosts.
 3. Add `agent|path` lines to `CATALOG` in `internal/catalog/catalog.txt` for
    every platform path, including the Windows `AppData` location, each in
    its sorted place under the agent's comment, and an `Added` line under
@@ -149,7 +148,8 @@ parser's agent name are the same string.
      credential file.
    - Exclude what the agent copied, collect what it made: worktrees,
      clones, marketplace checkouts, `node_modules`, caches, embedding
-     indexes, model weights and downloaded binaries are excluded. A scratch
+     indexes, model weights, extension binaries and downloaded binaries are
+     excluded by default. A scratch
      or output directory (Claude Code's temp root) is collected whole,
      capped by size; a large copied subtree inside it is excluded by name.
    - A line that collects a directory whole is written against the
