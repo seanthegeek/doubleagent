@@ -1,20 +1,6 @@
 check_parser_research|parser-message-undocumented|1 conversation names a full-text row an earlier conversation names
 check_parser_research|parser-message-undocumented|unparseable record {} ({}: {})
 check_parser_research|pattern-undocumented|^(?:Library/Application Support|\.config|AppData/Roaming)/Cursor/User/globalStorage/mcp-oauth-attempts/([^/]+\.json)$
-check_research_structure|earlier-program-name|analyzer 0.20.0
-check_research_structure|earlier-program-name|analyzer 0.20.1
-check_research_structure|earlier-program-name|artifact.rel
-check_research_structure|earlier-program-name|error_rows
-check_research_structure|earlier-program-name|include_thinking
-check_research_structure|earlier-program-name|iter_jsonl
-check_research_structure|earlier-program-name|records_origin
-check_research_structure|earlier-program-name|records_sync
-check_research_structure|earlier-program-name|secondary()
-check_research_structure|earlier-program-name|secondary_tolerance
-check_research_structure|earlier-program-name|sqlite_util.py
-check_research_structure|earlier-program-name|the analyzer
-check_research_structure|earlier-program-name|wants()
-check_research_structure|earlier-program-name|write_bad_line
 check_research_structure|latest-version-missing|Cursor Agent CLI features the macOS round did
 check_research_structure|latest-version-missing|The Agent CLI on Windows and on Linux:
 check_research_structure|observed-label-missing|Cursor Agent CLI features the macOS round did
@@ -23,7 +9,7 @@ check_research_structure|observed-label-missing|The Agent CLI on Windows and on 
 check_research_structure|observed-label-missing|Windows 11 arm64 (10.0.26300), Cursor IDE 3.26.13 per-user
 check_research_structure|observed-label-missing|Worktree agents, any platform: not observed on any
 check_research_structure|observed-label-missing|macOS, Cursor Agent CLI 2026.10.19-6bbf2c4, 2026-10-20 ([issue 235](https://github.com/seanthegeek/doubleagent/issues/235)):
-check_research_structure|observed-label-missing|macOS, Cursor IDE, 2026-10-19 and 2026-10-20 ([issue 6](https://github.com/seanthegeek/doubleagent/issues/6)
+check_research_structure|observed-label-missing|macOS, Cursor IDE, 2026-10-19 and 2026-10-20: `Cursor.app`, bundle
 check_tables_research|credential-wording|collected unflagged `ItemTable`
 check_tables_research|line-unnamed|home AppData/Roaming/Cursor/logs
 check_tables_research|line-unnamed|home Library/Application Support/Cursor/AgentStores
