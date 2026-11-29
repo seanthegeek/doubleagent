@@ -71,8 +71,8 @@ once per link, and no note is written.
 
 Each volume is a directory `<volume directory>/<name>/_data`; an entry that
 is a symlink or not a directory is not a volume and is passed over without
-being counted. The volume's name is matched against the patterns above:
-letter case counts on Linux and macOS and is ignored on Windows. A matched
+being counted. The volume's name is matched against the patterns above,
+ignoring ASCII letter case on every platform. A matched
 volume is collected whole, logged as `  [AGENT] DIR/_data`: its rows have
 `user` `docker`, `home` the volume's `_data` directory and `agent` from the
 table, and its files are archived under `fs/<original path>` like any
