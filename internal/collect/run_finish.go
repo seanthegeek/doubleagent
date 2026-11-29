@@ -139,15 +139,18 @@ func (state *runState) logDone(report summary.Summary) {
 
 // The points of the archive and inventory steps a test can stop a run at
 // (environment.reached), each reached on the run's own goroutine, so a stop
-// there does not wait on the console writer.
+// there does not wait on the console writer; inventoryWritten alone is
+// reached on the inventory's writer, once its result is sent.
 const (
-	archiveStarted  = "the Archiving line is logged"
-	archiveWritten  = "the archive is written under its partial name"
-	sidecarWritten  = "the sidecar is written"
-	archiveMoved    = "the archive has its name"
-	doneLogged      = "the done line is logged"
-	inventoryWalked = "the homes are walked for the inventory"
-	consoleFlushing = "the inventory waits for the console"
+	archiveStarted   = "the Archiving line is logged"
+	archiveWritten   = "the archive is written under its partial name"
+	sidecarWritten   = "the sidecar is written"
+	archiveMoved     = "the archive has its name"
+	doneLogged       = "the done line is logged"
+	inventoryWalked  = "the homes are walked for the inventory"
+	consoleFlushing  = "the inventory waits for the console"
+	inventoryWriting = "the run waits for the inventory's write"
+	inventoryWritten = "the inventory's write has returned"
 )
 
 // isRegistrySource reports whether a hint's source names a registry value,

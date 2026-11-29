@@ -216,8 +216,11 @@ func TestAStopRequestEndsAnInventoryHeldByAReaderThatStoppedReading(t *testing.T
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go func() {
-		<-reader.started
-		cancel()
+		select {
+		case <-reader.started:
+			cancel()
+		case <-ctx.Done():
+		}
 	}()
 	var stderr bytes.Buffer
 	codes := make(chan int, 1)
@@ -240,5 +243,45 @@ func TestAStopRequestEndsAnInventoryHeldByAReaderThatStoppedReading(t *testing.T
 	}
 	if !strings.HasSuffix(stderr.String(), "interrupted\n") {
 		t.Errorf("stderr %q, want it to end with the interrupted line", stderr.String())
+	}
+}
+
+// writeRaceTries is how many runs the race test makes: when the run takes
+// either ready case at random, all of them end with the write's result only
+// once in 2^50.
+const writeRaceTries = 50
+
+func TestAnInventoryWrittenBeforeAStopRequestIsSeenEndsTheRunWithTheWrite(t *testing.T) {
+	options := testOptions(fixtureImage(t), "")
+	options.Inventory = true
+	var whole bytes.Buffer
+	if code := runCollection(context.Background(), options, testHost(t), &whole, &bytes.Buffer{}); code != ExitOK {
+		t.Fatalf("the run without a stop request: exit code %d, want %d", code, ExitOK)
+	}
+	for try := range writeRaceTries {
+		ctx, cancel := context.WithCancel(context.Background())
+		sent := make(chan struct{})
+		host := testHost(t)
+		// The run reaches its wait only once the write has returned and the
+		// stop request has come, so both are ready there.
+		host.reached = func(point string) {
+			switch point {
+			case inventoryWritten:
+				cancel()
+				close(sent)
+			case inventoryWriting:
+				select {
+				case <-sent:
+				case <-time.After(stallLimit):
+				}
+			}
+		}
+		var stdout bytes.Buffer
+		code := runCollection(ctx, options, host, &stdout, &bytes.Buffer{})
+		cancel()
+		if code != ExitOK || stdout.String() != whole.String() {
+			t.Fatalf("try %d: exit code %d and %d bytes, want %d and the whole inventory of %d bytes",
+				try, code, stdout.Len(), ExitOK, whole.Len())
+		}
 	}
 }

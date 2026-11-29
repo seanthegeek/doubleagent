@@ -457,44 +457,60 @@ func (state *runState) countInventoryHomes() (scanned, unreadable int, err error
 }
 
 // writeStopping writes text to w from its own goroutine and returns the
-// write's error, or ctx's error when ctx is cancelled first: a write blocked
-// on a reader that stopped reading cannot be interrupted, so it is left
-// behind, as the console's writer is, and ends with the process.
-func writeStopping(ctx context.Context, w io.Writer, text []byte) error {
+// write's error, or ctx's error when ctx is cancelled before the write
+// returns: a write blocked on a reader that stopped reading cannot be
+// interrupted, so it is left behind, as the console's writer is, and ends
+// with the process. reach is told the points a test holds each side at.
+func writeStopping(ctx context.Context, w io.Writer, text []byte, reach func(point string)) error {
 	written := make(chan error, 1)
 	go func() {
 		_, err := w.Write(text)
 		written <- err
+		reach(inventoryWritten)
 	}()
+	reach(inventoryWriting)
 	select {
 	case err := <-written:
 		return err
 	case <-ctx.Done():
-		return ctx.Err()
+		// select takes either case when both are ready: a write that has
+		// returned is the run's result.
+		select {
+		case err := <-written:
+			return err
+		default:
+			return ctx.Err()
+		}
 	}
 }
 
 // writeInventory is the --inventory step: it counts the homes, walks each
 // one's catalog, then prints the host line, every user's agent lines and
-// those of the Docker volumes. A stop request before the first line returns
-// ctx's error and prints nothing, also one that comes while the run waits
-// for the console; one that comes while a reader that stopped reading holds
-// the inventory's write returns ctx's error too (writeStopping). The progress
+// those of the Docker volumes in one write. A stop request any time before
+// that write returns ends the run with ctx's error: one before the write
+// starts, also while the run waits for the console, prints nothing; one
+// during it leaves the write to its goroutine (writeStopping). The progress
 // lines go first (flushConsole).
 func (state *runState) writeInventory(ctx context.Context) error {
 	scanned, unreadable, err := state.countInventoryHomes()
 	if err != nil {
 		return err
 	}
-	var agentLines bytes.Buffer
-	for _, home := range state.homes {
-		if err := state.inventoryHome(ctx, home, &agentLines); err != nil {
-			return err
-		}
-	}
 	host := inventory.Host{Host: state.hostname, Collector: version.String(), Mode: state.mode(),
 		Timestamp: state.started.Format(runlog.TimeFormat), UsersScanned: scanned,
 		UsersUnreadable: unreadable, DockerVolumes: state.docker.Found}
+	var text bytes.Buffer
+	if err := inventory.WriteHostLine(&text, host); err != nil {
+		return err
+	}
+	for _, home := range state.homes {
+		if err := state.inventoryHome(ctx, home, &text); err != nil {
+			return err
+		}
+	}
+	if err := state.dockerRecords.WriteAgentLines(&text, state.hostname, "docker", 0); err != nil {
+		return err
+	}
 	state.reach(inventoryWalked)
 	if err := ctx.Err(); err != nil {
 		return err
@@ -503,13 +519,5 @@ func (state *runState) writeInventory(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	var text bytes.Buffer
-	if err := inventory.WriteHostLine(&text, host); err != nil {
-		return err
-	}
-	text.Write(agentLines.Bytes())
-	if err := state.dockerRecords.WriteAgentLines(&text, state.hostname, "docker", 0); err != nil {
-		return err
-	}
-	return writeStopping(ctx, state.stdout, text.Bytes())
+	return writeStopping(ctx, state.stdout, text.Bytes(), state.reach)
 }
