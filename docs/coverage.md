@@ -872,19 +872,21 @@ databases:
 Most agents keep their state in a dot directory. These keep some of it
 elsewhere in the home; each entry says what the catalog collects there:
 
-- **Agent Zero** lives in its install directory (`~/agent-zero`,
-  `~/Desktop/agent-zero`); it is also commonly deployed in containers (see
-  [docker.md](docker.md)). On Windows the catalog also collects the A0 CLI
-  connector's screen captures in `AppData/Local/Temp/_a0_connector`.
+- **Agent Zero** lives in its install directory, and the catalog collects
+  `~/agent-zero` and `~/Desktop/agent-zero`; it is also commonly deployed
+  in containers (see [docker.md](docker.md)). On Windows the catalog also
+  collects the A0 CLI connector's screen captures in
+  `AppData/Local/Temp/_a0_connector`.
 - **Local Deep Research** writes reports under
-  `~/Documents/LocalDeepResearch`. It is also commonly deployed in
-  containers; see [docker.md](docker.md).
+  `~/Documents/LocalDeepResearch`, which the catalog collects. It is also
+  commonly deployed in containers; see [docker.md](docker.md).
 - **The OpenCode desktop app** keeps its data in `ai.opencode.desktop` (or
   `.beta`, `.dev`) under `Library/Application Support`, `AppData/Roaming`
   or `.config`; it is collected, and its V8 `compile-cache` and its `cli`
   copies of the OpenCode executable are excluded
   ([OpenCode desktop app in `research/opencode.md`](../research/opencode.md#opencode-desktop-app)).
-- **Muse Code** keeps its launcher state beside the launcher (below).
+- **Muse Code** keeps its launcher state beside the launcher; the table
+  below says what is collected there.
 - **Zed** creates the linked git worktrees of a thread beside the project
   (`<project parent>/worktrees/<name>/<project>`) and records them only in
   SQLite, so their project files are collected only when another source or
