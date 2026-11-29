@@ -278,10 +278,10 @@ link and some special files ([Windows](windows.md#symlinks-and-reparse-points)).
 
 The log is a text file with one line per event, each starting with a UTC
 time to the second. Unless `-q` is given, the same lines go to standard
-error during the run, without the time. A console that closes, or whose
-reader keeps the pipe open but stops reading, never stops or holds up the
-run: the lines it cannot take are dropped there, the log file still gets
-every one, and the run finishes as usual. At its end the run waits up to
+error during the run, without the time. In a collection run, a console
+that closes, or whose reader keeps the pipe open but stops reading, never
+stops or holds up the run: the lines it cannot take are dropped there, the
+log file still gets every one, and the run finishes as usual. At its end the run waits up to
 five seconds for the reader to take what is waiting, and when some lines
 were not shown the log file ends with `console: N lines not shown`. N
 counts the progress lines and the lines of the stdout summary, whose
@@ -291,10 +291,18 @@ up to five seconds for the progress lines to be taken before it writes the
 inventory, so with both streams sent to one place (`2>&1`) every progress
 line comes before the first inventory line, unless the reader has stopped
 reading; then the inventory is written all the same, and the lines still
-waiting may follow it. The inventory itself is written straight to
-standard output, so a reader that stays but stops reading holds an
-inventory run up until it reads again or goes away, which ends the run
-with exit `2`.
+waiting may follow it.
+
+The inventory itself is written straight to standard output, not dropped
+like a progress line. An inventory that fits in what the pipe holds is
+written at once, and the run ends with exit `0` even when the reader
+never reads it. A larger one waits for the reader: one that stays but
+stops reading holds the run up until it reads again, and the run then
+ends with exit `0`. A reader that goes away before the whole inventory is
+written, at any size, ends the run with exit `2`. A stop request (`TERM`)
+to a run held this way does nothing until then: if the reader reads
+again the run still ends with exit `0`, and if it goes away the run exits
+`130` ([issue 758](https://github.com/seanthegeek/doubleagent/issues/758)).
 
 A control character in a line (a newline, a carriage return or a terminal
 escape in a file name) and each byte that is not part of a valid UTF-8

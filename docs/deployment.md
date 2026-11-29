@@ -131,8 +131,8 @@ whole run ([Log](collection-output.md#log)). A `--inventory` run, whose
 only output is standard output, exits `2` instead when that output is a
 pipe whose reader ended or a terminal that hung up
 ([Exit codes](collect-options.md#exit-codes)), and a reader that stays but
-stops reading holds it up until it reads again or goes away
-([Log](collection-output.md#log)).
+stops reading can hold it up, once the inventory is more than the pipe
+holds ([Log](collection-output.md#log)).
 
 To stop a run, send `INT` or `TERM` on Linux and macOS, or press Ctrl+C or
 Ctrl+Break or close the console window on Windows: the run exits `130` and
