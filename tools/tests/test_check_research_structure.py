@@ -569,6 +569,12 @@ def test_not_observed_marker_wrapped_across_lines_is_found(tmp_path, capsys):
     ]
 
 
+def test_not_observed_marker_beside_note_bullets_with_no_cell_label(tmp_path, capsys):
+    observed = "- No real install: source at one commit.\n- The scheduler layout is a note."
+    write_document(tmp_path, document(observed=observed, schema="Rows. " + NOT_OBSERVED))
+    assert details(tmp_path, "not-observed-without-install") == [NOT_OBSERVED]
+
+
 def test_not_observed_marker_matches_any_case_and_keeps_code_spans(tmp_path, capsys):
     schema = "Rows of `a.json`: Not Observed on any real install."
     write_document(tmp_path, document(observed="No real install.", schema=schema))

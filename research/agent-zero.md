@@ -765,8 +765,6 @@ they describe is written by the parser.
 
 #### Permission rows
 
-Every row below is source-derived; not observed on any real install.
-
 Per call. A tool call the profile's policy blocks raises
 `Tool "<name>" is blocked for agent profile "<profile>".`, which the agent records as a history
 warning and a `warning` log item with the same id
@@ -827,8 +825,7 @@ items), with ` agent=<n>` after it for a subordinate agent. These `model:` rows 
 ([Parser plan](#parser-plan)) holds no place in that sequence, so it gives `model: <key>` alone,
 never a change from another message's model, and the tracking of the rows around it is unchanged.
 
-After the chat start row, at the file's modification time, source-derived; not observed on any
-real install:
+After the chat start row, at the file's modification time:
 `model: requested <acp_model_id> (acp, as of file mtime)` from
 `data.acp_model_id`, and `model: requested <choice> (chat override, as of
 file mtime)` from `data.chat_model_override`, where `<choice>` is
@@ -844,8 +841,7 @@ A cleared override (`null`) gives no row.
 
 #### Past-use rows and secondary sources
 
-For the sources table in [Records of past use](#records-of-past-use),
-source-derived; not observed on any real install. `usr/scheduler/tasks.json` is secondary: per
+`usr/scheduler/tasks.json` is secondary: per
 task, with
 `session_id` the `context_id` and `project_path`
 `/a0/usr/projects/<project_name>` when set, a `system` row
@@ -931,9 +927,8 @@ written together by
 [`347-356`](https://github.com/agent0ai/a0-connector/blob/3741c8809f1f99b4efee2ed1a24234a98bf896d4/src/agent_zero_cli/config.py#L347-L356)). When both are set the parser
 yields
 `session origin: remote agent-zero instance <AGENT_ZERO_LAST_CONTEXT_HOST> context <AGENT_ZERO_LAST_CONTEXT_ID> (from .agent-zero/.env, file mtime)`
-with `session_id` the context id, at the file's modification time, and records origin;
-source-derived; not observed on any real install. Before it, the file gives one row of every
-`<key>=<value>` line in file order,
+with `session_id` the context id, at the file's modification time, and records origin. Before it,
+the file gives one row of every `<key>=<value>` line in file order,
 `connector settings: <key>=<value> ... (from .agent-zero/.env, file mtime)`, since the file
 `collect` flags as a secret holds the computer-use restore token beside the instance URL. The
 file is read as the connector's own reader reads it
@@ -957,8 +952,7 @@ A chat with no project runs in `/a0/usr/workdir` (the default `workdir_path`,
 and the analysis commands' catalog rule cannot class a container path. An editor session that sets
 `data.workdir_path` gives
 `scratch directory: <workdir_path> (acp container transport, from chat.json data.workdir_path, as of file mtime)`
-after the chat start row, at the file's modification time, with `project_path` the directory;
-source-derived; not observed on any real install.
+after the chat start row, at the file's modification time, with `project_path` the directory.
 An editor session's `data.acp_cwd`, the user's project on the host, is the `project_path` of its
 other rows. A chat with no project and no editor session gets no scratch row: the working
 directory it ran in is the instance's `workdir_path` setting, not a key of the chat. The host
@@ -973,7 +967,7 @@ memory store and the received files ([What survives a delete](#what-survives-a-d
 Nothing local says whether the provider deleted its stored responses
 ([Sync, relay and origin](#sync-relay-and-origin-rows)). The deletion row is the Telegram map's
 `session deleted:` row under
-[Past use and secondary sources](#past-use-rows-and-secondary-sources), source-derived; not observed on any real install.
+[Past use and secondary sources](#past-use-rows-and-secondary-sources).
 
 #### Bad-line rows
 
