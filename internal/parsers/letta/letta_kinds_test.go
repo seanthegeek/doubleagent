@@ -169,3 +169,23 @@ func TestAProblemRowHasNoTimeAndNoLineAndComesLast(t *testing.T) {
 		})
 	}
 }
+
+func TestAFileLedByAByteOrderMarkGivesItsRows(t *testing.T) {
+	const bom = "\xef\xbb\xbf"
+	tests := []struct {
+		name, rel, text, want string
+	}{
+		{"settings", ".letta/settings.json", bom + `{"permissions": {"mode": "ask"}}`,
+			"permission setting: permissions.mode=ask (from .letta/settings.json, file mtime)"},
+		{"routing", ".letta/channels/telegram/routing.json", bom + `{"routes": [{"chatId": "1"}]}`,
+			"session relayed: telegram chat 1 type - thread - account - agent - enabled=- outbound=- " +
+				"detached=- updated=- (from .letta/channels/telegram/routing.json, file mtime)"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := parseFile(t, test.rel, test.text); len(got) != 1 || got[0] != test.want {
+				t.Errorf("rows %q, want only %q", got, test.want)
+			}
+		})
+	}
+}

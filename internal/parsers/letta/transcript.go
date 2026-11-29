@@ -103,19 +103,12 @@ func (p *Parser) agentSessions(artifact *input.Artifact, agentDirectory string) 
 	return byAgent[agentDirectory]
 }
 
-// readSettings returns a Letta JSON file as an object, or false when it
-// cannot be read (its unreadable problem added) or is not an object (no
-// problem added).
+// readSettings returns a Letta JSON file read as parserkit.LoadJSON reads
+// it, and whether it is an object; only a file that cannot be read adds a
+// problem.
 func readSettings(artifact *input.Artifact, path string, problems *parserkit.Problems) (jsonvalue.Value, bool) {
-	content, ok := parserkit.FileBytes(path, problems)
-	if !ok {
-		return jsonvalue.NewNull(), false
-	}
-	document, err := parserkit.DecodeJSONBytes(artifact, content)
-	if err != nil || !document.IsObject() {
-		return jsonvalue.NewNull(), false
-	}
-	return document, true
+	document, ok := parserkit.LoadJSON(artifact, path, problems)
+	return document, ok && document.IsObject()
 }
 
 // readServers returns the server of each agent directory the settings file
