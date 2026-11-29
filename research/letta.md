@@ -869,9 +869,9 @@ Covered: no local file records a server-side delete
 
 Covered for the files read: each undecodable line of `transcript.jsonl`, `messages.jsonl`,
 `sessions.jsonl` and `runs/*.jsonl` is its own `parser:` row, and a settings, routing, `crons.json`
-or interrupted-turn file that is not JSON is one row for the file. Every `parser:` row of a settings,
-routing, `crons.json` or interrupted-turn file comes after the file's other rows, with an empty
-time and `source_line` 0, carrying the file's project path (a settings file) or its
+or interrupted-turn file that is not JSON is one row for the file. Every `parser:` row of a
+settings, routing, `crons.json` or interrupted-turn file comes after the file's other rows, with an
+empty time and `source_line` 0, carrying the file's project path (a settings file) or its
 `conversationId` and `workingDirectory` (an interrupted-turn file).
 
 A `transcript.jsonl`, `messages.jsonl`, `sessions.jsonl` or `runs/*.jsonl` file, a settings file,
