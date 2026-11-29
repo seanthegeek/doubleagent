@@ -77,7 +77,7 @@ executed. Each claim names its evidence level, best first:
   transcript layout for the model itself (2.1.289 strings file, cc:489602: "Session transcripts
   live at `~/.claude/projects/<sanitized-cwd>/*.jsonl`. Each line is a JSON object. Tool calls
   appear as `assistant` messages with `message.content[]` entries of `type: "tool_use"`").
-- **Binary 2.1.296** ([issue 93](https://github.com/seanthegeek/doubleagent/issues/93)): the
+- **Binary 2.1.296**: the
   author's installed CLI, `~/.local/share/claude/versions/2.1.296`, a Bun-compiled Mach-O arm64
   executable of 240,664,432 bytes, sha256
   `c9b5341637becbd423ddffc5b254afb645682a3868cb708bbc6cc0e7bb419937`, searched for byte strings.
@@ -93,7 +93,7 @@ executed. Each claim names its evidence level, best first:
 ### Observed
 
 - Windows 11 arm64 (build 10.0.26300), CLI 2.1.309 win32-arm64 from the native installer, a clean
-  virtual machine (VM), 2026-10-23 ([issue 256](https://github.com/seanthegeek/doubleagent/issues/256)), one listing
+  virtual machine (VM), 2026-10-23, one listing
   diff per step, file names, sizes, key names and enum values only: the install
   ([Native installer](#native-installer)); the first launch, browser sign-in and trust dialog
   ([Credentials](#credentials), [`.claude.json`](#claudejson),
@@ -124,7 +124,7 @@ executed. Each claim names its evidence level, best first:
   setting, the project directory removed and a reboot
   ([What survives a delete](#what-survives-a-delete), [Scratch directories](#scratch-directories)).
 - Ubuntu 26.04.1 LTS arm64, CLI 2.1.310 linux-arm64 from the native installer, a clean VM,
-  2026-10-25 and 2026-10-26 ([issue 256](https://github.com/seanthegeek/doubleagent/issues/256)),
+  2026-10-25 and 2026-10-26,
   one listing diff per step, file names, sizes, modes, key names and enum values only: the install
   ([Native installer](#native-installer)); the first launch, browser sign-in and trust dialog
   ([Credentials](#credentials), [`.claude.json`](#claudejson),
@@ -153,8 +153,8 @@ executed. Each claim names its evidence level, best first:
   overnight, the project directory removed and a reboot
   ([What survives a delete](#what-survives-a-delete), [Scratch directories](#scratch-directories),
   [Files that hold evidence](#files-that-hold-evidence)).
-- macOS 26.6.2 arm64, CLI 2.1.310 darwin-arm64 from the native installer, a clean VM, 2026-10-26
-  ([issue 256](https://github.com/seanthegeek/doubleagent/issues/256)), one listing diff per step,
+- macOS 26.6.2 arm64, CLI 2.1.310 darwin-arm64 from the native installer, a clean VM, 2026-10-26,
+  one listing diff per step,
   file names, sizes, modes, key names, keychain item names and enum values only; every step ran
   over ssh inside `screen` (a terminal multiplexer that keeps the console running between ssh
   commands), except the browser sign-ins, a session started from Terminal.app in the desktop
@@ -306,8 +306,8 @@ On Windows the temp root is under the home: `%LOCALAPPDATA%\Temp\claude\`
 (`AppData/Local/Temp/claude`), created empty at the first launch, not the `claude-<uid>` form of
 Linux. Observed on Windows 2.1.309, each session id gets `<slug>\<session id>\scratchpad\` and
 `<slug>\<session id>\tasks\`, `<slug>` being the project key of
-[Transcript stores](#transcript-stores) (`C--Users-sean-lab-proj` for the lab project,
-`C--Users-sean` for the home). A directory appears for every session id the CLI starts, including
+[Transcript stores](#transcript-stores) (`C--Users-<user>-lab-proj` for the lab project,
+`C--Users-<user>` for the home). A directory appears for every session id the CLI starts, including
 ids that never get a transcript: a start refused by a settings error, a probe session the VS Code
 extension opens beside its own, and the replacement workers the session daemon starts at each
 `/exit` ([Session daemon files](#session-daemon-files)). `tasks\` is filled at the session's first
@@ -338,7 +338,7 @@ Observed on Linux 2.1.310 (2026-10-25 and 2026-10-26), the temp root is `/tmp/cl
 session's directory is named by its session id; a `claude --resume`, a `claude --continue`, the
 `claude agents` console and its supervisor, and even `claude mcp add`, which runs no session, each
 got a directory of their own under a uuid that is not the resumed session's, so by the end of the
-round the temp root held sixteen such directories under two slugs, the project's and `-home-sean`
+round the temp root held sixteen such directories under two slugs, the project's and `-home-<user>`
 from one start in the home. `<slug>/<uuid>/tasks/` (mode 0775) appears at the session's first shell
 call:
 `tasks/<agent id>.output` is a symlink to the subagent's transcript,
@@ -427,11 +427,11 @@ offset here) and `TMPDIR` (the vendor page says the Linux temp root follows it).
 - `projects/<key>/<sessionId>.jsonl`: transcripts, with `<key>` derived from the cwd (cc:473017,
   cc:473728); `projects/<key>/<sessionId>/subagents/agent-<id>.jsonl`: subagent transcripts
   (cc:476679); `projects/<key>/memory/*.md`: per-project memory (cc:489631). The naming and the
-  sidecars are in [Transcript stores](#transcript-stores). Local shows `-home-sean-dev-...` dirs
-  holding `<uuid>.jsonl`, `<uuid>/`, `memory/`; Windows 2.1.309 shows `C--Users-sean-lab-proj`
+  sidecars are in [Transcript stores](#transcript-stores). Local shows `-home-<user>-dev-...` dirs
+  holding `<uuid>.jsonl`, `<uuid>/`, `memory/`; Windows 2.1.309 shows `C--Users-<user>-lab-proj`
   holding `<uuid>.jsonl`, `<uuid>/` with `subagents/`, `tool-results/` and `custom-title.json`,
   and an empty `memory/` created at the first prompt; Linux 2.1.310 shows the same under
-  `-home-sean-lab-proj`, and macOS 2.1.310 under `-Users-sean-lab-proj`, with
+  `-home-<user>-lab-proj`, and macOS 2.1.310 under `-Users-<user>-lab-proj`, with
   `bridge-pointer.json` beside the transcripts once a Remote Control server had run there and
   `ccr-tip.json` in the directory of the session it spawned
   ([Transcript stores](#transcript-stores), [Remote Control](#remote-control)).
@@ -519,7 +519,7 @@ offset here) and `TMPDIR` (the vendor page says the Linux temp root follows it).
   created the file (31 B, the length of that pattern and a newline) in the same second it wrote a
   project's `settings.local.json`, and on Linux and macOS 2.1.310 the same (31 B, creating
   `~/.config/git/`).
-  The collector does not take it, because the file exists on hosts
+  `collect` does not take it, because the file exists on hosts
   that never ran Claude Code and a catalog line would mark them as Claude Code homes; a responder
   checks it by hand.
 - `.claude.json` sits in `$HOME`, or inside the config home when `CLAUDE_CONFIG_DIR` is set: its
@@ -531,10 +531,9 @@ offset here) and `TMPDIR` (the vendor page says the Linux temp root follows it).
   Windows 2.1.309 are under [`.claude.json`](#claudejson).
 - `settings.json`, `settings.local.json` and, per project, `.claude/settings.json` and
   `.claude/settings.local.json`: settings, including the standing permission grants, which with
-  the `projects.<path>` grants in `.claude.json` are the evidence of what the person authorised
-  ([issue 93](https://github.com/seanthegeek/doubleagent/issues/93)). They are collected with the
-  config home and the project catalog's `.claude` entry; their keys are under
-  [Permission configuration](#permission-configuration). The user `settings.json` on Windows
+  the `projects.<path>` grants in `.claude.json` are the evidence of what the person authorised.
+  They are collected with the config home and the project catalog's `.claude` entry; their keys are
+  under [Permission configuration](#permission-configuration). The user `settings.json` on Windows
   2.1.309 held `autoUpdatesChannel` (written by the installer), `theme` (first launch), `model`
   (the alias picked when `/model` was saved as the default), `agentPushNotifEnabled` (written when
   Remote Control started) and `cleanupPeriodDays` (set by hand). On Linux 2.1.310 it held the same
@@ -745,7 +744,7 @@ files VS Code wrote mention no Claude and are VS Code's own ([`vscode.md`](vscod
 
 #### CLI cache directory
 
-The CLI cache directory ([issue 81](https://github.com/seanthegeek/doubleagent/issues/81)) comes
+The CLI cache directory comes
 from the env-paths code bundled in the CLI with app name `claude-cli` and suffix `nodejs`:
 `~/Library/Caches/claude-cli-nodejs/` on macOS (observed with CLI 2.1.295 launched by the Claude
 Desktop Code tab, 2026-10-11), `$XDG_CACHE_HOME/claude-cli-nodejs/` else
@@ -761,7 +760,7 @@ error (seen on Windows 2.1.309). The bundle also names `<project slug>/errors/` 
 `CLAUDE_CONFIG_DIR` does not move it. Observed on Windows 2.1.309: every process start (each
 console, worker, resume and VS Code extension session) wrote one new file for each of the account's
 two claude.ai connectors, `mcp-logs-claude-ai-Claude-Docs\` and `mcp-logs-claude-artifacts\` under
-`C--Users-sean-lab-proj\` (9 to 12 lines each, two of them `error` lines in the second), from the
+`C--Users-<user>-lab-proj\` (9 to 12 lines each, two of them `error` lines in the second), from the
 first sign-in on, so the connector logs are account state on every surface; a local-scope stdio
 server added with `claude mcp add` logged to `mcp-logs-fs\`, one file of 0.9 to 2.0 KB per server
 start. Observed on macOS: the Code tab's CLI wrote
@@ -770,11 +769,11 @@ project's slug at session start, one line of about 200 bytes each, and ordinary 
 another project wrote `mcp-logs-<connector name>/` files of 7-9 lines (1.5-2.2 KB); the whole
 directory was 16 KB. Observed on Linux 2.1.310: from the first sign-in on, every start (each
 console, resume, `--continue`, the VS Code extension) wrote one file per claude.ai connector of the
-account under `~/.cache/claude-cli-nodejs/-home-sean-lab-proj/` (`mcp-logs-claude-ai-Claude-Docs/`
+account under `~/.cache/claude-cli-nodejs/-home-<user>-lab-proj/` (`mcp-logs-claude-ai-Claude-Docs/`
 9 lines, `mcp-logs-claude-ai-Monarch/` 8, `mcp-logs-claude-artifacts/` 12 with two `error` lines),
 and the local-scope stdio server `fs` logged to `mcp-logs-fs/` (2,302 B, 10 lines, one of them an
 `error`); no `errors/` directory appeared. Observed on macOS 2.1.310 on a clean install:
-`~/Library/Caches/claude-cli-nodejs/-Users-sean-lab-proj/` got, from the first session start on
+`~/Library/Caches/claude-cli-nodejs/-Users-<user>-lab-proj/` got, from the first session start on
 and before any prompt, one file per claude.ai connector of the account per start (9, 8 and 12
 lines, two of them `error` lines); `claude mcp list`, a health check of every server, wrote one for
 every connector of the account, three of which no session had logged, and one under `mcp-logs-fs/`
@@ -910,7 +909,6 @@ install):
 - `<config>/sessions/<pid>.<sha256>.key` (139 bytes on Linux, 108 bytes on macOS) beside the
   per-process `sessions/<pid>.json`, observed on real installs with CLI 2.1.295 launched from the
   Claude Desktop Code tab on Linux and on macOS, 2026-10-11 (see
-  [issue 76](https://github.com/seanthegeek/doubleagent/issues/76) and
   [`claude-desktop.md`](claude-desktop.md)); flagged `secret: true` (`.claude/sessions/*.key`,
   `.claude-*/sessions/*.key`). On Windows 2.1.309 it is 118 B, a JSON object whose fields are in
   [Secrets](#secrets), and is removed with its `<pid>.json` when the process exits. On Linux 2.1.310
@@ -984,7 +982,7 @@ from it), so the copy is not collected and needs no exclusion.
 template, cc "claude-code-runtime" ctx). The built-in `agents-md` mod also reads `AGENTS.md`
 and `.claude/AGENTS.md` as project instructions, by default where a project has no `CLAUDE.md`
 ([`mods/agents-md/hooks/names/agents-names.ts:5`](https://github.com/anthropics/claude-code/blob/1132b8a98e93300bb3822197fb7eee12ce4fb906/mods/agents-md/hooks/names/agents-names.ts#L5));
-the collector gathers them through the shared `project|AGENTS.md` entry and `claude-code|.claude`.
+`collect` gathers them through the shared `project|AGENTS.md` entry and `claude-code|.claude`.
 No per-project database.
 
 Observed on Windows 2.1.309:
@@ -1029,24 +1027,22 @@ Removing the project (62 entries) removed these files and nothing in the home.
 
 - `~/.claude.json` → `projects` object, keys are absolute cwd paths (cc:474276 `e.projects`; docs
   "per-project state such as trust decisions"). In a relocated home it is
-  `<config home>/.claude.json`; `discover_projects` and `Find-Projects` read
+  `<config home>/.claude.json`; project discovery reads
   `~/.claude-*/.claude.json` and `~/.claude-*/history.jsonl` as well as the default paths. On
   Windows 2.1.309 the key is the native path with backslashes and the drive letter
-  (`C:\Users\sean\lab\proj`), written at the trust dialog of the first launch, and the transcript
-  directory for it is `projects/C--Users-sean-lab-proj/`
-  ([issue 112](https://github.com/seanthegeek/doubleagent/issues/112)); a start in the home that
+  (`C:\Users\<user>\lab\proj`), written at the trust dialog of the first launch, and the transcript
+  directory for it is `projects/C--Users-<user>-lab-proj/`; a start in the home that
   stopped at the trust prompt added no key. On Linux 2.1.310 the key is the plain absolute path
-  (`/home/sean/lab/proj`), written at the trust dialog, with the transcript directory
-  `projects/-home-sean-lab-proj/`; a start in the home that stopped at the trust prompt added no
-  key, no `projects/-home-sean/` directory and no history line. On macOS 2.1.310 the key is
-  `/Users/sean/lab/proj`, written at the trust dialog with eleven keys, with the transcript
-  directory `projects/-Users-sean-lab-proj/`, and a start in the home that stopped at the trust
+  (`/home/<user>/lab/proj`), written at the trust dialog, with the transcript directory
+  `projects/-home-<user>-lab-proj/`; a start in the home that stopped at the trust prompt added no
+  key, no `projects/-home-<user>/` directory and no history line. On macOS 2.1.310 the key is
+  `/Users/<user>/lab/proj`, written at the trust dialog with eleven keys, with the transcript
+  directory `projects/-Users-<user>-lab-proj/`, and a start in the home that stopped at the trust
   prompt again wrote nothing. `projects.<path>.lastSessionId`
   names the last session run there ([`.claude.json`](#claudejson)). The `environment` attachment's
   `snapshot.scratchpadDirectory` spelled the same project's slug two ways across sessions on
-  Windows 2.1.309, `C--Users-sean-lab-proj` and `c--Users-sean-lab-proj` (the drive letter's case
-  differs), so a project's scratch directories can differ only by case
-  ([issue 112](https://github.com/seanthegeek/doubleagent/issues/112)).
+  Windows 2.1.309, `C--Users-<user>-lab-proj` and `c--Users-<user>-lab-proj` (the drive letter's
+  case differs), so a project's scratch directories can differ only by case.
 - `~/.claude.json` → `githubRepoPaths`, `{"<owner>/<repo>": ["<local path>", ...]}`: every GitHub
   repository the CLI has seen as a checkout's `origin` remote, with the local checkouts of it. On
   Windows 2.1.309 it was filled at the first launch in the lab checkout, with no GitHub sign-in, and
@@ -1057,7 +1053,7 @@ Removing the project (62 entries) removed these files and nothing in the home.
   `cwd` rather than decode the key.
 - [CLI cache directory](#cli-cache-directory): every `mcp-logs-*/<timestamp>.jsonl` line
   carries `cwd`, a project path, and the slug directory above it is the lossy key of the same path.
-  `discover_projects` and `Find-Projects` do not read it.
+  Project discovery does not read it.
 - Claude Desktop `claude-code-sessions/` records each Code session's working folder (docs
   data-storage) and points back to `~/.claude/projects/`.
 
@@ -1084,7 +1080,7 @@ The config home is `$CLAUDE_CONFIG_DIR`, else `~/.claude`, on every OS
 | `.claude/sessions/<pid>.json` | live-process registry, one file per running CLI process; its keys are under [Remote Control](#remote-control) | yes, one `system` row per file, [Parser plan](#parser-plan) |
 | `.claude/jobs/<id>/parent-transcript.jsonl` | a copy of the parent transcript handed to a background job (cc:474968) | no; not observed |
 | `.claude/dump-prompts/<session id>.jsonl` | full outgoing prompts, when that debug option is on (cc:487015) | no; not observed |
-| `<CLI cache directory>/<key>/mcp-logs-<server>/<timestamp>.jsonl` | MCP server log of the CLI, outside the config home; paths per platform and line shape under [CLI cache directory](#cli-cache-directory) ([issue 81](https://github.com/seanthegeek/doubleagent/issues/81)) | no; a possible source of `system` rows ([Parser plan](#parser-plan)) |
+| `<CLI cache directory>/<key>/mcp-logs-<server>/<timestamp>.jsonl` | MCP server log of the CLI, outside the config home; paths per platform and line shape under [CLI cache directory](#cli-cache-directory) | no; a possible source of `system` rows ([Parser plan](#parser-plan)) |
 
 The parser selects `projects/[^/]+/.*\.jsonl$` and `history.jsonl` under `.claude` or a
 `.claude-<name>` home, so it reads main and subagent transcripts at any depth, ignores the
@@ -1271,10 +1267,10 @@ session:
   `githubRepoPaths`; the CLI cache directory's `<slug>/mcp-logs-*`; and the temp root's `<slug>`
   directory. A later start in the home that stopped at the trust prompt wrote only a temp directory
   under the home's slug and a refresh of `plugins/synced/` and `skills/synced/`. On Linux
-  (`rm -rf`) the same held: `projects/-home-sean-lab-proj/` kept its 12 entries, `.claude.json`
-  kept `projects."/home/sean/lab/proj"` and `githubRepoPaths`, all 43 `history.jsonl` lines named
+  (`rm -rf`) the same held: `projects/-home-<user>-lab-proj/` kept its 12 entries, `.claude.json`
+  kept `projects."/home/<user>/lab/proj"` and `githubRepoPaths`, all 43 `history.jsonl` lines named
   the path, and the CLI cache and the temp root kept the project's slug, `bash-edit-diff/`
-  included. On macOS (`rm -rf`, 62 entries) the same: `projects/-Users-sean-lab-proj/` kept its 19
+  included. On macOS (`rm -rf`, 62 entries) the same: `projects/-Users-<user>-lab-proj/` kept its 19
   entries, `.claude.json` kept the project's entry with its `mcpServers.fs` and
   `remoteControlSpawnMode`, 58 `history.jsonl` lines named the path, and `file-history/`,
   `session-env/`, `plans/`, `paste-cache/`, `~/.config/git/ignore`, the CLI cache's slug and the
@@ -1296,7 +1292,7 @@ which the list does not name for the sweep. Inside
 the transcript each `api-request-blob` line repeats a full request message, the prompt text
 included ([Record schema](#record-schema)). Hermes Agent's `state.db`, a Cline session made by the
 SDK's import and Pydantic AI's CLAI `sessions.db` hold copies that outlive the original file
-(below). No deletion marker is stated or was seen. The analyzer reads `history.jsonl` as a secondary
+(below). No deletion marker is stated or was seen. The parser reads `history.jsonl` as a secondary
 source and the session records and `.claude.json` for their own rows, and `paste-cache/` only to
 expand a history line's paste placeholders
 ([Past-use rows and secondary sources](#past-use-rows-and-secondary-sources)), not
@@ -1508,7 +1504,7 @@ values first and the Linux ones after the semicolon:
 
 One accept with `reasonType` `other` was also seen in plan mode, on both platforms. A file edit is
 approved like a command. The shape of the denial is the one of
-[issue 97](https://github.com/seanthegeek/doubleagent/issues/97).
+[Permission decisions](#permission-decisions).
 
 On macOS 2.1.310 (2026-10-26) the accepts took the forms of the table, with these details: an
 accepted `Edit` in manual mode was `user_temporary` without `grantScope`; the allow-always answer's
@@ -1684,7 +1680,7 @@ prompt and again in history or `paste-cache/` ([Other stores](#other-stores)).
 | `user` | string content (474) | the prompt or injected text |
 | `user` | `text` (35) | `text` |
 | `user` | `tool_result` (5,512) | `tool_use_id`, `content` (string in 5,327; list of `{type:"text", text}` in 167 or `{type:"tool_reference", tool_name}` in 18), `is_error` (true 183, false 4,632, absent 749) |
-| `user` | `image` | not observed; `text_of` renders it `[image]` |
+| `user` | `image` | not observed; the parser renders it `[image]` |
 
 #### Tool call join
 
@@ -1955,7 +1951,7 @@ its own, its first copy `@v2` (1.4 KB); the `file-history-delta` keys were the W
 #### Permission configuration
 
 - Key names come from the 2.1.296 binary and were observed by name on the 2.1.296 install, values
-  never read ([issue 93](https://github.com/seanthegeek/doubleagent/issues/93)).
+  never read.
 - Settings files: `<config home>/settings.json` and `<config home>/settings.local.json` for the
   user, and `<project>/.claude/settings.json` (shared, committed) and
   `<project>/.claude/settings.local.json` (personal, gitignored) per project (`@188743274`
@@ -2132,7 +2128,7 @@ connectors need no local configuration and log on every start.
 On Linux 2.1.310 `claude mcp add --scope local fs -- npx -y @modelcontextprotocol/server-filesystem
 <project>` wrote `.claude.json` itself, before any session, and said so:
 `Added stdio MCP server fs with command: ... to local config` and
-`File modified: /home/sean/.claude.json [project: /home/sean/lab/proj]`. The server went to
+`File modified: /home/<user>/.claude.json [project: /home/<user>/lab/proj]`. The server went to
 `projects.<path>.mcpServers.fs{args, command, env, type}` (`command` `npx`, `type` `stdio`, an
 empty `env{}`), with no top-level `mcpServers` and no `.mcp.json`. In the next session the model
 loaded the server's tool with `ToolSearch` and called `mcp__fs__list_directory`, both allowed by
@@ -2142,7 +2138,7 @@ key of the form `mcpsrv_<24 chars>` (`{modernProtocolVersion, observedAt}`), the
 connectors' id form, and gained no key for the stdio server.
 
 On macOS 2.1.310 `claude mcp add -s local fs -- npx -y @modelcontextprotocol/server-filesystem
-<project>` printed the Linux lines, naming `/Users/sean/.claude.json`, and wrote
+<project>` printed the Linux lines, naming `/Users/<user>/.claude.json`, and wrote
 `projects.<path>.mcpServers.fs{args, command, env, type}` (three `args`, `command` `npx`, an empty
 `env`, `type` `stdio`), with no `.mcp.json` in the project or the home; `claude mcp list` printed
 `Checking MCP server health` and logged every server ([CLI cache directory](#cli-cache-directory)).
@@ -2270,9 +2266,9 @@ the local process and its output back. The evidence is the 2.1.295 Linux binary 
 [Source and evidence](#source-and-evidence), the Ubuntu lab install of 2026-10-11, the Windows
 2.1.309 round and the Linux 2.1.310 round ([Observed](#observed)).
 
-- **Live at collection time.** `.claude/sessions/<pid>.json` is the per-process registry (collector
-  [issue 76](https://github.com/seanthegeek/doubleagent/issues/76)). Observed keys on Linux 2.1.295:
-  `pid`, `sessionId`, `cwd`, `startedAt`, `procStart`, `version`, `peerProtocol`, `peerFeatures`,
+- **Live at collection time.** `.claude/sessions/<pid>.json` is the per-process registry. Observed
+  keys on Linux 2.1.295: `pid`, `sessionId`, `cwd`, `startedAt`, `procStart`, `version`,
+  `peerProtocol`, `peerFeatures`,
   `kind`, `entrypoint`, `hostSessionId`, `pidDomain`, `messagingSocketPath`, `name`, `nameSource`,
   `nameSince`, `status`, `updatedAt`, `statusUpdatedAt`, with a sibling `<pid>.<sha256>.key`;
   evidence `claude 2.1.295 linux-arm64 @209019746`
@@ -2290,7 +2286,7 @@ the local process and its output back. The evidence is the 2.1.295 Linux binary 
   (`@209023561` `async function mHn(e,n){await bn({bridgeSessionId:e},n)}`, the helper that also
   patches `messagingSocketPath`), and the session picker pairs local sessions with the bridge by it
   (`@208451566` `if(s.bridgeSessionId!==void 0)`). So a registry file with `bridgeSessionId` set at
-  collection time means that process was under Remote Control when the collector ran. A record can
+  collection time means that process was under Remote Control when `collect` ran. A record can
   outlive a crashed process until the housekeeping sweep (`.last-cleanup`), or, as the vendor's
   table under [What survives a delete](#what-survives-a-delete) puts it, until the next launch
   clears a crash's leftovers (a 2.1.310 `--debug` log shows
@@ -2390,7 +2386,7 @@ the local process and its output back. The evidence is the 2.1.295 Linux binary 
   shows; a different feature, whose files are in [Credentials](#credentials).
 
 [Sync, relay and origin rows](#sync-relay-and-origin-rows) says which rows the parser makes of
-these fields ([issue 80](https://github.com/seanthegeek/doubleagent/issues/80)).
+these fields.
 
 #### Cloud sessions
 
@@ -2428,8 +2424,7 @@ Windows nor the Linux round was offered one. On macOS 2.1.310 (2026-10-26) the h
 
 ### Format versions
 
-- Versions 2.1.286 to 2.1.289 observed with the same shapes. The parser docstring says "Claude Code
-  2.x"; nothing older was available.
+- Versions 2.1.286 to 2.1.289 observed with the same shapes; nothing older was available.
 - `summary` (`{type, summary, leafUuid}`) and `progress` records are still read by 2.1.289
   (cc:484009, cc:484055) and `progress` can still be written by forked agents (cc:482596); neither
   was observed. The summary type is the legacy form of session titles, now `ai-title` and
@@ -2562,12 +2557,12 @@ Windows nor the Linux round was offered one. On macOS 2.1.310 (2026-10-26) the h
 The `.claude-<name>` form is a config home moved with `CLAUDE_CONFIG_DIR`; what the catalog
 collects from one is under [Relocated config homes](#relocated-config-homes-claude_config_dir). A
 project's `.claude/settings.json` and `.claude/settings.local.json` reach the parser as `project`
-artifacts (the collector's project catalog has `project|.claude`), with the project directory as
+artifacts (the project catalog has `project|.claude`), with the project directory as
 their home. The parser also reads a project's `projects/<key>/bridge-pointer.json` and a session's
 `projects/<key>/<session id>/ccr-tip.json`, the Remote Control marks of
 [Sync, relay and origin rows](#sync-relay-and-origin-rows).
 
-Lines are read with `iter_jsonl`; each bad line becomes the row described under [Bad
+Each bad line becomes the row described under [Bad
 lines](#bad-line-rows). Each session file is read twice: a first pass collects the prompts that
 `queued_command` attachments and `user` records deliver and the lines that deliver them, whether the
 file holds a `<fork-boilerplate>` block, and the first `cwd` and `gitBranch`.
@@ -2590,7 +2585,7 @@ Coverage. A label is the start of a `system` row's text, `<label>: ` and then th
 | `user`, any other string, `text` or `image` block | `user` (one row per block); the rules above are tried in this order, the record-level ones for every block |
 | `user`, `tool_result` block | `tool_result`; `tool_reference` blocks as their `tool_name`; a `<persisted-output>` stub replaced by its `tool-results/` file at the first row the timeline keeps that names it (a later one keeps the stub and a note), named by `toolUseResult.persistedOutputPath` when that key is set and the line has one `tool_result` block, else by the stub's text (below); text prefixed `[error]` when `is_error` |
 | `user`, `permissionDecision` (2.1.295) | one `system` row after the line's `tool_result` rows, `permission decision: <decision> source=<source> reason=<reasonType>` (`-` for a missing key), then a space and the object's compact JSON when it has other keys (`grantScope` and `reasonCode` on 2.1.309, [Permission decisions](#permission-decisions)); `tool_use_id` of the line's first `tool_result` block, `tool_name` empty as on `tool_result` rows |
-| `user`, `toolDenialKind`, `userFeedback` (factory key list, [Record schema](#record-schema)) | appended to that line's `permission decision:` row as ` toolDenialKind=<value> userFeedback=<value>`, in that order, each only when set, printed as recorded (no value set is recorded; `userFeedback` is free text, so it comes last); a line with `toolDenialKind` and no `permissionDecision`, the form 2.1.310 wrote on macOS for every refusal and a declined plan, gets `permission decision: reject (interrupted) toolDenialKind=user-rejected` (the value as recorded), the source being unknown ([issue 97](https://github.com/seanthegeek/doubleagent/issues/97)) |
+| `user`, `toolDenialKind`, `userFeedback` (factory key list, [Record schema](#record-schema)) | appended to that line's `permission decision:` row as ` toolDenialKind=<value> userFeedback=<value>`, in that order, each only when set, printed as recorded (no value set is recorded; `userFeedback` is free text, so it comes last); a line with `toolDenialKind` and no `permissionDecision`, the form 2.1.310 wrote on macOS for every refusal and a declined plan, gets `permission decision: reject (interrupted) toolDenialKind=user-rejected` (the value as recorded), the source being unknown |
 | `attachment` `plan_mode`, `plan_mode_exit`, `plan_mode_reentry`, `auto_mode`, `auto_mode_exit` | skip: their keys are now recorded ([`attachment` records](#attachment-records)); `auto_mode` is the turn's auto-mode configuration, not a decision, and every mode change they mark is also a `permissionMode` value or a `permission-mode` record, which the `permission mode:` rows read |
 | first record of a transcript file that carries `entrypoint` | before its rows, a `system` row `session surface: <entrypoint>` (values `cli`, `claude-vscode`, `claude-desktop` for the Code tab, `sdk-cli` for a session a Remote Control server spawned), and `session surface: <old> -> <new>` on a change; a subagent file gets its own row |
 | a session whose lines carry `entrypoint` `sdk-cli` and whose prompt has `promptSource` `sdk` | `system`, `session origin: remote (Remote Control, entrypoint sdk-cli)` at its first line ([Sync, relay and origin rows](#sync-relay-and-origin-rows)) |
@@ -2605,8 +2600,8 @@ Coverage. A label is the start of a `system` row's text, `<label>: ` and then th
 | `assistant`, `isApiErrorMessage` or model `<synthetic>` | `system`, `api error: <apiErrorStatus> <error>: <text>`, no model |
 | `assistant`, `text` block | `assistant` (empty text skipped) |
 | `assistant`, `tool_use` block | `tool_use` |
-| `assistant`, `thinking` | `thinking` with `include_thinking`; an empty `thinking` (signature only) is skipped |
-| `assistant`, `redacted_thinking` | `thinking` with `include_thinking`, text `[redacted]` |
+| `assistant`, `thinking` | `thinking` with `--include-thinking`; an empty `thinking` (signature only) is skipped |
+| `assistant`, `redacted_thinking` | `thinking` with `--include-thinking`, text `[redacted]` |
 | `assistant`, other block types | skip |
 | `system` `scheduled_task_fire` | `system`, `scheduled task fired: <taskId> cron=<cron>`; the next `user` line, with `turnOrigin` `scheduled`, keeps its `prompt trigger:` row |
 | `system` | `system`, text `<subtype>: <content>`; `turn_duration` as `<durationMs> ms, <messageCount> messages`; without `content`, `<subtype>: ` and the compact JSON of the fields other than the envelope (`api_error`: `level`, `retryInMs`, `retryAttempt`, `maxRetries`, `error`) |
@@ -2621,7 +2616,7 @@ Coverage. A label is the start of a `system` row's text, `<label>: ` and then th
 | `queue-operation` | `system`, `queue <operation>: <content>`; an `enqueue` whose `content` a `queued_command` attachment or a `user` record of the file delivers is `prompt queued: delivered at line N` at the enqueue's own timestamp, N being the first delivering line after it (else the first), so the typing time is kept and the prompt text appears once, on the delivering row |
 | every other type ([Record schema](#record-schema) table) | skip |
 | `history.jsonl` line | `user`, each paste placeholder in `display` expanded, a paste written in full once per output ([Past-use rows and secondary sources](#past-use-rows-and-secondary-sources)) |
-| `sessions/<pid>.json` | one `system` row at `startedAt` (epoch ms), `claude-code process <pid> <kind> status=<status> entrypoint=<entrypoint> bridge=<bridgeSessionId or none> host_session=<hostSessionId or none>` (`-` for a missing `kind`, `status` or `entrypoint`), `session_id` `sessionId`, `project_path` `cwd`, `source_line` 1; a file that is not a JSON object is one `system` row `parser: session registry file is not a JSON object`. A `bridge=` value means the process was under Remote Control when the collector ran ([Remote Control](#remote-control)), and the file then gives a second `system` row, `session synced: remote control bridge <bridgeSessionId> url - (from <path>, file mtime)`, at the file's modification time ([Sync, relay and origin rows](#sync-relay-and-origin-rows)) |
+| `sessions/<pid>.json` | one `system` row at `startedAt` (epoch ms), `claude-code process <pid> <kind> status=<status> entrypoint=<entrypoint> bridge=<bridgeSessionId or none> host_session=<hostSessionId or none>` (`-` for a missing `kind`, `status` or `entrypoint`), `session_id` `sessionId`, `project_path` `cwd`, `source_line` 1; a file that is not a JSON object is one `system` row `parser: session registry file is not a JSON object`. A `bridge=` value means the process was under Remote Control when `collect` ran ([Remote Control](#remote-control)), and the file then gives a second `system` row, `session synced: remote control bridge <bridgeSessionId> url - (from <path>, file mtime)`, at the file's modification time ([Sync, relay and origin rows](#sync-relay-and-origin-rows)) |
 | `projects/<key>/<session id>/ccr-tip.json` | one `system` row at the file's modification time, `session synced: remote event <eventId> at <updatedAt> (from <path>, file mtime)`, `session_id` the directory's session ([Sync, relay and origin rows](#sync-relay-and-origin-rows)) |
 | `projects/<key>/bridge-pointer.json` | one `system` row at the file's modification time, `remote control: environment <environmentId> session <sessionId> source=<source> (from <path>, file mtime)` |
 | `settings.json`, `settings.local.json` (user, `.claude-<name>`, or a project's) | one `system` row per `permissions.allow`, `deny`, `ask` and `additionalDirectories` entry, then one for `permissions.defaultMode` and `permissions.disableBypassPermissionsMode` when set: `permission setting: permissions.<key>=<value> (from <path relative to the home or project>, file mtime)`, a non-string value as compact JSON; `timestamp_utc` the manifest `mtime`, else the file's own; `session_id` empty; `project_path` the project directory for a `project` artifact, else empty; `source_line` 1; beside them, when `cleanupPeriodDays` is set, one `system` row `retention setting: cleanupPeriodDays=<n> (from <path>, file mtime)` at the same time, since the value decides what the retention sweep removes ([What survives a delete](#what-survives-a-delete)); when `model` is a non-empty string, one `system` row `model setting: model=<alias> (from <path>, file mtime)` at the same time ([Model rows](#model-rows)); no other key read; a file that is not a JSON object is one `system` row `parser: settings file is not a JSON object` |
@@ -2663,9 +2658,9 @@ time, so each `debug` message could become a `system` row joined to the session.
 #### Permission rows
 
 Per-call decisions are the `permission decision:` rows of `permissionDecision`, `toolDenialKind`
-and `userFeedback` ([issue 97](https://github.com/seanthegeek/doubleagent/issues/97)), the mode the
+and `userFeedback`, the mode the
 `permission mode:` rows, and the standing grants the `permission setting:` rows of the settings
-files and `.claude.json` ([issue 93](https://github.com/seanthegeek/doubleagent/issues/93)); the
+files and `.claude.json`; the
 coverage table has the exact texts, [Record schema](#record-schema) and
 [Permission configuration](#permission-configuration) the records. On 2.1.309 and 2.1.310 the
 decision row covers every form of [Permission decisions](#permission-decisions): the classifier's
@@ -2750,15 +2745,15 @@ row whenever its id and sequence pair changes, `none` marking the detach. At the
 `bridge_status` system line that belongs to the bridge: among the status lines between the
 previous and the next `bridge-session` line of another id (a detach counts), the first at or
 after it, else the nearest before it, else `-`, so a second bridge in one file never takes the
-first bridge's URL, and it sets
-`records_sync`, so `sessions.jsonl` `synced` reads `yes` or `no` for this agent's sessions. The
+first bridge's URL, and the parser records sync, so `sessions.jsonl`
+`synced` reads `yes` or `no` for this agent's sessions. The
 row rests on the `bridge_status` URL (`https://claude.ai/code/session_<id>`) naming the session on
 claude.ai while the bridge is up; for the server form, claude.ai kept the session listed after the
 local stop ([Remote Control](#remote-control)). A `sessions/<pid>.json` registry file that names a
 `bridgeSessionId` gives the same
 marker, `session synced: remote control bridge <bridgeSessionId> url - (from <path>, file mtime)`,
 at the file's modification time, because the id says the process was under Remote Control when
-the collector ran ([Remote Control](#remote-control)); it is the marker that is left when the
+`collect` ran ([Remote Control](#remote-control)); it is the marker that is left when the
 transcript is gone, and a session with both keeps both rows, which `sessions.jsonl` counts once
 as `synced` `yes`. The daemon handover is local and is a `session continued in:`
 row, not a sync row.
@@ -2772,8 +2767,7 @@ modification time, with the session's own id; the project's `bridge-pointer.json
 `remote control: environment <environmentId> session <sessionId> source=<source> (from <path>,
 file mtime)` with an empty session id (`pid` and `procStart` are not printed); and `.claude.json`
 gives `remote control: machine id <remoteControlMachineId> (from .claude.json, file mtime)`, the
-uuid shown as written since it identifies the machine rather than granting access (the Python
-analyzer wrote `remote control: machine id set (from .claude.json, file mtime)` without it), and
+uuid shown as written since it identifies the machine rather than granting access, and
 `remote control: spawn mode <mode> for <path> (from .claude.json, file mtime)`. A teleported cloud
 session gets `session origin: remote (teleport, remoteSourced)` once,
 with `session synced: cloud session (teleported: remoteSourced records replayed from the vendor's
@@ -2783,16 +2777,15 @@ machine's scratchpad, yields `session origin: remote (teleport, cloud scratchpad
 of the `scratch directory:` row. The replayed records come first in the file and the local
 process's own after them, so the attachment is the replayed one when it sits on or before the
 file's last `remoteSourced` line, whatever its project slug: the cloud checkout and the local one
-may share a path (`/home/user/repo`), and a local slug may differ by case
-([issue 112](https://github.com/seanthegeek/doubleagent/issues/112)) or after a `relocated`
+may share a path (`/home/user/repo`), and a local slug may differ by case or after a `relocated`
 record. A cloud session created with `--cloud` and never teleported leaves no local session, so
 its only row is `cloud: hasRemoteEnvironment=<value> (from .claude.json, file mtime)`; the
 files the bundle names for one (`.session_ingress_token`, `remote/`, `server-sessions.json`,
 `remote-settings.json`) were not written. A VS Code extension session gets
-`session origin: local (VS Code extension)`. The parser sets `records_sync` and `records_origin`,
+`session origin: local (VS Code extension)`. The parser records sync and origin,
 so `sessions.jsonl` `synced` reads `yes` or `no` and `origin` `remote` or `local` for every
 session of this agent. The agent records
-no relay, so the parser does not set `records_relay`. The `remote_session_change` attachment,
+no relay, so the parser records none. The `remote_session_change` attachment,
 present in plain local sessions with nothing to link, is skipped. The source host is
 a row since 2.1.310: `.claude.json` `githubWebConnectionStatusCache` gives one `system` row
 `source host: github status=<status> account=<accountUuid> org=<orgUuid> (from .claude.json, file
@@ -2828,9 +2821,9 @@ it is the command's rows (a `local_command` row, `local_command: ` and the comma
 writes one, and the `slash command` row of its `user` line) at the start of the new session's
 file, and the `cost-state` line that ends the old file is not read. A `/logout` is no row either:
 it removes `.credentials.json` and the account keys of `.claude.json`. A removed
-project is not a row: the analyzer's inventory lists it with the `referenced` status, a project the
-collected files still name with no files of its own. The retention sweep deletes silently, so the
-setting that drives it is the row: `cleanupPeriodDays` in a settings file gives
+project is not a row: the analysis commands' inventory lists it with the `referenced` status, a
+project the collected files still name with no files of its own. The retention sweep deletes
+silently, so the setting that drives it is the row: `cleanupPeriodDays` in a settings file gives
 `retention setting: cleanupPeriodDays=<n> (from <file>, file mtime)` (coverage table), and a
 session whose transcript the sweep removed remains as its `history.jsonl` rows
 ([Past-use rows and secondary sources](#past-use-rows-and-secondary-sources)).
@@ -2838,14 +2831,14 @@ session whose transcript the sweep removed remains as its `history.jsonl` rows
 #### Bad-line rows
 
 Each bad line becomes its own `system` row at the end of the file's rows, `source_line` its line
-number and text `parser: unparseable line (<decoder message>): <the line in full>`
-([issue 136](https://github.com/seanthegeek/doubleagent/issues/136)); the rows before and after it
+number and text `parser: unparseable line (<decoder message>): <the line in full>`;
+the rows before and after it
 are kept. The session sample under [Fixtures](#fixtures) ends with a cut line for this case. An
 unreadable `paste-cache/` file gives a row of its own
 ([Past-use rows and secondary sources](#past-use-rows-and-secondary-sources)).
 
 A transcript, subagent file or `history.jsonl` that cannot be read is one whole-file row
-`parser: <file> could not be read (<reason>)` through `error_rows`, `<file>` its name,
+`parser: <file> could not be read (<reason>)`, `<file>` its name,
 `source_line` 0 when it could not be opened and the last line read when the read failed;
 the other files still parse. A process registry file, settings file, `.claude.json`,
 `ccr-tip.json` or `bridge-pointer.json` that cannot be read gives the same row, `source_line` 0 and
@@ -2911,7 +2904,7 @@ History `.claude/history.jsonl`:
 ```
 
 Expected rows from the session sample with the parser: `user` (line 2); nothing for the empty
-thinking block (line 3, even with `include_thinking`); `tool_use` `Bash` `toolu_01` text
+thinking block (line 3, even with `--include-thinking`); `tool_use` `Bash` `toolu_01` text
 `cd /srv/proj && npm test` (line 4, from `wireToolInputs`); `tool_result` `toolu_01` text
 `1 failing` (line 5); `system` `prompt queued: delivered at line 7` (line 6, at 10:00:05.500);
 `user` `also check the linter` (line 7); `assistant` (line 8); `system`

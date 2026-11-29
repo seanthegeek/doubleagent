@@ -26,7 +26,7 @@ Closed source. docs.windsurf.com now 307-redirects to docs.devin.ai (observed on
 
 ### Observed
 
-No real install.
+No real install: the evidence is under [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 

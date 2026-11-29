@@ -34,7 +34,8 @@ All claims are from source or the in-repo docs, read only, not run.
 
 ### Observed
 
-- No real install: nothing was installed or run.
+- No real install: nothing was installed or run; the evidence is under
+  [Source and evidence](#source-and-evidence).
 - The Docker volume layout of chats (`chats/<ctxid>/chat.json` at the volume base,
   [Transcript stores](#transcript-stores)) is not observed on any real install, source-derived.
 - The `session synced:` and `session relayed:` rows are fixture only
@@ -48,7 +49,7 @@ All claims are from source or the in-repo docs, read only, not run.
   [`3741c88`](https://github.com/agent0ai/a0-connector/commit/3741c8809f1f99b4efee2ed1a24234a98bf896d4),
   as reviewed on 2026-10-19: the proposed permission, model, past-use, deletion, scratch and origin
   rows became parser rows, the scheduler's file shape, the OAuth provider tokens, the model
-  override's API key and the source-host statement were added, and the collector lines for the
+  override's API key and the source-host statement were added, and the catalog lines for the
   WhatsApp session, the ACP workspaces and the connector's Windows screen captures are recorded.
 - 2026-10-19: agent0ai/agent-zero at
   [`ff2a5b9`](https://github.com/agent0ai/agent-zero/commit/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a)
@@ -98,7 +99,7 @@ root `.env`.
 
 Named volumes live under the Docker data root (or inside the Docker Desktop
 VM), outside any home, and are not reachable by a home-relative catalog;
-since collector 1.5.0 the `DOCKER_VOLUMES` table collects `*a0_usr` and
+the `DOCKER_VOLUMES` table collects `*a0_usr` and
 `a0-launcher-*-usr` volumes with usr-relative exclusions and secret globs, among them the OAuth
 provider token globs `plugins/_oauth/*/auth.json` and `plugins/_oauth/*/.auth.json.*.tmp` (the
 `a0_usr` volume's base is `usr` itself) and `usr/plugins/_oauth/*/auth.json` and
@@ -110,11 +111,11 @@ provider token globs `plugins/_oauth/*/auth.json` and `plugins/_oauth/*/.auth.js
 ([`helpers/settings.py:604`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/helpers/settings.py#L604)),
 and `usr/projects/<name>` directories, clones included, belong to the agent's own tree; both are
 collected under the `agent-zero` entries and the volumes. Chats name them by container path
-(`/a0/usr/...`), which the analyzer's catalog rule cannot match to a home path. An editor session
-on the `container` transport can name its own working directory inside the container
-([Editor sessions](#editor-sessions)). The connector's screenshot directory
-([Host-side companions](#host-side-companions)) is the one scratch location outside `usr/`; it is
-collected only on Windows, where the system temp directory is inside the home.
+(`/a0/usr/...`), which the analysis commands' catalog rule cannot match to a home path. An editor
+session on the `container` transport can name its own working directory inside the container
+([Editor sessions](#editor-sessions)). The connector's screenshot directory ([Host-side
+companions](#host-side-companions)) is the one scratch location outside `usr/`; it is collected only
+on Windows, where the system temp directory is inside the home.
 
 #### Relocation variables
 
@@ -220,7 +221,7 @@ These are home-relative:
   ([`shell/docker_adapter/impl/WindowsWslRuntime.mjs:23`](https://github.com/agent0ai/a0-launcher/blob/a69403d9cc92009addb06fedb5585e60e09a3d2c/shell/docker_adapter/impl/WindowsWslRuntime.mjs#L23),[`31`](https://github.com/agent0ai/a0-launcher/blob/a69403d9cc92009addb06fedb5585e60e09a3d2c/shell/docker_adapter/impl/WindowsWslRuntime.mjs#L31),[`353`](https://github.com/agent0ai/a0-launcher/blob/a69403d9cc92009addb06fedb5585e60e09a3d2c/shell/docker_adapter/impl/WindowsWslRuntime.mjs#L353)),
   whose virtual disk holds the Docker engine and the container data and is kept on uninstall
   ([`docs/runtime-troubleshooting.md:38-43`](https://github.com/agent0ai/a0-launcher/blob/a69403d9cc92009addb06fedb5585e60e09a3d2c/docs/runtime-troubleshooting.md#L38-L43)).
-  A named volume of that engine is inside the virtual disk, out of reach of the collector's volume
+  A named volume of that engine is inside the virtual disk, out of reach of `collect`'s volume
   walk; no catalog line names the directory, and
   [What to copy by hand in `docs/coverage.md`](../docs/coverage.md#what-to-copy-by-hand)
   gives it as a manual step.
@@ -262,10 +263,10 @@ These are home-relative:
   ([`helpers/plugins.py:838-851`](https://github.com/agent0ai/agent-zero/blob/e3051fb584b1a36be2b0a0c90606f1c2c2d356ec/helpers/plugins.py#L838-L851));
   secret globs `agent-zero*/usr/plugins/*/config.json`,
   `Desktop/agent-zero*/usr/plugins/*/config.json` and the volume-relative `plugins/*/config.json`
-  (the `a0_usr` volume's base is `usr` itself) and `usr/plugins/*/config.json` from collector
-  1.14.0. No other `DOCKER_VOLUMES` layout has a `plugins/<name>/config.json`. A per-project copy
-  under `.a0proj/` or an agent profile's directory is not flagged. Each Telegram chat's
-  `chat.json` repeats the values ([Secrets](#secrets)).
+  (the `a0_usr` volume's base is `usr` itself) and `usr/plugins/*/config.json`. No other
+  `DOCKER_VOLUMES` layout has a `plugins/<name>/config.json`. A per-project copy under `.a0proj/` or
+  an agent profile's directory is not flagged. Each Telegram chat's `chat.json` repeats the values
+  ([Secrets](#secrets)).
 - Host side: `~/.agent-zero/session_cookies.json` (login cookies per host,
   [`config.py:123-146`](https://github.com/agent0ai/a0-connector/blob/76e834f20e50f6e47954c89ee39dd4c5b50d81b7/src/agent_zero_cli/config.py#L123-L146));
   the launcher's `state.json` stores instance passwords encrypted with Electron `safeStorage`, i.e.
@@ -294,7 +295,7 @@ These are home-relative:
   `tokens` (`id_token`, `access_token`, `refresh_token`, `account_id`) beside `OPENAI_API_KEY`
   ([`helpers/codex.py:39`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_oauth/helpers/codex.py#L39),[`204-216`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_oauth/helpers/codex.py#L204-L216),[`1264-1271`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_oauth/helpers/codex.py#L1264-L1271)).
   A non-empty `auth_file_path` in the `codex` section of the plugin's configuration moves that file
-  anywhere, and outside the directories the catalog reaches the collector misses it; it is a plugin
+  anywhere, and outside the directories the catalog reaches `collect` misses it; it is a plugin
   setting, not an environment variable
   ([`helpers/config.py:47`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_oauth/helpers/config.py#L47);
   [`default_config.yaml:5-7`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_oauth/default_config.yaml#L5-L7)).
@@ -312,7 +313,7 @@ These are home-relative:
   `agent-zero*/usr/plugins/_oauth/*/.auth.json.*.tmp`,
   `Desktop/agent-zero*/usr/plugins/_oauth/*/auth.json`,
   `Desktop/agent-zero*/usr/plugins/_oauth/*/.auth.json.*.tmp` and the volume-relative globs of
-  [Docker volumes](#docker-volumes), from collector 1.22.0. No other `DOCKER_VOLUMES` layout has a
+  [Docker volumes](#docker-volumes). No other `DOCKER_VOLUMES` layout has a
   `plugins/_oauth/`.
 - The connector's `.env` also holds `AGENT_ZERO_COMPUTER_USE_RESTORE_TOKEN`
   ([`config.py:22`](https://github.com/agent0ai/a0-connector/blob/3741c8809f1f99b4efee2ed1a24234a98bf896d4/src/agent_zero_cli/config.py#L22)),
@@ -357,7 +358,7 @@ connector's `a0 acp` command serves, stores the editor's workspace on the user's
 ([Editor sessions](#editor-sessions)). The `chat.json` is on the host only
 where `usr/` is (installer, launcher host-directory mode, a native run) or in a collected volume,
 and the path names a directory on whichever host ran the editor, which need not be the host running
-Agent Zero. Project discovery in both collectors reads both keys from the chats of a home install
+Agent Zero. Project discovery reads both keys from the chats of a home install
 (not from a Docker volume), and the parser takes `acp_cwd` as the chat's project path
 ([Parser plan](#parser-plan)). A plain A0 CLI chat records no host path: the connector's working
 directory stays on the host side
@@ -416,12 +417,12 @@ outlives a reset of a task's chat but not a delete
 ([Other stores](#other-stores)). Whether Agent Zero
 keeps a per-prompt history file is not stated.
 
-The analyzer reads the scheduler's `tasks.json` and the Telegram
+The parser reads the scheduler's `tasks.json` and the Telegram
 `state.json` as secondary sources, the second giving a deletion row for a
 mapped chat that is gone
 ([Past use and secondary sources](#past-use-rows-and-secondary-sources),
 [Secondary sources](../docs/timeline-output.md#secondary-sources)); it does
-not read `tasks.yaml`, the time-travel git, which the collector excludes,
+not read `tasks.yaml`, the time-travel git, which `collect` excludes,
 or the memory store, a pickle left to manual analysis.
 
 ### Record schema
@@ -607,7 +608,7 @@ to the install directory.
 | --- | --- | --- | --- | --- |
 | `usr/scheduler/tasks.json`, or `tasks.yaml` when only that exists | One object per scheduled, ad hoc or planned task: `uuid`, `context_id`, `name`, `system_prompt`, `prompt`, `attachments`, `project_name`, `created_at`, `updated_at`, `last_run`, `last_result`, `state`, `type` ([`helpers/task_scheduler.py:163-175`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/helpers/task_scheduler.py#L163-L175),[`512-515`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/helpers/task_scheduler.py#L512-L515)) | A reset of the task's chat; not a chat delete, which removes the tasks bound to the chat ([`api/chat_remove.py:24-26`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/api/chat_remove.py#L24-L26)) | `context_id` = `id`; `prompt` repeats the task chat's user message, `last_result` its last answer ([Scheduler tasks](#scheduler-tasks)) | secondary, parsed (`tasks.json` only) |
 | `usr/plugins/_telegram_integration/state.json` | `chats`, `"<bot>:<user id>:<chat id>"` to `ctxid` ([Telegram chat map](#telegram-chat-map)) | A chat delete, until that Telegram user writes again | the `ctxid` value = `id` | secondary, parsed (a deletion marker: an entry with no `chat.json`) |
-| `usr/.time_travel/workspaces/` | A shadow git repository per workspace of `usr`, snapshotted automatically; each commit message ends with `A0-Time-Travel-Metadata:` and base64 JSON with `context_id`, `project_name`, `trigger`, `timestamp` and `changed_path_hints` ([`plugins/_time_travel/helpers/time_travel.py:22-28`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_time_travel/helpers/time_travel.py#L22-L28),[`1192-1194`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_time_travel/helpers/time_travel.py#L1192-L1194),[`1206-1220`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_time_travel/helpers/time_travel.py#L1206-L1220)) | A chat delete and the deletion of the files it wrote | `context_id` = `id`, and time | secondary; excluded by the collector (`usr/.time_travel`), so not in a collection |
+| `usr/.time_travel/workspaces/` | A shadow git repository per workspace of `usr`, snapshotted automatically; each commit message ends with `A0-Time-Travel-Metadata:` and base64 JSON with `context_id`, `project_name`, `trigger`, `timestamp` and `changed_path_hints` ([`plugins/_time_travel/helpers/time_travel.py:22-28`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_time_travel/helpers/time_travel.py#L22-L28),[`1192-1194`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_time_travel/helpers/time_travel.py#L1192-L1194),[`1206-1220`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_time_travel/helpers/time_travel.py#L1206-L1220)) | A chat delete and the deletion of the files it wrote | `context_id` = `id`, and time | secondary; excluded by `collect` (`usr/.time_travel`), so not in a collection |
 | `usr/memory/<subdir>/index.pkl` | Memory fragments and solutions the agent summarised at the end of each monologue, with `id`, `timestamp` and `area` and no chat id ([`plugins/_memory/helpers/memory.py:475-487`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_memory/helpers/memory.py#L475-L487)) | A chat delete or reset | time only | secondary; a pickle, left to manual analysis |
 | `usr/email/state.json` | The IMAP message ids already processed per handler ([`plugins/_email_integration/helpers/handler.py:38-39`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_email_integration/helpers/handler.py#L38-L39)) | A chat delete | nothing | no events |
 | `usr/uploads/`, `usr/email/attachments/`, `usr/whatsapp/media/` and `tmp/whatsapp/media/` | Files received through the web UI, Telegram, email and WhatsApp ([`plugins/_telegram_integration/helpers/constants.py:2`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_telegram_integration/helpers/constants.py#L2), [`plugins/_whatsapp_integration/helpers/handler.py:31`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_whatsapp_integration/helpers/handler.py#L31), [`plugins/_whatsapp_integration/helpers/storage_paths.py:10-11`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/plugins/_whatsapp_integration/helpers/storage_paths.py#L10-L11)) | A chat delete | file names in `user` log items' `attachments` | evidence files, no events |
@@ -739,8 +740,7 @@ one row counting them, after the chat's other rows,
 Paths: `chat.json`, its `messages/<n>.txt` and the legacy `<ctxid>.json`
 under `<a0>/usr/chats` or `<a0>/tmp/chats` of a home install, and under
 `chats/` at the base of a Docker volume mounted at `/a0/usr`
-([issue 175](https://github.com/seanthegeek/doubleagent/issues/175),
-[Transcript stores](#transcript-stores)); the rows are the same in both forms.
+([Transcript stores](#transcript-stores)); the rows are the same in both forms.
 Beside them, in the same two forms: `usr/scheduler/tasks.json` (or the
 legacy `tmp/scheduler/tasks.json`), `usr/plugins/_telegram_integration/state.json`,
 each `_tool_access/config.json` and `_orchestrator/config.json`, the
@@ -765,8 +765,6 @@ The subsections below give one paragraph per class, from source at [`ff2a5b9`](h
 they describe is written by the parser.
 
 #### Permission rows
-
-Every row below is source-derived; not observed on any real install.
 
 Per call. A tool call the profile's policy blocks raises
 `Tool "<name>" is blocked for agent profile "<profile>".`, which the agent records as a history
@@ -828,8 +826,7 @@ items), with ` agent=<n>` after it for a subordinate agent. These `model:` rows 
 ([Parser plan](#parser-plan)) holds no place in that sequence, so it gives `model: <key>` alone,
 never a change from another message's model, and the tracking of the rows around it is unchanged.
 
-After the chat start row, at the file's modification time, source-derived; not observed on any
-real install:
+After the chat start row, at the file's modification time:
 `model: requested <acp_model_id> (acp, as of file mtime)` from
 `data.acp_model_id`, and `model: requested <choice> (chat override, as of
 file mtime)` from `data.chat_model_override`, where `<choice>` is
@@ -846,7 +843,7 @@ A cleared override (`null`) gives no row.
 #### Past-use rows and secondary sources
 
 For the sources table in [Records of past use](#records-of-past-use),
-source-derived; not observed on any real install. `usr/scheduler/tasks.json` is secondary: per
+`usr/scheduler/tasks.json` is secondary: per
 task, with
 `session_id` the `context_id` and `project_path`
 `/a0/usr/projects/<project_name>` when set, a `system` row
@@ -859,7 +856,7 @@ as an `assistant` row, or as a `system` row
 starts `ERROR: `. `last_run` is stamped when the run ends, after the
 chat's `response` log item, so the file's matching window is 60 seconds.
 `token` and `system_prompt` are not read, and `tasks.yaml` is not read
-(YAML, which the analyzer has no reader for). `state.json` of the Telegram
+(YAML, which the parser has no reader for). `state.json` of the Telegram
 plugin is secondary: one
 `session deleted: telegram bot <bot> chat <chat id> user <user id> ctxid <ctxid> (from state.json, no chat.json in the input, file mtime)`
 row, with `session_id` the ctxid, for each map entry whose
@@ -896,9 +893,10 @@ chat on a third party's server, and `chat.json` records each
   `metadata.responses.response_id` hold the ids. The parser yields one row per agent whose
   `previous_response_id` is non-empty:
   `session synced: provider response <response_id or -> previous <previous_response_id> model <provider_model_key or -> (<n> response ids) agent=<number> (from chat.json agents[].data.responses_state, file mtime)`,
-  timestamped by the file's modification time, and sets `records_sync`. Because `local` mode records
-  the same ids with `store: false`, an agent whose `previous_response_id` is empty yields no row.
-  Fixture only: no real install has shown the key. On chat delete, Agent Zero collects every
+  timestamped by the file's modification time, and records sync, so a session without the row reads
+  `synced` `no`. Because `local` mode records the same ids with `store: false`, an agent whose
+  `previous_response_id` is empty yields no row. Fixture only: no real install has shown the key. On
+  chat delete, Agent Zero collects every
   response id in `chat.json` and calls litellm's `delete_responses` for each unless
   `responses_delete_on_chat_delete` is `false` in the model's kwargs or the chat data, then deletes
   the folder
@@ -931,11 +929,10 @@ written together by
 [`347-356`](https://github.com/agent0ai/a0-connector/blob/3741c8809f1f99b4efee2ed1a24234a98bf896d4/src/agent_zero_cli/config.py#L347-L356)). When both are set the parser
 yields
 `session origin: remote agent-zero instance <AGENT_ZERO_LAST_CONTEXT_HOST> context <AGENT_ZERO_LAST_CONTEXT_ID> (from .agent-zero/.env, file mtime)`
-with `session_id` the context id, at the file's modification time, and sets `records_origin`;
-source-derived; not observed on any real install. Before it, the file gives one row of every
-`<key>=<value>` line in file order,
-`connector settings: <key>=<value> ... (from .agent-zero/.env, file mtime)`, since the file the
-collector flags as a secret holds the computer-use restore token beside the instance URL. The
+with `session_id` the context id, at the file's modification time, and records origin. Before it,
+the file gives one row of every `<key>=<value>` line in file order,
+`connector settings: <key>=<value> ... (from .agent-zero/.env, file mtime)`, since the file
+`collect` flags as a secret holds the computer-use restore token beside the instance URL. The
 file is read as the connector's own reader reads it
 ([`51-66`](https://github.com/agent0ai/a0-connector/blob/3741c8809f1f99b4efee2ed1a24234a98bf896d4/src/agent_zero_cli/config.py#L51-L66)):
 a line that starts with `#` after its leading white space is a comment and gives no key, a line
@@ -954,11 +951,10 @@ host the same in this row and the `session origin:` row.
 
 A chat with no project runs in `/a0/usr/workdir` (the default `workdir_path`,
 [`helpers/settings.py:604`](https://github.com/agent0ai/agent-zero/blob/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a/helpers/settings.py#L604)),
-and the analyzer's catalog rule cannot class a container path. An editor session that sets
+and the analysis commands' catalog rule cannot class a container path. An editor session that sets
 `data.workdir_path` gives
 `scratch directory: <workdir_path> (acp container transport, from chat.json data.workdir_path, as of file mtime)`
-after the chat start row, at the file's modification time, with `project_path` the directory;
-source-derived; not observed on any real install.
+after the chat start row, at the file's modification time, with `project_path` the directory.
 An editor session's `data.acp_cwd`, the user's project on the host, is the `project_path` of its
 other rows. A chat with no project and no editor session gets no scratch row: the working
 directory it ran in is the instance's `workdir_path` setting, not a key of the chat. The host
@@ -973,7 +969,7 @@ memory store and the received files ([What survives a delete](#what-survives-a-d
 Nothing local says whether the provider deleted its stored responses
 ([Sync, relay and origin](#sync-relay-and-origin-rows)). The deletion row is the Telegram map's
 `session deleted:` row under
-[Past use and secondary sources](#past-use-rows-and-secondary-sources), source-derived; not observed on any real install.
+[Past use and secondary sources](#past-use-rows-and-secondary-sources).
 
 #### Bad-line rows
 

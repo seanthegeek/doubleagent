@@ -475,7 +475,7 @@ the next compaction ([Channel state files](#channel-state-files)). The tool chec
 on that platform; the daemon's `routes.json` stays on disk while the foreground service's
 `channels/sessions.json` is deleted on a clean shutdown. No deletion marker is written: the
 surviving `usage_record.jsonl` entry, the token usage records and, after a daemon delete, the
-`logs.json` prompts are all that show a removed session. The analyzer reads the transcripts in
+`logs.json` prompts are all that show a removed session. The parser reads the transcripts in
 `chats/` and `chats/archive/` (the managed local mode's too), each session's `.worktree.json` and
 `.pr.json` sidecars, both channel route files, the token usage log, the todo files, the session
 organization, the GitHub channel's audit and `.qwen/PROJECT_SUMMARY.md`, and reads `logs.json`,
@@ -486,8 +486,8 @@ organization, the GitHub channel's audit and `.qwen/PROJECT_SUMMARY.md`, and rea
 #### Scratch workspaces and worktrees
 
 - `~/.qwen/scratch-workspaces/` ([Scratch directories](#scratch-directories)): a transcript whose
-  `cwd` is under it lies under the home catalog entry `.qwen`, so the analyzer's catalog rule lists
-  it under `scratch_directories`.
+  `cwd` is under it lies under the home catalog entry `.qwen`, so the analysis commands'
+  catalog rule lists it under `scratch_directories`.
 - `<project>/.qwen/worktrees/<slug>` ([Project-local files](#project-local-files)): recorded in
   `chats/<sessionId>.worktree.json` ([Worktree sidecar](#worktree-sidecar)). Records written
   inside it carry the worktree as `cwd`.
@@ -822,7 +822,7 @@ their rows take the file's modification time.
 No SQLite store; all stores the CLI writes are JSON or JSONL text. The managed local mode's H2
 database, `managed-local/database/managed.mv.db`, is the one binary store
 ([Managed local mode](#managed-local-mode)); it is not parsed, as it is written in H2's MVStore
-format, for which the Python standard library has no reader
+format, which the program has no reader for
 ([issue 411](https://github.com/seanthegeek/doubleagent/issues/411)).
 
 #### logs.json
@@ -1335,8 +1335,7 @@ subtypes fall to the generic `system` row; a `code_mode_tool_result` record is r
 #### Permission rows
 
 Shapes in [Permission records](#permission-records) and
-[Permission lists and trusted folders](#permission-lists-and-trusted-folders); source-derived, not
-observed on any real install:
+[Permission lists and trusted folders](#permission-lists-and-trusted-folders):
 
 - `permission decision: <status>` (`system`, the result's `tool_name` and `tool_use_id`) after a
   `tool_result` row whose `toolCallResult.status` is `cancelled` or `awaiting_approval`; the
@@ -1385,7 +1384,6 @@ record, written on every change.
   record is the model in force when the prompt was sent and feeds the same tracking, before the
   record's own rows: `model: <modelId> auth=<authType>` or
   `model: <old> -> <modelId> auth=<authType>`, the `auth=` part left out when `authType` is absent.
-  Source-derived; not observed on any real install.
 - A `logs.json` `model_switch` entry is `model: <fromModel> -> <toModel> reason=<reason>` (`model`
   column `toModel`), printed from the entry, not tracked; the reviewed builds write no such entry
   ([logs.json](#logsjson)).
@@ -1400,15 +1398,15 @@ record, written on every change.
 prompt of the transcript, joined on `sessionId` and text, and outlives a delete made through the
 daemon ([What survives a delete](#what-survives-a-delete)).
 
-`usage_record.jsonl` is parsed as a secondary source, source-derived; not observed on any real
-install. Each line is one `system` row, `session usage: project <project> duration
+`usage_record.jsonl` is parsed as a secondary source. Each line is one `system` row,
+`session usage: project <project> duration
 <durationMs>ms models <id>,<id> tools <tool>=<count>,<tool>=<count> (from usage_record.jsonl,
 startTime)`, `-` for an absent part, at `startTime`, with `session_id` the record's `sessionId` and
 `project_path` its `project`. No transcript row repeats it, so it is always kept, and for a deleted
 session it is the only row.
 
 The channels' group history ([Channel state files](#channel-state-files)) is parsed as a secondary
-source, source-derived; not observed on any real install. A `message` record is the `system` row
+source. A `message` record is the `system` row
 `group message: [<sender>] <text> (cleared <time>)` at the entry's `timestamp`, `<sender>` its
 `senderName` or else its `senderId` and `<time>` the `recordedAt` of the next `clear` record of
 the same `key`; `group message: [<sender>] <text> (cleared, time not recorded)` when that
@@ -1437,7 +1435,7 @@ the scope it could add would be missing in the usual collection. Copies of the s
 are matched among themselves as one event: a quoted message at its `clear`'s time, a waiting one
 at its own time. A message whose text or sender name
 the sanitiser changed otherwise (a `"`, `[`, `]` or control character, a name over 64 characters)
-is quoted in another form and keeps both rows, as the analyzer never blanks characters a member
+is quoted in another form and keeps both rows, as deduplication never blanks characters a member
 typed to make two texts match. What only the history file holds, a message still waiting, a
 drained one whose session was deleted, the `clear` rows, is kept.
 
@@ -1518,7 +1516,7 @@ Code changed them as follows.
   otherwise at the file's modification time with the text ending `file mtime)`, and
   `channels/daemon/<hash>/routes.json` named in place of `channels/sessions.json` for the daemon
   form. The row is `session relayed:`, not `session synced:`: the copy is on the messaging
-  platform, not in a Qwen account, so the parser sets `records_relay` and not `records_sync`. A
+  platform, not in a Qwen account, so the parser records relay and not sync. A
   file or an entry that is not a JSON object is one `parser:` row. Fixture only: no real install
   has shown either file. A clean shutdown deletes `sessions.json`, so a session whose entry is gone
   may still have been a channel session; the bot tokens are in the `channels` key of
@@ -1547,9 +1545,9 @@ A session file `chats/<sessionId>.jsonl` with a `chats/<sessionId>.worktree.json
 it ([Worktree sidecar](#worktree-sidecar)) yields one `system` row
 `scratch directory: <worktreePath> (enter_worktree <slug>)`, `<slug>` the last path component of
 `worktreePath`, at the session's first record's time and line with its session id and with
-`project_path` the worktree, so the analyzer lists the worktree as a scratch directory rather than
-the project. A session without the sidecar yields none. The parser reads no other key of the
-sidecar and applies no rule to a record's `cwd`. The paths are in
+`project_path` the worktree, so the analysis commands list the worktree as a scratch directory
+rather than the project. A session without the sidecar yields none. The parser reads no other
+key of the sidecar and applies no rule to a record's `cwd`. The paths are in
 [Scratch workspaces and worktrees](#scratch-workspaces-and-worktrees).
 
 #### Deletion rows
@@ -1606,7 +1604,7 @@ A transcript, its `.worktree.json` or `.pr.json` sidecar, `usage_record.jsonl`, 
 token usage log, a todo file, the session organization, `PROJECT_SUMMARY.md`, a channel routes,
 group history or audit file, `settings.json` or `trustedFolders.json` that cannot be read is one
 whole-file row
-`parser: <file> could not be read (<reason>)` through `error_rows`, `<file>` its name, distinct
+`parser: <file> could not be read (<reason>)`, `<file>` its name, distinct
 from the `parser: <file> is not a JSON object` of a file that reads but decodes to something else.
 
 #### Fixtures
@@ -1651,7 +1649,7 @@ The audit and the sidecar are described under
 No repository list is cached. Grepped for `github`, `gitlab`, `bitbucket`, `oauth`,
 `installation`, `repositor`, `pull request` and `clone` at the reviewed commit.
 
-Rows (parsed, primary; source-derived, not observed on any real install):
+Rows (parsed, primary):
 
 - Each audit record is one `system` row at `at` with its `sessionId`:
   `source host: github repository <repository> actor <actor> publication <outcome> trigger

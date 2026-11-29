@@ -25,7 +25,7 @@ All claims from source. The older temp-directory layout is cited from the histor
 
 ### Observed
 
-- No real install.
+- No real install: the evidence is under [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 
@@ -209,7 +209,7 @@ stated. The response cache ([Response cache](#response-cache)) keeps the answers
 that the cut dropped, and to one-shot prompts that never had a chat file, as text with no prompt,
 time or session, the newest 100 files kept; its current Windows path is named by no catalog line
 ([Chat history and response cache](#chat-history-and-response-cache)). Deletion markers are not
-stated. The analyzer reads the chat files and, where it was collected, the response cache, a
+stated. The parser reads the chat files and, where it was collected, the response cache, a
 secondary source joined on text only (see
 [Secondary sources](../docs/timeline-output.md#secondary-sources)).
 
@@ -388,9 +388,9 @@ file order, and one `permission setting: function <file name> (from .config/shel
 file mtime)` row per file in the function store, without reading the code; each at its file's
 modification time with an empty `session_id`. In file order among them, an `OPENAI_API_KEY` gives
 `stored credentials: OPENAI_API_KEY=<key> (from .config/shell_gpt/.sgptrc, file mtime)`, the key
-shown as written and replaced with the placeholder under `--no-secrets`. Source-derived; not
-observed on any real install. `.sgptrc` is a secret glob, so a `--no-secrets` collection lacks it,
-and an environment variable that overrode a key at run time leaves no trace in the file.
+shown as written and replaced with the placeholder under `--no-secrets`. `.sgptrc` is a secret
+glob, so a `--no-secrets` collection lacks it, and an environment variable that overrode a key at
+run time leaves no trace in the file.
 
 #### Model rows
 
@@ -399,8 +399,7 @@ ShellGPT records no model in the chat cache, so no chat row names one. The confi
 ([Settings file and function store](#settings-file-and-function-store)). The parser yields one
 `model: <DEFAULT_MODEL> (configured default, from .config/shell_gpt/.sgptrc, file mtime)` row at
 the file's modification time, with the value in the `model` column; it is the default, not a
-per-session model, since `--model` is recorded nowhere. Source-derived; not observed on any real
-install.
+per-session model, since `--model` is recorded nowhere.
 
 #### Past-use rows and secondary sources
 
@@ -410,7 +409,7 @@ Windows `AppData/Local/Temp/shell_gpt/cache/`; the current `AppData/Local/Temp/c
 catalog line) and yields each non-empty one as an `assistant` row with no timestamp, session or
 project, so it matches a chat row on text alone and is kept as recovered when no chat row holds
 it. The answer after a function call never matches, because the chat file stores it behind the
-marker, and is shown twice. Source-derived; not observed on any real install.
+marker, and is shown twice.
 
 #### Sync, relay and origin rows
 

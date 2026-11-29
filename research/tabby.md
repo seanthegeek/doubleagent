@@ -19,7 +19,7 @@ source except the JetBrains settings directory, which is from JetBrains document
 
 ### Observed
 
-- No real install.
+- No real install: the evidence is under [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 
@@ -261,7 +261,7 @@ The editor command histories ([Editor command histories](#editor-command-histori
 developer's machine, not the server, and survive every server-side delete; the user removes an
 entry from the quick pick or IntelliJ's history list.
 
-The analyzer reads the live database, its pages included, as primary and the backups, the event
+The parser reads the live database, its pages included, as primary and the backups, the event
 log and the two command histories as secondary sources
 ([Past use and secondary sources](#past-use-rows-and-secondary-sources); see
 [Secondary sources](../docs/timeline-output.md#secondary-sources)).
@@ -442,7 +442,8 @@ without times:
   ([clients/vscode/src/Config.ts:115-118](https://github.com/TabbyML/tabby/blob/21b29048d7bcf6b94f9f482f2d0fd05efadfd19f/clients/vscode/src/Config.ts#L115-L118),
   [:139-145](https://github.com/TabbyML/tabby/blob/21b29048d7bcf6b94f9f482f2d0fd05efadfd19f/clients/vscode/src/Config.ts#L139-L145),
   [clients/vscode/src/inline-edit/quickPick.ts:344-351](https://github.com/TabbyML/tabby/blob/21b29048d7bcf6b94f9f482f2d0fd05efadfd19f/clients/vscode/src/inline-edit/quickPick.ts#L344-L351)).
-  The catalog attributes `state.vscdb` to `vscode`, so a Tabby reader of it needs `reads_agents`.
+  The catalog attributes `state.vscdb` to `vscode`, so the Tabby parser is also offered the
+  files of the editors.
 
 #### Source-host integrations
 
@@ -476,8 +477,8 @@ attachment's `git_url` ([thread_messages](#thread_messages)).
 #### Pre-migration backups
 
 The backups and the event log repeat what the live database records;
-[doubleagent issue 122](https://github.com/seanthegeek/doubleagent/issues/122) is the rule that
-parses both and drops the repeats.
+The rule that parses both and drops the repeats is
+[Secondary sources](../docs/timeline-output.md#secondary-sources).
 
 `backup_db` copies the database file byte for byte, named `db.backup-<UTC date>.sqlite`
 (`dev-db.backup-` for source builds), only when a migration is pending
@@ -524,7 +525,7 @@ The log is the fuller record, but the database is the store Tabby reads back: it
 and nothing but the writer opens the events directory
 ([crates/tabby-common/src/path.rs:52](https://github.com/TabbyML/tabby/blob/21b29048d7bcf6b94f9f482f2d0fd05efadfd19f/crates/tabby-common/src/path.rs#L52);
 [event.rs:21](https://github.com/TabbyML/tabby/blob/21b29048d7bcf6b94f9f482f2d0fd05efadfd19f/crates/tabby/src/services/event.rs#L21)).
-The analyzer also marks whole files, and the database file holds the threads as well, so the
+The parser also marks whole files, and the database file holds the threads as well, so the
 database is primary and the log secondary. Nothing is lost by it: a log line with no `user_events`
 twin (no user, a server run without the database, pruned after three months) is kept. The rows join
 on `completion_id` (`session_id`), `segments.git_url` (`project_path`), the prompt and choice texts
@@ -591,11 +592,11 @@ are not read. Completion prompts and `clipboard` segments can carry pasted secre
 Globs: `.tabby/ee/db.sqlite`, `.tabby/ee/db.backup-*.sqlite`,
 `.tabby/ee/dev-db.sqlite`, `.tabby/events/*.json`, `.tabby/config.toml`,
 `JetBrains/*/options/intellij-tabby-command-history.xml` under the three IDE configuration roots,
-and `User/globalStorage/state.vscdb` of VS Code and its forks (the parser's `reads_agents`). In a
-Docker or Podman volume matching `*tabby*`, collected with its `_data` directory as the base, the
-server root is the base itself, so the same files arrive without the leading `.tabby/`
+and `User/globalStorage/state.vscdb` of VS Code and its forks (which the parser is also offered).
+In a Docker or Podman volume matching `*tabby*`, collected with its `_data` directory as the base,
+the server root is the base itself, so the same files arrive without the leading `.tabby/`
 ([Server root `~/.tabby`](#server-root-tabby)); the parser takes both forms. The volume form is
-source-derived; not observed on any real install.
+source-derived.
 
 | Column | Source |
 | --- | --- |
@@ -649,8 +650,7 @@ endpoint=<api_endpoint>][ api_key=<api_key>][ supported_models=<a,b>] (from conf
 the `api_key` and an endpoint's user name and password are shown as written, and
 `timeline --no-secrets` and `detect --no-secrets` replace each with the placeholder.
 The file is read as TOML, and the rows follow the groups in the order `completion`, `chat`,
-`embedding`, `http` before `local` within each. These rows are source-derived; not observed on any
-real install.
+`embedding`, `http` before `local` within each.
 
 #### Past-use rows and secondary sources
 
@@ -663,7 +663,7 @@ Sources, primary or secondary (see [Pre-migration backups](#pre-migration-backup
 | `.tabby/ee/db.backup-*.sqlite`, `dev-db.backup-*.sqlite` | secondary, one leading `system` row naming the file | own `created_at`, identical to the live copy; default 2-second window |
 | `.tabby/events/YYYY-MM-DD.json` | secondary | own `ts` in milliseconds, under a second after `user_events.created_at`; default 2-second window |
 
-Also read, source-derived; not observed on any real install:
+Also read:
 
 | File | Role | Rows |
 | --- | --- | --- |
@@ -759,8 +759,8 @@ among them one nesting elements more than 64 deep, whose reason is
 `elements nested more than 64 deep: line <n>, column <n>`; the platform writes the history five
 elements deep.
 
-A `db.sqlite`, a backup copy beside it or a `state.vscdb` that cannot be read, or whose `-wal`,
-`-shm` or `-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`,
+A `db.sqlite`, a backup copy beside it or a `state.vscdb` that cannot be read, or whose `-wal`
+or `-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`,
 `<file>` the name of the file that failed; one that is not a SQLite database is
 `parser: not a SQLite database` for `db.sqlite` and its copies and
 `parser: state.vscdb is not a SQLite database` for the editor state, a damaged editor state is
@@ -883,7 +883,7 @@ Tabby records a source-host integration server-side, in the database it already 
 its API base and its token, and the cached list of repositories the token reaches. No column names
 the connected account, and no thread is bound to a repository row. The token is a column of
 `db.sqlite` and its backups ([Secrets](#secrets)); no editor client holds a source-host token.
-The parser yields, at the record's own time and source-derived; not observed on any real install:
+The parser yields, at the record's own time:
 
 - per integration, `source host: <host> integration <display_name> kind=<kind>
   api_base=<api_base or -> access_token=<access_token> (account not recorded; from integrations

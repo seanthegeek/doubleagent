@@ -18,7 +18,7 @@ history format comes from the upstream prompt_toolkit `history.py`, which is not
 
 ### Observed
 
-- No real install.
+- No real install: the evidence is under [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 
@@ -148,7 +148,7 @@ convention loaded with `--read`
 ([`aider/website/docs/usage/conventions.md`](https://github.com/Aider-AI/aider/blob/5dc9490bb35f9729ef2c95d00a19ccd30c26339c/aider/website/docs/usage/conventions.md)),
 not a hard-coded name. Aider adds `.aider*` and `.env` to the repository `.gitignore` on first run
 ([`main.py:160-168`](https://github.com/Aider-AI/aider/blob/5dc9490bb35f9729ef2c95d00a19ccd30c26339c/aider/main.py#L160-L168)),
-so git-based enumeration misses all of this; the collector must walk the directory.
+so git-based enumeration misses all of this; `collect` must walk the directory.
 
 ### Where the project path is recorded
 
@@ -181,7 +181,7 @@ no session, which survives the chat history being deleted, truncated or redirect
 project ([Past use and secondary sources](#past-use-rows-and-secondary-sources)).
 `.aider.llm.history`, written only when `--llm-history-file` is set, is a second copy of every
 prompt sent to the model and every response, each with its own time. No other store of past use was
-found. The analyzer reads `.aider.chat.history.md` as the primary store and the input and LLM
+found. The parser reads `.aider.chat.history.md` as the primary store and the input and LLM
 histories as secondary sources on every run (see
 [Secondary sources](../docs/timeline-output.md#secondary-sources)).
 
@@ -319,7 +319,7 @@ keys itself. The credential files are in [Credentials](#credentials).
 
 Globs: `**/.aider.chat.history.md`, `**/.aider.input.history`,
 `**/.aider.llm.history` (project-level, so they arrive through the
-collector's project catalog).
+project catalog).
 
 Rows: one per `#### ` block (user), per assistant run, per `> ` run
 (tool_result); `# aider chat started` becomes `system`.
@@ -343,10 +343,10 @@ line: `permission decision: <decision> (<question>) answer=<letter> default=<def
 `a`, `s` and `d`. A `y` or `n` answer adds `; may be automatic (--yes-always)`, since
 `--yes-always` writes the same line without asking. The subject stays in the `tool_result` row,
 the blockquote text before the question. A question declined without a line after "Don't ask
-again" yields nothing. Source-derived; not observed on any real install.
+again" yields nothing.
 
 The `yes-always` key of a collected `.aider.conf.yml` is a standing setting, but the parser does
-not read the file: it is YAML, which the analyzer has no reader for, so no `permission setting:`
+not read the file: it is YAML, which the parser has no reader for, so no `permission setting:`
 row is written for it.
 
 #### Model rows
@@ -360,8 +360,7 @@ one that names another main model; ` (editor model)` or ` (weak model)` follows 
 the `Editor model:` and `Weak model:` lines. A `Model:` line means the weak model is the main
 model, so it sets the weak model without a row unless it replaces a separate one. The model state
 starts afresh at each session header. The edit format and the options after it (think tokens,
-reasoning effort, prompt cache) are not in the row. Source-derived; not observed on any real
-install.
+reasoning effort, prompt cache) are not in the row.
 
 #### Past-use rows and secondary sources
 
@@ -374,7 +373,7 @@ assistant and tool output, and the one Aider itself reads back with `--restore-c
 ([`base_coder.py:519-520`](https://github.com/Aider-AI/aider/blob/5dc9490bb35f9729ef2c95d00a19ccd30c26339c/aider/coders/base_coder.py#L519-L520)).
 The input and LLM histories are secondary sources (files that repeat some of a primary store's
 events, in the sense of
-[doubleagent issue 122](https://github.com/seanthegeek/doubleagent/issues/122)):
+[Secondary sources](../docs/timeline-output.md#secondary-sources)):
 
 - Every prompt typed at the terminal is written to both: prompt_toolkit's `FileHistory` on the
   prompt session appends it to the input history
@@ -481,7 +480,7 @@ No marker; the files outlive `/clear` and `/reset`
 #### Bad-line rows
 
 A non-blank input-history or LLM-history line that fits neither format is its own `system` row
-carrying the line in full (`error_rows`); the chat history's markdown has no line that fails to
+carrying the line in full (a `parser:` row); the chat history's markdown has no line that fails to
 parse, since every line is a header, a prompt, a blockquote or assistant text.
 
 Each of the three files that cannot be read, or fails while being read, is one row

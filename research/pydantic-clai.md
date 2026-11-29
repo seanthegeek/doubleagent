@@ -2,8 +2,7 @@
 
 The catalog agent `pydantic-clai` covers the Pydantic AI CLIs: `clai` v1, a chat CLI, and
 CLAI 2.0 (`pydantic-clai2`), a terminal coding agent; both come from the Pydantic AI
-repository. It came into the catalog from the agent framework sweep for
-[issue #64](https://github.com/seanthegeek/doubleagent/issues/64); the Pydantic AI library
+repository. It came into the catalog from the agent framework sweep; the Pydantic AI library
 itself and Logfire (Pydantic's hosted tracing service), which got no catalog line, are covered
 in [`research/frameworks.md`](frameworks.md). Its parser is in the backlog
 ([issue 66](https://github.com/seanthegeek/doubleagent/issues/66)).
@@ -218,10 +217,9 @@ collected through the `pydantic-clai|.clai` project catalog entry.
 ### Where the project path is recorded
 
 `sessions.db`, `conversations.metadata`, JSON key `workspace`. It is
-recorded only inside SQLite, so `discover_projects` and `Find-Projects`
+recorded only inside SQLite, so project discovery
 cannot read it; a project's `.clai` directory is collected when another
-agent's state or a `-p` option names the project. The analyzer is the
-place to read it.
+agent's state or a `-p` option names the project. A parser would read it.
 
 `metadata.checkout.root` holds the git
 checkout's top-level folder beside `workspace`, also inside SQLite. A

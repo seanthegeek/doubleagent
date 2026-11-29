@@ -256,7 +256,7 @@ No per-project database. `.amazonq/.subagents/<agent>.json` records the last bac
   [migration 007](https://github.com/aws/amazon-q-developer-cli/blob/15cc8f3cd18c4272925ce1c7053268eedff1ea0a/crates/chat-cli/src/database/sqlite_migrations/007_conversations_table.sql));
   2.27.1 adds `conversations_v2(key, conversation_id, value, created_at, updated_at)` (binary
   migration `008_multiple_conversations_per_path`), still keyed by path. SQLite, so left to the
-  analyzer.
+  parser.
 - IDE `kiro.kiroagent/workspace-sessions/<base64url(path)>/` directory name decodes to the workspace
   path (codeburn; wakatime glob `*/workspace-sessions/*/*.json`). Grep-able without SQLite.
 
@@ -300,7 +300,7 @@ are adjacent evidence, not transcripts ([Other stores](#other-stores)).
 A save replaces the directory's row, so only the latest conversation in each directory survives
 (above), and the prompt history `.cli_bash_history` outlives `/clear`, the row replacement and a
 compaction ([Prompt history `.cli_bash_history`](#prompt-history-cli_bash_history)). The
-analyzer reads it as a secondary source, and reads the checkpoint snapshots and the tangent-mode
+parser reads it as a secondary source, and reads the checkpoint snapshots and the tangent-mode
 main history below for the entries `history` no longer holds
 ([Past-use rows and secondary sources](#past-use-rows-and-secondary-sources); see also
 [Secondary sources](../docs/timeline-output.md#secondary-sources)); `transcript` is not read.
@@ -686,7 +686,7 @@ The plan rests on the Amazon Q Developer CLI source; the Kiro CLI forms remain u
 
 #### Permission rows
 
-Source-derived; not observed on any real install. A `CancelledToolUses` result stays a
+A `CancelledToolUses` result stays a
 `tool_result` whose text starts `cancelled` and is followed by a `system` row with the result's
 `tool_use_id` and `tool_name`, chosen once per message by its `prompt`
 ([Permission records](#permission-records)):
@@ -714,7 +714,7 @@ no problem row. Approvals, `t` and `--trust-all-tools` leave nothing to read. Ki
 
 #### Model rows
 
-`system` rows ([issue 96](https://github.com/seanthegeek/doubleagent/issues/96)): `model: <id>`
+`system` rows: `model: <id>`
 before the rows of the first history entry that has a model and `model: <old> -> <new>` before the
 rows of each entry whose model differs, at the entry's `user.timestamp`, else its
 `request_start_timestamp_ms`, else its `stream_end_timestamp_ms`. The model is
@@ -728,14 +728,14 @@ agent file it reads only `allowedTools` and `toolsSettings`, and it does not rea
 
 #### Past-use rows and secondary sources
 
-Source-derived; not observed on any real install. By role:
+By role:
 
 - `.aws/amazonq/.cli_bash_history`, secondary: one `user` row per entry, unescaped as the
   [file format](#prompt-history-cli_bash_history) says when the first line is `#V2` and taken as
   written otherwise, with no timestamp, session or project, so it matches the conversation on text
   alone.
 - `checkpoint_manager.checkpoints[].history_snapshot` and `tangent_state.main_history`, secondary
-  copies inside the same blob: the parser pairs them itself, since the analyzer's deduplication
+  copies inside the same blob: the parser pairs them itself, since deduplication
   pairs only rows of different files. An entry equal to one the parser already yielded on its
   user `content`, user `timestamp` and `assistant` message is skipped; the others are parsed like
   `history` after its rows and marked `recovered` `yes` (their `system` rows excepted), behind one
@@ -778,7 +778,7 @@ prompts.
 
 #### Bad-line rows
 
-Source-derived; not observed on any real install. `.cli_bash_history` is the one line-oriented
+`.cli_bash_history` is the one line-oriented
 file: a line that is not UTF-8 becomes `parser: unparseable line (not valid UTF-8): <line>`, after
 every entry's row. A line with an escape rustyline does not write is kept as written, as rustyline
 keeps it. An agent configuration or delegate record that is not a JSON object is one row at line 0

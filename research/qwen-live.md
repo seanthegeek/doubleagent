@@ -467,7 +467,8 @@ camera and microphone caught ([README.md:401-403](https://github.com/QwenLM/qwen
 ### Parser plan
 
 Globs (home-relative): `.qwen-live/sessions/live-*.jsonl`, `.qwen-live/sessions/live-*.jsonl.*`
-and `.qwen-live/memories/*/dialogue.db`, opened through `sqlite_util`. Not read: `config.json`,
+and `.qwen-live/memories/*/dialogue.db`, read as SQLite with its `-wal` and `-journal` files.
+Not read: `config.json`,
 `meta.json` and the monitor recordings.
 
 | Column | Source |
@@ -510,7 +511,7 @@ and not as a model row.
 `dialogue.db` `turns` is secondary to the call log: each row gives a `user` row of `user_text` at
 `user_epoch` and an `assistant` row of `asst_text` at `asst_epoch`, joined on `session_id` =
 `callId` and the text, so only the turns of a removed call log remain. Because its times are whole
-seconds taken when the turn was recorded, `secondary_tolerance()` returns a symmetric window
+seconds taken when the turn was recorded, the match window is symmetric,
 sized to the one-second floor plus the recorder's delay, which a round must measure.
 `wm_snapshots`, `ltm_entries`, `stm_items` and `stm_env` are primary: one `system` row per row
 (`memory edit:`, `memory fact: <field>:`, `memory item (<status>):`, `visual observation:` with

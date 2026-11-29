@@ -1,8 +1,8 @@
 # Agent frameworks and self-hosted platforms: default-path sweep
 
-The sweep asked for in [issue 64](https://github.com/seanthegeek/doubleagent/issues/64): sixteen
+The sweep of sixteen
 agent frameworks, framework studios and self-hosted agent platforms, checked for a default per-user
-directory that the collectors could add as catalog lines. It is not an
+directory that `collect` could gather with catalog lines. It is not an
 agent document. The frameworks that got a catalog agent each have their
 own document, linked from the table; this document holds the evidence for
 the ones that got no catalog line, and the reason.
@@ -219,7 +219,7 @@ the host and prints a warning
 ([execution_service.py:17-29](https://github.com/microsoft/TaskWeaver/blob/d44ddef23f90059fb17999d3095db4240e98f955/taskweaver/module/execution_service.py#L17-L29)).
 
 **No catalog line:** no home-relative state, and nothing under the home
-records the project path, so `discover_projects` has nothing to read. The
+records the project path, so project discovery has nothing to read. The
 manual step (find `taskweaver_config.json`, collect `workspace/sessions`
 beside it) is in [coverage.md](../docs/coverage.md). Confidence high; the
 Chainlit UI (`playground/`) was not read.
@@ -256,7 +256,7 @@ project), holding pickled `PersistentDict` files
 runs, threads, assistants and crons (`database.py:82-100`, `165-166`);
 `.langgraph_retry_counter.pckl` (`database.py:100`); and `store.pckl`,
 `store.vectors.pckl`, the long-term store (`store.py:83-85`). They are
-pickles, which the analyzer must never unpickle.
+pickles, which the parsers must never unpickle.
 
 `langgraph up` writes a compose file with a `langgraph-postgres`
 (pgvector pg16) service mounting `langgraph-data:/var/lib/postgresql/data`,
@@ -278,7 +278,7 @@ user-supplied tools, through `ToolNode`
 or in the project directory, and nothing records LangGraph project paths
 for discovery. A `PROJECT_CATALOG` line `.langgraph_api` would only help
 when another agent's state names the project, and a `*_langgraph-data`
-volume line would collect a PostgreSQL cluster the analyzer cannot parse;
+volume line would collect a PostgreSQL cluster the analysis commands cannot parse;
 both are manual steps in [coverage.md](../docs/coverage.md) instead.
 Confidence high (source and wheels); the source repository for
 `langgraph-api` and `langgraph-runtime-inmem` was not found.
@@ -362,7 +362,7 @@ the production compose adds `caddy_data` and `caddy_config`
 Compose prefixes them with the project directory name (for example
 `intentkit_postgres_data`). The suffixes are generic and the content is a
 raw database cluster and object storage, so only a project-prefixed glob
-would be safe, and the analyzer could not read it.
+would be safe, and the analysis commands could not read it.
 
 IntentKit does not execute on the host: there is no `subprocess` in
 `intentkit/` or `app/`, MCP is SSE or streamable HTTP only

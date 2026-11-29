@@ -35,7 +35,7 @@ and the `twinny-server` team gateway
 
 ### Observed
 
-- No real install.
+- No real install: the evidence is under [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 
@@ -398,7 +398,7 @@ the text of every changed file before the reply, and the Twinny log channel's li
 conversation by time and text only and last until VS Code removes the log session. A `twinny-server`
 gateway whose administrator turned on recording keeps its own copy of each request on the gateway
 host; whether a delete reaches it is not stated, and nothing on the developer's machine says a
-request was recorded. No deletion marker is stated. The analyzer reads the `rjmacarthy.twinny` row
+request was recorded. No deletion marker is stated. The parser reads the `rjmacarthy.twinny` row
 of the global and of each workspace database, so another window's open copy of a deleted
 conversation gives its rows, and the `agent-changes/` records and the log channel as secondary
 sources, so a deleted conversation's file changes, project root and log lines stay in the
@@ -695,9 +695,7 @@ gives a last `system` row `secret shield withheld: <withheld as JSON>`. A tool s
 [src/extension/tools/protocol.ts:165-175](https://github.com/twinnydotdev/twinny/blob/0337b265bf3b9f8f00ff45d597ae1f2e99ef230a/src/extension/tools/protocol.ts#L165-L175)),
 so such a step's `tool_use` text is its `summary`.
 
-Model and permission rows are all `system`
-([issue 96](https://github.com/seanthegeek/doubleagent/issues/96) and
-[issue 97](https://github.com/seanthegeek/doubleagent/issues/97)).
+Model and permission rows are all `system`.
 
 #### Permission rows
 
@@ -717,9 +715,9 @@ Model and permission rows are all `system`
   end `done` or `failed`. A `stopped` step may or may not have been waiting, so it gets no decision
   row.
 - Standing grants and the team policy
-  ([Standing permission grants](#standing-permission-grants)), source-derived; not observed on any
-  real install. Each is a `system` row with an empty `session_id`, at the modification time of
-  `state.vscdb`, its text ending ` (from state.vscdb rjmacarthy.twinny, file mtime)`:
+  ([Standing permission grants](#standing-permission-grants)). Each is a `system` row with an empty
+  `session_id`, at the modification time of `state.vscdb`, its text ending
+  ` (from state.vscdb rjmacarthy.twinny, file mtime)`:
   `permission mode: agentMode=<true|false>`, `permission setting: autoRunCommands=<true|false>`,
   one `permission setting: alwaysRunCommands=<command>` per kept command and one
   `permission setting: alwaysRunMcpTools=<server/tool>` per kept tool, then one
@@ -763,7 +761,7 @@ placeholder. A provider without a key gives no row.
 The `agent-changes/` records ([Per-reply file-change records](#per-reply-file-change-records)) are
 secondary for the reply they belong to, but the only source of its file changes and project path;
 the log channel ([Twinny log channel](#twinny-log-channel)) is secondary and line-oriented. Both
-are read on every run and marked secondary, source-derived; not observed on any real install.
+are read on every run and marked secondary.
 
 - Each assistant message's `changes` gives one `system` row per file, `file changed: <status>
   <path> +<added> -<removed> reply=<changes.id>`, with ` undone=true` and ` noUndo=true` when the
@@ -849,7 +847,7 @@ An agent-changes record or a Twinny log channel file that cannot be read is one 
 `parser: <file> could not be read (<reason>)`, `<file>` its name, with `source_line` 0 and an empty
 time; the log lines read before a failure are kept.
 
-A `state.vscdb` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is one
+A `state.vscdb` that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is one
 row `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed; one
 that is not a SQLite database is `parser: state.vscdb is not a SQLite database`, a damaged one
 `parser: state.vscdb unreadable: <message>`; a value that is not JSON is one row
@@ -933,8 +931,8 @@ it as a `user` row with the `summary` as its text, in its place among the reply'
 before the fix for [issue 171](https://github.com/seanthegeek/doubleagent/issues/171) it was a
 `tool_use` named `said` and an empty `tool_result`. `changes` is read
 ([Past-use rows and secondary sources](#past-use-rows-and-secondary-sources));
-`mcpTool`, `meta.outOfSteps` and `meta.instructions` are not read. The `said` step layout is not
-observed on any real install, source-derived (twinnydotdev/twinny at
+`mcpTool`, `meta.outOfSteps` and `meta.instructions` are not read. The `said` step layout comes from
+source (twinnydotdev/twinny at
 [`0337b26`](https://github.com/twinnydotdev/twinny/commit/0337b265bf3b9f8f00ff45d597ae1f2e99ef230a)).
 
 #### Source host rows
@@ -953,8 +951,8 @@ fetched each time, and a review becomes an ordinary conversation whose first use
 [src/extension/review/diff.ts:255-260](https://github.com/twinnydotdev/twinny/blob/0337b265bf3b9f8f00ff45d597ae1f2e99ef230a/src/extension/review/diff.ts#L255-L260)).
 The parser yields `source host repository: https://github.com/<owner>/<repo> type=review (from
 workspaceStorage state.vscdb rjmacarthy.twinny, file mtime)` when both keys are set, a `system` row
-with an empty `session_id` at the modification time of that `state.vscdb`; source-derived; not
-observed on any real install. It never reads `settings.json`.
+with an empty `session_id` at the modification time of that `state.vscdb`.
+It never reads `settings.json`.
 
 On a `twinny-server` gateway host, the GitHub, GitLab, Gitea and Bitbucket plugins
 ([src/gateway/plugins/index.ts:18-21](https://github.com/twinnydotdev/twinny/blob/0337b265bf3b9f8f00ff45d597ae1f2e99ef230a/src/gateway/plugins/index.ts#L18-L21))
@@ -967,7 +965,7 @@ the token belongs to
 [518-526](https://github.com/twinnydotdev/twinny/blob/0337b265bf3b9f8f00ff45d597ae1f2e99ef230a/src/gateway/plugins/forge.ts#L518-L526);
 [src/gateway/plugins/pulls.ts:33-35](https://github.com/twinnydotdev/twinny/blob/0337b265bf3b9f8f00ff45d597ae1f2e99ef230a/src/gateway/plugins/pulls.ts#L33-L35),
 [165](https://github.com/twinnydotdev/twinny/blob/0337b265bf3b9f8f00ff45d597ae1f2e99ef230a/src/gateway/plugins/pulls.ts#L165)).
-The collector flags the file as a secret (`.twinny/server/plugins/*/repos.json`). The parser does
+`collect` flags the file as a secret (`.twinny/server/plugins/*/repos.json`). The parser does
 not read it: a self-hosted forge's address is in the plugin's `settings`, which this review did
 not trace, so the `source host:` and `source host repository:` rows for it are left for the
 gateway's own round.

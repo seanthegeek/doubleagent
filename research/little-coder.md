@@ -35,7 +35,7 @@ Gist sync command, was read at tag `v0.0.5`,
 
 ### Observed
 
-- No real install.
+- No real install: the evidence is under [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 
@@ -191,7 +191,7 @@ Not relocation variables: `HOME` and `USERPROFILE` (generic), `PI_CODING_AGENT_S
   Flag it.
 - `~/.little-coder/config.json` of the v0.0.x Python releases holds a GitHub token, a Telegram bot
   token and provider API keys ([Secrets](#secrets) names the keys); secret glob
-  `.little-coder/config.json` from collector 1.14.0.
+  `.little-coder/config.json`.
 - `~/.little-coder/mcp.json` of the same releases takes MCP servers in Claude Code's `.mcp.json`
   format, an SSE server with `headers` such as `Authorization: Bearer`
   ([mcp/config.py:1-21](https://github.com/itayinbarr/little-coder/blob/424f7a4b9f9214a36a6bcb69e1f3435ca3e68d03/mcp/config.py#L1-L21)); flagged
@@ -266,7 +266,7 @@ the session's checkpoint directory `.little-coder/checkpoints/<session file name
 still joins its pre-edit file copies to the session, and the prompt history
 `little-coder-prompt-history.json`, the last 100 prompts with no time and no session id
 ([.pi/extensions/prompt-history/index.ts:26](https://github.com/itayinbarr/little-coder/blob/89d4fa0af864230527ab75d12604ed0eb320e6df/.pi/extensions/prompt-history/index.ts#L26)).
-No deletion marker is written. The analyzer reads both: the prompt history as `user` rows with no
+No deletion marker is written. The parser reads both: the prompt history as `user` rows with no
 timestamp and no session ([Past use and secondary sources](#past-use-rows-and-secondary-sources)),
 and each checkpoint directory as one `system` row naming the session and the files
 ([Parser plan](#parser-plan)).
@@ -278,7 +278,7 @@ the limit and `history.json` sessions beyond its limit, so a session pruned from
 directories older than 30 days go at the next start
 ([The v0.0.x layout](#the-v00x-layout-little-coder)).
 `input_history.txt` keeps the prompts of pruned sessions, and the gist named in `config.json`
-keeps the last upload on GitHub. The analyzer reads every one of these copies, the daily and
+keeps the last upload on GitHub. The parser reads every one of these copies, the daily and
 `/save` files as primary and `session_latest.json`, `history.json` and `input_history.txt` as
 secondary ([Secondary sources](../docs/timeline-output.md#secondary-sources)).
 
@@ -404,7 +404,7 @@ name = session file basename.
 
 v0.0.x: session id `session_id`, shared only by the copies of one save; tool use to result
 `tool_calls[].id` = `tool_call_id`; no project path; the only time is the session's `saved_at`,
-host local time to the second, which the analyzer emits as if it were UTC because the host's
+host local time to the second, which the parser emits as if it were UTC because the host's
 offset is not recorded. A `/load` or `/resume` carries an earlier session's messages into the
 next save under a new id, so one turn can appear in several primary files. The checkpoint
 snapshots' session id and the gist's uploaded session id each match no saved file.
@@ -485,8 +485,7 @@ time ([v0.0.x session files](#v00x-session-files)). After the file's other rows,
 `<provider>_api_key`, `telegram_token` and `gist_token` values that are set give one `system` row
 `stored credentials: <key>=<value> ... (from .little-coder/config.json, file mtime)` in file order
 ([Secrets](#secrets)), each shown as written and replaced with the placeholder under
-`timeline --no-secrets` and `detect --no-secrets`. All these rows are source-derived; not observed
-on any real install.
+`timeline --no-secrets` and `detect --no-secrets`.
 
 #### Model rows
 
@@ -501,7 +500,7 @@ The prompt history is read on every run, as above; it is primary, since its rows
 `little-coder`) cannot pair with the pi sessions' (agent `pi`). The checkpoints of
 [Transcript stores](#transcript-stores) are covered past use.
 
-v0.0.x, source-derived; not observed on any real install: the daily and `/save` session files are
+v0.0.x: the daily and `/save` session files are
 primary; `session_latest.json` and `history.json`, which repeat them under the same session id and
 `saved_at`, and `input_history.txt` (`user` rows with no time, session or project, matched on text
 alone) are secondary. Each session gives a `session saved: little-coder v0.0.x session <id>
@@ -549,9 +548,8 @@ chat into the running session and sends the replies back
 `config.json` `telegram_chat_id` gives one `system` row `session relayed: telegram chat
 <telegram_chat_id> (from .little-coder/config.json, file mtime)`, with an empty session id;
 `telegram_token` is not read. Neither row names a saved session: the gist's upload has a session id
-of its own and the bridge marks no message, so the parser leaves `records_sync` and
-`records_relay` unset rather than call every other session unsynced. Both rows are
-source-derived; not observed on any real install.
+of its own and the bridge marks no message, so the parser records sync and relay,
+and a session without these rows reads `no` for both.
 
 The current releases sync nothing of their own, and no session is relayed or of remote origin.
 
@@ -581,7 +579,7 @@ spells it) with an
 empty time and `source_line` 0. A v0.0.x session file, `history.json`,
 `snapshots.json`, `config.json`, `input_history.txt` or the prompt history that cannot be read
 is one whole-file row
-`parser: <file> could not be read (<reason>)` through `error_rows`, `<file>` its name; an
+`parser: <file> could not be read (<reason>)`, `<file>` its name; an
 `input_history.txt` that fails part way through gives that row after the prompts read before the
 failure, its `source_line` the last line read.
 
@@ -614,7 +612,7 @@ project directory under it is listed once for the run: one whose entry cannot be
 file, and one whose listing holds the session file but in which the file cannot be looked up
 fails for that file. A failed directory gives the same two rows only when no directory holds
 the file, the first failed one in name order. A symlinked sessions directory counts as absent,
-since the analyzer follows no symlink, and gives the clause.
+since the parser follows no symlink, and gives the clause.
 
 #### Fixtures
 

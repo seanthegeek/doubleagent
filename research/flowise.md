@@ -2,7 +2,7 @@
 
 Flowise is a Node.js visual agent and chatflow builder (`npx flowise start`, Docker); its
 Agentflow v2 is the second-generation agent canvas. It came into the catalog from the agent
-framework sweep for [issue #64](https://github.com/seanthegeek/doubleagent/issues/64); see
+framework sweep; see
 [`research/frameworks.md`](frameworks.md) for the frameworks that got no catalog line. Its
 parser is in the backlog ([issue 68](https://github.com/seanthegeek/doubleagent/issues/68)).
 
@@ -26,7 +26,8 @@ custom scripts
 
 ### Observed
 
-- No real install: nothing was installed or run.
+- No real install: nothing was installed or run; the evidence is under
+  [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 

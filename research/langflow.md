@@ -2,8 +2,7 @@
 
 Langflow is a Python visual agent builder (`langflow` and the `lfx` package), served as an
 open-source (OSS) server and as Langflow Desktop, a closed-source desktop build. It came into
-the catalog from the agent framework sweep for
-[issue #64](https://github.com/seanthegeek/doubleagent/issues/64); see
+the catalog from the agent framework sweep; see
 [`research/frameworks.md`](frameworks.md) for the frameworks that got no catalog line. Its
 parser is in the backlog ([issue 141](https://github.com/seanthegeek/doubleagent/issues/141)).
 
@@ -27,7 +26,8 @@ and MCP stdio servers are spawned on the host
 
 ### Observed
 
-- No real install: nothing was installed or run.
+- No real install: nothing was installed or run; the evidence is under
+  [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 
@@ -81,7 +81,7 @@ places them in `site-packages`, but the code default is
 `.langflow/fs_tool/fs_sandbox` is the Langflow
 Assistant's own file workspace (in the table above); the
 `langflow|.langflow` catalog line collects it, so the
-analyzer's home-catalog rule would class it as a scratch directory if a
+analysis commands' home-catalog rule would class it as a scratch directory if a
 parser ever named it as a project. Nothing else is a working directory.
 
 #### Relocation variables
@@ -120,7 +120,7 @@ root holds `secret_key`, `cache_secret_key` and `profile_pictures`.
 PostgreSQL uses the volume `langflow-postgres`
 ([docker_example/docker-compose.yml:13-15](https://github.com/langflow-ai/langflow/blob/504c02fc47e76087b82b0e7cbe4186e9cdd916d4/docker_example/docker-compose.yml#L13-L15),
 [30-34](https://github.com/langflow-ai/langflow/blob/504c02fc47e76087b82b0e7cbe4186e9cdd916d4/docker_example/docker-compose.yml#L30-L34)),
-which is a whole PostgreSQL cluster the analyzer cannot read and is left
+which is a whole PostgreSQL cluster the analysis commands cannot read and is left
 unmatched. The image home is `/app/data`
 ([build_and_push.Dockerfile:209](https://github.com/langflow-ai/langflow/blob/504c02fc47e76087b82b0e7cbe4186e9cdd916d4/docker/build_and_push.Dockerfile#L209),
 [226](https://github.com/langflow-ai/langflow/blob/504c02fc47e76087b82b0e7cbe4186e9cdd916d4/docker/build_and_push.Dockerfile#L226)).
