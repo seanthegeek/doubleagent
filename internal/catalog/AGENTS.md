@@ -113,10 +113,8 @@ below; the others are the reviewer's.
 
 ## Adding an agent to the catalog
 
-Prefer reading a surface's public source over installing it; a line or a
-document resting on anything else waits for a round of its cell
-([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)). Decide
-what counts as one agent first, by the rule under
+Prefer reading a surface's public source over installing it. Decide what
+counts as one agent first, by the rule under
 [Research document structure](../../research/AGENTS.md#research-document-structure);
 the name in the `agent|path` lines, the document's file name and the
 parser's agent name are the same string.
@@ -126,7 +124,8 @@ parser's agent name are the same string.
    [Validating catalog entries from source](../../research/AGENTS.md#validating-catalog-entries-from-source),
    read the paths module, and cite file and line in the issue. For what the
    public source does not show, follow the evidence order there and say
-   which level each claim came from.
+   which level each claim came from; lines from that evidence go into the
+   tables too, so that `collect` gathers the files.
 2. Identify transcripts, history, config, credentials and anything large
    (binaries, model weights, caches, indexes, shadow git checkpoints,
    worktrees, marketplace clones). Many tools use `~/.config` and
@@ -221,7 +220,6 @@ parser's agent name are the same string.
    reading the `skipped_excluded` and `secret: true` rows.
 
 A per-step real-install round on every platform and surface the agent
-ships completes the addition. Lines that rest on a surface's public source
-go into the tables from it, and the round of their cell is filed as an
-issue; lines and documents that rest on anything else wait for the round
-([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)).
+ships completes the addition, filed as an issue when the lines come first;
+only after it does the evidence cell of the index table name a real
+install ([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)).

@@ -50,10 +50,10 @@ before any install.
    2. Source code at a named commit, whatever its licence says about reuse,
       read with the project's documentation, each claim linking its line.
    3. For what the public source does not show (a surface without public
-      source, or a build or feature its source does not show): first the
-      vendor's documentation site and official public repository, cited at
-      a commit like source unless its licence or terms expressly forbid the
-      use. Then the shipped package or binary (`npm pack`, then grep or
+      source, or a build or feature the public source does not show): first
+      the vendor's documentation site and official public repository, cited
+      at a commit like source unless its licence or terms expressly forbid
+      the use. Then the shipped package or binary (`npm pack`, then grep or
       `strings`), always read, for key names, record shapes, path strings,
       enum values and log templates; a bundle string the documentation does
       not explain is recorded with the closest page and marked unexplained.
@@ -68,9 +68,9 @@ before any install.
       and the round stay with the project.
 
    When sources disagree, a real install settles it; before one, the
-   shipped package beats the page, and the document records both. Which
-   cell gets a round when, and what may be written from public source before
-   it, is under [Real-install rounds](../lab/AGENTS.md#real-install-rounds).
+   shipped package beats the page, and the document records both. What
+   each kind of evidence may go into before its cell's round is under
+   [Real-install rounds](../lab/AGENTS.md#real-install-rounds).
 
    A change written from a research document (table lines, discovery, a
    parser, a fixture) rechecks each claim it uses against every source the

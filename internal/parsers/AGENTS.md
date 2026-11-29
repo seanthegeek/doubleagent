@@ -140,7 +140,7 @@ The analysis commands run on the analyst's workstation, never on the host.
 - **Validation evidence.** The agent's subsection under
   [Parsed agents](../../docs/supported-agents.md#parsed-agents) names the real
   installs (platform, version, date) behind the parser's paths and shapes,
-  and says "fixture only" for a path resting on source or a bundle alone.
+  and says "fixture only" for a path no real install has shown.
   The research document holds one Observed bullet per cell
   ([Research document structure](../../research/AGENTS.md#research-document-structure)).
 
@@ -219,12 +219,13 @@ says, a source file at its cited commit rather than the default branch, and
 note any drift in the package comment. Rechecking a citation is not redoing
 the research.
 
-[Real-install rounds](../../lab/AGENTS.md#real-install-rounds) says which
-parser changes may be written from public source and which wait for a
-per-step round (an install in a clean VM with a listing after every user
-action). A round's
-line types and key sets go into the Record schema and Parser plan, and the
-parser is written from them.
+A parser written from public source may come before the round of its cell,
+which is filed as an issue; one reading a store known only from other
+evidence waits for that round, an install in a clean VM with a listing
+after every user action
+([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)). A
+round's line types and key sets go into the Record schema and Parser plan,
+and the parser is written from them.
 
 1. Create the package `internal/parsers/<name>`, named for the agent, with a
    type that embeds `parserkit.Base` (`parserkit.NewBase(agent, name)`) and

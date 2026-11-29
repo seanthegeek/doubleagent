@@ -22,25 +22,26 @@ A round covers every surface the agent ships on every platform it ships it
 for; each cell is its own round, and has one Observed bullet, kept current
 ([Research document structure](../research/AGENTS.md#research-document-structure)).
 Every cell gets a round; cells of a surface without public source are
-queued first, by the agent's popularity. What may be written from source is
-what the public source shows:
+queued first, by the agent's popularity. Each claim about what an agent
+writes or reads rests on its own evidence:
 
-- A change to a table, a document or a parser that rests on a surface's
-  public source, cited at a commit, may be made from that source, with the
+- A claim the public source shows, cited at a commit, may go into the
+  research document, the tables and a parser from that source, with the
   round of its cell filed as an issue.
-- A change that rests on anything else (a shipped bundle or binary, vendor
-  documentation, a write-up, an install) waits for a round of its cell.
-  That covers a surface without public source, a build or a feature the
-  public source does not show, and every statement that names a real
-  install: an Observed bullet, and the evidence cell of the index table in
-  [`research/README.md`](../research/README.md). Reading a bundle or the
-  vendor's documentation to prepare the round is research and comes before
-  it; only the change waits.
+- A claim that rests on anything else (a shipped bundle or binary, vendor
+  documentation, a write-up) may go into the research document, with its
+  evidence level, and into the catalog tables, so that `collect` gathers
+  the files. A parser reads what such a claim describes only after a round
+  of its cell, on the build the claim is about, has shown it.
+- Only a round lets an Observed bullet, or the evidence cell of the index
+  table in [`research/README.md`](../research/README.md), name a real
+  install.
 
 A newer build is a new round of its cell, never a confirmation of the old
-one: it rewrites the bullet for that build, moves the older build into the
-bullet's earlier-builds sentence, and moves what the older build wrote
-differently into Format versions.
+one, and so is an install of another build that differs from what the
+bullet records: it rewrites the bullet for that build, moves the older
+build into the bullet's earlier-builds sentence, and moves what the older
+build wrote differently into Format versions.
 
 1. **Survey names first, one step at a time.**
    - A CLI agent is driven by the pipeline, `lab/lab.sh`, from its step
