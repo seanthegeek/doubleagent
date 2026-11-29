@@ -1820,7 +1820,9 @@ or `parser: sessions.json is not a JSON object`; the transcript's own rows are s
 without the session key. A transcript file (the live JSONL, a checkpoint, a `.bak` repair copy or a
 reset or deleted archive, compressed or not) that cannot be read is one row
 `parser: <file> could not be read (<reason>)`, `<file>` its name, with `source_line` 0 and the
-session id its name gives, followed by the `sessions.json` row when there is one. A line that is
+session id its name gives, followed by the `sessions.json` row when there is one; one that starts
+as a zstd frame and does not decode is one row `parser: could not be decompressed (<reason>)`, with
+`source_line` 0 and that session id, before the `sessions.json` row. A line that is
 valid JSON but not an object (an array, a string, a number, `null`), in a JSONL file or an archive
 blob, is its own row like any other bad line, `parser: unparseable line (not a JSON object): <line>`
 (prefixed `archive <name> line <n>: ` inside a blob, the name cut as a carried value when it is

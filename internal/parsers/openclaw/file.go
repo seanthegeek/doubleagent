@@ -200,7 +200,7 @@ func (p *Parser) parseFile(artifact *input.Artifact, options parserkit.Options, 
 	if read {
 		data, err := maybeZstd(raw, p.decoder.Budget(int64(len(raw)), p.budgetFloor))
 		if err != nil {
-			out.bad(current, 1, "could not decompress ("+err.Error()+")", "")
+			problems.Add(0, "could not be decompressed ("+err.Error()+")")
 		} else {
 			out.records(current, blobLines(artifact, data, &problems), 0)
 		}
