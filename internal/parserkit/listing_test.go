@@ -66,4 +66,14 @@ func TestChildListingsFoldTheNamesFiledAndLookedUp(t *testing.T) {
 	if got := children.Holders("SESSION.JSON"); !slices.Equal(got, []int{0, 1}) {
 		t.Errorf("holders %v, want [0 1]", got)
 	}
+	if got := children.HoldersExactly("session.json"); !slices.Equal(got, []int{0, 1}) {
+		t.Errorf("exact holders %v, want [0 1]", got)
+	}
+	if got := children.HoldersExactly("SESSION.JSON"); got != nil {
+		t.Errorf("exact holders of another case %v, want none", got)
+	}
+	unfolded := ListChildren(listedParent(t), []string{"a", "b"}, nil, Work{}, "listings")
+	if got := unfolded.HoldersExactly("session.json"); !slices.Equal(got, []int{0, 1}) {
+		t.Errorf("exact holders without a fold %v, want [0 1]", got)
+	}
 }

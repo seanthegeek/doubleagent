@@ -1619,7 +1619,11 @@ part directory, and a project file, is the one the path opens: on a disk that ma
 regard to letter case (accented and non-Latin letters included) or, on macOS, to whether an accented
 letter is written as one character or as a letter and a combining accent, message files whose ids
 are such spellings of one id name one part directory, whose parts the first of them in the home
-shows, and sessions naming one project file in several spellings read it once.
+shows, and sessions naming one project file in several spellings read it once. A message file's
+session file, `session/<projectID>/<sessionID>.json`, is the one spelled as the message's
+`sessionID`, from the first project directory in name order where it decodes; only when no project
+directory holds that spelling is one in another ASCII letter case taken, since ids that differ in
+case name distinct sessions.
 
 The last two rows are for a session id that one `session_v2` or `session` table holds in more
 than one row: one row of each stored row of the id, after its `session start:` row, with its

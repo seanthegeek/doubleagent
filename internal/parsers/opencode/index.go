@@ -88,11 +88,13 @@ func listProjects(artifact *input.Artifact, directory string, work parserkit.Wor
 
 // session returns the session file <project>/<id>.json under the session
 // directory, from the first project directory in name order where it is a
-// regular file that decodes, or null; it is looked up on first use, its
-// name in any ASCII case, as the old layout's info/<id>.json is. A project
-// directory that could not be listed is not looked in: the lookups stay
-// quiet, as the session file's own problems are reported where it is
-// parsed.
+// regular file that decodes, or null, looked up on first use. A file
+// spelled exactly as the id is taken before one in another ASCII case,
+// across all project directories, since ids differing in case are distinct
+// sessions; only when no project directory holds the exact spelling is
+// another case looked for. A project directory that could not be listed is
+// not looked in: the lookups stay quiet, as the session file's own
+// problems are reported where it is parsed.
 func (x *treeIndex) session(artifact *input.Artifact, directory, sessionID string, work parserkit.Work,
 ) jsonvalue.Value {
 	key := sessionKey{directory: directory, sessionID: sessionID}
@@ -107,7 +109,11 @@ func (x *treeIndex) session(artifact *input.Artifact, directory, sessionID strin
 	}
 	session := jsonvalue.NewNull()
 	name := sessionID + ".json"
-	for _, place := range files.Holders(name) {
+	places := files.HoldersExactly(name)
+	if len(places) == 0 {
+		places = files.Holders(name)
+	}
+	for _, place := range places {
 		work.Add("session file candidates", 1)
 		candidate, ok := files.Directory(place).Child(name)
 		if !ok {

@@ -16,10 +16,12 @@ import (
 // not be read holds no name, and its failure is kept for the parser to
 // report once. A name is found by the bytes the
 // listing holds (through the fold given, if any), so a parser uses it where
-// the agent's own writing spells the name as the file does.
+// the agent's own writing spells the name as the file does; with a fold,
+// the places holding the name's own bytes are kept too (HoldersExactly).
 type ChildListings struct {
 	directories []Directory
 	holders     map[string][]int
+	exactly     map[string][]int
 	failures    []ListingFailure
 	fold        func(string) string
 }
@@ -52,6 +54,13 @@ func (c *ChildListings) key(name string) string {
 	return c.fold(name)
 }
 
+// fileAt files place under key, once however many entries give the key.
+func fileAt(holders map[string][]int, key string, place int) {
+	if places := holders[key]; len(places) == 0 || places[len(places)-1] != place {
+		holders[key] = append(places, place)
+	}
+}
+
 // add lists one plain directory at the next place, filing it under the
 // name of each of its regular files and keeping the listing in the home's
 // store for its Child, or as failed when it cannot be listed.
@@ -68,9 +77,9 @@ func (c *ChildListings) add(directory Directory) {
 		if !entry.Type().IsRegular() {
 			continue
 		}
-		key := c.key(entry.Name())
-		if places := c.holders[key]; len(places) == 0 || places[len(places)-1] != place {
-			c.holders[key] = append(places, place)
+		fileAt(c.holders, c.key(entry.Name()), place)
+		if c.fold != nil {
+			fileAt(c.exactly, entry.Name(), place)
 		}
 	}
 }
@@ -82,7 +91,7 @@ func (c *ChildListings) add(directory Directory) {
 // looked up. Each listing made adds one unit of the named work.
 func ListChildren(parent Directory, names []string, fold func(string) string, work Work,
 	listings string) *ChildListings {
-	children := &ChildListings{holders: map[string][]int{}, fold: fold}
+	children := &ChildListings{holders: map[string][]int{}, exactly: map[string][]int{}, fold: fold}
 	for _, name := range names {
 		path, ok := parent.Child(name)
 		if !ok {
@@ -108,6 +117,15 @@ func ListChildren(parent Directory, names []string, fold func(string) string, wo
 // holds name as a regular file.
 func (c *ChildListings) Holders(name string) []int {
 	return c.holders[c.key(name)]
+}
+
+// HoldersExactly returns the places, in order, of the directories whose
+// listing holds name's own bytes as a regular file, whatever the fold.
+func (c *ChildListings) HoldersExactly(name string) []int {
+	if c.fold == nil {
+		return c.holders[name]
+	}
+	return c.exactly[name]
 }
 
 // Directory returns the directory at a place Holders gave.

@@ -160,7 +160,8 @@ result in its session directory, and Claude Desktop the Claude Code
 transcript of a Code tab session and the record of a Cowork session
 directory with a short name, in any ASCII letter case too; for that
 record, names spelled as the directory is are tried before those in
-another case. Other joins
+another case, and an OpenCode or Kilo Code legacy session file spelled
+as the message's session id is taken before one in another case. Other joins
 still compare the name as written: a Copilot CLI session directory that
 no sidebar file names, against the session ids of `session-store.db`,
 Antigravity's brain directories,
