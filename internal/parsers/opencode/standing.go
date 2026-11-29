@@ -8,7 +8,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
-	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
@@ -140,13 +139,10 @@ func (s *store) eventShareRows() error {
 // a blob and the number of its entries that are not rules; any other value
 // is not a JSON array.
 func permissionRules(artifact *input.Artifact, stored sqlitefile.Value) ([]rule, int, bool) {
-	switch stored.Type {
-	case sqlitefile.Text:
-		return sessionRules(artifact, stored.Text())
-	case sqlitefile.Blob:
-		return sessionRules(artifact, textlines.ValidUTF8(stored.Bytes))
+	if stored.Type != sqlitefile.Text && stored.Type != sqlitefile.Blob {
+		return nil, 0, false
 	}
-	return nil, 0, false
+	return sessionRules(artifact, stored.UTF8Text())
 }
 
 // stateRows emits, per stored session row, a "session archived" row at
@@ -168,11 +164,7 @@ func (s *store) stateRows() error {
 		}
 		rules, skipped, ok := permissionRules(s.artifact, stored)
 		if !ok {
-			raw := stored.String()
-			if stored.Type == sqlitefile.Blob {
-				raw = textlines.ValidUTF8(stored.Bytes)
-			}
-			s.failures = append(s.failures, failure{line: int(rowid), raw: raw, session: sessionRef{each.key, each.identifier}, owner: each,
+			s.failures = append(s.failures, failure{line: int(rowid), raw: stored.UTF8Text(), session: sessionRef{each.key, each.identifier}, owner: each,
 				message: unparseable(rowid, each.table+".permission", errors.New("not a JSON array"))})
 			continue
 		}

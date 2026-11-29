@@ -9,7 +9,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
-	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
@@ -27,20 +26,16 @@ type storedJSON struct {
 // set, else an object; a blob is read as UTF-8 with replacement, and JSON
 // null is accepted.
 func readStored(artifact *input.Artifact, column sqlitefile.Value, array bool) storedJSON {
-	var text string
 	switch column.Type {
 	case sqlitefile.Null:
 		return storedJSON{}
 	case sqlitefile.Integer, sqlitefile.Float:
 		return storedJSON{reason: "not JSON text", raw: column.String()}
-	case sqlitefile.Blob:
-		text = textlines.ValidUTF8(column.Bytes)
-	default:
-		text = column.Text()
 	}
 	if len(column.Bytes) == 0 {
 		return storedJSON{}
 	}
+	text := column.UTF8Text()
 	decoded, err := parserkit.DecodeJSON(artifact, text)
 	switch {
 	case err != nil:
