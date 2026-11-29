@@ -687,7 +687,7 @@ starts with neither `Settings:` nor `Completion:`, or a `Settings:` write with n
 mid-write), is `parser: unparseable record (<reason>): <record>` at its first line, and text before
 the first separator is one such row too; the records around it are still read. The API history read
 beside `ui_messages.json` reports its own bad records. A `state.vscdb` that cannot be read, or whose
-`-wal`, `-shm` or `-journal` sidecar cannot, is one row
+`-wal` or `-journal` sidecar cannot, is one row
 `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed; one that
 is not a SQLite database is `parser: state.vscdb is not a SQLite database`. A damaged `state.vscdb`,
 or an extension row that is not JSON, is one `parser:` row. A `taskHistory` in that row that is

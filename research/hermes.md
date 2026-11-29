@@ -1729,7 +1729,7 @@ fences are not read.
 
 #### Bad-line rows
 
-A `state.db`, a snapshot or a `response_store.db` that cannot be read, or whose `-wal`, `-shm` or
+A `state.db`, a snapshot or a `response_store.db` that cannot be read, or whose `-wal` or
 `-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`, `<file>` the
 name of the file that failed; one that is not a SQLite database is `parser: not a SQLite database`,
 one SQLite cannot read is `parser: SQLite error: <message>`, and a `response_store.db` with no

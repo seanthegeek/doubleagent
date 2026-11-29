@@ -981,7 +981,7 @@ Every JSONL file and the CLI history report each bad line; in the database, each
 (<reason>): <metadata>` row (the sources table under [Past use and secondary
 sources](#past-use-rows-and-secondary-sources)).
 
-A `sessions.sqlite3` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is
+A `sessions.sqlite3` that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is
 one row `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed;
 one that is not a SQLite database is `parser: not a SQLite database`, each with the workspace's
 project path. A `sessions` table holding rows that repeat an earlier row's key, which nanobot

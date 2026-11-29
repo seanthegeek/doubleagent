@@ -847,7 +847,7 @@ An agent-changes record or a Twinny log channel file that cannot be read is one 
 `parser: <file> could not be read (<reason>)`, `<file>` its name, with `source_line` 0 and an empty
 time; the log lines read before a failure are kept.
 
-A `state.vscdb` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is one
+A `state.vscdb` that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is one
 row `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed; one
 that is not a SQLite database is `parser: state.vscdb is not a SQLite database`, a damaged one
 `parser: state.vscdb unreadable: <message>`; a value that is not JSON is one row

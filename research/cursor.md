@@ -2480,7 +2480,7 @@ nor an array `parser: message.content is not a JSON array`, at its line. Any of 
 `permissions` is not an object, or whose `permissions.allow` or `permissions.deny` is not an array,
 is a whole-file row after its setting rows, `parser: permissions is not a JSON object` or
 `parser: permissions.<key> is not a JSON array`, with `source_line` 0; `permissions.json`, which the
-user writes, is read as it is. A database that cannot be read, or whose `-wal`, `-shm` or `-journal`
+user writes, is read as it is. A database that cannot be read, or whose `-wal` or `-journal`
 sidecar cannot, is one row `parser: <file> could not be read (<reason>)`, `<file>` the name of the
 file that failed; one that is not a SQLite database is `parser: not a SQLite database`, a SQLite
 error one `parser: SQLite error: <message>` row. In `conversation-search.db`, a `conversations`

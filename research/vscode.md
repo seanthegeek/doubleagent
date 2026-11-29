@@ -1059,7 +1059,7 @@ decode is `parser: file is not valid JSON (<reason>)` and one that is not a JSON
 `parser: state.json is not a JSON object`, whole-file rows with the folder's
 session id; a `settings.json` that is not a JSON object is
 `parser: User/<path>/settings.json is not a JSON object (<reason>)`; a `state.vscdb` that cannot be
-read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is
+read, or whose `-wal` or `-journal` sidecar cannot, is
 `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed, one that
 is not a SQLite database `parser: state.vscdb is not a SQLite database`, and a damaged `state.vscdb`
 or a value that is not JSON is `parser: state.vscdb unreadable: <message>` or

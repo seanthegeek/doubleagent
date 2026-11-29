@@ -1505,7 +1505,7 @@ the session start row (`archived=`).
 
 #### Bad-line rows
 
-A `sessions.db` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is one
+A `sessions.db` that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is one
 row `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed; one
 that is not a SQLite database is `parser: not a SQLite database`, and a SQLite error while reading
 it one row `parser: SQLite error: <message>`. The legacy JSONL and the request logs are read

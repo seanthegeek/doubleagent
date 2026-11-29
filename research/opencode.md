@@ -1630,7 +1630,7 @@ than one row: one row of each stored row of the id, after its `session start:` r
 project, time and rowid as `source_line`, `<n>` the rows of the id, saying `this row` on the row
 the session's other rows are shown with and `another of them` on the others.
 
-A database file that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is one
+A database file that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is one
 row `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed; one
 that is not a SQLite database is `parser: not a SQLite database`.
 

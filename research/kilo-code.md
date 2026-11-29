@@ -1446,7 +1446,7 @@ entries that are not objects give one row for them all,
 record's rows kept, and a file that is not an array, an array cut off after a record or data after
 the array is one `parser: not a JSON array`,
 `parser: array cut off after record <n>` or `parser: unexpected data after the array` row.
-Through the OpenCode reader a database file that cannot be read, or whose `-wal`, `-shm` or
+Through the OpenCode reader a database file that cannot be read, or whose `-wal` or
 `-journal` sidecar cannot, is `parser: <file> could not be read (<reason>)`, `<file>` the name of
 the file that failed, one that is not a SQLite database `parser: not a SQLite database` and one
 SQLite cannot read `parser: database could not be read: <reason>`, a legacy session or message file

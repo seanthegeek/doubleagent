@@ -1248,7 +1248,7 @@ session whose alias row is missing (as a general chat's is), names no workspace 
 whose workspace names no project or a NULL one, and a workspace or worktree whose project is
 missing or NULL. No row says the key is missing, since a general chat has no alias at all.
 
-A `data.db` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is one row
+A `data.db` that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is one row
 `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed; one that
 is not a SQLite database is `parser: not a SQLite database`.
 

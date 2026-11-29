@@ -753,7 +753,7 @@ holding entries that are not objects gives one row for them all, in the same pla
 `parser: message <id> parts holds <n> entries that are not JSON objects`
 (`1 entry that is not a JSON object` for one), before the message's rows from its other parts.
 
-A `crush.db` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is one row
+A `crush.db` that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is one row
 `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed; one that
 is not a SQLite database is `parser: not a SQLite database`, each with the project path.
 

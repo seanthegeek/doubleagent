@@ -1154,7 +1154,7 @@ its rows: the first, in `created_at` order, that the analysis filters keep, else
 ([Rows of a repeated id](../docs/timeline-output.md#timelinejsonl)). The session's
 `events.jsonl`, which repeats its turns, is another store and keeps its own project.
 
-A `session-store.db` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is
+A `session-store.db` that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is
 one row `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed;
 one that is not a SQLite database is `parser: not a SQLite database`, and one whose header or
 schema is damaged `parser: SQLite error: <reason>`, each at `source_line` 0 with no time.

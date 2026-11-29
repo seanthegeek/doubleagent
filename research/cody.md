@@ -1060,7 +1060,7 @@ wrong kind: more than one gives `parser: <member> is not a JSON object in <n> en
 `cody_history.xml` carries the project as `project_path` and follows the chats read before the
 failure.
 
-A `state.vscdb` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is one
+A `state.vscdb` that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is one
 row `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed; one
 that is not a SQLite database is `parser: state.vscdb is not a SQLite database`, and an extension
 row that is not JSON is `parser: ItemTable value for <key> is not valid JSON (<reason>)`, the JSON
