@@ -30,8 +30,7 @@ binary's name for its sandbox environment). Its parser is in the backlog
 
 ### Observed
 
-No real install: every claim is from the strings of the shipped binary and the official
-docs above.
+No real install: the evidence is under [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 

@@ -18,7 +18,7 @@ history format comes from the upstream prompt_toolkit `history.py`, which is not
 
 ### Observed
 
-- No real install: every claim is from source at the commit above.
+- No real install: the evidence is under [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 

@@ -23,7 +23,7 @@ by the vscode entries.
 
 ### Observed
 
-No real install: every claim is from the shipped bundle and the official docs above.
+No real install: the evidence is under [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 

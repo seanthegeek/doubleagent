@@ -35,7 +35,7 @@ wherever the Python tool was used, so they were researched separately in the age
 
 ### Observed
 
-- No real install: every claim is from source at the commits above.
+- No real install: the evidence is under [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 

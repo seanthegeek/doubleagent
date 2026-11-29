@@ -35,7 +35,7 @@ Gist sync command, was read at tag `v0.0.5`,
 
 ### Observed
 
-- No real install: every claim is from source at the commits above.
+- No real install: the evidence is under [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 
