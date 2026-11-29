@@ -218,7 +218,8 @@ parser's agent name are the same string.
    ([Validation and testing](../../AGENTS.md#validation-and-testing)),
    reading the `skipped_excluded` and `secret: true` rows.
 
-Source validation gets the lines into the tables; a per-step real-install
-round on every platform and surface the agent ships completes the
-addition, and may follow it as an issue
+A per-step real-install round on every platform and surface the agent
+ships completes the addition. For an agent with public source, source
+validation gets the lines into the tables and the round may follow as an
+issue; a closed-source agent's round comes before its lines
 ([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)).

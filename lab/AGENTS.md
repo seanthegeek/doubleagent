@@ -21,13 +21,25 @@ direct download), and a cell is one surface on one platform.
 A round covers every surface the agent ships on every platform it ships it
 for; each cell is its own round, and has one Observed bullet, kept current
 ([Research document structure](../research/AGENTS.md#research-document-structure)).
-Every agent gets a round, closed-source agents queued first, by
-popularity. An agent may be added to the catalog, and given a parser, from
-its source, with its round filed as an issue. A round is required before a
-research document's Observed bullet, or the evidence cell of the index
-table in [`research/README.md`](../research/README.md), names a real install
-for a cell, and when a build newer than the cell's Observed bullet is in
-use, or an install of another build differs from what the bullet records.
+Every agent gets a round; closed-source agents are queued first, by
+popularity. Extending an agent's coverage means a cell without an Observed
+bullet, a feature the documents do not mention or a surface not yet
+exercised.
+
+- An agent with public source may be added to the catalog, and given a
+  parser, from its source, with its round filed as an issue, and its
+  coverage may be extended from its source the same way.
+- An agent without public source (a closed-source agent) gets its round
+  before any table, document or parser change that adds it or extends its
+  coverage.
+- For any agent, a round of a cell comes before a research document's
+  Observed bullet, or the evidence cell of the index table in
+  [`research/README.md`](../research/README.md), names a real install for
+  that cell. When a build newer than the cell's Observed bullet is in use,
+  or an install of another build differs from what the bullet records, a
+  round of that cell comes before any table, document or parser change made
+  for that build.
+
 A newer build is a new round of its cell, never a confirmation of the old
 one: it rewrites the bullet for that build, moves the older build into the
 bullet's earlier-builds sentence, and moves what the older build wrote
