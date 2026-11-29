@@ -881,6 +881,12 @@ checks each member name's components, lstats each directory it makes and creates
 file new; a member that cannot be placed is skipped with a problem naming archive and
 member. [`inputs.md`](inputs.md) has what an analyst sees.
 
+Archive members whose names hold no backslash are extracted first, then those whose
+names hold one, each group in archive order (`extractZip`, `extractTar`); on Windows a
+tar holding such a name is read twice. That is how a member named with slashes wins over
+one that reaches the same place only through a backslash, whatever order the archive
+lists them in.
+
 ## Parsers and the parser kit
 
 | Package | What it owns |

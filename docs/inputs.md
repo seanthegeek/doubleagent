@@ -2,10 +2,10 @@
 
 `doubleagent detect` and `doubleagent timeline` read whatever a responder
 has: the archive a collection run wrote, that archive already extracted,
-or a loose tree such as a copied home directory or a mounted disk image. A
-collection carries a manifest, so each file's host, user, home and agent
-come from it. A loose tree carries nothing, so the commands find homes and
-agents with the catalog (the table of agents and the paths under a home
+or a loose tree such as a copied home directory or a mounted disk image. In
+a collection each file's host, user, home and agent come from its
+manifest; in a loose tree the commands find homes and agents with the
+catalog (the table of agents and the paths under a home
 directory where each keeps its state) and infer the user from the path,
 and the output says that they did. A file or directory that cannot be read
 is reported, never skipped in silence.
@@ -45,16 +45,13 @@ new:
   MS-DOS date and time, which hold no time zone, is read as UTC.
 - A backslash in a zip member's name always separates folders, whatever
   system made the zip; on Windows it does in a tar member's name too.
-  The members whose names hold no backslash are extracted first, then
-  those whose names hold one, each group in archive order; on Windows a
-  tar holding such a name is read twice. So where a member whose name is a
-  path with slashes (`a/b`) and one that reaches it only through a
-  backslash (`a\b`, `a\.\b`, a folder `a\b/`, or `a\B` on a file system
-  that folds case) meet, the one named with slashes is kept, whatever
-  order the archive lists them in; between two that both need a
-  backslash, the first in the archive is. Each other member is skipped
-  with the problem line below. A later member with the same name, its
-  empty and `.` parts aside, replaces the earlier, as in an archive
+  Where a member named with slashes (`a/b`) and one that reaches the same
+  place only through a backslash (`a\b`, `a\.\b`, a folder `a\b/`, or
+  `a\B` on a file system that folds case) meet, the one named with slashes
+  is kept, whatever order the archive lists them in; between two that
+  both need a backslash, the first in the archive is. The other is
+  skipped with the problem line below. A later member with the same name,
+  its empty and `.` parts aside, replaces the earlier, as in an archive
   appended to.
 - A member name loses its leading slashes and its empty and `.` parts. A
   member whose name would lead out of the extraction directory (it holds a
@@ -89,18 +86,15 @@ new:
 - **Paths**: a backslash in a row's `path`, `home` or `archive_path`
   separates folders only when the row comes from a Windows host (its
   `home` or `path` starts with a drive letter or `\\`); in a row from
-  Linux or macOS it is part of the file's name. In a collection that came
-  from a zip, a backslash in a row's `archive_path` always separates
-  folders, as it does in the zip's member names, so the row names the file
-  extraction made; on Windows a backslash in `archive_path` separates
-  folders in every collection. A row's `archive_path` loses its empty and
-  `.` parts, as a member name does. Where extraction skipped a member
-  because its name and the kept member's name one file, only the row whose
-  `archive_path`, read with slashes alone, is the kept member's name is
-  given the file; the other row is reported `missing from the collection`.
-  A file another file names by its path, such as a transcript's saved tool
-  output, is read from the kept member, which is the one whose name has
-  slashes alone unless no such member was there.
+  Linux or macOS it is part of the file's name. In `archive_path` it also
+  separates folders in a collection that came from a zip, as in the zip's
+  member names, and on Windows in every collection. `archive_path` loses
+  its empty and `.` parts, as a member name does. Where extraction kept
+  one of two members that name one file, only the row whose
+  `archive_path`, read with slashes alone, is the kept member's name gets
+  the file; the other row is reported `missing from the collection`. A
+  file another file names by its path, such as a transcript's saved tool
+  output, is read from the kept member.
 - `--user` names the user of any home whose row gives none.
 
 ### Without a manifest
@@ -166,15 +160,14 @@ An archive needs room for its extracted files in the work directory; give
 ## Unreadable inputs
 
 An input that cannot be opened stops `detect`, `timeline` and `fleet` with
-exit code `2` and one line on stderr, `error: <path>: <reason>`, where the
-reason is the operating system's message, such as
-`no such file or directory` or `permission denied`. The path is the file
-the operating system named: the input itself, `manifest.jsonl` inside it,
-or the archive being extracted. This covers an input that cannot be
-looked at (including one inside a directory you cannot enter), an input
-directory that cannot be listed, an archive that cannot be read or
-extracted into the work directory, and a `manifest.jsonl` that cannot be
-read. A damaged archive gives `error: <path>: cannot extract: <reason>`.
+exit code `2` and one line on stderr, `error: <path>: <reason>`: the path
+is the file the operating system named (the input, `manifest.jsonl`
+inside it, or the archive being extracted), and the reason its message,
+such as `no such file or directory` or `permission denied`. This covers an
+input that cannot be looked at (including one inside a directory you
+cannot enter), an input directory that cannot be listed, an archive that
+cannot be read or extracted into the work directory, and an unreadable
+`manifest.jsonl`. A damaged archive gives `error: <path>: cannot extract: <reason>`.
 Whatever was extracted is removed before the command exits.
 
 Anything inside an input that cannot be read is a `problem:` line, and the
@@ -212,9 +205,9 @@ dot.
 
 ### Routing files to parsers
 
-A parser picks its files by their path under the home the same way: ASCII
-letter case is ignored, so a file under `.Claude` reaches the Claude Code
-parser as one under `.claude` does, and every value a row takes from the
+A parser picks its files by their path under the home by the same rules,
+so a file under `.Claude` reaches the Claude Code parser as one under
+`.claude` does, and every value a row takes from the
 path (a session id, a project name, `source_file`) keeps the spelling the
 disk gave. [Case variants in `coverage.md`](coverage.md#case-variants) gives
 the limits.
@@ -242,8 +235,8 @@ such as `claude-code` for a project's `.claude/settings.json`, goes by
 whether the file's base is a project directory, not by the agent.
 
 A project's git metadata, which a collection run gathers (see
-[Git metadata](coverage.md#git-metadata)), is in the same group: its rows
-have agent `project`, and no parser wants them. The commands read two of
+[Git metadata](coverage.md#git-metadata)), has agent `project` too, and no
+parser wants it. The commands read two of
 those files themselves, from a project directory only: the remotes of
 `.git/config` and the branch or commit of `.git/HEAD`, which
 `detect --json` and `inventory.json` give per project as `remotes` and
