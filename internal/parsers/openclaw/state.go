@@ -85,8 +85,7 @@ func readState(database *sqlitefile.Database) (map[string][]sqlitefile.Row, stri
 // and `git remote:` from projects.
 func (p *Parser) parseStateDatabase(artifact *input.Artifact, emit parserkit.Emit) {
 	database, err := parserkit.OpenDatabase(artifact, artifact.DiskPath)
-	var openErr *parserkit.OpenError
-	if err != nil && !errors.As(err, &openErr) {
+	if err != nil {
 		message := parserkit.DatabaseError(err)
 		if errors.Is(err, sqlitefile.ErrNotDatabase) {
 			message = "state/openclaw.sqlite is not a SQLite database"
@@ -94,15 +93,11 @@ func (p *Parser) parseStateDatabase(artifact *input.Artifact, emit parserkit.Emi
 		emit(p.ProblemRow(artifact, message))
 		return
 	}
-	var data map[string][]sqlitefile.Row
-	anchor := ""
-	if err == nil {
-		data, anchor, err = readState(database)
-		database.Close()
-	}
+	data, anchor, err := readState(database)
+	database.Close()
 	switch {
 	case err != nil:
-		emit(p.ProblemRow(artifact, "state/openclaw.sqlite unreadable ("+err.Error()+")"))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 		return
 	case anchor != "":
 		emit(p.ProblemRow(artifact, anchor))

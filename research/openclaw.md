@@ -1836,7 +1836,8 @@ An `openclaw-agent.sqlite` or `state/openclaw.sqlite` that cannot be read, or wh
 or `-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`, `<file>` the
 name of the file that failed; one that is not a SQLite database is `parser: not a SQLite database`
 for the agent database and `parser: state/openclaw.sqlite is not a SQLite database` for the state
-database.
+database; one that fails as it is opened or read (a damaged page, a table without a column the
+parser reads) is `parser: SQLite error: <reason>` for either.
 
 In an `exec_approvals_config` row a `raw_json` that decodes but is not an object, a `socket` or an
 `agents` that is present but not an object, a `defaults` or `agents.<id>` policy that is not an
