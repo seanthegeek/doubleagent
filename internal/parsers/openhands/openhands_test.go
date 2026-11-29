@@ -69,18 +69,18 @@ func TestNaiveReadsAZonelessISOTimeAndNothingElse(t *testing.T) {
 	}
 }
 
-func TestFloorDivideFloorsFromTheRemainder(t *testing.T) {
+func TestHostOffsetRoundsDownToAQuarterHourAfterTheSkew(t *testing.T) {
 	tests := []struct {
-		left float64
-		want float64
+		micros int64
+		want   int
 	}{
-		{0, 0}, {59.999999, 0}, {840, 0}, {839.9999999999999, 0}, {18060, 20}, {-17940, -20},
-		{-3540.5, -4}, {899.9999999999999, 0}, {1799.9999999999998, 1}, {-0.0001, -1},
-		{12405.678, 13},
+		{0, 0}, {839_999_999, 0}, {840_000_000, 900}, {18_000_000_000, 18000}, {17_999_000_000, 18000},
+		{-60_000_000, 0}, {-60_000_001, -900}, {-18_000_000_000, -18000}, {-18_060_000_001, -18900},
+		{12_345_678_000, 11700},
 	}
 	for _, test := range tests {
-		if got := floorDivide(test.left, 900); got != test.want {
-			t.Errorf("floorDivide(%v, 900) = %v, want %v", test.left, got, test.want)
+		if got := hostOffset(test.micros); got != test.want {
+			t.Errorf("hostOffset(%d) = %d, want %d", test.micros, got, test.want)
 		}
 	}
 }

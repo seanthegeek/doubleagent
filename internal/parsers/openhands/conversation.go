@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"fmt"
 	"io/fs"
-	"math"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -188,25 +187,17 @@ type eventFile struct {
 	index, name, path string
 }
 
-// floorDivide returns the floor of left over right, computed from the
-// remainder (math.Mod) rather than from left/right, whose rounding can
-// carry a quotient just below an integer up to it: 899.9999999999999 over
-// 900 is 0 quarters, not 1. Once the remainder is taken away the quotient
-// is a whole number up to rounding error, so it is rounded to the nearest.
-func floorDivide(left, right float64) float64 {
-	remainder := math.Mod(left, right)
-	quotient := (left - remainder) / right
-	if remainder != 0 && (right < 0) != (remainder < 0) {
-		quotient--
+// hostOffset returns the host's offset in seconds from the microseconds
+// between the first event's naive time and meta.json's created_at: skew
+// seconds added, then rounded down to a whole quarter hour.
+func hostOffset(micros int64) int {
+	const step = quarter * 1_000_000
+	shifted := micros + skew*1_000_000
+	quarters := shifted / step
+	if shifted%step < 0 {
+		quarters--
 	}
-	if quotient == 0 {
-		return math.Copysign(0, left/right)
-	}
-	floor := math.Floor(quotient)
-	if quotient-floor > 0.5 {
-		floor++
-	}
-	return floor
+	return int(quarters) * quarter
 }
 
 // aware returns the time of a text timeutil reads, else false.
@@ -262,8 +253,7 @@ func (c *conversation) anchor(meta, first jsonvalue.Value) {
 	created, hasCreated := aware(meta.Get("created_at"))
 	naiveFirst, hasNaive := naive(first.Get("timestamp"))
 	if hasCreated && hasNaive {
-		diff := float64(naiveFirst.Sub(created).Microseconds()) / 1e6
-		offset := int(floorDivide(diff+skew, quarter)) * quarter
+		offset := hostOffset(naiveFirst.Sub(created).Microseconds())
 		if offset >= -maxOffset && offset <= maxOffset {
 			c.offset, c.hasOffset = offset, true
 		}
