@@ -11,30 +11,18 @@ import (
 // treeIndex holds what the legacy tree files of one home share, each read
 // once: every message file of a session looks at its directory's listing
 // and at the session's file, so reading them per message file would cost
-// the square of a session's length.
+// the square of a session's length. The side files read are kept by the
+// entry they open, so sessions naming one file in several spellings the
+// disk opens alike read it once; looks holds the entry of each side file
+// path looked at, nil when the look failed.
 type treeIndex struct {
-	// messages holds each message directory's sorted JSON file names.
-	messages map[string][]string
-	// projects holds each session directory's project directories, listed
-	// once, since every session looks for its file in each of them.
-	projects map[string]*parserkit.ChildListings
-	// sessions holds each session file looked up, decoded, null when none
-	// decodes.
-	sessions map[sessionKey]jsonvalue.Value
-	// projectPaths holds the project path each session's side files give,
-	// "" when they give none.
+	messages     map[string][]string
+	projects     map[string]*parserkit.ChildListings
+	sessions     map[sessionKey]jsonvalue.Value
 	projectPaths map[projectKey]string
-	// projectFiles holds each project file a session file read, by its
-	// state, since every session of a project names it.
-	projectFiles map[fileState]*sideRead
-	// quietSides holds each side file a session's scope read quietly, by
-	// its state, null when it is not an object, since sessions naming one
-	// file in several spellings the disk opens alike would each read it.
-	quietSides map[fileState]jsonvalue.Value
-	// failedLooks holds each side file path whose look failed, since every
-	// session of a project names its file and a file not there stays so
-	// while its home is read.
-	failedLooks map[string]bool
+	projectFiles map[parserkit.EntryKey]*sideRead
+	quietSides   map[parserkit.EntryKey]jsonvalue.Value
+	looks        map[string]*parserkit.EntryKey
 	// partsShown holds the message file that first showed each part
 	// directory, by the directory's entry, since a message id names one
 	// directory of parts.
@@ -46,13 +34,6 @@ type treeIndex struct {
 // later file's problem row names.
 type shownBy struct {
 	disk, original string
-}
-
-// fileState names a file as read: its entry, modification time in
-// nanoseconds and size, the key of what is read from it once.
-type fileState struct {
-	entry       parserkit.EntryKey
-	mtime, size int64
 }
 
 // sideRead is a side file read once: its decoded value, the error saying
@@ -78,8 +59,8 @@ type sessionKey struct {
 func newTreeIndex() *treeIndex {
 	return &treeIndex{messages: map[string][]string{}, projects: map[string]*parserkit.ChildListings{},
 		sessions: map[sessionKey]jsonvalue.Value{}, projectPaths: map[projectKey]string{},
-		projectFiles: map[fileState]*sideRead{}, quietSides: map[fileState]jsonvalue.Value{},
-		failedLooks: map[string]bool{}, partsShown: map[parserkit.EntryKey]shownBy{}}
+		projectFiles: map[parserkit.EntryKey]*sideRead{}, quietSides: map[parserkit.EntryKey]jsonvalue.Value{},
+		looks: map[string]*parserkit.EntryKey{}, partsShown: map[parserkit.EntryKey]shownBy{}}
 }
 
 // messageNames returns the sorted JSON file names of a message directory,
@@ -141,32 +122,39 @@ func (x *treeIndex) session(artifact *input.Artifact, directory, sessionID strin
 	return session
 }
 
-// sideState returns the state of the side file at path, the key of what is
+// sideEntry returns the entry of the side file at path, the key of what is
 // read from it once, or false when the path cannot be reached or looked
-// at: such a file is neither a regular file nor readable, so it gives null.
-// A look that fails is remembered by the path, so the file is looked for
-// once for the home however many sessions name it.
-func (x *treeIndex) sideState(path string, found bool, work parserkit.Work) (fileState, bool) {
-	if !found || x.failedLooks[path] {
-		return fileState{}, false
+// at: such a file is neither a regular file nor readable, so it gives
+// null. A path is looked at once for the home however many sessions name
+// it.
+func (x *treeIndex) sideEntry(path string, found bool, work parserkit.Work) (parserkit.EntryKey, bool) {
+	if !found {
+		return parserkit.EntryKey{}, false
 	}
-	info, err := osfile.Lstat(path)
-	if err != nil {
-		work.Add("failed side looks", 1)
-		x.failedLooks[path] = true
-		return fileState{}, false
+	entry, looked := x.looks[path]
+	if !looked {
+		if _, err := osfile.Lstat(path); err != nil {
+			work.Add("failed side looks", 1)
+		} else {
+			key := parserkit.KeyOf(path)
+			entry = &key
+		}
+		x.looks[path] = entry
 	}
-	return fileState{entry: parserkit.KeyOf(path), mtime: info.ModTime().UnixNano(), size: info.Size()}, true
+	if entry == nil {
+		return parserkit.EntryKey{}, false
+	}
+	return *entry, true
 }
 
 // projectFile returns the project file at path decoded as an object, with
 // an error saying why it is not one, or null when it is not a regular file
-// (parserkit.ReadText). It is read once per state of the file for the
-// home, whatever spelling opens it, and looked for once when it is not
-// there (sideState); the problems of that read are added for each lookup.
+// (parserkit.ReadText). It is read once for the home, whatever spelling
+// opens it (sideEntry); the problems of that read are added for each
+// lookup.
 func (x *treeIndex) projectFile(path string, found bool, problems *parserkit.Problems,
 	work parserkit.Work) (jsonvalue.Value, error) {
-	key, looked := x.sideState(path, found, work)
+	key, looked := x.sideEntry(path, found, work)
 	if !looked {
 		return jsonvalue.NewNull(), nil
 	}
@@ -184,11 +172,10 @@ func (x *treeIndex) projectFile(path string, found bool, problems *parserkit.Pro
 }
 
 // quietSide returns the side file at path decoded as an object as
-// quietObject does, null when it is not one, read once per state of the
-// file for the home, whatever spelling of its name opens it, and looked
-// for once when it is not there (sideState).
+// quietObject does, null when it is not one, read once for the home,
+// whatever spelling opens it (sideEntry).
 func (x *treeIndex) quietSide(path string, found bool, work parserkit.Work) jsonvalue.Value {
-	key, looked := x.sideState(path, found, work)
+	key, looked := x.sideEntry(path, found, work)
 	if !looked {
 		return jsonvalue.NewNull()
 	}
