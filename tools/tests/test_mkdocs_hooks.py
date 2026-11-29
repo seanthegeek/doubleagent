@@ -84,3 +84,23 @@ def test_a_table_with_no_escaped_pipe_is_unchanged() -> None:
 def test_a_paragraph_after_a_table_is_not_a_table() -> None:
     text = TABLE_HEAD + "| `a` | b |\n\nThen `c\\|d` in prose.\n"
     assert rewrite(text) == text
+
+
+def test_a_list_item_holding_a_pipe_is_not_a_delimiter_row() -> None:
+    text = "A line with `x\\|y` in it.\n- an item with a | pipe\n"
+    assert rewrite(text) == text
+
+
+def test_a_table_of_a_header_and_a_delimiter_row_rewrites_its_header_cells() -> None:
+    out = rewrite("| `a\\|b` | c |\n| --- | --- |\n")
+    assert out.split("\n")[0] == "| <code>a&#124;b</code> | c |"
+
+
+def test_a_shorter_fence_inside_a_fenced_block_does_not_close_it() -> None:
+    text = "````text\n```\n\n" + TABLE_HEAD + "| `x\\|y` | z |\n````\n"
+    assert rewrite(text) == text
+
+
+def test_a_fence_line_with_text_after_it_does_not_close_the_block() -> None:
+    text = "```text\n``` more\n\n" + TABLE_HEAD + "| `x\\|y` | z |\n```\n"
+    assert rewrite(text) == text

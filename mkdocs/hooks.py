@@ -181,7 +181,7 @@ def on_page_markdown(markdown: str, page: Any, config: Any, files: Any) -> str:
         match = FENCE.match(line)
         if fence:
             out.append(line)
-            closing = match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence)
+            closing = match and len(match.group(1)) >= len(fence)
             if closing and not line.strip().lstrip(fence[0]):
                 fence = ""
         elif match:
