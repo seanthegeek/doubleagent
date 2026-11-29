@@ -144,7 +144,7 @@ The analysis commands run on the analyst's workstation, never on the host.
   The research document holds one Observed bullet per cell
   ([Research document structure](../../research/AGENTS.md#research-document-structure)).
 
-### What the kit's tests hold every parser to
+### What the tests hold every parser to
 
 - **A parser package builds no disk path itself.** Outside its tests it
   calls none of `filepath.Join`, `Dir`, `Clean`, `Abs`, `Rel`,
@@ -353,7 +353,7 @@ plan, and the parser is written from them.
    without the code under test goes under the package's `testdata` with the
    script that built it ([Tests](../AGENTS.md#tests)).
 5. Add the growth cases of step 3's rule
-   ([What the kit's tests hold every parser to](#what-the-kits-tests-hold-every-parser-to)).
+   ([What the tests hold every parser to](#what-the-tests-hold-every-parser-to)).
 6. Give the agent's files to the analysis commands' expected-output inputs
    (the fixed archives under `internal/input/testdata/fixtures` and the
    inputs under `internal/analyze/testdata/golden-inputs`), rewrite the
