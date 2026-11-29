@@ -109,7 +109,7 @@ func (b *recordRows) tool(item jsonvalue.Value, tally *parserkit.EntryTally) {
 	name, callID := parserkit.Text(item.Get("name")), parserkit.Text(item.Get("id"))
 	b.add(timeline.TurnToolUse, ToolSummary(state.Get("input")),
 		timeutil.FromValue(times.Get("created")), name, callID)
-	status := textOf(state.Get("status"))
+	status := state.Get("status").StringValue()
 	if status != "completed" && status != "error" {
 		return
 	}
@@ -145,7 +145,7 @@ func (b *recordRows) items(content jsonvalue.Value) {
 	var tally parserkit.EntryTally
 	for _, item := range items {
 		text := item.Get("text")
-		switch textOf(item.Get("type")) {
+		switch item.Get("type").StringValue() {
 		case "text":
 			if !text.IsEmpty() {
 				b.add(timeline.TurnAssistant, text.Text(), "")
@@ -211,7 +211,7 @@ func (b *recordRows) shell(data jsonvalue.Value) {
 	if output.IsObject() {
 		output = output.Get("output")
 	}
-	text := textOf(output)
+	text := output.StringValue()
 	switch {
 	case parserkit.IsText(status, "timeout") || parserkit.IsText(status, "killed"):
 		text = join("["+status.StringValue()+"]", text)

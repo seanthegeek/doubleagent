@@ -277,14 +277,6 @@ func (p *Parser) projectOf(original string) string {
 	return ""
 }
 
-// textOnly returns a value's text when it is a string, else "".
-func textOnly(value jsonvalue.Value) string {
-	if value.IsString() {
-		return value.StringValue()
-	}
-	return ""
-}
-
 // The interfaces the registry looks for, checked when the package builds.
 var (
 	_ parserkit.Parser = (*Parser)(nil)

@@ -26,11 +26,6 @@ func toolKeys() []string {
 		"description", "prompt"}
 }
 
-// isFilled reports whether value is a non-empty string.
-func isFilled(value jsonvalue.Value) bool {
-	return value.IsString() && value.StringValue() != ""
-}
-
 // ToolSummary returns the most identifying argument of a tool input: the
 // first non-empty string among command, filePath, file_path, pattern
 // (joined as "<pattern> | <path>" when a path is given too), path, url,
@@ -43,10 +38,10 @@ func ToolSummary(toolInput jsonvalue.Value) string {
 	if toolInput.IsObject() {
 		for _, key := range toolKeys() {
 			argument := toolInput.Get(key)
-			if !isFilled(argument) {
+			if argument.StringValue() == "" {
 				continue
 			}
-			if place := toolInput.Get("path"); key == "pattern" && isFilled(place) {
+			if place := toolInput.Get("path"); key == "pattern" && place.StringValue() != "" {
 				return argument.StringValue() + " | " + place.StringValue()
 			}
 			return argument.StringValue()
@@ -61,14 +56,6 @@ func ToolSummary(toolInput jsonvalue.Value) string {
 	return parserkit.JSONText(toolInput)
 }
 
-// textOf returns a string value's text, "" for any other value.
-func textOf(value jsonvalue.Value) string {
-	if value.IsString() {
-		return value.StringValue()
-	}
-	return ""
-}
-
 // join returns the non-empty parts joined by single spaces.
 func join(parts ...string) string {
 	return parserkit.JoinNonEmpty(" ", parts...)
@@ -77,7 +64,7 @@ func join(parts ...string) string {
 // modelName returns "<provider>/<model>", or whichever of the two is a
 // non-empty string.
 func modelName(provider, model jsonvalue.Value) string {
-	providerText, modelText := textOf(provider), textOf(model)
+	providerText, modelText := provider.StringValue(), model.StringValue()
 	if providerText != "" && modelText != "" {
 		return providerText + "/" + modelText
 	}
@@ -130,7 +117,7 @@ func decisionText(failure jsonvalue.Value) string {
 	case failure.IsString():
 		message = failure.StringValue()
 	case failure.IsObject():
-		kind, message = textOf(failure.Get("type")), textOf(failure.Get("message"))
+		kind, message = failure.Get("type").StringValue(), failure.Get("message").StringValue()
 	default:
 		return ""
 	}

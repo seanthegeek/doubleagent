@@ -47,7 +47,7 @@ func (p *Parser) stash(artifact *input.Artifact, emit parserkit.Emit) {
 		if prompt := record.Get("prompt"); prompt.IsObject() {
 			text = prompt.Get("text")
 		}
-		stripped := strings.TrimSpace(textOf(text))
+		stripped := strings.TrimSpace(text.StringValue())
 		if !text.IsString() || stripped == "" {
 			continue
 		}
@@ -91,7 +91,7 @@ func (p *Parser) pinned(artifact *input.Artifact, emit parserkit.Emit) {
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 	timestamp := parserkit.FileMtime(artifact)
 	for _, identifier := range ids {
-		if !isFilled(identifier) {
+		if identifier.StringValue() == "" {
 			continue
 		}
 		emit(p.systemRow(artifact, newScope(identifier.StringValue(), ""), 1, timestamp,

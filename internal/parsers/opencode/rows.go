@@ -55,7 +55,7 @@ func (p *Parser) systemRow(artifact *input.Artifact, scoped *scope, line int, ti
 // provider changes; "" when it is unchanged or names no model id. Only
 // string values count.
 func modelRowText(seen parserkit.Tracker, key string, provider, model jsonvalue.Value) string {
-	providerText, modelText := textOf(provider), textOf(model)
+	providerText, modelText := provider.StringValue(), model.StringValue()
 	if modelText == "" {
 		return ""
 	}
@@ -78,7 +78,7 @@ func modelRowText(seen parserkit.Tracker, key string, provider, model jsonvalue.
 // session's agent is new or changed: an OpenCode agent (build, plan, a
 // custom one) is a mode with its own permission set.
 func agentRowText(seen parserkit.Tracker, key string, agent jsonvalue.Value) string {
-	if !isFilled(agent) {
+	if agent.StringValue() == "" {
 		return ""
 	}
 	return seen.Change("permission mode", key, "agent="+agent.StringValue())
