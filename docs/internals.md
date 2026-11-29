@@ -157,6 +157,13 @@ had its time ([HandlerRoutine callback function](https://learn.microsoft.com/en-
 gives the timeouts), so the cleanup may not finish. A write to a closed pipe or console
 fails without a signal, so no signal needs dropping there.
 
+The console writer (`runlog.Console`) queues up to 4,096 texts for a reader that is slow
+or has stopped reading, each progress line one text and the stdout summary one more;
+beyond that a text is dropped from the console, never from the log file. At its end a
+run waits up to five seconds (`collect.consoleWait`) for the queue to be written, and
+under `--inventory` it waits as long for the progress lines before it writes the
+inventory, which does not go through the queue.
+
 ## Paths and the file system
 
 | Package | What it owns |
