@@ -5,6 +5,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 )
 
 // treeIndex holds what the legacy tree files of one home share, each read
@@ -96,21 +97,21 @@ func (x *treeIndex) messageNames(artifact *input.Artifact, directory string, wor
 }
 
 // listProjects lists the project directories of a session directory and
-// each of them once; one that could not be read holds no session file.
-// A name the session directory does not give as a plain component is
-// passed over.
+// each of them once, their file names filed in any ASCII case; one that
+// could not be read holds no session file.
 func listProjects(artifact *input.Artifact, directory string, work parserkit.Work) *parserkit.ChildListings {
 	sessions, _ := parserkit.DirectoryAt(artifact, directory)
-	return parserkit.ListChildren(sessions, subdirectories(directory), nil, work, "project directory listings")
+	return parserkit.ListChildren(sessions, subdirectories(directory), textlines.LowerASCII, work,
+		"project directory listings")
 }
 
 // session returns the session file <project>/<id>.json under the session
 // directory, from the first project directory in name order where it is a
-// regular file that decodes, or null; it is looked up on first use, by its
-// exact name in the project directories' listings, since the agent names
-// the file by the id the message files carry. A project directory that
-// could not be listed is not looked in: the lookups stay quiet, as the
-// session file's own problems are reported where it is parsed.
+// regular file that decodes, or null; it is looked up on first use, its
+// name in any ASCII case, as the old layout's info/<id>.json is. A project
+// directory that could not be listed is not looked in: the lookups stay
+// quiet, as the session file's own problems are reported where it is
+// parsed.
 func (x *treeIndex) session(artifact *input.Artifact, directory, sessionID string, work parserkit.Work,
 ) jsonvalue.Value {
 	key := sessionKey{directory: directory, sessionID: sessionID}

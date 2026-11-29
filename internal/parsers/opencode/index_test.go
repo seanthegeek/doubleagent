@@ -11,13 +11,15 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
 // sessionByEveryDirectory finds a session file by the rule stated on
 // treeIndex.session, listing every project directory of the session
-// directory in name order: the first whose listing holds <id>.json as a
-// regular file that decodes. A directory that cannot be listed holds none.
+// directory in name order: the first whose listing holds <id>.json, in
+// any ASCII case, as a regular file that decodes. A directory that cannot
+// be listed holds none.
 func sessionByEveryDirectory(directory, sessionID string) jsonvalue.Value {
 	sessions, _ := parserkit.DirectoryAt(&input.Artifact{}, directory)
 	for _, project := range subdirectories(directory) {
@@ -26,11 +28,14 @@ func sessionByEveryDirectory(directory, sessionID string) jsonvalue.Value {
 			continue
 		}
 		entries, err := parserkit.ReadDir(projectPath)
-		held := slices.ContainsFunc(entries, func(entry os.DirEntry) bool {
-			return entry.Name() == sessionID+".json" && entry.Type().IsRegular()
+		held := slices.IndexFunc(entries, func(entry os.DirEntry) bool {
+			return textlines.EqualFoldASCII(entry.Name(), sessionID+".json") && entry.Type().IsRegular()
 		})
-		candidate, ok := filepath.Join(projectPath, sessionID+".json"), err == nil && held
-		if !ok || !parserkit.RegularFile(candidate) {
+		if err != nil || held < 0 {
+			continue
+		}
+		candidate := filepath.Join(projectPath, entries[held].Name())
+		if !parserkit.RegularFile(candidate) {
 			continue
 		}
 		if decoded, ok := quietObject(nil, candidate, true); ok {
@@ -53,6 +58,10 @@ func TestTheSessionFileIsTheOneEveryProjectDirectoryInTurnWouldGive(t *testing.T
 		{"a directory of the name is passed over", map[string]string{
 			"p1/s.json/inner.json": `{}`, "p2/s.json": `{"directory": "/file"}`}},
 		{"a name no directory holds is null", map[string]string{"p1/other.json": `{}`, "p2/t.json": `{}`}},
+		{"a name in another case is found", map[string]string{
+			"p1/S.json": `{"directory": "/upper"}`, "p2/T.json": `{"directory": "/t"}`}},
+		{"a name in another case in an earlier directory is its", map[string]string{
+			"p1/S.json": `{"directory": "/upper"}`, "p2/s.json": `{"directory": "/lower"}`}},
 		{"directories in name order, not in the order made", map[string]string{
 			"b/s.json": `{"directory": "/b"}`, "a/s.json": `{"directory": "/a"}`, "c/s.json": `{}`}},
 	}
@@ -69,7 +78,7 @@ func TestTheSessionFileIsTheOneEveryProjectDirectoryInTurnWouldGive(t *testing.T
 				}
 			}
 			index := newTreeIndex()
-			for _, identifier := range []string{"s", "t", "other", "absent"} {
+			for _, identifier := range []string{"s", "S", "t", "other", "absent"} {
 				want := sessionByEveryDirectory(directory, identifier).JSON()
 				if got := index.session(&input.Artifact{}, directory, identifier, parserkit.Work{}).JSON(); got != want {
 					t.Errorf("session %s: got %s, want %s", identifier, got, want)
@@ -151,6 +160,39 @@ func TestAProjectFileThatCannotBeLookedAtIsLookedForOnce(t *testing.T) {
 			}
 			if reads := work.Count("project file reads") + work.Count("quiet side reads"); reads != 2*test.projectReads {
 				t.Errorf("the project file was read %d times, want %d", reads, 2*test.projectReads)
+			}
+		})
+	}
+}
+
+// A message's session file is found whatever the ASCII case of its name
+// against the message's sessionID, the listing being compared by bytes
+// on every disk, and the rows keep the message's spelling of the id.
+func TestASessionFileNamedInAnotherCaseGivesItsDirectory(t *testing.T) {
+	tests := []struct{ name, sessionID, file string }{
+		{"a file spelled lower for an upper id", "ses_A", "ses_a"},
+		{"a file spelled upper for a lower id", "ses_a", "ses_A"},
+		{"a file spelled as the id", "ses_A", "ses_A"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			message := spellingStorage + "/message/" + test.sessionID + "/m1.json"
+			home := writeTree(t, map[string]string{
+				message:                              `{"id": "m1", "sessionID": "` + test.sessionID + `", "role": "user"}`,
+				spellingStorage + "/part/m1/p1.json": `{"id": "p1", "messageID": "m1", "type": "text", "text": "hi"}`,
+				spellingStorage + "/session/p/" + test.file + ".json": `{"directory": "/srv/proj"}`,
+			})
+			artifact := &input.Artifact{DiskPath: filepath.Join(home, filepath.FromSlash(message)), Rel: message,
+				Original: "/home/u/" + message, Home: &input.Home{DiskPath: home}}
+			var rows []timeline.Row
+			if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) {
+				rows = append(rows, row)
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if len(rows) != 1 || rows[0].Text != "hi" || rows[0].ProjectPath != "/srv/proj" ||
+				rows[0].SessionID != test.sessionID {
+				t.Errorf("rows %+v, want one row hi of session %s in /srv/proj", rows, test.sessionID)
 			}
 		})
 	}
