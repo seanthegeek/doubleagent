@@ -70,15 +70,15 @@ once per link, and no note is written.
 Each volume is a directory `<volume directory>/<name>/_data`; an entry that
 is a symlink or not a directory is not a volume and is passed over without
 being counted. The volume's name is matched against the patterns above,
-ignoring ASCII letter case on every platform. A matched
-volume is collected whole, logged as `  [AGENT] DIR/_data`: its rows have
-`user` `docker`, `home` the volume's `_data` directory and `agent` from the
-table, and its files are archived under `fs/<original path>` like any
-other. Exclusion and credential patterns apply relative to `_data`. The
-patterns written for a volume's root, such as `tmp/playwright` and
-`secrets.env`, start with `volume|` in the catalog and are tried only
-below a volume's `_data`, never under a home or a project; every other
-pattern is tried below every home, project and volume.
+ignoring ASCII letter case on every platform. A matched volume is collected
+whole, logged as `  [AGENT] DIR/_data`: its rows have `user` `docker`,
+`home` the volume's `_data` directory and `agent` from the table, and its
+files are archived under `fs/<original path>` like any other. Exclusion and
+credential patterns apply relative to `_data`. The patterns written for a
+volume's root, such as `tmp/playwright` and `secrets.env`, start with
+`volume|` in the catalog and are tried only below a volume's `_data`, never
+under a home or a project; every other pattern is tried below every home,
+project and volume.
 
 A volume that matches nothing is not collected. It gets one `dir` row with
 the status `skipped_unmatched_volume`, an empty `agent`, its size and the

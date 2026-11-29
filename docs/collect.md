@@ -15,12 +15,11 @@ under a home each keeps its state (`doubleagent collect --list` prints
 it). Every catalog line is tried in every home, so an agent's macOS, Linux
 and Windows locations are all tried on every host, and a Windows image
 mounted on Linux or macOS is collected like a live Windows host. Besides
-the homes, a run also collects the
-project-level files of the working directories the agents' own state names
-(such as a repository's `.claude/` directory or `AGENTS.md`), the Docker and
-Podman named volumes that belong to known agents, and every startup file
-that names an environment variable able to move an agent's files
-elsewhere.
+the homes, a run also collects the project-level files of the working
+directories the agents' own state names (such as a repository's `.claude/`
+directory or `AGENTS.md`), the Docker and Podman named volumes that belong
+to known agents, and every startup file that names an environment variable
+able to move an agent's files elsewhere.
 
 Credential files are collected by default and flagged `secret: true` in the
 manifest, because the tokens in them show what an agent could reach;
@@ -85,10 +84,9 @@ administrator** so that every profile can be read:
 .\doubleagent-windows-amd64.exe collect -r E:\ -o C:\cases\host01
 ```
 
-Progress lines go to standard
-error as the run reaches each user, agent and project (`-q` turns them
-off; they always go to the log file), and when the run ends it prints a
-summary on standard output:
+Progress lines go to standard error as the run reaches each user, agent and
+project (`-q` turns them off; they always go to the log file), and when the
+run ends it prints a summary on standard output:
 
 ```text
 archive:    /cases/host01/ir-ws01_20261122T050937Z_agent-artifacts.tar.gz

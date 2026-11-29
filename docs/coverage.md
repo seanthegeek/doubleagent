@@ -400,10 +400,10 @@ every platform and gets one `skipped_excluded` row with its size.
 
 On macOS the data directory also holds `Partitions/launch-preview-static/`
 and `Partitions/cowork-file-preview/`, the Chromium profiles of two
-Electron session partitions. They are collected; the `Cookies*` secret glob crosses `/` and flags the
-launch-preview partition's `Cookies` and `Cookies-journal`, and the
-`*/Claude*/Cache` and `*/Claude*/Code Cache` exclusions take each
-partition's `Cache/` and `Code Cache/`.
+Electron session partitions. They are collected; the `Cookies*` secret
+glob crosses `/` and flags the launch-preview partition's `Cookies` and
+`Cookies-journal`, and the `*/Claude*/Cache` and `*/Claude*/Code Cache`
+exclusions take each partition's `Cache/` and `Code Cache/`.
 
 `CLAUDE_USER_DATA_DIR`, when set, moves the data directory and the logs
 anywhere. That location is not a catalog line and is not collected; when
@@ -480,8 +480,9 @@ spelled `antigravity` or `Antigravity`. The Electron `Cookies` and
 `Trust Tokens` databases and `Local Storage/` are collected unflagged;
 `Cookies` held no rows on the macOS install. On the macOS and Linux
 installs checked, a scheduled automation created no launchd job, systemd
-unit, autostart entry or cron entry: it runs inside the app's language server while the app
-runs, and its record is the `sidecar.json` and scheduler log above.
+unit, autostart entry or cron entry: it runs inside the app's language
+server while the app runs, and its record is the `sidecar.json` and
+scheduler log above.
 
 ## ChatGPT desktop data directories
 
@@ -526,9 +527,10 @@ evidence is in
 [`research/chatgpt-desktop.md`](../research/chatgpt-desktop.md).
 
 On macOS the app is the same build, a Chromium shell hosting an
-Electron-style web app, with the bundle identifier `com.openai.codex`; the paths of the former native app
-(`com.openai.chat`) no longer appear, but they are still collected on
-hosts that have them. Collected as `chatgpt-desktop`:
+Electron-style web app, with the bundle identifier `com.openai.codex`; the
+paths of the former native app (`com.openai.chat`) no longer appear, but
+they are still collected on hosts that have them. Collected as
+`chatgpt-desktop`:
 
 | Location | What it holds |
 | --- | --- |
@@ -551,9 +553,8 @@ shell environment for each open thread, which can hold any API key the
 login shell exports; the snapshots are flagged `secret: true`. On the macOS
 install checked, a reply to a ChatGPT conversation from inside the app
 left nothing on disk, and the app's paired-phone remote control left no
-file of its own: its
-local record is a row in `.codex/state_5.sqlite`, two keys in
-`.codex/.codex-global-state.json` and rows in the app server's log
+file of its own: its local record is a row in `.codex/state_5.sqlite`, two
+keys in `.codex/.codex-global-state.json` and rows in the app server's log
 database `.codex/logs_2.sqlite`, all collected as `codex-cli`.
 
 A thread with no project runs in the app's projectless output directory,
@@ -1016,10 +1017,10 @@ Hermes' quick snapshots under `state-snapshots/<id>/` are collected:
 each holds an older complete copy of `state.db`, which may be the only
 record of a session Hermes later pruned or deleted, and Hermes keeps at
 most 20 of them (one after a `hermes update`), so their size is bounded by
-the database's. The `.env`, `auth.json` and pairing
-files inside a snapshot are flagged as secrets, as their originals are,
-also in a Hermes Docker or Podman volume. Hermes' zip backups under
-`backups/` stay excluded. The facts are in
+the database's. The `.env`, `auth.json` and pairing files inside a
+snapshot are flagged as secrets, as their originals are, also in a Hermes
+Docker or Podman volume. Hermes' zip backups under `backups/` stay
+excluded. The facts are in
 [Transcript stores in `research/hermes.md`](../research/hermes.md#transcript-stores).
 
 Claude Code's `.claude/paste-cache/` is collected. It holds the text of each
@@ -1043,9 +1044,8 @@ are collected, however large. Its other exclusions (`--list` names them)
 match at any depth below the profile directory. The Gateway's clones of
 repositories added from a remote URL, `projects/<16 hex>/<name>`, are
 excluded by the clone directory's name alone, so anything else under
-`projects/` is collected; which
-repository each clone is stays in the `projects` table of the collected
-`state/openclaw.sqlite`.
+`projects/` is collected; which repository each clone is stays in the
+`projects` table of the collected `state/openclaw.sqlite`.
 
 ## Credentials
 

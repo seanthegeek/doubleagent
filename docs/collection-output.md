@@ -78,13 +78,13 @@ The run works through its open staging directory, never through its name
 ([Staging and the archive](internals.md#staging-and-the-archive)). On Linux
 and macOS another account that may rename entries in the output directory
 (it can write the directory, and the directory has no sticky bit) can
-still move the staging directory aside and put something at its name: the run goes on writing into
-it where it was moved, empties it there at the end, and logs
-`staging directory not removed:`. On Windows the directory cannot be
-renamed or deleted while the run works. Such an account can also reach the
-archive's move to its name, so give `-o` a directory only the account
-running the collection can write. On a volume that keeps no owners or
-permissions of its own (a FAT or exFAT drive, an NTFS drive mounted on
+still move the staging directory aside and put something at its name: the
+run goes on writing into it where it was moved, empties it there at the
+end, and logs `staging directory not removed:`. On Windows the directory
+cannot be renamed or deleted while the run works. Such an account can also
+reach the archive's move to its name, so give `-o` a directory only the
+account running the collection can write. On a volume that keeps no owners
+or permissions of its own (a FAT or exFAT drive, an NTFS drive mounted on
 Linux with one owner for every entry, an NFS export that maps root to
 another account, a macOS volume set to ignore ownership), nothing can be
 kept from another account that reaches the volume: every entry has the
@@ -228,12 +228,12 @@ directory lists them.
 
 In the manifest `"` and `\` are escaped, and so are control characters
 and the characters U+2028 and U+2029, so every line is one valid JSON
-object. A file name that
-is not valid UTF-8 is written with the character U+FFFD in place of each
-byte that is not part of a valid character; the archive member keeps the
-name's real bytes. On Windows a name holding a lone surrogate (a half of a
-UTF-16 character pair, which Windows allows in a name) is written with
-three U+FFFD characters, one per byte of its stored form.
+object. A file name that is not valid UTF-8 is written with the character
+U+FFFD in place of each byte that is not part of a valid character; the
+archive member keeps the name's real bytes. On Windows a name holding a
+lone surrogate (a half of a UTF-16 character pair, which Windows allows in
+a name) is written with three U+FFFD characters, one per byte of its
+stored form.
 
 ### Statuses
 

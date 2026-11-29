@@ -101,7 +101,7 @@ inventoried, and the agent `project` never appears.
 
 ### Escaping
 
-Each line is one JSON object: `"`, `\` and
-control characters are escaped, so are U+2028 and U+2029, and `<`, `>` and
-`&` are written as they are. A user name that is not valid
-UTF-8 is written with U+FFFD in place of each invalid byte.
+Each line is one JSON object: `"`, `\` and control characters are escaped,
+so are U+2028 and U+2029, and `<`, `>` and `&` are written as they are. A
+user name that is not valid UTF-8 is written with U+FFFD in place of each
+invalid byte.

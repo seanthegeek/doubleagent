@@ -300,9 +300,8 @@ has the rule as a responder sees it.
 
 A walk records a link only through real directories: a link inside a matched directory
 that is itself a symlink is recorded by the catalog line inside that directory that
-reaches it, since the
-matched link's own row holds no walk. A link that a startup file runs through, and that a
-catalog path already gave a row, keeps that row.
+reaches it, since the matched link's own row holds no walk. A link that a startup file
+runs through, and that a catalog path already gave a row, keeps that row.
 
 ## Users
 

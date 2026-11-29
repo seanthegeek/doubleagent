@@ -232,9 +232,9 @@ Files are always opened for reading alone. Whether a read updates the
 access time is the volume's choice, set by its mount options (on Linux,
 `relatime`, `noatime` and `strictatime`); listing a directory may update
 the directory's access time the same way. The staged copy is given the
-source's access and modification times. On a disk image, mount it read-only, with `noatime` where the file system offers it,
-so no read changes anything. `--no-preserve-atime` is accepted and changes
-nothing.
+source's access and modification times. On a disk image, mount it
+read-only, with `noatime` where the file system offers it, so no read
+changes anything. `--no-preserve-atime` is accepted and changes nothing.
 
 ### Windows
 
@@ -321,6 +321,7 @@ the trade-off: reading a file may then change its access time on disk. The
 original access time is still recorded for each file the run collects, but
 not for a file it only reads ([Access times](#access-times)), so with
 `--env-scan-home` too every swept file that holds no relocation variable
-may have its access time changed with no record of the old one. The choice is recorded
-in `collection.json` as `options.no_preserve_atime` and at the end of the
-log's second line as `no_preserve_atime=0` or `no_preserve_atime=1`.
+may have its access time changed with no record of the old one. The choice
+is recorded in `collection.json` as `options.no_preserve_atime` and at the
+end of the log's second line as `no_preserve_atime=0` or
+`no_preserve_atime=1`.
