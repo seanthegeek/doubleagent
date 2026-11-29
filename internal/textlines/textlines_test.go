@@ -303,3 +303,25 @@ func TestCollapseASCIIWhitespace(t *testing.T) {
 		})
 	}
 }
+
+func TestIsASCIIDigits(t *testing.T) {
+	cases := []struct {
+		input string
+		want  bool
+	}{
+		{"", false},
+		{"0", true},
+		{"0123456789", true},
+		{"12a", false},
+		{" 12", false},
+		{"-1", false},
+		{"1.5", false},
+		{"٣", false},
+		{"１", false},
+	}
+	for _, testCase := range cases {
+		if got := IsASCIIDigits(testCase.input); got != testCase.want {
+			t.Errorf("IsASCIIDigits(%q) = %v, want %v", testCase.input, got, testCase.want)
+		}
+	}
+}

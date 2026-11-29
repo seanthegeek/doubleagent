@@ -102,21 +102,11 @@ func (p *Parser) baseRow(artifact *input.Artifact) timeline.Row {
 	return row
 }
 
-// isDigits reports whether text is only ASCII digits.
-func isDigits(text string) bool {
-	for i := 0; i < len(text); i++ {
-		if text[i] < '0' || text[i] > '9' {
-			return false
-		}
-	}
-	return true
-}
-
 // isStamp reports whether text starts with "YYYY-MM-DD<sep>HH:MM:SS".
 func isStamp(text string, sep byte) bool {
-	return len(text) >= 19 && isDigits(text[0:4]) && text[4] == '-' && isDigits(text[5:7]) &&
-		text[7] == '-' && isDigits(text[8:10]) && text[10] == sep && isDigits(text[11:13]) &&
-		text[13] == ':' && isDigits(text[14:16]) && text[16] == ':' && isDigits(text[17:19])
+	return len(text) >= 19 && textlines.IsASCIIDigits(text[0:4]) && text[4] == '-' && textlines.IsASCIIDigits(text[5:7]) &&
+		text[7] == '-' && textlines.IsASCIIDigits(text[8:10]) && text[10] == sep && textlines.IsASCIIDigits(text[11:13]) &&
+		text[13] == ':' && textlines.IsASCIIDigits(text[14:16]) && text[16] == ':' && textlines.IsASCIIDigits(text[17:19])
 }
 
 // InputEntry is one prompt_toolkit FileHistory entry: the line of its

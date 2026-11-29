@@ -3,7 +3,6 @@ package antigravity
 import (
 	"path/filepath"
 	"slices"
-	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
@@ -75,7 +74,7 @@ func (l brainLogs) chunks(form string) []string {
 	var names []string
 	for _, entry := range entries {
 		stem, ok := textlines.CutSuffixFoldASCII(entry.Name(), ".jsonl")
-		if !ok || stem == "" || strings.Trim(stem, "0123456789") != "" {
+		if !ok || !textlines.IsASCIIDigits(stem) {
 			continue
 		}
 		if path, named := listed.Child(entry.Name()); named && parserkit.RegularFile(path) {

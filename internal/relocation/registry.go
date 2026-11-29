@@ -531,7 +531,7 @@ func userVariables(registry Registry, start logon, securityID string,
 		return err
 	}
 	for _, session := range registry.SubKeys(usersRoot, volatilePath) {
-		if session == "" || strings.Trim(session, "0123456789") != "" {
+		if !textlines.IsASCIIDigits(session) {
 			continue
 		}
 		key := readInto(registry, volatile.variables.layer(), volatilePath+`\`+session)

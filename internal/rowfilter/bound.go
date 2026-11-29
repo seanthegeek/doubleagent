@@ -52,24 +52,14 @@ func periodBound(start, next time.Time, upper bool) string {
 	return timeutil.FormatUTC(start)
 }
 
-// allDigits reports whether text is all ASCII digits; empty text is.
-func allDigits(text string) bool {
-	for i := 0; i < len(text); i++ {
-		if text[i] < '0' || text[i] > '9' {
-			return false
-		}
-	}
-	return true
-}
-
 // isEpoch reports whether value is nine or more ASCII digits, optionally
 // followed by a point and more digits.
 func isEpoch(value string) bool {
 	whole, fraction, hasPoint := strings.Cut(value, ".")
-	if len(whole) < 9 || !allDigits(whole) {
+	if len(whole) < 9 || !textlines.IsASCIIDigits(whole) {
 		return false
 	}
-	return !hasPoint || (fraction != "" && allDigits(fraction))
+	return !hasPoint || (fraction != "" && textlines.IsASCIIDigits(fraction))
 }
 
 // ParseBound returns the timeline timestamp a --since value (upper false)
@@ -113,7 +103,7 @@ func ParseBound(text string, upper bool, now time.Time) (string, error) {
 // number returns the value of a run of ASCII digits, false when it is
 // empty, holds another byte or exceeds the range of an int64.
 func number(digits string) (int64, bool) {
-	if digits == "" || !allDigits(digits) {
+	if digits == "" || !textlines.IsASCIIDigits(digits) {
 		return 0, false
 	}
 	value, err := strconv.ParseInt(digits, 10, 64)

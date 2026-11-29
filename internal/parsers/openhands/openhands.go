@@ -10,7 +10,6 @@ import (
 	"slices"
 	"sort"
 	"strconv"
-	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
@@ -378,8 +377,7 @@ func (p *Parser) parseLegacy(artifact *input.Artifact, emit parserkit.Emit) {
 	if entries, err := parserkit.ReadDir(directory); found && err == nil {
 		for _, entry := range entries {
 			stem, isJSON := textlines.CutSuffixFoldASCII(entry.Name(), ".json")
-			if isJSON && stem != "" && strings.Trim(stem, "0123456789") == "" &&
-				entry.Type()&fs.ModeSymlink == 0 {
+			if isJSON && textlines.IsASCIIDigits(stem) && entry.Type()&fs.ModeSymlink == 0 {
 				numbers = append(numbers, stem)
 			}
 		}

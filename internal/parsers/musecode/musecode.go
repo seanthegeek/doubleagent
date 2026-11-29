@@ -326,11 +326,6 @@ func (w *walk) prepass() {
 	}
 }
 
-// isASCIIDigits reports whether text is one or more ASCII digits.
-func isASCIIDigits(text string) bool {
-	return text != "" && strings.Trim(text, "0123456789") == ""
-}
-
 // microsToUTC returns recorded_at, in microseconds, as UTC; a plain epoch
 // would read numbers of this size as milliseconds. A number beyond the
 // float64 range is no time.
@@ -342,7 +337,7 @@ func microsToUTC(value jsonvalue.Value) string {
 			return ""
 		}
 		return timeutil.FromEpoch(number / 1_000_000)
-	case value.IsString() && isASCIIDigits(value.StringValue()):
+	case value.IsString() && textlines.IsASCIIDigits(value.StringValue()):
 		number, err := strconv.ParseFloat(value.StringValue(), 64)
 		if err != nil && !errors.Is(err, strconv.ErrRange) {
 			return ""
