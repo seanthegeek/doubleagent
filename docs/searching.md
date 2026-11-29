@@ -74,8 +74,9 @@ grep -F 'rm -rf' timeline.jsonl | jq -c 'select(.text | contains("rm -rf")) | {t
 A long text that several rows name, such as a paste that several history
 lines repeat, is written in full only in the first row that names it; the
 later rows hold a pointer to that row's `source_file` and `source_line`
-instead ([timeline.jsonl](timeline-output.md#timelinejsonl), under "A long
-text that many rows name"). A grep for words inside such a text finds the
+instead
+([A long text that many rows name](timeline-output.md#a-long-text-that-many-rows-name)).
+A grep for words inside such a text finds the
 first row only; `timeline --match` reads every row with the text in full.
 
 ## Split or compress
