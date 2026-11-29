@@ -1,1 +1,0 @@
-check_research_structure|earlier-program-name|the collector
