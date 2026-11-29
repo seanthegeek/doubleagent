@@ -69,7 +69,7 @@ func storedResponses(artifact *input.Artifact, handle *sqlitefile.Database, prob
 	}
 	var stored []storedResponse
 	err = table.Select("rowid", "response_id", "data").Each(func(row sqlitefile.Row) error {
-		record := rowObject(row)
+		record := parserkit.RowObject(row)
 		data, err := jsonObject(artifact, record.Get("data"))
 		if err != nil {
 			problems.AddRaw(int(row.Rowid), "unparseable record "+strconv.FormatInt(row.Rowid, 10)+
@@ -117,7 +117,7 @@ func readResponses(artifact *input.Artifact, handle *sqlitefile.Database, carrie
 			return nil, nil, "", err
 		}
 		err = table.Select("name", "response_id").Each(func(row sqlitefile.Row) error {
-			record := rowObject(row)
+			record := parserkit.RowObject(row)
 			names[record.Get("response_id").Text()] = carried.Cut("conversation name", record.Get("name").Text())
 			return nil
 		})
