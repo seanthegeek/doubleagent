@@ -7,8 +7,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
-	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 )
@@ -54,13 +54,6 @@ func decodeStem(stem string) string {
 	return string(key)
 }
 
-// markerState names a .workspace file as read: its path, modification
-// time in nanoseconds and size.
-type markerState struct {
-	path        string
-	mtime, size int64
-}
-
 // markerText is a .workspace file read once: its text and the problems
 // reading it added.
 type markerText struct {
@@ -83,24 +76,17 @@ func readMarker(path string, problems *parserkit.Problems) string {
 }
 
 // marker returns readMarker's text of the .workspace file at path, read
-// once per state of the file for the parser's life, since every session
-// of its namespace and every chat of a WebUI file looks it up; the
-// problems of that read are added for each lookup as a fresh read would.
-func (p *Parser) marker(path string, problems *parserkit.Problems) string {
-	info, err := osfile.Lstat(path)
-	if err != nil {
-		return ""
-	}
-	key := markerState{path: path, mtime: info.ModTime().UnixNano(), size: info.Size()}
-	read, ok := p.markers[key]
+// once per home, since every session of its namespace and every chat of a
+// WebUI file looks it up; the problems of that read are added for each
+// lookup as a fresh read would.
+func (p *Parser) marker(home *input.Home, path string, problems *parserkit.Problems) string {
+	markers := p.markers.For(home)
+	read, ok := markers[path]
 	if !ok {
 		p.Work.Add(".workspace reads", 1)
 		read = &markerText{}
 		read.text = readMarker(path, &read.problems)
-		if p.markers == nil {
-			p.markers = map[markerState]*markerText{}
-		}
-		p.markers[key] = read
+		markers[path] = read
 	}
 	*problems = append(*problems, read.problems...)
 	return read.text

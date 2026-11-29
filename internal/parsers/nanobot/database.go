@@ -21,7 +21,7 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 	var problems parserkit.Problems
 	project := ""
 	if marker, ok := p.namespaceFile(artifact, ".workspace"); ok {
-		project = p.marker(marker, &problems)
+		project = p.marker(artifact.Home, marker, &problems)
 	}
 	var records []numbered
 	for line, record := range parserkit.JSONLines(artifact.DiskPath, &problems) {
@@ -200,7 +200,7 @@ func (p *Parser) parseDatabase(artifact *input.Artifact, options parserkit.Optio
 	var markerProblems parserkit.Problems
 	project := ""
 	if marker, ok := parserkit.Beside(artifact, ".workspace"); ok {
-		project = p.marker(marker, &markerProblems)
+		project = p.marker(artifact.Home, marker, &markerProblems)
 	}
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, markerProblems, "", project))
 	store, err := readSessionStore(artifact, artifact.DiskPath)

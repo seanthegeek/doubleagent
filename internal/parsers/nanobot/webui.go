@@ -105,7 +105,7 @@ func (w *webui) workspace(sessionID string) string {
 			continue
 		}
 		if marker, ok := directory.Child(".workspace"); ok {
-			found[w.marker(marker, &w.problems)] = true
+			found[w.marker(w.artifact.Home, marker, &w.problems)] = true
 		}
 	}
 	delete(found, "")
