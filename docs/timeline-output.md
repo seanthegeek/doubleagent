@@ -161,12 +161,13 @@ column follows when the project holds shared files, and a
 sorted by name and joined by `, `, the name and its `url` values separated
 by spaces, then ` (push <pushurl> ...)` when the remote sets push URLs.
 
-The second table lists each project directory that holds at least one
-collected file present in the collection: a path in `collection.json`
-`projects` (the repositories the collection run found referenced by agent
-state, or was given with `-p`), or the `home` of a manifest row with agent
-`project`. A loose input holds none, so the second table is not printed
-for it.
+The second table counts each file present in the collection whose row's
+`home` is a project directory: a path `collection.json` `projects` lists
+(the directories the collection run collected from, found or given with
+`-p`), or the `home` of a collected file row of the same user with agent
+`project`. A project directory none of whose files is in the collection is
+therefore not listed, and a loose input holds none, so the second table is
+not printed for it.
 
 A project file belongs to the agent that owns it: a repository's
 `.claude/` to `claude-code`, its `.aider.chat.history.md` to `aider`. A
@@ -1150,12 +1151,12 @@ The rows keep their `project_path` in `timeline.jsonl` and
 apply neither rule to the project directories they list.
 
 The project directories the input holds are the paths in `collection.json`
-`projects` (the directories the collection run gathered project files from,
-discovered or given with `-p`) and the `home` of each collected manifest
-row with agent `project`. A loose input holds none:
-DoubleAgent does not look for project directories in a loose tree, so
-every key there is `referenced`. Each such directory is listed even when
-no row names it, and even when the filters left no rows at all.
+`projects` (the directories the collection run collected from, found or
+given with `-p`) and the `home` of each collected file row with agent
+`project`. A loose input holds none: DoubleAgent does not look for project
+directories in a loose tree, so every key there is `referenced`. Each such
+directory is listed even when no row names it, and even when the filters
+left no rows at all.
 
 Paths are compared and counted as recorded, with two exceptions. For a
 collection of a mounted disk image (`collection.json` `mode` `image`),
