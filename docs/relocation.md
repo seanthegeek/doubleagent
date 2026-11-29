@@ -92,7 +92,8 @@ A hint on a `shared` variable (the `XDG_*` names, and the variables that
 move the startup files themselves, such as `ZDOTDIR`) is weaker than one on
 an agent's own variable: many programs read the `XDG_*` variables, so read
 the line before you act on it. `ENV` is also the Dockerfile instruction, so
-under `--env-scan-home` a Dockerfile that uses it gives an `ENV` hint. When
+under `--env-scan-home` a Dockerfile that uses it, written in capitals,
+gives an `ENV` hint. When
 `ZDOTDIR`, `ENV` or `BASH_ENV` points elsewhere, the files there were not
 searched, even when the hint carries the value: collect them by hand and
 read them the same way.
@@ -107,7 +108,7 @@ image reads them as a run on Linux does.
 
 | Source | Where the value comes from |
 | --- | --- |
-| `/etc/environment` | The text after `NAME=`, with one optional pair of double quotes removed and nothing expanded; a line starting with `#` is a comment. pam_env, the program that reads this file at login, also cuts a line at a `#` and joins a line ending in a backslash and blanks with the next, so such lines are refused (`holds a #`, and `continued` on every line of a join), since the file may assign another value. It also skips an `export ` prefix and removes single quotes; those lines are hints without a value. A carriage return ending the line stays in the value, as pam_env keeps it, so the value is refused (`holds a control character`). From a line holding a NUL byte on, nothing is a value (`after a NUL byte`), since pam_env 1.5 stops reading the file at such a line. |
+| `/etc/environment` | The text after `NAME=`, with one optional pair of double quotes removed and nothing expanded; a line starting with `#` is a comment. pam_env, the program that reads this file at login, also cuts a line at a `#` and joins a line ending in a backslash and blanks with the next (an older pam_env passes over blank and comment lines inside the join, a newer one ends the join there; both rules are applied), so such lines are refused (`holds a #`, and `continued` on every line of a join), since the file may assign another value. It also skips an `export ` prefix and removes single quotes; those lines are hints without a value. A carriage return ending the line stays in the value, as pam_env keeps it, so the value is refused (`holds a control character`). From a line holding a NUL byte on, nothing is a value (`after a NUL byte`), since pam_env 1.5 stops reading the file at such a line. |
 | An `environment.d` file (`*.conf` in an `environment.d` directory) | The text after `NAME=`, read by the rules of `environment.d(5)`: white space around the name and the value is trimmed (a trailing space that an odd run of backslashes escapes stays, as systemd keeps it); a line starting with `#` or `;` is a comment; an odd run of backslashes at the end of an assignment line joins the next line to it, and the hint keeps the first line's number (an escaped backslash, `\\`, is a backslash and joins nothing, and neither does a backslash ending a comment or a line with no `=`); a quote left open joins the next line with its newline, as systemd reads a quoted value spanning lines, so such a value is refused (`holds a newline`) and the lines inside it assign nothing, and an escaped closing quote keeps the value open to the end of the file (`quoted`); one enclosing pair of single or double quotes is removed; `$$` is a dollar sign. `$HOME` and `${HOME}` become the user's home in a file that is under a collected user's home (`~/.config/environment.d`), and only there. Every other `$NAME`, `${NAME}`, `${NAME:-x}` and `${NAME:+x}` is left unresolved. From a line holding a NUL byte on, nothing is a value (`after a NUL byte`), since systemd reads the file only up to that byte. |
 | A launchd property list (`*.plist` in a `LaunchAgents` or `LaunchDaemons` directory) | Read with `plutil`, the property list tool macOS ships, so the value is the one launchd reads: the key's value under the top-level `EnvironmentVariables` dictionary, the last one when a key repeats. A binary property list is read the same way when the name search finds a name in its bytes, which the format rarely allows; convert it with `plutil -convert xml1` to be sure. `plutil` reports no line, so the value is recorded on a hint of its own with `line` 0; the lines naming the variable are hints with an empty value. A system property list under `/Library/LaunchDaemons` gives the hint the list's `UserName` as its user when that is a plain account name (a letter or underscore, then letters, digits, `_`, `.` and `-`, at most 255 bytes), and an empty user otherwise. `plutil` is run only on macOS: on any other machine (a Linux or Windows run, over a macOS image too) the hint keeps an empty value with the reason `no plutil`. |
 | The Windows registry | On a live Windows host only; see [The registry](#the-registry). |
@@ -188,8 +189,9 @@ replacing an earlier one's (a user `Path` is added after the system one). A
 process sees only the session subkey of its own logon session, which a
 collection cannot tell, so each session subkey gives its own hints. A
 `REG_SZ` (plain text) value is taken as written; a `REG_EXPAND_SZ`
-(expandable text) value has its `%NAME%` references replaced once from the
-values read before it, from the system folders (`SystemRoot`,
+(expandable text) value has its `%NAME%` references replaced once from its
+own key's plain values, the expandable values listed before it and every
+value of the keys before it, from the system folders (`SystemRoot`,
 `SystemDrive`, `ProgramData`, `ALLUSERSPROFILE`, `PUBLIC`) and, in a user's
 keys, from the program folders such as `ProgramFiles` and the user's
 profile paths (`USERPROFILE`, `APPDATA`, `LOCALAPPDATA`). A reference to
