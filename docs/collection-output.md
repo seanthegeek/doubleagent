@@ -292,8 +292,8 @@ figures are in the log's `done:` line and in `collection.json`. Under
 up to five seconds for the progress lines to be taken before it writes the
 inventory, so with both streams sent to one place (`2>&1`) every progress
 line comes before the first inventory line, unless the reader has stopped
-reading; then the inventory is written all the same, and the lines still
-waiting may follow it.
+reading; then the run goes on to write the inventory without waiting
+longer, and the lines still waiting may follow it.
 
 An `--inventory` run writes its inventory straight to standard output,
 so a reader that keeps the pipe open and stops reading can hold the run
