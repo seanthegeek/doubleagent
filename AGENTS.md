@@ -290,7 +290,7 @@ from document links down.
 | gofmt | the toolchain `go.mod` pins | `make fmt-check` | none |
 | go vet, for Linux, macOS and Windows | the toolchain `go.mod` pins | `make vet` | none |
 | go test under the race detector | the toolchain `go.mod` pins | `make race` | none |
-| the glob tests against dash, and the JSON depth test | the toolchain `go.mod` pins | `make test-dash`, `make test-nojsonv2` | none; dash must be installed |
+| the glob tests against dash | the toolchain `go.mod` pins | `make test-dash` | none; dash must be installed |
 | staticcheck | 0.8.2 | `make staticcheck` | none |
 | govulncheck | 1.9.0 | `make govulncheck` | none; it needs the network |
 | reproducible build | the toolchain `go.mod` pins | `make reproducible` | `.github/go-build.sh` |
