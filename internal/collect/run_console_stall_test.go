@@ -187,3 +187,58 @@ func TestAnInventoryWhoseConsoleStopsReadingIsStillWritten(t *testing.T) {
 		t.Errorf("stdout %q, want the whole inventory", stdout.String())
 	}
 }
+
+// stalledInventory is a reader of the inventory that keeps its pipe open and
+// stops reading: the write of the inventory tells started, then blocks until
+// release is closed, and closes returned as it ends.
+type stalledInventory struct {
+	started, release, returned chan struct{}
+}
+
+// Write blocks the write of the inventory until release, telling started
+// first; any other write takes its data at once.
+func (reader stalledInventory) Write(data []byte) (int, error) {
+	if !bytes.HasPrefix(data, []byte(`{"type":"host"`)) {
+		return len(data), nil
+	}
+	defer close(reader.returned)
+	close(reader.started)
+	<-reader.release
+	return len(data), nil
+}
+
+func TestAStopRequestEndsAnInventoryHeldByAReaderThatStoppedReading(t *testing.T) {
+	reader := stalledInventory{make(chan struct{}), make(chan struct{}), make(chan struct{})}
+	options := testOptions(fixtureImage(t), "")
+	options.Quiet, options.Inventory = false, true
+	host := testHost(t)
+	host.consoleLimit = stallLimit
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() {
+		<-reader.started
+		cancel()
+	}()
+	var stderr bytes.Buffer
+	codes := make(chan int, 1)
+	go func() { codes <- runCollection(ctx, options, host, reader, &stderr) }()
+	defer func() {
+		close(reader.release)
+		select {
+		case <-reader.returned:
+		case <-time.After(stallLimit):
+			t.Errorf("the inventory's write had not returned %v after its release", stallLimit)
+		}
+	}()
+	select {
+	case code := <-codes:
+		if code != ExitInterrupted {
+			t.Errorf("exit code %d, want %d", code, ExitInterrupted)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("the stopped run had not returned after 10s: it waits for its reader")
+	}
+	if !strings.HasSuffix(stderr.String(), "interrupted\n") {
+		t.Errorf("stderr %q, want it to end with the interrupted line", stderr.String())
+	}
+}

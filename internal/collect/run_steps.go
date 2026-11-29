@@ -3,6 +3,7 @@ package collect
 import (
 	"bytes"
 	"context"
+	"io"
 	"strconv"
 	"strings"
 
@@ -455,11 +456,30 @@ func (state *runState) countInventoryHomes() (scanned, unreadable int, err error
 	return scanned, unreadable, nil
 }
 
+// writeStopping writes text to w from its own goroutine and returns the
+// write's error, or ctx's error when ctx is cancelled first: a write blocked
+// on a reader that stopped reading cannot be interrupted, so it is left
+// behind, as the console's writer is, and ends with the process.
+func writeStopping(ctx context.Context, w io.Writer, text []byte) error {
+	written := make(chan error, 1)
+	go func() {
+		_, err := w.Write(text)
+		written <- err
+	}()
+	select {
+	case err := <-written:
+		return err
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
 // writeInventory is the --inventory step: it counts the homes, walks each
 // one's catalog, then prints the host line, every user's agent lines and
 // those of the Docker volumes. A stop request before the first line returns
 // ctx's error and prints nothing, also one that comes while the run waits
-// for the console; after it, the inventory runs to its end. The progress
+// for the console; one that comes while a reader that stopped reading holds
+// the inventory's write returns ctx's error too (writeStopping). The progress
 // lines go first (flushConsole).
 func (state *runState) writeInventory(ctx context.Context) error {
 	scanned, unreadable, err := state.countInventoryHomes()
@@ -483,11 +503,13 @@ func (state *runState) writeInventory(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if err := inventory.WriteHostLine(state.stdout, host); err != nil {
+	var text bytes.Buffer
+	if err := inventory.WriteHostLine(&text, host); err != nil {
 		return err
 	}
-	if _, err := state.stdout.Write(agentLines.Bytes()); err != nil {
+	text.Write(agentLines.Bytes())
+	if err := state.dockerRecords.WriteAgentLines(&text, state.hostname, "docker", 0); err != nil {
 		return err
 	}
-	return state.dockerRecords.WriteAgentLines(state.stdout, state.hostname, "docker", 0)
+	return writeStopping(ctx, state.stdout, text.Bytes())
 }
