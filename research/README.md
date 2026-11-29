@@ -136,7 +136,7 @@ Notes end with the transcript store, where the agent has one.
 | `twinny` | [twinny.md](twinny.md) | source | yes | chats in `state.vscdb`; project root inferred from the embeddings manifest. Store: rows in the editor `state.vscdb` |
 | `vscode` | [vscode.md](vscode.md) | source (vscode, vscode-copilot-chat) | yes | remote server data dirs hold Copilot Chat state on WSL and SSH hosts. Store: VS Code chat sessions (Copilot Chat): JSONL mutation log, legacy JSON |
 | `windsurf` | [windsurf.md](windsurf.md) | official docs, community write-ups | no, backlog | rebrand to Devin in progress; new `.windsurf/transcripts` |
-| `zed` | [zed.md](zed.md) | source, crate sources | yes, needs `zstandard` | Flatpak install paths not covered. Store: SQLite with zstd-compressed JSON thread blobs |
+| `zed` | [zed.md](zed.md) | source, crate sources | yes | Flatpak install paths not covered. Store: SQLite with zstd-compressed JSON thread blobs |
 
 The catalog lines these documents proposed are in the catalog, which
 `doubleagent catalog` prints, and the proposals were removed from the
