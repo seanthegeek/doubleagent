@@ -113,13 +113,10 @@ func (run *search) sweepHome(ctx context.Context, home users.Home) error {
 func (run *search) holdsHome(base string) bool {
 	same := follow.SameEntry(run.deps.Expansion)
 	dir := strings.TrimSuffix(base, "/")
-	for _, home := range run.deps.Homes {
-		if _, inside := syspath.CutUnder(home.Path, dir, same); inside ||
-			syspath.SameAs(home.Path, base, same) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(run.deps.Homes, func(home users.Home) bool {
+		_, inside := syspath.CutUnder(home.Path, dir, same)
+		return inside || syspath.SameAs(home.Path, base, same)
+	})
 }
 
 // sweepProject sweeps a project with the project catalog's matches left out,

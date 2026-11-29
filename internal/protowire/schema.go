@@ -2,8 +2,8 @@ package protowire
 
 import (
 	"fmt"
+	"maps"
 	"slices"
-	"sort"
 	"strings"
 )
 
@@ -81,11 +81,7 @@ func newMessageSpec(name string, fields []Field) (*messageSpec, error) {
 // and plain in another of the same message.
 func NewSchema(messages map[string][]Field) (*Schema, error) {
 	schema := &Schema{messages: map[string]*messageSpec{}}
-	names := make([]string, 0, len(messages))
-	for name := range messages {
-		names = append(names, name)
-	}
-	sort.Strings(names)
+	names := slices.Sorted(maps.Keys(messages))
 	for _, name := range names {
 		spec, err := newMessageSpec(name, messages[name])
 		if err != nil {

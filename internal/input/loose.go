@@ -88,24 +88,16 @@ func (c *Collection) agentDirectoryRoot(ctx context.Context, matcher *catalog.Ma
 // holdsFirstSegment reports whether any entry's name matches the first
 // segment of a home entry.
 func holdsFirstSegment(matcher *catalog.Matcher, entries []fs.DirEntry) bool {
-	for _, entry := range entries {
-		if matcher.MatchesFirstSegment(entry.Name()) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(entries, func(entry fs.DirEntry) bool {
+		return matcher.MatchesFirstSegment(entry.Name())
+	})
 }
 
 // hasAgentHit reports whether a hit belongs to an agent other than shared:
 // a directory holding only shared files (AGENTS.md) is a project, not a
 // home.
 func hasAgentHit(hits []hit) bool {
-	for _, found := range hits {
-		if found.pattern.Agent != sharedAgent {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(hits, func(found hit) bool { return found.pattern.Agent != sharedAgent })
 }
 
 // realDirectory reports whether mode is a directory's own, neither a link

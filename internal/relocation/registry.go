@@ -671,12 +671,9 @@ func (run *search) collectedHome(path string) bool {
 // ASCII case; the registry pass reads no other profile (S-1-5-18 and the
 // other service accounts).
 func isAccountIdentifier(securityID string) bool {
-	for _, prefix := range []string{"s-1-5-21-", "s-1-12-"} {
-		if len(securityID) >= len(prefix) && textlines.EqualFoldASCII(securityID[:len(prefix)], prefix) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc([]string{"s-1-5-21-", "s-1-12-"}, func(prefix string) bool {
+		return len(securityID) >= len(prefix) && textlines.EqualFoldASCII(securityID[:len(prefix)], prefix)
+	})
 }
 
 // userRegistries reads the keys of each account profile (isAccountIdentifier)

@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/glob"
@@ -96,12 +97,9 @@ func (p Pattern) matchPrefix(parts []string) bool {
 // MatchesFirstSegment reports whether name matches the first segment of any
 // home entry, the test that a directory holding name may be a home.
 func (m *Matcher) MatchesFirstSegment(name string) bool {
-	for _, segment := range m.firstSegments {
-		if glob.MatchSegment(segment, name) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(m.firstSegments, func(segment string) bool {
+		return glob.MatchSegment(segment, name)
+	})
 }
 
 // bestClaim returns the agent of the deepest pattern matching the leading

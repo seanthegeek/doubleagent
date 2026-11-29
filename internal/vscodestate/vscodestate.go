@@ -2,8 +2,8 @@ package vscodestate
 
 import (
 	"errors"
-	"io/fs"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
@@ -42,7 +42,7 @@ func IsStateDatabase(rel string) bool {
 // this package, so it cannot import the kit.
 func regularFile(path string) bool {
 	info, err := osfile.Lstat(path)
-	return err == nil && info.Mode()&fs.ModeType == 0
+	return err == nil && info.Mode().IsRegular()
 }
 
 // openState opens the state database at path, or returns nil and the
@@ -77,12 +77,7 @@ func itemRows(database *sqlitefile.Database, wanted []sqlitefile.Value) ([]sqlit
 		return nil, err
 	}
 	return table.Select("key", "value").Where(func(row sqlitefile.Row) bool {
-		for _, key := range wanted {
-			if row.Equals("key", key) {
-				return true
-			}
-		}
-		return false
+		return slices.ContainsFunc(wanted, func(key sqlitefile.Value) bool { return row.Equals("key", key) })
 	}).OrderBy("key").All()
 }
 

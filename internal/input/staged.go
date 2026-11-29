@@ -110,12 +110,7 @@ func archivedInPlace(home *Home, collection *Collection, row archivedRow) bool {
 
 // plainParts reports whether every part passes checkElement.
 func plainParts(parts []string) bool {
-	for _, part := range parts {
-		if checkElement(part) != nil {
-			return false
-		}
-	}
-	return true
+	return !slices.ContainsFunc(parts, func(part string) bool { return checkElement(part) != nil })
 }
 
 // joinedPrefixes returns parts joined with slashes, and for each count k
