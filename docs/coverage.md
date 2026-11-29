@@ -16,7 +16,7 @@ collected correctly. The evidence for each entry is one document per
 agent, listed in the [research index](../research/README.md); the
 [agents page](supported-agents.md) lists every agent with what is done
 with its files. The locations this page tells you to copy by hand are
-gathered in [What to copy by hand](#what-to-copy-by-hand).
+listed in, or linked from, [What to copy by hand](#what-to-copy-by-hand).
 
 ## Editors, extensions and shared directories
 
