@@ -420,6 +420,43 @@ def test_earlier_program_words_in_prose(tmp_path, capsys):
         assert details(tmp_path, "earlier-program-name") == [detail], storage
 
 
+def test_earlier_program_words_in_short_and_prefixed_versions(tmp_path, capsys):
+    versions = {
+        "Read since analyzer 0.17.": "analyzer 0.17",
+        "Taken since collector v1.18.0.": "collector v1.18.0",
+    }
+    for storage, detail in versions.items():
+        write_document(tmp_path, document(storage=storage))
+        assert details(tmp_path, "earlier-program-name") == [detail], storage
+
+
+def test_earlier_program_words_are_reported_wherever_they_stand(tmp_path, capsys):
+    """A document meaning another kind of collector names that kind; the bare word is reported."""
+    reported = (
+        "Spans go to the collector at localhost:4317.",
+        "Logs go to the collector the user configures.",
+    )
+    for storage in reported:
+        write_document(tmp_path, document(storage=storage))
+        assert details(tmp_path, "earlier-program-name") == ["the collector"], storage
+    write_document(
+        tmp_path, document(storage="Spans go to the OpenTelemetry collector at localhost:4317.")
+    )
+    status, output = run(tmp_path, capsys)
+    assert (status, kinds(output)) == (0, []), output
+
+
+def test_earlier_program_words_skip_link_titles_and_angle_bracket_urls(tmp_path, capsys):
+    clean = (
+        "See [x](https://e.com 'the analyzer') for `.alpha`.",
+        "See <https://e.com/collector 1.2> for `.alpha`.",
+    )
+    for storage in clean:
+        write_document(tmp_path, document(storage=storage))
+        status, output = run(tmp_path, capsys)
+        assert (status, kinds(output)) == (0, []), storage
+
+
 def test_earlier_program_words_report_the_line_they_start_on(tmp_path, capsys):
     write_document(tmp_path, document(storage="Read by the\nanalyzer."))
     _, output = run(tmp_path, capsys)
@@ -530,6 +567,19 @@ def test_not_observed_marker_wrapped_across_lines_is_found(tmp_path, capsys):
     assert details(tmp_path, "not-observed-without-install") == [
         "Rows are source-derived; not observed on any real install."
     ]
+
+
+def test_not_observed_marker_matches_any_case_and_keeps_code_spans(tmp_path, capsys):
+    schema = "Rows of `a.json`: Not Observed on any real install."
+    write_document(tmp_path, document(observed="No real install.", schema=schema))
+    assert details(tmp_path, "not-observed-without-install") == [
+        "Rows of a.json: Not Observed on any real install."
+    ]
+
+
+def test_not_observed_marker_passes_in_an_observed_section_with_no_entries(tmp_path, capsys):
+    write_document(tmp_path, document(observed="The rounds are pending.", schema=NOT_OBSERVED))
+    assert details(tmp_path, "not-observed-without-install") == []
 
 
 def test_not_observed_marker_passes_beside_an_observed_cell(tmp_path, capsys):
