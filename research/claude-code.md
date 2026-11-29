@@ -189,7 +189,8 @@ executed. Each claim names its evidence level, best first:
   of 0, `/logout` and a sign-in from Terminal.app, the project directory removed and a reboot
   ([What survives a delete](#what-survives-a-delete), [Credentials](#credentials),
   [Scratch directories](#scratch-directories)).
-- macOS, CLI 2.1.296, the author's install, 2026-10-13, key names, enum values and
+- macOS, CLI 2.1.296, the author's install, 2026-10-13
+  ([issue 93](https://github.com/seanthegeek/doubleagent/issues/93)), key names, enum values and
   counts only: 308 `permission-mode` records across four session files, every one `permissionMode`
   `auto` ([Record schema](#record-schema)); `permissionMode` on every `user` prompt line;
   `message.model` and `requestedModel` on every `assistant` line, equal on every line seen; a

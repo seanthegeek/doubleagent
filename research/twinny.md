@@ -927,8 +927,9 @@ in `summary`, `status` `done`) is a message the user sent while the reply ran, a
 it as a `user` row with the `summary` as its text, in its place among the reply's steps, with no
 `tool_name`, `tool_use_id` or `model`
 ([`src/extension/chat/tool-steps.ts:101-104`](https://github.com/twinnydotdev/twinny/blob/0337b265bf3b9f8f00ff45d597ae1f2e99ef230a/src/extension/chat/tool-steps.ts#L101-L104),
-[`src/common/types.ts:129-133`](https://github.com/twinnydotdev/twinny/blob/0337b265bf3b9f8f00ff45d597ae1f2e99ef230a/src/common/types.ts#L129-L133)).
-`changes` is read
+[`src/common/types.ts:129-133`](https://github.com/twinnydotdev/twinny/blob/0337b265bf3b9f8f00ff45d597ae1f2e99ef230a/src/common/types.ts#L129-L133));
+before the fix for [issue 171](https://github.com/seanthegeek/doubleagent/issues/171) it was a
+`tool_use` named `said` and an empty `tool_result`. `changes` is read
 ([Past-use rows and secondary sources](#past-use-rows-and-secondary-sources));
 `mcpTool`, `meta.outOfSteps` and `meta.instructions` are not read. The `said` step layout comes from
 source (twinnydotdev/twinny at

@@ -103,7 +103,8 @@ file names; nothing more about it was determined.
   a turn in Full access, the access level with no sandbox, a scheduled task, and remote control
   from two paired phones) wrote only to `~/.codex`. No step created a launchd agent or daemon or a
   keychain item.
-- macOS, 2026-10-15: ChatGPT `26.1007.71326`, the
+- macOS, 2026-10-15 ([issue 113](https://github.com/seanthegeek/doubleagent/issues/113) and
+  [issue 121](https://github.com/seanthegeek/doubleagent/issues/121)): ChatGPT `26.1007.71326`, the
   build above, observed
   2026-10-15 (16:25Z to 17:05Z) in the author's macOS lab VM, macOS 26.6.2 build 25G83, arm64
   (64-bit Arm), one user, no Homebrew, Node.js or Python. The user repeated the Windows round with

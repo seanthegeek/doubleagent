@@ -5,7 +5,7 @@ check_research_structure|observed-label-missing|Ubuntu 26.04.1 LTS arm64, CLI 2.
 check_research_structure|observed-label-missing|Windows 11 arm64 (build 10.0.26300), CLI 2.1.309 win32-arm64
 check_research_structure|observed-label-missing|macOS 26.6.2 arm64, CLI 2.1.310 darwin-arm64 from the
 check_research_structure|observed-label-missing|macOS, CLI 2.1.295 launched by the Claude Desktop
-check_research_structure|observed-label-missing|macOS, CLI 2.1.296, the author's install, 2026-10-13, key
+check_research_structure|observed-label-missing|macOS, CLI 2.1.296, the author's install, 2026-10-13 ([issue
 check_tables_research|credential-wording|can embed `gh`
 check_tables_research|credential-wording|not flagged `<pid>.json`
 check_tables_research|line-unnamed|home .claude-*/bridge-spawn/*/mcp.json

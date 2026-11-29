@@ -4,7 +4,7 @@ check_research_structure|latest-version-missing|Previous Windows package (`OpenA
 check_research_structure|observed-label-missing|Former native macOS app (`com.openai.chat`): not observed; the
 check_research_structure|observed-label-missing|Linux: no official app.
 check_research_structure|observed-label-missing|Previous Windows package (`OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0`): not observed; the evidence
-check_research_structure|observed-label-missing|macOS, 2026-10-15: ChatGPT `26.1007.71326`, the build above, observed
+check_research_structure|observed-label-missing|macOS, 2026-10-15 ([issue 113](https://github.com/seanthegeek/doubleagent/issues/113) and [issue 121](https://github.com/seanthegeek/doubleagent/issues/121)): ChatGPT
 check_tables_research|credential-wording|collected unflagged `Default`
 check_tables_research|line-unnamed|exclude */Roaming/Codex/web/Codex/Default/Partitions/*/Cache
 check_tables_research|line-unnamed|exclude */Roaming/Codex/web/Codex/Default/Partitions/*/Code Cache
