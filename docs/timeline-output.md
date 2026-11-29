@@ -2294,7 +2294,8 @@ leaves that ending out of the other rows:
 | a `user`, `assistant` or `system` row, marked `recovered` | a full-text index (`session_transcript_fts_content`) entry the transcript no longer holds | |
 | `channel delivery: <kind> <status> channel <channel> conversation <id> platform message <id>` and `channel delivery reply: <text> (reply message <id>; ...)` | the sends to a platform conversation and the platform's replies | |
 | `permission decision: <decision> status=<status> kind=<kind> resolver=<resolver_kind> reason=<terminal_reason> approval <id>` | each approval in `state/openclaw.sqlite` | at its resolution (its request while pending), with the governed call's `session_id`, `tool_name` and `tool_use_id` |
-| `permission setting: <scope>.<setting>` | each default and per-agent exec policy value, allowlist entry and MCP tool grant in `state/openclaw.sqlite` (the approvals socket token is never read) | |
+| `permission setting: <scope>.<setting>` | each default and per-agent exec policy value, allowlist entry and MCP tool grant in `state/openclaw.sqlite` | |
+| `permission setting: socket.token=<token>` | the exec approvals socket's token in the same configuration | `--no-secrets` replaces the token |
 | `permission setting: standing grant <id> ...` | each `allow-always` standing grant | |
 | `permission setting: channel <channel> account <account> allowFrom=<sender>` | each allowed channel sender | |
 | `channel ingress: <channel> account <account> status <status>: <payload>` | each inbound channel message | the payload whole, no session |
