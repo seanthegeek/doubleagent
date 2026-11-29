@@ -1156,7 +1156,9 @@ The `system` rows other than those of the subsections below, `<...>` a record va
   for a fork or branch;
 - `fork: <N> entries copied from the parent session <path> omitted; they are in the parent's rows`,
   after it, when entries were dropped (see
-  [Past-use rows and secondary sources](#past-use-rows-and-secondary-sources));
+  [Past-use rows and secondary sources](#past-use-rows-and-secondary-sources)); a `<path>` longer
+  than 4,096 bytes is cut alike in both rows, with one
+  `parser: parentSession longer than 4096 bytes, cut to 4096 bytes (<n> times)` row;
 - `thinking_level_change: <thinkingLevel>`, `compaction: tokensBefore=<tokensBefore>: <summary>`,
   `branch_summary from <fromId>: <summary>`, `custom_message <customType>: <content text>`,
   `context_edit target=<targetId>: <replacement text>` (`omitted from context` for a null
@@ -1271,8 +1273,11 @@ in a moved project still joins.
   `(from <file> diagnostics.json, record timestamp)`; then one row
   `bug report summary: <id> (from <file> summary.md, report.json createdAt)` followed by the
   summary's text, or the rows of `session.jsonl`, whose `pi.share` entry is skipped as every
-  other `custom` entry is. The rows carry `session.id` (else `sessionId`) and `session.cwd`, so a
-  summary-only report's rows have an empty `project_path`;
+  other `custom` entry is. An `<id>` longer than 4,096 bytes is cut alike in the `bug report:` and
+  `bug report summary:` rows, with one
+  `parser: bug report id longer than 4096 bytes, cut to 4096 bytes (<n> times)` row. The rows
+  carry `session.id` (else `sessionId`) and `session.cwd`, so a summary-only report's rows have an
+  empty `project_path`;
   `hint`, `settings`, `extensions` and `provider` are not printed. `-` stands for an absent value.
 
 pi keeps no prompt history file ([What survives a delete](#what-survives-a-delete)).

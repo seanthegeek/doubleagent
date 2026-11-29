@@ -159,14 +159,15 @@ func (p *Parser) parentKeys(artifact *input.Artifact, parent string) map[entryKe
 }
 
 // sessionStartText returns the `session start:` row text of a session
-// header: its version (1 when unset), cwd and, for a fork, parent session.
-func sessionStartText(header jsonvalue.Value) string {
+// header: its version (1 when unset), cwd and, for a fork, parent, the
+// parent session as the row writes it.
+func sessionStartText(header jsonvalue.Value, parent string) string {
 	version := "1"
 	if value := header.Get("version"); !value.IsEmpty() {
 		version = value.Text()
 	}
 	text := "session start: version=" + version + " cwd=" + parserkit.Text(header.Get("cwd"))
-	if parent := parserkit.Text(header.Get("parentSession")); parent != "" {
+	if parent != "" {
 		text += " parentSession=" + parent
 	}
 	return text
@@ -262,7 +263,9 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 		return p.systemRow(artifact, session.HeaderLine, timeutil.FromValue(header.Get("timestamp")),
 			sessionID, cwd, text)
 	}
-	emit(headerRow(sessionStartText(header)))
+	carried := parserkit.NewCarried(artifact)
+	shownParent := carried.Cut("parentSession", parent)
+	emit(headerRow(sessionStartText(header, shownParent)))
 	skip := p.parentKeys(artifact, parent)
 	dropped := 0
 	for _, entry := range session.Entries {
@@ -272,12 +275,13 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 	}
 	if dropped > 0 {
 		emit(headerRow(fmt.Sprintf("fork: %d entries copied from the parent session %s omitted; "+
-			"they are in the parent's rows", dropped, parent)))
+			"they are in the parent's rows", dropped, shownParent)))
 	}
 	entryRows(p.Base, artifact, session, options, sessionID, cwd, skip, emit)
 	if why := littleCoderMarkers(artifact, session); len(why) > 0 {
 		emit(headerRow("session driven by little-coder (pi launcher): " + strings.Join(why, "; ")))
 	}
+	carried.Report(session.HeaderLine, &session.Problems)
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, session.Problems, sessionID, cwd))
 }
 

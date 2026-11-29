@@ -102,7 +102,7 @@ func piSessionCases() []growthCase {
 				return piForks(n, piGreek, func(i int) string { return piGreekSpelling(i + 1) })
 			}},
 		{kind: "session", shape: shapeCarried, files: func(t *testing.T, n int) []growthFile {
-			return one(piSessions+"a_s1.jsonl", piSession(piHeader("s1", "/"+long("p"), ""), n))
+			return one(piSessions+"a_s1.jsonl", piSession(piHeader("s1", "/"+long("p"), "/"+long("q")), n))
 		}},
 		{kind: "session", shape: shapeSharedID, files: func(t *testing.T, n int) []growthFile {
 			return one(piSessions+"a_s1.jsonl", append([]byte(piHeader("s1", "/p", "")+"\n"),
@@ -227,7 +227,8 @@ func piExportCases() []growthCase {
 		}},
 		{kind: "bug report zip", shape: shapeCarried, files: func(t *testing.T, n int) []growthFile {
 			return one("pi-bug-report-a.zip", piZip(t, [][2]string{
-				{"report.json", `{"id":"r1","session":{"id":"s1","cwd":"/p"}}`},
+				{"report.json", `{"id":"` + long("r") + `","session":{"id":"s1","cwd":"/p"}}`},
+				{"summary.md", "summary"},
 				{"diagnostics.json", `{"crashes":[` + joined(n, func(i int) string { return piCrash(i, "x_s1.jsonl") }) + `]}`},
 				{"session.jsonl", string(piSession(piHeader("s1", "/"+long("p"), ""), n))}}))
 		}},

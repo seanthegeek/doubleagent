@@ -134,7 +134,7 @@ func (p *Parser) parseHTMLExport(artifact *input.Artifact, options parserkit.Opt
 			" entries of every branch, leaf "+parserkit.SettingOrDash(sessionData.Get("leafId"))+
 			" (from "+artifact.Rel+", file mtime)"))
 	emit(p.systemRow(artifact, 0, timeutil.FromValue(header.Get("timestamp")), sessionID, cwd,
-		sessionStartText(header)))
+		sessionStartText(header, parserkit.Text(header.Get("parentSession")))))
 	p.copyRows(artifact, session, options, emit)
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, session.Problems, sessionID, cwd))
 }
@@ -196,15 +196,15 @@ func bugJSONMember(artifact *input.Artifact, rel string, members map[string][]by
 }
 
 // bugReportRowText returns the `bug report:` row text of a zip's
-// report.json and diagnostics.json: a first line naming the report, its
-// session and environment, then one line per failed assistant turn. The
+// report.json and diagnostics.json: a first line naming the report by id,
+// its session and environment, then one line per failed assistant turn. The
 // hint and the redacted settings are not written. A diagnostics assistant
 // that is not an array adds a problem.
-func bugReportRowText(report, diagnostics jsonvalue.Value, source string, problems *parserkit.Problems) string {
+func bugReportRowText(report, diagnostics jsonvalue.Value, id, source string, problems *parserkit.Problems) string {
 	dash := parserkit.SettingOrDash
 	session, environment, model := report.Get("session"), report.Get("environment"), report.Get("model")
 	var text strings.Builder
-	text.WriteString("bug report: " + dash(report.Get("id")) +
+	text.WriteString("bug report: " + id +
 		" session=" + dash(either(session.Get("id"), diagnostics.Get("sessionId"))) +
 		" transcript=" + dash(session.Get("included")) + " summary=" + dash(session.Get("summaryIncluded")) +
 		" messages=" + dash(session.Get("messageCount")) + " entries=" + dash(diagnostics.Get("entryCount")) +
@@ -236,16 +236,18 @@ func (p *Parser) parseBugZip(artifact *input.Artifact, options parserkit.Options
 	source := func(member, what string) string {
 		return "(from " + artifact.Rel + " " + member + ", " + what + ")"
 	}
+	carried := parserkit.NewCarried(artifact)
+	reportID := carried.Cut("bug report id", parserkit.SettingOrDash(report.Get("id")))
 	if report.Len() > 0 || diagnostics.Len() > 0 {
 		emit(p.systemRow(artifact, 0, created, sessionID, cwd,
-			bugReportRowText(report, diagnostics, source("report.json", "createdAt"), &problems)))
+			bugReportRowText(report, diagnostics, reportID, source("report.json", "createdAt"), &problems)))
 	}
 	p.bugCrashRows(artifact, parserkit.ListOfKind(diagnostics.Get("crashes"), "diagnostics.crashes", jsonvalue.Object, 0,
 		&problems),
 		source("diagnostics.json", "record timestamp"), emit)
 	if summary, ok := members["summary.md"]; ok {
 		emit(p.systemRow(artifact, 0, created, sessionID, cwd, "bug report summary: "+
-			parserkit.SettingOrDash(report.Get("id"))+" "+source("summary.md", "report.json createdAt")+
+			reportID+" "+source("summary.md", "report.json createdAt")+
 			"\n"+textlines.ValidUTF8(summary)))
 	}
 	if data, ok := members["session.jsonl"]; ok {
@@ -261,5 +263,6 @@ func (p *Parser) parseBugZip(artifact *input.Artifact, options parserkit.Options
 		}
 		problems = append(problems, session.headerless(artifact.Rel+" member session.jsonl")...)
 	}
+	carried.Report(0, &problems)
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, cwd))
 }
