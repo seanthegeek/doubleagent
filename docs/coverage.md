@@ -250,14 +250,11 @@ the project directory being collected) and the matched path.
   archived at `fs/private/etc/<file>` beside a `shared` `symlink` row for
   `/etc`.
 - A project directory whose own path runs through such a link (a project
-  under a linked `~/.pi`) is still archived under its recorded path,
-  through the recreated link
-  ([issue 503](https://github.com/seanthegeek/doubleagent/issues/503)): with
-  a relative target the copy lands where the link points inside the staging
-  tree, so `archive_path` names a path the archive holds only under the
-  target; with an absolute target in live mode the staged path resolves to
-  the source, the copy fails before anything is opened or written, and the
-  log line ends `does not resolve inside the staging directory`.
+  under `~/.pi -> dotfiles/pi`) is archived at its real place, with a
+  relative or an absolute target: `-p ~/.pi/proj` gives `archive_path`
+  `fs/home/bob/dotfiles/pi/proj/AGENTS.md`, beside a `symlink` row for
+  `.pi`, and the project's log line ends
+  `(through the symlinked directory <link>, archived under <physical path>)`.
 - Two rows can share one `archive_path`, as when `foo|.a/sub` runs through
   `.a -> b` and `bar|b/sub` names the same files. The archive holds one
   copy of each file, named in both rows, and the link the first row
