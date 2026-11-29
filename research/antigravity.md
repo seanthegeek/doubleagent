@@ -138,7 +138,7 @@ Extraction:
   lab VM (Ubuntu 26.04.1 LTS, aarch64, Linux 7.0.0-38-generic), installed 2026-10-13 21:37 local
   time (EDT, US Eastern daylight time) and observed the same day, read for file names, sizes, key
   names, value types, SQLite schemas and enum values only, with `find`,
-  `ls`, `lab/round/tools/shape.py` and a read-only schema script, all Python
+  `ls`, `lab/tools/shape.py` and a read-only schema script, all Python
   run with `python3 -I`. The embedded changelog's newest heading is
   `## 1.3.3`. A few turns left one conversation
   (`~/.gemini/antigravity-cli/conversations/<uuid>.db`, 622,592 B, modified
@@ -180,7 +180,7 @@ Extraction:
   `7dca095cfc1df2c057a385ed88a76c7ba98dc103258a80be87a8f42e484cb3aa`,
   installed 2026-10-04, observed 2026-10-13 and read for file names, sizes,
   key names, value types and SQLite schemas only, with
-  `lab/round/tools/shape.py`: two conversations were on disk in
+  `lab/tools/shape.py`: two conversations were on disk in
   `~/.gemini/antigravity-cli/conversations/`, each a
   `conversations/<uuid>.db` with `trajectory_meta.source` 17 (`cli`,
   `CORTEX_TRAJECTORY_SOURCE_CLI` in the descriptor
