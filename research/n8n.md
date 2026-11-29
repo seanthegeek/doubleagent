@@ -4,7 +4,7 @@ n8n is a workflow automation server with AI Agent nodes, plus `@n8n/computer-use
 tool gateway for the n8n Assistant. Its agent surfaces are Instance AI (the n8n Assistant,
 the built-in agent of the `instance-ai` module, which can drive the computer-use gateway) and
 Chat Hub (n8n's chat front end to models and agent workflows). It came into the catalog from
-the agent framework sweep for [issue #64](https://github.com/seanthegeek/doubleagent/issues/64);
+the agent framework sweep;
 see [`research/frameworks.md`](frameworks.md) for the frameworks that got no catalog line. Its
 parser is in the backlog ([issue 67](https://github.com/seanthegeek/doubleagent/issues/67)).
 
