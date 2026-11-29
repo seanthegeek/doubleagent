@@ -128,7 +128,8 @@ session that times out or detaches, a terminal that hangs up, a pipe whose
 reader ends), or one that stays but stops reading, neither stops nor holds
 it up: the run writes its archive and exits `0`, and the log records the
 whole run ([Log](collection-output.md#log)). A `--inventory` run, whose
-only output is standard output, exits `2` instead
+only output is standard output, exits `2` instead when that output is a
+pipe whose reader ended or a terminal that hung up
 ([Exit codes](collect-options.md#exit-codes)).
 
 To stop a run, send `INT` or `TERM` on Linux and macOS, or press Ctrl+C or
@@ -143,8 +144,9 @@ started by a service (an EDR agent, for example) may take a shutdown, or
 any user's logoff, as a request to stop
 ([HandlerRoutine callback function](https://learn.microsoft.com/en-us/windows/console/handlerroutine)).
 
-A run ended without cleaning up (by a logoff or shutdown, by `SIGKILL`, or
-by `SIGQUIT`, which prints a stack dump and exits `2`) leaves its staging
+A run ended without cleaning up (by a logoff or shutdown of a run started
+from an interactive session, by `SIGKILL`, or by `SIGQUIT`, which prints a
+stack dump and exits `2`) leaves its staging
 directory, `.stage-<host>_<UTC time>_agent-artifacts`, in the output
 directory with the copies made so far. A `.partial` archive with a
 `.sha256` file beside it is complete: rename it to the name the `.sha256`
