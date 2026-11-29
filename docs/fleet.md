@@ -11,10 +11,6 @@ analyst's workstation:
 doubleagent fleet -o /cases/fleet/fleet-inventory.csv /cases/fleet/inventory
 ```
 
-```text
-doubleagent fleet [-o CSV] INPUT [INPUT ...]
-```
-
 ## Inputs
 
 Each `INPUT` is a file holding one host's saved stdout, or a directory
@@ -86,18 +82,16 @@ the end, and existing ones keep their names, order and meaning.
 ### Where the CSV may go
 
 The CSV is refused, before any input is read, when it is a symbolic link,
-when it is one of the input files, or when it lies inside an input
-directory, and when it cannot be told whether it does (as through a link
-whose target is missing). The check follows where the system puts the
+one of the input files or inside an input directory, or when that cannot
+be told (as through a link whose target is missing). The check follows where the system puts the
 file, through every link and, on Windows, junction: on Linux and macOS a
 `..` after a link leads up from the link's target, and on Windows a `..`
 cancels the name written before it.
 
-The CSV is written to a new file beside it, named
-`doubleagent-fleet-<random>.partial`, which is then moved into its place,
-so an existing CSV is replaced whole, never written into, and its
-directory must be writable. A `.partial` file left behind by a run killed
-while writing can be deleted. When the CSV cannot be written, the
+The CSV is written to a new `doubleagent-fleet-<random>.partial` file
+beside it and then moved into place, so an existing CSV is replaced whole,
+never written into, and its directory must be writable. A `.partial` file
+left by a run killed while writing can be deleted. When the CSV cannot be written, the
 directories made for it are removed again while empty, unless the
 directory part of the name holds a `.` or `..` element.
 
