@@ -149,9 +149,12 @@ evidence's spelling of the id: a Cursor agent transcript's name against the
 conversation ids of the state database, a Cline, Roo Code, Kilo Code or
 PearAI task directory against the task index, a Continue or PearAI
 session file without a `sessionId` against `sessions.json`, a Gemini CLI
-project directory under `tmp/` against `projects.json`, and a Copilot CLI
-session directory against the `sessionIds` of the sidebar files. When the
-evidence holds two ids that differ only in case, a name in a third
+project directory under `tmp/` against `projects.json`, a Copilot CLI
+session directory against the `sessionIds` of the sidebar files, the names
+under an OpenCode or Kilo Code legacy `storage` directory against the ids
+the session and message files hold, and an OpenClaw transcript, with its
+archives and copies, against the `sessionId` values of the `sessions.json`
+beside it. When the evidence holds two ids that differ only in case, a name in a third
 spelling joins neither. Claude Code finds the saved output of a tool
 result in its session directory, and Claude Desktop the Claude Code
 transcript of a Code tab session and the record of a Cowork session
@@ -162,9 +165,7 @@ still compare the name as written: a Copilot CLI session directory that
 no sidebar file names, against the session ids of `session-store.db`,
 Antigravity's brain directories,
 Hermes's session files, Letta's transcript and conversation directories,
-the names under an OpenCode or Kilo Code legacy `storage` directory,
-nanobot's session files, OpenHands's project digests and OpenClaw's
-transcripts. A
+nanobot's session files and OpenHands's project digests. A
 file or directory of these renamed to another case gets its rows without
 the values joined from the evidence, or with the events a second copy
 repeats written twice.
