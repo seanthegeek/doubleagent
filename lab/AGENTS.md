@@ -145,8 +145,9 @@ differently into Format versions.
      document says the agent offers no sign-out. Once the last SSH-driven
      step is done (the next bullet's store-or-fallback steps aside), the
      person makes the desktop sign-in (the agent's own sign-in from a
-     terminal on the VM's desktop), with a listing after. A source-host CLI the agent leans on follows the same order once
-     per tool and platform; later cells cite the research document.
+     terminal on the VM's desktop), with a listing after. A source-host CLI
+     the agent leans on follows the same order once per tool and platform;
+     later cells cite the research document.
    - Every environment variable or dotfile the research document names that
      moves a store, adds one or decides whether a credential is written gets
      its own steps: a start with it set, one tool-free question, a stop, and

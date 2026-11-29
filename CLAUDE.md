@@ -14,11 +14,11 @@ Notes for Claude Code on this workstation:
 - Go is installed under `/usr/local/go/bin`, which a tool call's shell does
   not have on its `PATH`: run `export PATH=/usr/local/go/bin:$PATH
   GOFLAGS=-tags=noasm,nounsafe` first, or a `make` target, which passes the
-  tags itself and needs only the `PATH`. After editing the program, run the tests of the changed
-  packages, then `make check` or the Go rows of
-  [Quality gates](AGENTS.md#quality-gates). This Mac runs its own
-  platform's tests; the Windows and Linux code is only vetted here
-  (`make vet`), and its tests run on the CI runners or a lab VM.
+  tags itself and needs only the `PATH`. After editing the program, run the
+  tests of the changed packages, then `make check` or the Go rows of
+  [Quality gates](AGENTS.md#quality-gates). This Mac runs its own platform's
+  tests; the Windows and Linux code is only vetted here (`make vet`), and its
+  tests run on the CI runners or a lab VM.
 - Pass `-q` to `doubleagent collect` from a tool call; without it, every
   collected path is logged to stderr.
 - A live collection here gathers the author's own agent credentials: write

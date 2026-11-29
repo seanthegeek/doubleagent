@@ -76,12 +76,12 @@ before any install.
    document cites for it, one at a time in the evidence order above, and
    corrects the document in the same commit where they disagree. Before
    review, its report (the subagent's report or the commit body) lists each
-   claim with the sources checked and the result, and answers each bullet of step 3 of
-   [Adding a parser](../internal/parsers/AGENTS.md#adding-a-parser) and each
-   step of
+   claim with the sources checked and the result, and answers each bullet of
+   step 3 of [Adding a parser](../internal/parsers/AGENTS.md#adding-a-parser)
+   and each step of
    [Adding an agent to the catalog](../internal/catalog/AGENTS.md#adding-an-agent-to-the-catalog)
-   the change touches, with the file and line that satisfies it or the
-   reason it does not apply.
+   the change touches, with the file and line that satisfies it or the reason
+   it does not apply.
 
    A question about the product's surface (where a menu item lives, how a
    chat is deleted, what a command offers) is answered during a round first
@@ -186,9 +186,9 @@ the page has one.
    differently, since a host runs a released build.
    - An Observed bullet is one cell, one platform and surface: version and
      build, date, the steps run and what each wrote, in one paragraph. It
-     opens with its cell label in bold, `**<Platform> <surface>**:` (the colon inside or
-     after the bold), where Platform is one of macOS, Windows, Linux,
-     FreeBSD or OpenBSD and surface names the product's form
+     opens with its cell label in bold, `**<Platform> <surface>**:` (the colon
+     inside or after the bold), where Platform is one of macOS, Windows,
+     Linux, FreeBSD or OpenBSD and surface names the product's form
      (`**macOS CLI**:`, `**Windows desktop app**:`,
      `**Linux lab container**:`); a document with no install has the one
      bullet or paragraph opening `No real install.` or `No real install:`,

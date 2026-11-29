@@ -75,9 +75,9 @@ dependency: no interpreter, no library, no installed tool. It runs only
 `getent`, `dscl` and `plutil`, for the user list and launchd values no file
 gives ([Programs run](internal/AGENTS.md#files-programs-and-paths)).
 
-**Non-interactive.** No prompt, no `sudo`, nothing read from stdin, every output under
-`-o`, concise stdout, and exit `0` when an archive was written even if some
-files failed.
+**Non-interactive.** No prompt, no `sudo`, nothing read from stdin, every
+output under `-o`, concise stdout, and exit `0` when an archive was written
+even if some files failed.
 
 **The log is the responder's timing view.** Every log line carries a
 timestamp, and a line about one file follows the match line it belongs to,
@@ -210,11 +210,11 @@ Before committing a change to the program, run from the repository root
 `make check` (the Go job's gates in its order), or the commands of the
 [Quality gates](#quality-gates) table the change touches. `make check`
 runs the tests of the platform it runs on; `make vet` also vets the
-Windows and Linux builds, whose tests run on the CI runners. A change is done when every check on
-its pull request, CI and CodeQL, is green and Copilot's review of the final
-commit has no unanswered finding, its suppressed and body-only findings
-included; watch them with `gh pr checks --watch` and fix what fails before
-reporting the pull request ready.
+Windows and Linux builds, whose tests run on the CI runners. A change is done
+when every check on its pull request, CI and CodeQL, is green and Copilot's
+review of the final commit has no unanswered finding, its suppressed and
+body-only findings included; watch them with `gh pr checks --watch` and fix
+what fails before reporting the pull request ready.
 
 After a catalog change, run a live collection against your own host into a
 new private scratch directory, and read the summary:
@@ -437,14 +437,13 @@ The `make` targets pass the build tags; a `go` command run directly needs
   `Closes`, and each changelog line for it ends `([#<n>])`. GitHub closes
   an issue on any closing keyword (`close`, `fix`, `resolve` and their `-s`
   and `-d` forms) before `#<n>` anywhere in a commit message or pull
-  request body, so outside a pull request's `Closes #<n>` lines write `the fix for #29`,
-  never `fixes #29`. A pull request that finishes an issue has one
-  `Closes #<n>` line per issue; one that advances it says `Refs #<n>`. An
-  issue still open once the work that finishes it is on `main` (a round or
+  request body, so outside a pull request's `Closes #<n>` lines write
+  `the fix for #29`, never `fixes #29`. A pull request that finishes an issue
+  has one `Closes #<n>` line per issue; one that advances it says `Refs #<n>`.
+  An issue still open once the work that finishes it is on `main` (a round or
   a comment settled it, or the last pull request said `Refs`) is closed by
   hand with a comment naming the commit or the answer. No issue waits for a
-  release: the changelog, not the issue's state, records what a version
-  ships.
+  release: the changelog, not the issue's state, records what a version ships.
 - Evidence lives in the research documents, not in issues: the commit that
   files or acts on an issue recording file names, keys, field values or
   offsets puts those facts, cited, in `research/<agent>.md`; the issue keeps
