@@ -724,7 +724,7 @@ No per-project database.
   which the `codex-cli|Documents/Codex` catalog line collects instead, and a `cwd`
   under `<home>/.codex/worktrees`, the thread worktrees
   ([Scratch directories](#scratch-directories)).
-- `state_5.sqlite` `threads` `cwd`, which project discovery reads
+- `state_5.sqlite` `threads` `cwd`, which the parser reads
   ([`state_5.sqlite` threads](#state_5sqlite-threads)). `session_index.jsonl` holds titles only,
   no path ([`session_index.jsonl`](#session_indexjsonl)).
 - `config.toml` `[projects."<path>"]` tables, each with `trust_level` `trusted` or `untrusted`
