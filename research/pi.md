@@ -451,7 +451,7 @@ What remains after a delete:
   ([Checkpoints in
   `little-coder.md`](little-coder.md#checkpoints-little-codercheckpointssession-file-name)).
 
-pi writes no deletion marker. The analyzer reads the session files, `trust.json`, and as
+pi writes no deletion marker. The parser reads the session files, `trust.json`, and as
 secondary sources `pi-debug.log`, the two project exports and the bug report zip's `session.jsonl`,
 whose entries it keeps when no session file holds them; it also reads `crashes.json`, whose rows
 name a deleted session's file and directory, `pi-tui-crash.log`, and a zip's report, diagnostics
@@ -1246,7 +1246,7 @@ The [Terminal UI crash log](#terminal-ui-crash-log), `.pi/agent/pi-tui-crash.log
 followed by the rendered screen lines as written, at the `Crash at` time, with an empty
 `session_id` and `project_path`, since the file names neither.
 
-The project exports and the bug report zip are copies of past sessions, read where the collector
+The project exports and the bug report zip are copies of past sessions, read where `collect`
 gathered them, at the top of a project directory, and secondary: their entries go through the
 session reader's row functions with the export's own `id` and `cwd`, so a row joins the session
 file's row on session id, text and time (the default two-second window; every entry keeps its
@@ -1383,7 +1383,7 @@ id. Every line-by-line reader reports bad lines.
 
 A session file, `crashes.json`, `pi-debug.log`, `trust.json`, `settings.json` or an experimental
 session's `meta.json` that cannot be read is one whole-file row
-`parser: <file> could not be read (<reason>)` through `error_rows`, `<file>` its name. A
+`parser: <file> could not be read (<reason>)`, `<file>` its name. A
 `trust.json`, `settings.json` or `meta.json` that is not a JSON object, a leading byte-order mark
 dropped as pi drops it ([Project trust](#project-trust)), is one whole-file row
 `parser: <path> is not a JSON object`, `<path>` relative to the home. A `crashes.json` element
