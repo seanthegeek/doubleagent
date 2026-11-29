@@ -638,9 +638,10 @@ decomposed) finds that the volume folds names. The probe also decides the run's 
 `NOTE: output directory <dir> ignores letter case or Unicode form in names; ...`.
 
 On Linux and macOS a collection sets its file creation mask to `077` before it creates
-anything (`restrictUmask`, called by `collect.runCollection`), so every file and
-directory it creates, the staging tree and the output files included, is its owner's
-only.
+anything (`restrictUmask`, called by `collect.runCollection`), so the output files are
+mode `600` and every directory the run creates is `700`. A staged copy keeps its
+source's permission bits (`stage.preserve`, as `cp -p` does), and so does its archive
+member, but it sits inside a staging directory only its owner can open.
 
 ## Docker and Podman volumes
 
