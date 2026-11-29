@@ -1,0 +1,71 @@
+"""Tests for mkdocs/hooks.py's rewrite of code spans, on synthetic Markdown, without MkDocs."""
+
+from __future__ import annotations
+
+import importlib.util
+import pathlib
+from types import ModuleType
+
+HOOKS = pathlib.Path(__file__).resolve().parent.parent.parent / "mkdocs" / "hooks.py"
+
+
+def load_hooks() -> ModuleType:
+    """Import mkdocs/hooks.py by its path, as MkDocs loads it."""
+    spec = importlib.util.spec_from_file_location("doubleagent_mkdocs_hooks", HOOKS)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+hooks = load_hooks()
+
+
+def rewrite(markdown: str) -> str:
+    """Return the page Markdown as on_page_markdown hands it to Python-Markdown."""
+    return hooks.on_page_markdown(markdown, None, None, None)
+
+
+TABLE_HEAD = "| Form | Meaning |\n| --- | --- |\n"
+
+
+def test_a_table_cell_span_shows_the_pipe_alone() -> None:
+    out = rewrite(TABLE_HEAD + "| `agent\\|glob` | a line |\n")
+    assert "<code>agent&#124;glob</code>" in out
+    assert "\\|" not in out.split("\n")[2]
+
+
+def test_an_escaped_backslash_before_a_pipe_keeps_one_backslash() -> None:
+    out = rewrite(TABLE_HEAD + "| `a\\\\|b` | x |\n")
+    assert "<code>a&#92;&#124;b</code>" in out
+
+
+def test_a_span_with_end_spaces_in_a_cell_shows_the_pipe_alone() -> None:
+    out = rewrite(TABLE_HEAD + "| ` \\| archived=1` | x |\n")
+    assert "<code>&nbsp;&#124; archived=1</code>" in out
+
+
+def test_the_cells_of_a_row_are_kept() -> None:
+    out = rewrite(TABLE_HEAD + "| `<true\\|false>` | `plain` and \\| text |\n")
+    row = out.split("\n")[2]
+    assert row == "| <code>&lt;true&#124;false&gt;</code> | `plain` and \\| text |"
+
+
+def test_a_span_outside_a_table_keeps_its_backslash() -> None:
+    text = "A line `x\\|y` of prose.\n"
+    assert rewrite(text) == text
+
+
+def test_a_fenced_block_keeps_its_backslash() -> None:
+    text = TABLE_HEAD + "\n```text\n| `x\\|y` | z |\n```\n"
+    assert rewrite(text) == text
+
+
+def test_a_table_with_no_escaped_pipe_is_unchanged() -> None:
+    text = TABLE_HEAD + "| `a` | `b` |\n"
+    assert rewrite(text) == text
+
+
+def test_a_paragraph_after_a_table_is_not_a_table() -> None:
+    text = TABLE_HEAD + "| `a` | b |\n\nThen `c\\|d` in prose.\n"
+    assert rewrite(text) == text
