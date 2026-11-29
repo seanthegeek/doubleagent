@@ -1,11 +1,10 @@
 # Privileges
 
 Run as root on Linux and macOS, or from a window opened with **Run as
-administrator** on Windows, to collect every user. A responder does not
-always have that, and a run without it is still useful: it collects
-everything the account can read, finishes, exits `0`, and records each
-home, directory and file it could not read as a manifest row, so the gaps
-in the archive are visible rather than silent. A live run without the
+administrator** on Windows, to collect every user. A run without that
+still collects everything the account can read, finishes, exits `0`, and
+records each home, directory and file it could not read as a manifest row,
+so the gaps in the archive are visible. A live run without the
 privilege logs, among its start lines,
 `WARNING: not running as root; other users' homes will probably be unreadable`
 (on Windows, `WARNING: not running as Administrator; other users' profiles will probably be unreadable`).
@@ -58,6 +57,6 @@ and a root shell reached over ssh does not have it. Run that way on a live
 macOS host, a collection gets `error_read` rows with
 `operation not permitted` in `error` and an empty `agent` for the home
 directories of some macOS service accounts, such as `/var/db/lockdown`,
-`/var/db/appinstalld` and `/var/db/installcoordinationd`. Those homes come
-from the directory service (`dscl`) and are tried like any other; they hold
-no agent state, so these rows are expected and harmless.
+`/var/db/appinstalld` and `/var/db/installcoordinationd`. The directory
+service (`dscl`) lists these homes, so they are tried like any other; they
+hold no agent state, and the rows are expected.
