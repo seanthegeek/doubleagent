@@ -197,21 +197,6 @@ func (p *Parser) sessionFile(artifact *input.Artifact, old bool, emit parserkit.
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, scoped.sessionID, scoped.projectPath))
 }
 
-// readSide returns a JSON file read beside the one parsed, decoded as an
-// object, with an error saying why it is not one. A file that is absent,
-// a link or not a regular file is silent; one that cannot be read adds its
-// unreadable problem and gives no error.
-func readSide(artifact *input.Artifact, path string, ok bool, problems *parserkit.Problems) (jsonvalue.Value, error) {
-	if !ok || !parserkit.RegularFile(path) {
-		return jsonvalue.NewNull(), nil
-	}
-	data, read := parserkit.FileBytes(path, problems)
-	if !read {
-		return jsonvalue.NewNull(), nil
-	}
-	return decodeText(artifact, textlines.ValidUTF8(data))
-}
-
 // partFiles returns the decoded part files of the directory names leads
 // to below the root, each with its original path, and a failure per part
 // file that cannot be read or decoded.

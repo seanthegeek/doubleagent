@@ -159,10 +159,11 @@ func (x *treeIndex) sideState(path string, found bool, work parserkit.Work) (fil
 	return fileState{entry: parserkit.KeyOf(path), mtime: info.ModTime().UnixNano(), size: info.Size()}, true
 }
 
-// projectFile returns the project file at path as readSide does, read once
-// per state of the file for the home, whatever spelling of its name opens
-// it, and looked for once when it is not there (sideState); the problems
-// of that read are added for each lookup as a fresh read would.
+// projectFile returns the project file at path decoded as an object, with
+// an error saying why it is not one, or null when it is not a regular file
+// (parserkit.ReadText). It is read once per state of the file for the
+// home, whatever spelling opens it, and looked for once when it is not
+// there (sideState); the problems of that read are added for each lookup.
 func (x *treeIndex) projectFile(path string, found bool, problems *parserkit.Problems,
 	work parserkit.Work) (jsonvalue.Value, error) {
 	key, looked := x.sideState(path, found, work)
@@ -173,7 +174,9 @@ func (x *treeIndex) projectFile(path string, found bool, problems *parserkit.Pro
 	if !ok {
 		work.Add("project file reads", 1)
 		held = &sideRead{}
-		held.value, held.err = readSide(nil, path, true, &held.problems)
+		if text, read := parserkit.ReadText(path, &held.problems); read {
+			held.value, held.err = decodeText(nil, text)
+		}
 		x.projectFiles[key] = held
 	}
 	*problems = append(*problems, held.problems...)
