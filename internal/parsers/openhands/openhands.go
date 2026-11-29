@@ -157,13 +157,10 @@ func (p *Parser) projectIndex(artifact *input.Artifact) map[string]string {
 	return index
 }
 
-// projectForHash returns the working directory under the .openhands
-// directory, two levels above the history file, whose SHA-256 is
-// digest, else "". The directories are the
-// conversations' workspace.working_dir, and the digest is the name the CLI
-// gives a project's directory under projects/. The conversations are read
-// once per .openhands directory for the run, since each project's history
-// looks its digest up among all of them.
+// projectForHash returns the conversations' working directory whose SHA-256
+// is digest, the name of a project's directory under projects/, in either
+// case of its hex digits, else "". The conversations are read once per
+// .openhands directory, since every project's history looks itself up there.
 func (p *Parser) projectForHash(artifact *input.Artifact, digest string) string {
 	base, found := parserkit.Above(artifact, 2)
 	if !found {
@@ -177,7 +174,7 @@ func (p *Parser) projectForHash(artifact *input.Artifact, digest string) string 
 		}
 		p.projects[base] = index
 	}
-	return index[digest]
+	return index[textlines.LowerASCII(digest)]
 }
 
 // parseHistory emits one user row per prompt of the CLI's prompt history.
