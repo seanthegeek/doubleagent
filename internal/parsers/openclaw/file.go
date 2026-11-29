@@ -85,22 +85,22 @@ func (w *writer) records(current *session, records []numbered, fixedLine int) {
 		}
 		if !inner.IsObject() {
 			if !inner.IsNull() {
-				w.bad(current, line, parserkit.WrongKind("row", jsonvalue.Object), "")
+				current.problems.Add(line, parserkit.WrongKind("row", jsonvalue.Object))
 			}
 			continue
 		}
 		createdAt := timeutil.FromValue(inner.Get("created_at"))
 		entry, err := eventJSON(w.artifact, inner.Get("event_json"))
 		if err != nil {
-			w.bad(current, line, "cold archive event seq "+inner.Get("seq").Text()+
-				" unreadable: "+err.Error(), createdAt)
+			current.problems.Add(line, "cold archive event seq "+inner.Get("seq").Text()+
+				" unreadable: "+err.Error())
 			continue
 		}
 		switch {
 		case entry.IsObject():
 			w.entry(current, line, entry, createdAt)
 		case !entry.IsNull():
-			w.bad(current, line, parserkit.WrongKind("event_json", jsonvalue.Object), createdAt)
+			current.problems.Add(line, parserkit.WrongKind("event_json", jsonvalue.Object))
 		}
 	}
 }
@@ -195,19 +195,18 @@ func (p *Parser) parseFile(artifact *input.Artifact, options parserkit.Options, 
 		key, keyError = p.legacyKey(artifact, current.sessionID)
 		current.key = carried.Cut("session key", key)
 	}
-	var problems parserkit.Problems
-	raw, read := parserkit.FileBytes(artifact.DiskPath, &problems)
+	raw, read := parserkit.FileBytes(artifact.DiskPath, &current.problems)
 	if read {
 		data, err := maybeZstd(raw, p.decoder.Budget(int64(len(raw)), p.budgetFloor))
 		if err != nil {
-			problems.Add(0, "could not be decompressed ("+err.Error()+")")
+			current.problems.Add(0, "could not be decompressed ("+err.Error()+")")
 		} else {
-			out.records(current, blobLines(artifact, data, &problems), 0)
+			out.records(current, blobLines(artifact, data, &current.problems), 0)
 		}
 	}
 	if keyError != nil {
-		problems.Add(0, keyError.Error())
+		current.problems.Add(0, keyError.Error())
 	}
-	carried.Report(0, &problems)
-	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, current.sessionID, current.cwd))
+	carried.Report(0, &current.problems)
+	out.report(current)
 }

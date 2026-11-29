@@ -82,18 +82,14 @@ func (w *writer) assistant(current *session, line int, timestamp string, message
 	}
 	content := message.Get("content")
 	content = parserkit.ContentBlocks(content)
-	var problems parserkit.Problems
 	if content.IsArray() {
-		for _, block := range parserkit.EntriesOfKind(content, "content", jsonvalue.Object, line, &problems) {
+		for _, block := range parserkit.EntriesOfKind(content, "content", jsonvalue.Object, line, &current.problems) {
 			if row, ok := w.block(current, line, timestamp, block, model); ok {
 				w.emitLent(current, row, lent)
 			}
 		}
 	} else {
-		parserkit.ArrayMember(content, "content", line, &problems)
-	}
-	for _, problem := range problems {
-		w.bad(current, problem.Line, problem.Message, timestamp)
+		parserkit.ArrayMember(content, "content", line, &current.problems)
 	}
 	stop := message.Get("stopReason")
 	errorMessage := message.Get("errorMessage")

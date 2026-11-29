@@ -1551,8 +1551,10 @@ chunk whose `archive_blob` is NULL is
 `parser: cold archive <archive_name> has no stored bytes`. A zstd blob decompresses to at most
 256 MiB, and the blobs of one database to at most 64 times its size (at least 1 GiB) in all; a blob
 past either limit is a `could not be decompressed (<reason>)` row, the reason saying which limit it
-met. The rows below rest on source alone;
-each subsection says which are fixture only.
+met: `parser: event seq <seq> could not be decompressed (<reason>)` for a `transcript_events` row,
+`parser: archive <archive_name> could not be decompressed (<reason>)` and
+`parser: cold archive <archive_name> could not be decompressed (<reason>)` for a blob. The rows
+below rest on source alone; each subsection says which are fixture only.
 
 `session_windows.session_id` is the table's key (`session_id TEXT NOT NULL PRIMARY KEY`,
 [`openclaw-agent-schema.sql:140-141`](https://github.com/openclaw/openclaw/blob/fc3490aa24e624f0182ae5e29482611fee5736fb/src/state/openclaw-agent-schema.sql#L140-L141)),
@@ -1849,6 +1851,11 @@ and neither text nor an array (an object, a number, a boolean) is
 `parser: content is not a JSON array` at its line. A cold archive `event` record whose `row` is
 present but not an object is `parser: row is not a JSON object`, and one whose `event_json`
 decodes to something other than an object `parser: event_json is not a JSON object`, at its line.
+
+A problem met inside a session (a line, an event, an archive or cold archive blob, or a member of
+the wrong kind) is a row with an empty `timestamp_utc`, the session's id and `cwd` and the line it
+was met at, after the session's other rows: after the transcript's in a file, after the session's
+`transcript_events` rows, and after the rows of its archive or cold archive row in the database.
 
 #### Fixtures
 
