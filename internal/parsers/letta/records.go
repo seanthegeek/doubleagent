@@ -185,7 +185,7 @@ func taskText(task jsonvalue.Value, conversation string, created bool, rel strin
 		field("status") + " cron=" + field("cron") + " timezone=" + field("timezone") +
 		" recurring=" + field("recurring") + " scheduled_for=" +
 		timeOrDash(task.Get("scheduled_for")) + " agent=" + field("agent_id") + " conversation=" +
-		parserkit.SettingOrDash(jsonvalue.NewString(conversation)) + " fire_count=" + field("fire_count") +
+		cmp.Or(conversation, "-") + " fire_count=" + field("fire_count") +
 		" last_fired=" + timeOrDash(task.Get("last_fired_at")) + " last_run=" +
 		timeOrDash(task.Get("last_run_at")) + " outcome=" + field("last_run_outcome") + " reason=" +
 		field("last_run_reason") + " error=" + field("last_run_error") + " cancel_reason=" +
@@ -281,9 +281,9 @@ func (p *Parser) parseInterrupted(artifact *input.Artifact, emit parserkit.Emit)
 	results := parserkit.ListOfKind(document.Get("results"), "results", jsonvalue.Object, 0, &problems)
 	put(timeline.TurnSystem, "", fmt.Sprintf("interrupted turn: agent %s conversation %s run %s "+
 		"tool_calls=%s unstarted=%s results=%d working_directory=%s acting_user=%s (from %s, file mtime)",
-		parserkit.SettingOrDash(document.Get("agentId")), parserkit.SettingOrDash(jsonvalue.NewString(sessionID)), parserkit.SettingOrDash(document.Get("runId")),
+		parserkit.SettingOrDash(document.Get("agentId")), cmp.Or(sessionID, "-"), parserkit.SettingOrDash(document.Get("runId")),
 		joinedIDs(document.Get("toolCallIds")), joinedIDs(document.Get("unstartedToolCallIds")),
-		len(results), parserkit.SettingOrDash(jsonvalue.NewString(cwd)), parserkit.SettingOrDash(document.Get("actingUserId")), artifact.Rel))
+		len(results), cmp.Or(cwd, "-"), parserkit.SettingOrDash(document.Get("actingUserId")), artifact.Rel))
 	for _, result := range results {
 		callID := parserkit.Text(result.Get("tool_call_id"))
 		if result.Has("approve") {
@@ -291,7 +291,7 @@ func (p *Parser) parseInterrupted(artifact *input.Artifact, emit parserkit.Emit)
 			continue
 		}
 		text := parserkit.TextOf(result.Get("tool_return"))
-		if status := result.Get("status"); status.IsString() && status.StringValue() == "error" {
+		if parserkit.IsText(result.Get("status"), "error") {
 			text = "[error] " + text
 		}
 		put(timeline.TurnToolResult, callID, text)

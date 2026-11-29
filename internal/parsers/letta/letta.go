@@ -113,8 +113,7 @@ func isBareMessages(session *pi.Session) bool {
 		return false
 	}
 	for _, entry := range session.Entries {
-		kind := entry.Record.Get("type")
-		if !entry.Record.Has("role") || (kind.IsString() && kind.StringValue() == "message") {
+		if !entry.Record.Has("role") || parserkit.IsText(entry.Record.Get("type"), "message") {
 			return false
 		}
 	}
