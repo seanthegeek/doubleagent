@@ -330,9 +330,9 @@ collected as `claude-code` from these locations, none flagged
 | `AppData/Local/claude-cli-nodejs/Cache/*` | Windows (observed with CLI 2.1.309, October 2026) |
 
 On Windows the catalog names each project-slug directory under `Cache/`
-rather than the directory itself: when `doubleagent collect` runs on
-Windows it matches exclusions without regard to case, and the Claude
-Desktop exclusion `*/Claude*/Cache` would prune
+rather than the directory itself: exclusions ignore ASCII letter case on
+every platform, and the Claude Desktop exclusion `*/Claude*/Cache` would
+prune
 `AppData/Local/claude-cli-nodejs/Cache` whole. The slug directories are
 not named `Cache`, so they are collected on every platform. A relocated `XDG_CACHE_HOME` on Linux is not found.
 
@@ -563,7 +563,8 @@ and the Electron caches `Cache`, `Code Cache`, `GPUCache`,
 `.gemini/antigravity/cache/` is collected: the user-data directory's
 `Cache` exclusion names its three locations
 (`Library/Application Support/Antigravity/Cache`,
-`.config/Antigravity/Cache`, `AppData/Roaming/Antigravity/Cache`), so the case-insensitive match of a run on Windows does not prune it.
+`.config/Antigravity/Cache`, `AppData/Roaming/Antigravity/Cache`), so
+that exclusion, which ignores letter case, does not prune it.
 
 The CLI's file token `antigravity-oauth-token`, each plugin's OAuth
 credential, `plugin_data/<plugin>/token.json` in any `.gemini/antigravity*`
