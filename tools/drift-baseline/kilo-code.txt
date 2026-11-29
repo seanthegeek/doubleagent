@@ -4,8 +4,3 @@ check_parser_research|pattern-undocumented|^\.local/share/kilo/project/[^/]+/sto
 check_parser_research|pattern-undocumented|^\.local/share/kilo/storage/message/[^/]+/[^/]+\.json$
 check_parser_research|pattern-undocumented|^\.local/share/kilo/storage/session/[^/]+/[^/]+\.json$
 check_parser_research|pattern-undocumented|^\.local/state/kilo/session\.json$
-check_research_structure|earlier-program-name|has_secondary
-check_research_structure|earlier-program-name|records_origin
-check_research_structure|earlier-program-name|records_relay
-check_research_structure|earlier-program-name|secondary()
-check_research_structure|earlier-program-name|the analyzer
