@@ -101,7 +101,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-Module: github.com/klauspost/compress v1.20.4
+Module: github.com/klauspost/compress v1.20.5
 Licence: BSD-3-Clause; MIT for zstd/internal/xxhash
 Linked: the module's root package and fse, huff0, internal/le, internal/regmask, internal/snapref, zstd and zstd/internal/xxhash
 The module's LICENSE file is reproduced whole. Its first licence (BSD-3-Clause,
