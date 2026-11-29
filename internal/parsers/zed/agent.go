@@ -2,10 +2,10 @@ package zed
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
@@ -104,12 +104,13 @@ func (p *Parser) legacyTools(out *transcript, message jsonvalue.Value) {
 }
 
 // legacyMessage adds the items of a message of the 0.1.0 and 0.2.0 shape:
-// role and text, segments, tool_uses and tool_results. A segments that is
-// not an array adds a problem.
+// role and text, segments, tool_uses and tool_results. The role and a
+// segment's type choose the turn in any ASCII case, and a role of no known
+// turn is shown as written. A segments that is not an array adds a problem.
 func (p *Parser) legacyMessage(out *transcript, message jsonvalue.Value) {
-	role := strings.ToLower(parserkit.Text(message.Get("role")))
+	role := parserkit.Text(message.Get("role"))
 	kind := timeline.TurnSystem
-	switch role {
+	switch textlines.LowerASCII(role) {
 	case "user":
 		kind = timeline.TurnUser
 	case "assistant":
@@ -125,7 +126,7 @@ func (p *Parser) legacyMessage(out *transcript, message jsonvalue.Value) {
 	for k, segment := range out.array(message.Get("segments"), "segments") {
 		segmentType := ""
 		if segment.IsObject() {
-			segmentType = strings.ToLower(parserkit.Text(segment.Get("type")))
+			segmentType = textlines.LowerASCII(parserkit.Text(segment.Get("type")))
 		}
 		switch segmentType {
 		case "text":

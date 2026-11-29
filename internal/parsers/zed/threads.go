@@ -86,7 +86,7 @@ func decodeThread(artifact *input.Artifact, record sqlitefile.Row, budget *zstdf
 	if data.Type != sqlitefile.Blob && data.Type != sqlitefile.Text {
 		stored = []byte(data.String())
 	}
-	isZstd := strings.ToLower(parserkit.NonEmptyColumn(record.Get("data_type"))) == "zstd"
+	isZstd := textlines.EqualFoldASCII(parserkit.NonEmptyColumn(record.Get("data_type")), "zstd")
 	raw := stored
 	var err error
 	if isZstd {
