@@ -1,4 +1,4 @@
-"""MkDocs hooks that make the documentation site read the documents as GitHub does.
+r"""MkDocs hooks that make the documentation site read the documents as GitHub does.
 
 The site is built from the Markdown documents where they are in the
 repository (mkdocs.yml), and the documents are written for GitHub, so:
@@ -20,6 +20,9 @@ repository (mkdocs.yml), and the documents are written for GitHub, so:
   documents quote exact prefixes and suffixes that way. `on_page_markdown`
   writes such a span as an HTML <code> element, its end spaces as no-break
   spaces so the browser does not collapse them.
+- A code span in a table cell shows `\|` as a pipe alone, as GitHub does;
+  Python-Markdown keeps the backslash. `on_page_markdown` writes such a span
+  as an HTML <code> element too.
 - A link to a file that is not a page (CLAUDE.md, LICENSE, a script) or to a
   directory points at that path on GitHub, as it does when the document is
   read there. `on_page_content` rewrites it.
@@ -46,6 +49,9 @@ HREF = re.compile(r'(<a\s[^>]*?href=")([^"#]*)((?:#[^"]*)?")')
 SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 FENCE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
 BACKTICKS = re.compile(r"`+")
+BLOCK_BREAK = re.compile(r"(\n\n+)")
+DELIMITER_ROW = re.compile(r"^ *(?=.*\|)\|? *:?-+:? *(?:\| *:?-+:? *)*\|? *$")
+CELL_PIPE = re.compile(r"(?<!\\)\|")
 MARKDOWN_ACTIVE = {char: "&#%d;" % ord(char) for char in "`*_[]\\|!"}
 MARKDOWN_ACTIVE.update({"&": "&amp;", "<": "&lt;", ">": "&gt;"})
 
@@ -89,17 +95,23 @@ def on_files(files: Any, config: Any) -> Any:
     return files
 
 
-def _code_span(body: str) -> str | None:
-    """Return a span's HTML when its end spaces matter, else None.
+def _code_span(body: str, in_table: bool = False) -> str | None:
+    r"""Return a span's HTML when its end spaces or a table pipe matter, else None.
 
     CommonMark turns line breaks into spaces and strips one space from each
-    end only when the content both starts and ends with one.
+    end only when the content both starts and ends with one. In a table cell
+    the backslash before each pipe goes first, so `\\|` shows `\|`: the GFM
+    spec's tables section lets a cell hold a pipe escaped "inside other inline
+    spans", and GitHub removes that one backslash before reading the cell.
     """
     body = body.replace("\n", " ")
+    unescaped = in_table and "\\|" in body
+    if unescaped:
+        body = body.replace("\\|", "|")
     if body.startswith(" ") and body.endswith(" ") and body.strip():
         body = body[1:-1]
     core = body.strip(" ")
-    if not core or core == body:
+    if not core or (core == body and not unescaped):
         return None
     lead = len(body) - len(body.lstrip(" "))
     trail = len(body) - len(body.rstrip(" "))
@@ -109,7 +121,7 @@ def _code_span(body: str) -> str | None:
     return "<code>%s%s%s</code>" % ("&nbsp;" * lead, escaped, "&nbsp;" * trail)
 
 
-def _rewrite_spans(text: str) -> str:
+def _rewrite_spans(text: str, in_table: bool = False) -> str:
     """Pair backtick runs as CommonMark does, within a paragraph, and rewrite spans."""
     out: list[str] = []
     pos = 0
@@ -128,14 +140,40 @@ def _rewrite_spans(text: str) -> str:
             pos = opening.end()
             continue
         body = text[opening.end() : closing.start()]
-        out.append(_code_span(body) or run + body + run)
+        out.append(_code_span(body, in_table) or run + body + run)
         pos = closing.end()
     out.append(text[pos:])
     return "".join(out)
 
 
+def _is_table(block: str) -> bool:
+    """Return whether a block of lines is a table: a row, then a delimiter row."""
+    lines = block.strip("\n").split("\n")
+    return len(lines) > 1 and DELIMITER_ROW.match(lines[1]) is not None
+
+
+def _rewrite_table(block: str) -> str:
+    r"""Rewrite the spans of each cell of a table's rows, cut at each unescaped pipe.
+
+    GFM splits a row into cells before it reads their spans, and a pipe after
+    a backslash, even `\\|`, does not end a cell.
+    """
+    return "\n".join(
+        "|".join(_rewrite_spans(cell, in_table=True) for cell in CELL_PIPE.split(line))
+        for line in block.split("\n")
+    )
+
+
+def _rewrite_chunk(text: str) -> str:
+    """Rewrite the spans of each block of text outside fences, tables cell by cell."""
+    return "".join(
+        _rewrite_table(part) if _is_table(part) else _rewrite_spans(part)
+        for part in BLOCK_BREAK.split(text)
+    )
+
+
 def on_page_markdown(markdown: str, page: Any, config: Any, files: Any) -> str:
-    """Write each code span whose end spaces matter, outside fences, as HTML."""
+    """Write each code span whose end spaces or table pipes matter, outside fences, as HTML."""
     out: list[str] = []
     chunk: list[str] = []
     fence = ""
@@ -143,19 +181,19 @@ def on_page_markdown(markdown: str, page: Any, config: Any, files: Any) -> str:
         match = FENCE.match(line)
         if fence:
             out.append(line)
-            closing = match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence)
+            closing = match and len(match.group(1)) >= len(fence)
             if closing and not line.strip().lstrip(fence[0]):
                 fence = ""
         elif match:
             if chunk:
-                out.append(_rewrite_spans("\n".join(chunk)))
+                out.append(_rewrite_chunk("\n".join(chunk)))
             chunk = []
             fence = match.group(1)
             out.append(line)
         else:
             chunk.append(line)
     if chunk:
-        out.append(_rewrite_spans("\n".join(chunk)))
+        out.append(_rewrite_chunk("\n".join(chunk)))
     return "\n".join(out)
 
 

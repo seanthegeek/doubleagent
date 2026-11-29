@@ -57,7 +57,8 @@ func exampleCases() []exampleCase {
 		{name: "timeline-jsonl", file: timelineFile, command: "doubleagent timeline --agent claude-code " +
 			"--agent codex-cli --match " + exampleMatch + " " + exampleArchive + " out"},
 		{name: "sessions-jsonl", file: sessionsFile, command: timeline},
-		{name: "inventory-json", file: inventoryFile, command: timeline},
+		{name: "inventory-json", file: inventoryFile, command: "doubleagent timeline --agent claude-code " +
+			"--agent codex-cli " + exampleArchive + " out"},
 	}
 }
 

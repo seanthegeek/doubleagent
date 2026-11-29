@@ -423,9 +423,8 @@ The bundle
   plaintext fallback.
 - `copilot-user-cache.json` holds no token (Linux and Windows installs; shape in
   [Package and cache directory](#package-and-cache-directory)): it names the login, plan,
-  organizations and quotas, and stays collected and unflagged, which answers
-  [issue 130](https://github.com/seanthegeek/doubleagent/issues/130) for that file. The process log
-  names the login ([Process logs](#process-logs)).
+  organizations and quotas, and stays collected and unflagged. The process log names the login
+  ([Process logs](#process-logs)).
 - Env precedence `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`; falls back to `gh auth token`
   (app.js `Lgo`, runtime "`gh auth token` stdout collection"), so `~/.config/gh/hosts.yml` is a
   related credential.
@@ -931,7 +930,7 @@ found"}` for a configured server whose command is not installed, and `Best-effor
 preparation skipped 1 item.`
 The parser's pattern (`process-\d+-\d+\.log`, [Parser plan](#parser-plan))
 does not select the rotated files, so a sign-in line that rotated out
-would not be read ([issue 152](https://github.com/seanthegeek/doubleagent/issues/152));
+would not be read;
 on that install every sign-in line was in an unrotated log.
 
 #### `vscode.metadata.json`
