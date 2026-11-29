@@ -298,6 +298,12 @@ have files there.
 [Paths through a symlinked directory in `coverage.md`](coverage.md#paths-through-a-symlinked-directory)
 has the rule as a responder sees it.
 
+A walk records a link only through real directories: a link inside a matched directory
+that is itself a symlink is recorded by the catalog line inside that directory that
+reaches it, since the
+matched link's own row holds no walk. A link that a startup file runs through, and that a
+catalog path already gave a row, keeps that row.
+
 ## Users
 
 | Package | What it owns |
@@ -685,6 +691,19 @@ home:
 The line says only that the link exists and leads out; no name from behind it reaches the
 log. [Project discovery in `coverage.md`](coverage.md#project-discovery) lists the sources
 for a responder.
+
+Before a value becomes a path, its escapes are read. A `file://` URL has every percent
+escape decoded (`%20` to a space, `%C3%A9` to `é`) on every platform; a malformed escape
+(`%zz`) stays as written, and so does a URL whose decoded path would hold a newline. A
+path read from a quoted string or key of a JSON or JSON5 file has each `\uXXXX` escape
+read as the character it names (`café` is `café`) and a surrogate pair
+(`😀`) as one character, before any other rule; a lone half of a pair and an
+escape naming a backslash (`\`) stay as written, and so does a whole value whose
+escape would give a newline or a NUL. Run on Linux or macOS in image mode, a drive value's
+spelling is found by listing each directory: a part takes the entry with the same bytes,
+else the one entry equal to it whatever the case of its letters (`JOSÉ` finds `josé`); a
+name that is not valid UTF-8 matches only an entry with the same bytes. Run on Windows,
+the file system finds the spelling.
 
 ## Relocation hints
 
