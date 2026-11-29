@@ -98,7 +98,7 @@ than one naming an agent's own variable. Many programs honour the `XDG_*`
 variables and a user may set them for reasons that have nothing to do with
 any agent, so check what the line says before you act on it. `ENV` is also
 the Dockerfile instruction, so under `--env-scan-home` every Dockerfile in
-the home gives an `ENV` hint. A hint on a variable that moves the startup
+the home that uses that instruction gives an `ENV` hint. A hint on a variable that moves the startup
 files themselves (`ZDOTDIR`, `ENV`, `BASH_ENV`) means the files it points
 at were not searched, even when the hint carries the value: collect them by
 hand and read them the same way.
