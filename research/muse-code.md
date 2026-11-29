@@ -975,7 +975,8 @@ line, `parser: <member> is not a JSON array`, `<member>` being `children` (of a 
 tool-call event); a `trust.json` `projects` that is present but not an object is
 `parser: projects is not a JSON object`. An absent, null or empty member gives no row. A
 `trust.json` that does not decode is `parser: trust.json is not JSON (<reason>)`, `<reason>` the
-decoder's, and one that decodes to something other than an object gives one row as well. The
+decoder's, and one that decodes to something other than an object is
+`parser: trust.json is not a JSON object`. The
 `trust.json` problem rows follow its permission rows, with an empty `timestamp_utc` and
 `source_line` 0.
 A `children`, `model_messages` or `model_messages.content` holding entries that are not objects,
