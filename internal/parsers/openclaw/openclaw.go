@@ -55,9 +55,9 @@ func (p *Parser) matchTranscript(rel string) (transcriptName, bool) {
 		return transcriptName{}, false
 	}
 	pattern := p.files.transcript
-	return transcriptName{name: match[pattern.SubexpIndex("name")],
-		archive: match[pattern.SubexpIndex("archive")],
-		copy:    match[pattern.SubexpIndex("copy")]}, true
+	return transcriptName{name: pattern.Group(match, "name"),
+		archive: pattern.Group(match, "archive"),
+		copy:    pattern.Group(match, "copy")}, true
 }
 
 // Parser reads OpenClaw's databases and transcripts.

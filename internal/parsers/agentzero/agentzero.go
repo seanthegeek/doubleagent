@@ -108,11 +108,6 @@ func (p *Parser) Parse(artifact *input.Artifact, options parserkit.Options, emit
 	return nil
 }
 
-// groupOf returns the text a named group of a match holds.
-func groupOf(pattern *parserkit.RelPattern, match []string, name string) string {
-	return match[pattern.SubexpIndex(name)]
-}
-
 // The interfaces the registry looks for, checked when the package builds.
 var (
 	_ parserkit.Parser          = (*Parser)(nil)

@@ -47,14 +47,6 @@ func newPatterns() patterns {
 	}
 }
 
-// group returns the named group of match, "" when it did not take part.
-func group(pattern *parserkit.RelPattern, match []string, name string) string {
-	if match == nil {
-		return ""
-	}
-	return match[pattern.SubexpIndex(name)]
-}
-
 // Parser reads nanobot's files.
 type Parser struct {
 	parserkit.Base
@@ -89,7 +81,7 @@ func (p *Parser) isRun(artifact *input.Artifact) bool {
 	if match == nil {
 		return false
 	}
-	return group(p.files.run, match, "state") != "" || parserkit.HomeProject(artifact) != ""
+	return p.files.run.Group(match, "state") != "" || parserkit.HomeProject(artifact) != ""
 }
 
 // Kinds returns the session files, the memory history, the WebUI mirror,
@@ -116,10 +108,10 @@ func (p *Parser) Wants(artifact *input.Artifact) bool {
 // a legacy global file.
 func (p *Parser) namespaceFile(artifact *input.Artifact, name string) (string, bool) {
 	match := p.files.session.FindStringSubmatch(artifact.Rel)
-	if group(p.files.session, match, "ws") == "" {
+	if p.files.session.Group(match, "ws") == "" {
 		return "", false
 	}
-	if group(p.files.session, match, "sub") != "" {
+	if p.files.session.Group(match, "sub") != "" {
 		return parserkit.Above(artifact, 1, name)
 	}
 	return parserkit.Beside(artifact, name)
@@ -131,7 +123,7 @@ func (p *Parser) namespaceFile(artifact *input.Artifact, name string) (string, b
 // legacy global file were never imported.
 func (p *Parser) frozen(artifact *input.Artifact) bool {
 	match := p.files.session.FindStringSubmatch(artifact.Rel)
-	if match == nil || textlines.EqualFoldASCII(group(p.files.session, match, "sub"), ".migration-conflicts/") {
+	if match == nil || textlines.EqualFoldASCII(p.files.session.Group(match, "sub"), ".migration-conflicts/") {
 		return false
 	}
 	database, ok := p.namespaceFile(artifact, databaseName)

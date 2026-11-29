@@ -216,7 +216,7 @@ func (p *Parser) settingRow(artifact *input.Artifact, text, project string) time
 func (p *Parser) scopeText(match []string) string {
 	var text string
 	for _, name := range []string{"profile", "project"} {
-		if value := groupOf(p.policy, match, name); value != "" {
+		if value := p.policy.Group(match, name); value != "" {
 			text += " " + name + "=" + value
 		}
 	}
@@ -238,8 +238,8 @@ func (p *Parser) parsePolicy(artifact *input.Artifact, match []string, emit pars
 			"", "", ""))
 		return
 	}
-	scope, project := p.scopeText(match), projectOf(jsonvalue.NewString(groupOf(p.policy, match, "project")))
-	if textlines.EqualFoldASCII(groupOf(p.policy, match, "plugin"), "_tool_access") {
+	scope, project := p.scopeText(match), projectOf(jsonvalue.NewString(p.policy.Group(match, "project")))
+	if textlines.EqualFoldASCII(p.policy.Group(match, "plugin"), "_tool_access") {
 		for _, name := range policyScalars {
 			if value := document.Get(name); parserkit.Present(value) {
 				emit(p.settingRow(artifact, "tool_access."+name+"="+parserkit.SettingValue(value)+scope, project))
@@ -266,16 +266,16 @@ func (p *Parser) parsePolicy(artifact *input.Artifact, match []string, emit pars
 // Orchestrator on (1) or off (0).
 func (p *Parser) parseToggle(artifact *input.Artifact, match []string, emit parserkit.Emit) {
 	state := "disabled"
-	if groupOf(p.toggle, match, "state") == "1" {
+	if p.toggle.Group(match, "state") == "1" {
 		state = "enabled"
 	}
-	text := strings.TrimLeft(groupOf(p.toggle, match, "plugin"), "_") + "=" + state
+	text := strings.TrimLeft(p.toggle.Group(match, "plugin"), "_") + "=" + state
 	for _, name := range []string{"profile", "project"} {
-		if value := groupOf(p.toggle, match, name); value != "" {
+		if value := p.toggle.Group(match, name); value != "" {
 			text += " " + name + "=" + value
 		}
 	}
-	emit(p.settingRow(artifact, text, projectOf(jsonvalue.NewString(groupOf(p.toggle, match, "project")))))
+	emit(p.settingRow(artifact, text, projectOf(jsonvalue.NewString(p.toggle.Group(match, "project")))))
 }
 
 // restoreTokenKey is the connector .env key of the computer-use restore

@@ -27,7 +27,7 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 	for line, record := range parserkit.JSONLines(artifact.DiskPath, &problems) {
 		records = append(records, numbered{line, record})
 	}
-	sessionID := p.sessionRows(artifact, options, decodeStem(group(p.files.session, match, "stem")),
+	sessionID := p.sessionRows(artifact, options, decodeStem(p.files.session.Group(match, "stem")),
 		project, records, nil, emit, &problems)
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, project))
 }

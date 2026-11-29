@@ -67,9 +67,9 @@ func triggerRun(record jsonvalue.Value, end string) runRecord {
 // directory above cron/ or triggers/ as its project.
 func (p *Parser) parseRun(artifact *input.Artifact, emit parserkit.Emit) {
 	match := p.files.run.FindStringSubmatch(artifact.Rel)
-	kind := group(p.files.run, match, "kind")
+	kind := p.files.run.Group(match, "kind")
 	project := ""
-	if group(p.files.run, match, "ws") != "" || parserkit.HomeProject(artifact) != "" {
+	if p.files.run.Group(match, "ws") != "" || parserkit.HomeProject(artifact) != "" {
 		if original := p.files.originalRun.FindStringSubmatch(artifact.Original); original != nil {
 			project = original[1]
 		}
