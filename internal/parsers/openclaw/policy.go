@@ -19,11 +19,7 @@ func policySettings(policy jsonvalue.Value, name string, line int, problems *par
 	var out []string
 	for _, key := range []string{"security", "ask", "askFallback", "autoAllowSkills"} {
 		value := policy.Get(key)
-		switch {
-		case value.IsNull():
-		case value.IsBool():
-			out = append(out, key+"="+value.JSON())
-		default:
+		if !value.IsNull() {
 			out = append(out, key+"="+value.Text())
 		}
 	}

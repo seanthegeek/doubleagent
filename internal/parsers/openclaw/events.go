@@ -9,15 +9,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 )
 
-// columnBytes returns the bytes of a text or blob column, nil for any
-// other value.
-func columnBytes(value sqlitefile.Value) []byte {
-	if value.Type == sqlitefile.Text || value.Type == sqlitefile.Blob {
-		return value.Bytes
-	}
-	return nil
-}
-
 // startOnce emits the session-start row unless the session has one.
 func (a *agentDatabase) startOnce(current *session, line int, timestamp string) {
 	if !current.started {
@@ -31,9 +22,9 @@ func (a *agentDatabase) event(current *session, row sqlitefile.Row) {
 	line, createdAt := int(row.Rowid), parserkit.ColumnTime(row.Get("created_at"))
 	seq := row.Get("seq").String()
 	raw := row.Get("event_json")
-	data := columnBytes(raw)
+	data := raw.Bytes
 	if raw.IsNull() && !row.Get("event_zstd").IsNull() {
-		decoded, err := maybeZstd(columnBytes(row.Get("event_zstd")), a.budget)
+		decoded, err := maybeZstd(row.Get("event_zstd").Bytes, a.budget)
 		if err != nil {
 			a.startOnce(current, line, createdAt)
 			current.problems.Add(line, "event seq "+seq+" could not be decompressed ("+err.Error()+")")
@@ -118,7 +109,7 @@ func (a *agentDatabase) archives() error {
 		extra := "archive=" + parserkit.NonEmptyColumn(row.Get("reason")) + " name=" + name
 		current := a.windowSession(sessionID, parserkit.NonEmptyColumn(row.Get("session_key")), extra)
 		line, createdAt := int(row.Rowid), parserkit.ColumnTime(row.Get("created_at"))
-		a.blob(current, line, "archive", cmp.Or(name, sessionID), columnBytes(row.Get("archive_blob")))
+		a.blob(current, line, "archive", cmp.Or(name, sessionID), row.Get("archive_blob").Bytes)
 		if parserkit.TextColumn(row.Get("reason")) == "deleted" {
 			a.system(current, line, createdAt, "session deleted: "+cmp.Or(sessionID, "-")+
 				" archive "+cmp.Or(name, "-")+
@@ -203,7 +194,7 @@ func (a *agentDatabase) cold() error {
 				current.problems.Add(line, "cold archive "+each.name+" has no stored bytes")
 				continue
 			}
-			a.blob(current, line, "cold archive", each.name, columnBytes(each.blob))
+			a.blob(current, line, "cold archive", each.name, each.blob.Bytes)
 		}
 		a.report(current)
 	}
