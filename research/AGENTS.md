@@ -197,12 +197,13 @@ the page has one.
      (`**macOS CLI**:`, `**Windows desktop app**:`,
      `**Linux lab container**:`); a document with no install has the one
      bullet or paragraph opening `No real install.` or `No real install:`,
-     followed by the evidence that stands in.
+     followed by the evidence that stands in or a link to the section that
+     names it.
    - A document whose Observed section has a `No real install` entry and no
-     bold platform label rests every row and shape on the evidence that entry names,
-     so its Parsing part never marks one "not observed on any real
-     install"; a document with an Observed cell marks only the layouts no
-     install showed, with the evidence each rests on
+     bold platform label rests every row and shape on the evidence that
+     entry names or links, so its Parsing part never marks one "not observed
+     on any real install"; a document with an Observed cell marks only the
+     layouts no install showed, with the evidence each rests on
      ([Real-install rounds](../lab/AGENTS.md#real-install-rounds), step 5).
    - Each cell has one bullet, which describes the latest round of its cell,
      names that build, and, when earlier builds were observed, ends with
