@@ -79,7 +79,7 @@ the bundled tables.
 | `cmd/doubleagent` | Dispatch to a command, the top-level usage, `--version`, and the exit code of each command. |
 | `internal/collect` | The `collect` command line, the run's state (`runState`) and the order of its steps, the writers of its log lines, `collection.json` and stdout. |
 | `internal/analyze` | The analysis commands: one flag set each, their outputs and summaries, exit codes 0 (found), 1 (nothing found), 2 (an error) and 130 (interrupted). |
-| `internal/runlog` | The run log: each line stamped with the injected clock, to the file and to standard error unless `-q`; and the console writer (`Console`), the one goroutine that writes what a run prints, so a reader that stops reading never stalls the run. |
+| `internal/runlog` | The run log: each line stamped with the injected clock, to the file and to standard error unless `-q`; and the console writer (`Console`), the one goroutine that writes what a run prints but the inventory, so a reader that stops reading never stalls the run. |
 | `internal/hostcmd` | The one place another program runs: `getent`, `dscl` and `plutil`. |
 | `internal/version` | The version string, set from the tag at build time. |
 
@@ -115,7 +115,10 @@ or, when the move still fails after it is tried again for about a second, exits 
 the complete archive left under its partial name beside its `.sha256` file
 (`collect.runState.buildArchive`, whose comment states what holds of the partial
 archive). The archive writer looks at the context before each member and each read of a
-file, so a stop during a long archive takes effect at once. `collect.catchSignals` sets
+file, so a stop during a long archive takes effect at once. An inventory run writes its
+inventory from a goroutine of its own (`collect.writeStopping`), so a stop request that
+comes while a reader that stopped reading holds that write ends the run with exit `130`;
+the blocked write is left behind and ends with the process. `collect.catchSignals` sets
 the handlers from that rule when the run starts and removes them when it returns;
 `--list`, `--version` and `--help` return before it, since they stage nothing, so on
 Linux and macOS a standard output whose reader ended ends them by `SIGPIPE` (one closed

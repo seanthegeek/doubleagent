@@ -159,10 +159,11 @@ in `internal/parsers` itself, the tests of the registered parsers together in
 - **Goroutines.** Every goroutine is bounded by a `context.Context` and
   waited for; the caller decides output order, never scheduling. Every loop
   over directories or files checks `ctx.Err()` per directory. The console
-  writer (`runlog.Console`) is the one goroutine not bounded by a
-  `context.Context`, ended by its closed queue instead, and the one that may
-  be left behind, after its stated wait, because a write blocked on a pipe
-  cannot be interrupted.
+  writer (`runlog.Console`), ended by its closed queue, and the inventory's
+  writer (`collect.writeStopping`), ended by its write, are the goroutines
+  not bounded by a `context.Context` and the ones that may be left behind,
+  after the console's stated wait or a stop request, because a write blocked
+  on a pipe cannot be interrupted.
 - **Signals.** `SIGINT` and `SIGTERM` cancel a `collect` run: it logs
   `interrupted`, removes its staging directory unless `-k` is given (as a
   fatal error does), and exits 130. `SIGHUP` and `SIGPIPE` are caught and
