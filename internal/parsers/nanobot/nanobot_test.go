@@ -100,7 +100,7 @@ func TestTheWebUIAndRunRecordsHaveTheWideWindow(t *testing.T) {
 func TestABareRunRecordIsWantedOnlyInAProject(t *testing.T) {
 	subject := New()
 	for _, project := range []bool{false, true} {
-		artifact := &input.Artifact{Rel: "cron/runs/job.json", Home: &input.Home{Project: project}}
+		artifact := &input.Artifact{Rel: "cron/runs/job.json", Home: &input.Home{Original: "/srv/proj", Project: project}}
 		if got := subject.Wants(artifact); got != project {
 			t.Errorf("project %v: wanted %v", project, got)
 		}

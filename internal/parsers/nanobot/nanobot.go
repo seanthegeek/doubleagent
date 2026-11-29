@@ -89,7 +89,7 @@ func (p *Parser) isRun(artifact *input.Artifact) bool {
 	if match == nil {
 		return false
 	}
-	return group(p.files.run, match, "state") != "" || (artifact.Home != nil && artifact.Home.Project)
+	return group(p.files.run, match, "state") != "" || parserkit.HomeProject(artifact) != ""
 }
 
 // Kinds returns the session files, the memory history, the WebUI mirror,

@@ -32,13 +32,6 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, project))
 }
 
-// fileRow returns a whole-file `parser:` row with the given project path.
-func (p *Parser) fileRow(artifact *input.Artifact, project, message string) timeline.Row {
-	row := p.ProblemRow(artifact, message)
-	row.ProjectPath = project
-	return row
-}
-
 // sessionStore holds the rows of a sessions.sqlite3: its sessions by
 // created_at then key, and its messages by session key, each key's by
 // position.
@@ -195,17 +188,19 @@ func databaseRecords(artifact *input.Artifact, head *sqlitefile.Row, messages []
 
 // parseDatabase emits the rows of every session of a sessions.sqlite3,
 // messages whose session row is gone included, after the problems of the
-// .workspace marker beside it.
+// .workspace marker beside it and of the database as a whole.
 func (p *Parser) parseDatabase(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
-	var markerProblems parserkit.Problems
+	var fileProblems parserkit.Problems
 	project := ""
 	if marker, ok := parserkit.Beside(artifact, ".workspace"); ok {
-		project = p.marker(artifact.Home, marker, &markerProblems)
+		project = p.marker(artifact.Home, marker, &fileProblems)
 	}
-	parserkit.EmitAll(emit, p.ErrorRows(artifact, markerProblems, "", project))
 	store, err := readSessionStore(artifact, artifact.DiskPath)
 	if err != nil {
-		emit(p.fileRow(artifact, project, err.Error()))
+		fileProblems.Add(0, err.Error())
+	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, fileProblems, "", project))
+	if err != nil {
 		return
 	}
 	heads := sessionHeads(store)

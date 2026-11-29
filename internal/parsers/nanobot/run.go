@@ -82,7 +82,7 @@ func (p *Parser) parseRun(artifact *input.Artifact, emit parserkit.Emit) {
 	match := p.files.run.FindStringSubmatch(artifact.Rel)
 	kind := group(p.files.run, match, "kind")
 	project := ""
-	if group(p.files.run, match, "ws") != "" || (artifact.Home != nil && artifact.Home.Project) {
+	if group(p.files.run, match, "ws") != "" || parserkit.HomeProject(artifact) != "" {
 		if original := p.files.originalRun.FindStringSubmatch(artifact.Original); original != nil {
 			project = original[1]
 		}
