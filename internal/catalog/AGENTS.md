@@ -113,8 +113,10 @@ below; the others are the reviewer's.
 
 ## Adding an agent to the catalog
 
-Prefer reading the tool's source over installing it. Decide what counts as
-one agent first, by the rule under
+Prefer reading a surface's public source over installing it; a surface
+without one gets its round first
+([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)). Decide
+what counts as one agent first, by the rule under
 [Research document structure](../../research/AGENTS.md#research-document-structure);
 the name in the `agent|path` lines, the document's file name and the
 parser's agent name are the same string.
@@ -123,8 +125,8 @@ parser's agent name are the same string.
    under
    [Validating catalog entries from source](../../research/AGENTS.md#validating-catalog-entries-from-source),
    read the paths module, and cite file and line in the issue. For a
-   closed-source tool, follow the evidence order there and say which level
-   each claim came from.
+   surface without public source, follow the evidence order there and say
+   which level each claim came from.
 2. Identify transcripts, history, config, credentials and anything large
    (binaries, model weights, caches, indexes, shadow git checkpoints,
    worktrees, marketplace clones). Many tools use `~/.config` and
@@ -219,7 +221,8 @@ parser's agent name are the same string.
    reading the `skipped_excluded` and `secret: true` rows.
 
 A per-step real-install round on every platform and surface the agent
-ships completes the addition. For an agent with public source, source
+ships completes the addition. For a surface with public source, source
 validation gets the lines into the tables and the round may follow as an
-issue; a closed-source agent's round comes before its lines
+issue; a surface without public source has its round before its lines and
+its documents
 ([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)).

@@ -49,7 +49,7 @@ before any install.
       Windows, macOS and Linux.
    2. Source code at a named commit, whatever its licence says about reuse,
       read with the project's documentation, each claim linking its line.
-   3. For an agent without public source: first the vendor's documentation
+   3. For a surface without public source: first the vendor's documentation
       site and official public repository, cited at a commit like source
       unless its licence or terms expressly forbid the use. Then the
       shipped package or binary (`npm pack`, then grep or `strings`),
