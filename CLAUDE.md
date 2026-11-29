@@ -39,14 +39,15 @@ Notes for Claude Code on this workstation:
   together and beside local test runs.
 - A Bash call with `run_in_background` and a subagent each re-invoke the
   session when they end, with the exit code and the output file: wait for
-  that notification and read the file, never a sleep-and-poll loop, in
-  this session or in a brief
+  that notification and read the file, never a loop that sleeps and polls
+  for the process, in this session or in a brief
   ([Waiting for long-running checks](AGENTS.md#waiting-for-long-running-checks)).
   Bound a foreground command with
   `perl -e 'alarm N; exec @ARGV' -- <command>`, since macOS has no
   `timeout`.
-- Under fish, a string of ssh flags in a variable is not word-split: keep an
-  ssh config file with host aliases in the scratchpad and pass it with `-F`.
+- Reach the VMs with an ssh config file of host aliases kept in the
+  scratchpad (`ssh -F`), since under fish a string of ssh flags in a
+  variable is not word-split.
 
 ## Orchestration
 
