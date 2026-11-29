@@ -127,24 +127,27 @@ func (p *Parser) readLegacyIndex(artifact *input.Artifact, path string) *legacyI
 		sessionID := member.Value.Get("sessionId")
 		if _, held := index.keys[sessionID.StringValue()]; member.Value.IsObject() && sessionID.IsString() && !held {
 			index.keys[sessionID.StringValue()] = member.Key
+			index.ids.Add(sessionID.StringValue())
 		}
 	}
 	return index
 }
 
-// legacyKey returns the session key of sessionID from the sibling legacy
-// sessions.json, or an error whose text is the message of the `parser:`
-// row of a sessions.json that cannot be read, does not decode or is not a
-// JSON object. A missing file is no error. The file is read once per state
-// of it for the parser's life, since every transcript beside it asks.
-func (p *Parser) legacyKey(artifact *input.Artifact, sessionID string) (string, error) {
+// legacyKey returns the spelling the sibling legacy sessions.json gives
+// sessionID, a name from the disk (sessionID itself when it gives none),
+// and its session key, or an error whose text is the message of the
+// `parser:` row of a sessions.json that cannot be read, does not decode or
+// is not a JSON object. A missing file is no error. The file is read once
+// per state of it for the parser's life, since every transcript beside it
+// asks.
+func (p *Parser) legacyKey(artifact *input.Artifact, sessionID string) (string, string, error) {
 	store, found := parserkit.Beside(artifact, "sessions.json")
 	if !found || !parserkit.RegularFile(store) {
-		return "", nil
+		return sessionID, "", nil
 	}
 	info, err := osfile.Lstat(store)
 	if err != nil {
-		return "", nil
+		return sessionID, "", nil
 	}
 	key := fileState{path: store, mtime: info.ModTime().UnixNano(), size: info.Size()}
 	index, ok := p.legacyIndexes[key]
@@ -155,7 +158,10 @@ func (p *Parser) legacyKey(artifact *input.Artifact, sessionID string) (string, 
 		}
 		p.legacyIndexes[key] = index
 	}
-	return index.keys[sessionID], index.err
+	if spelling, held := index.ids.Spelling(sessionID); held {
+		return spelling, index.keys[spelling], index.err
+	}
+	return sessionID, "", index.err
 }
 
 // fileState names a file as read: its path, modification time in
@@ -166,9 +172,11 @@ type fileState struct {
 }
 
 // legacyIndex is a legacy sessions.json read once: the first member key of
-// each sessionId, and the error reading or decoding it met.
+// each sessionId, the sessionId values, and the error reading or decoding
+// it met.
 type legacyIndex struct {
 	keys map[string]string
+	ids  parserkit.EvidenceIDs
 	err  error
 }
 
@@ -192,7 +200,7 @@ func (p *Parser) parseFile(artifact *input.Artifact, options parserkit.Options, 
 	carried := parserkit.NewCarried(artifact)
 	if ok {
 		var key string
-		key, keyError = p.legacyKey(artifact, current.sessionID)
+		current.sessionID, key, keyError = p.legacyKey(artifact, current.sessionID)
 		current.key = carried.Cut("session key", key)
 	}
 	raw, read := parserkit.FileBytes(artifact.DiskPath, &current.problems)

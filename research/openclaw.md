@@ -959,6 +959,10 @@ row), and `active`, `index` and `fts` rows of the generation's indexes, each und
 - Session: `transcript_events.session_id = session_windows.session_id`, and the header `id` equals
   it. Generations of one conversation share `session_key` and chain through
   `previous_session_id`; `session_nodes.current_session_id` names the live one.
+- Legacy files: a transcript's name, less its suffix, is joined with the `sessionId` values of the
+  sibling `sessions.json` for its session key, ignoring ASCII case, since a copy made on a disk that
+  ignores case may spell the name otherwise; its rows take the `sessionId`'s spelling until the
+  header's `id` replaces it, and two values that differ only in case join neither.
 - The session key encodes the origin: `agent:<agentId>:<channel>:<accountId>:direct:<peerId>`,
   `agent:<agentId>:<channel>:direct:<peerId>`, `agent:<agentId>:direct:<peerId>`,
   `agent:<agentId>:<channel>:<peerKind>:<peerId>`, or `agent:<agentId>:main`-style keys
