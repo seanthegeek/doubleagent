@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/textlines"
@@ -29,6 +30,14 @@ func CutPrefix(path, prefix string) (rest string, found bool) {
 		return path, false
 	}
 	return path[len(prefix):], true
+}
+
+// HasDotComponent reports whether path, canonical, has a `.` or `..`
+// component.
+func HasDotComponent(path string) bool {
+	return slices.ContainsFunc(strings.Split(path, "/"), func(part string) bool {
+		return part == "." || part == ".."
+	})
 }
 
 // hasFoldedPrefix reports whether text starts with prefix ignoring ASCII
