@@ -15,8 +15,8 @@ Windows paths, and a Windows image mounted on a Linux workstation is
 collected correctly. The evidence for each entry is one document per
 agent, listed in the [research index](../research/README.md); the
 [agents page](supported-agents.md) lists every agent with what is done
-with its files. Everything a run cannot reach is listed, or linked, in
-[What to copy by hand](#what-to-copy-by-hand).
+with its files. The locations this page tells you to copy by hand are
+gathered in [What to copy by hand](#what-to-copy-by-hand).
 
 ## Editors, extensions and shared directories
 
@@ -933,6 +933,7 @@ that path is the one to look in.
 | Gemini CLI | `gemini-client-error-<type>-<timestamp>.json` in the system temp directory, every platform | The error and the conversation history sent with a model request that failed. | [Per-user storage in `research/gemini-cli.md`](../research/gemini-cli.md#per-user-storage) |
 | Gemini CLI | `gemini/ide/gemini-ide-server-<parent pid>-<port>.json` in the system temp directory, every platform | Written by the VS Code companion extension: the port, the workspace path and a per-run auth token. | [Per-user storage in `research/gemini-cli.md`](../research/gemini-cli.md#per-user-storage) |
 | Gemini CLI | The session's working directory (`/chat share`) or the path given (`/export-session <path>`) | `gemini-conversation-<epoch ms>.json` or `.md` from `/chat share`, and the JSON file `/export-session` writes. | [Parser plan in `research/gemini-cli.md`](../research/gemini-cli.md#parser-plan) |
+| Qwen Code | The directory `qwen serve --managed-data-dir` named, when it is outside `~/.qwen` (by default `~/.qwen/managed-local/`, collected) | The managed local mode's data: `state.json` with the service's tokens and signing keys, its logs, the embedded database and the workers' own `.qwen` layout. | [Managed local mode in `research/qwen-code.md`](../research/qwen-code.md#managed-local-mode) |
 | Qwen Live | `qwen-live-monitor-debug/` in `$TMPDIR` (macOS, the only platform its Live Host app runs on) | With `--debug`, each request its visual monitors send to the model: the request and response JSON, the screen or camera frames and the microphone audio. | [Per-user storage in `research/qwen-live.md`](../research/qwen-live.md#per-user-storage) |
 | Qwen Live | Where `QWEN_LIVE_DATA_DIR` (the whole data directory), a `memory.dir` setting in `~/.qwen-live/config.json` (the memory libraries), `QWEN_LIVE_DISCOVERY_DIR` or a `discoveryDir` setting (the discovery record otherwise in `~/.qwen/live`), or `QWEN_RUNTIME_DIR` or `advanced.runtimeOutputDir` (the runtime base under whose `live/` `qwen serve` writes a second discovery record) points | The moved state. Each discovery record holds the daemon's bearer token, and no secret glob reaches a moved one. | [Per-user storage in `research/qwen-live.md`](../research/qwen-live.md#per-user-storage) |
 | Roo Code | `roo-cli-<epoch ms>-<random>` in the system temp directory, every platform | The whole storage, tasks included, of a `roo --ephemeral` CLI, removed when the CLI exits, so it survives only a CLI killed before its cleanup ran. | [CLI ephemeral storage in `research/roo-code.md`](../research/roo-code.md#cli-ephemeral-storage) |
