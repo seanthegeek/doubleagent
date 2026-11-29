@@ -293,16 +293,10 @@ line comes before the first inventory line, unless the reader has stopped
 reading; then the inventory is written all the same, and the lines still
 waiting may follow it.
 
-The inventory itself is written straight to standard output, not dropped
-like a progress line. An inventory that fits in what the pipe holds is
-written at once, and the run ends with exit `0` even when the reader
-never reads it. A larger one waits for the reader: one that stays but
-stops reading holds the run up until it reads again, and the run then
-ends with exit `0`. A reader that goes away before the whole inventory is
-written, at any size, ends the run with exit `2`. A stop request (`TERM`)
-to a run held this way does nothing until then: if the reader reads
-again the run still ends with exit `0`, and if it goes away the run exits
-`130` ([issue 758](https://github.com/seanthegeek/doubleagent/issues/758)).
+An `--inventory` run writes its inventory straight to standard output,
+so a reader that keeps the pipe open and stops reading can hold the run
+up until it reads again or goes away. A reader of standard output that
+goes away before the inventory is written ends the run with exit `2`.
 
 A control character in a line (a newline, a carriage return or a terminal
 escape in a file name) and each byte that is not part of a valid UTF-8

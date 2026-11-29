@@ -52,9 +52,8 @@ first `host` line, unless the reader has stopped reading
 run, also when homes or Docker data were unreadable, and `2` when the root
 is not a directory or standard output is a pipe whose reader ended or a
 terminal that hung up ([Exit codes](collect-options.md#exit-codes)). A
-reader that stays but stops reading can hold the run up, once the
-inventory is more than the pipe holds ([Log](collection-output.md#log)).
-Over a mounted image:
+reader that stops reading can hold an inventory run up
+([Log](collection-output.md#log)). Over a mounted image:
 
 ```jsonl
 {"type":"host","host":"ir-ws01","collector":"<version>","mode":"image","at":"2026-11-22T05:09:59Z","users_scanned":1,"users_unreadable":0,"docker_volumes":2}
