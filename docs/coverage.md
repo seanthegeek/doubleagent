@@ -330,9 +330,9 @@ commands and subagents:
 | Windows | `AppData/Local/Temp/claude` under the home | Yes, as `claude-code`, none flagged `secret: true` |
 | Linux, macOS | `/tmp/claude-<uid>` on Linux; `/private/tmp/claude-<uid>` on macOS, also reached as `/tmp/claude-<uid>`, not the per-user temporary directory in `$TMPDIR` | No: outside every home; copy it by hand ([issue 163](https://github.com/seanthegeek/doubleagent/issues/163)) |
 
-The temp root holds one directory per CLI process, resumes, the
-`claude agents` console and `claude mcp` commands included, so the
-directories outnumber the sessions. `scratchpad/` holds files the model
+On Linux and macOS the temp root holds one directory per CLI process,
+resumes, the `claude agents` console and `claude mcp` commands included,
+so the directories outnumber the sessions. `scratchpad/` holds files the model
 wrote for later use, which exist nowhere else. In `tasks/` a background
 command's output is `<9 base-36 characters>.output`, and a subagent's is
 `<agent id>.output`, on Linux and macOS a link to the subagent's
