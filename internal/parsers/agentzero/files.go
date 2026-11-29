@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"errors"
 	"io/fs"
-	"strconv"
 	"strings"
 	"syscall"
 
@@ -34,14 +33,6 @@ var (
 	lastContextKeys = []string{"AGENT_ZERO_LAST_CONTEXT_HOST", "AGENT_ZERO_LAST_CONTEXT_ID"}
 )
 
-// key returns a field as row text, "-" when it is absent or empty.
-func key(record jsonvalue.Value, name string) string {
-	if value := record.Get(name); parserkit.Present(value) {
-		return value.Text()
-	}
-	return "-"
-}
-
 // projectOf returns the container path of an Agent Zero project, "" for
 // none.
 func projectOf(name jsonvalue.Value) string {
@@ -60,29 +51,30 @@ func (p *Parser) fileRow(artifact *input.Artifact, text, timestamp, sessionID, p
 	return row
 }
 
-// loadDocument returns the file as JSON and whether it decoded, or why it
-// did not: "not JSON (<reason>)", through parserkit.ReaderErrorText, since
-// a plugin config or the scheduler's tasks can hold keys and tokens the
-// reader's error could quote. A file that cannot be read adds its
+// loadDocument returns the file as JSON, why it did not decode, "not JSON
+// (<reason>)" through parserkit.ReaderErrorText since a plugin config or
+// the scheduler's tasks can hold keys and tokens the reader's error could
+// quote, and false for a file that cannot be read, after adding its
 // unreadable problem to problems.
-func loadDocument(artifact *input.Artifact, problems *parserkit.Problems) (jsonvalue.Value, string) {
+func loadDocument(artifact *input.Artifact, problems *parserkit.Problems) (jsonvalue.Value, string, bool) {
 	content, ok := parserkit.FileBytes(artifact.DiskPath, problems)
 	if !ok {
-		return jsonvalue.NewNull(), ""
+		return jsonvalue.NewNull(), "", false
 	}
 	document, err := parserkit.DecodeJSONBytes(artifact, content)
 	if err != nil {
-		return jsonvalue.NewNull(), "not JSON (" + parserkit.ReaderErrorText(artifact, err) + ")"
+		return jsonvalue.NewNull(), "not JSON (" + parserkit.ReaderErrorText(artifact, err) + ")", true
 	}
-	return document, ""
+	return document, "", true
 }
 
 // taskRows emits the rows of one scheduler task.
 func (p *Parser) taskRows(artifact *input.Artifact, number int, task jsonvalue.Value, emit parserkit.Emit) {
 	sessionID := parserkit.Text(parserkit.FirstNonEmpty(task.Get("context_id"), task.Get("uuid")))
 	projectPath := projectOf(task.Get("project_name"))
-	row := p.fileRow(artifact, "scheduled task: "+key(task, "name")+" type="+key(task, "type")+
-		" state="+key(task, "state"), timeutil.FromValue(task.Get("created_at")), sessionID, projectPath)
+	row := p.fileRow(artifact, "scheduled task: "+parserkit.SettingOrDash(task.Get("name"))+
+		" type="+parserkit.SettingOrDash(task.Get("type"))+" state="+parserkit.SettingOrDash(task.Get("state")),
+		timeutil.FromValue(task.Get("created_at")), sessionID, projectPath)
 	row.SourceLine = number
 	emit(row)
 	if prompt := task.Get("prompt"); !prompt.IsEmpty() {
@@ -110,22 +102,15 @@ func (p *Parser) taskRows(artifact *input.Artifact, number int, task jsonvalue.V
 // no time of its own, and the last result at last_run.
 func (p *Parser) parseTasks(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	document, why := loadDocument(artifact, &problems)
-	if len(problems) > 0 {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
-		return
-	}
+	document, why, ok := loadDocument(artifact, &problems)
 	tasks := document.Get("tasks")
-	if !tasks.IsArray() {
-		emit(p.fileRow(artifact, "parser: scheduler tasks file "+cmp.Or(why, "has no tasks list"),
-			"", "", ""))
-		return
+	if ok && !tasks.IsArray() {
+		problems.Add(0, "scheduler tasks file "+cmp.Or(why, "has no tasks list"))
 	}
 	for i, task := range tasks.Items() {
 		number := i + 1
 		if !task.IsObject() {
-			problems.AddRaw(number, "unparseable record "+strconv.Itoa(number)+" (not a JSON object)",
-				parserkit.JSONText(task))
+			problems.AddRaw(number, parserkit.NotObjectRecord(number), parserkit.JSONText(task))
 			continue
 		}
 		p.taskRows(artifact, number, task, emit)
@@ -165,15 +150,10 @@ func chatAbsent(artifact *input.Artifact, contextID string, problems *parserkit.
 // file is not in the input.
 func (p *Parser) parseTelegram(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	document, why := loadDocument(artifact, &problems)
-	if len(problems) > 0 {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
-		return
-	}
+	document, why, ok := loadDocument(artifact, &problems)
 	chats := document.Get("chats")
-	if !chats.IsObject() {
-		emit(p.fileRow(artifact, "parser: state.json "+cmp.Or(why, "has no chats map"), "", "", ""))
-		return
+	if ok && !chats.IsObject() {
+		problems.Add(0, "state.json "+cmp.Or(why, "has no chats map"))
 	}
 	for _, member := range chats.Members() {
 		contextID := parserkit.Text(member.Value)
@@ -198,12 +178,12 @@ func (p *Parser) settingRow(artifact *input.Artifact, text, project string) time
 		parserkit.FileMtime(artifact), "", project)
 }
 
-// scopeText returns " profile=<p> project=<n>" for a scoped plugin file,
-// each part when it is set.
-func (p *Parser) scopeText(match []string) string {
+// scopeText returns " profile=<p> project=<n>" for a scoped plugin file
+// matched by pattern, each part when it is set.
+func scopeText(pattern *parserkit.RelPattern, match []string) string {
 	var text string
 	for _, name := range []string{"profile", "project"} {
-		if value := p.policy.Group(match, name); value != "" {
+		if value := pattern.Group(match, name); value != "" {
 			text += " " + name + "=" + value
 		}
 	}
@@ -215,17 +195,15 @@ func (p *Parser) scopeText(match []string) string {
 // policy list that is not an array adds a problem.
 func (p *Parser) parsePolicy(artifact *input.Artifact, match []string, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	document, why := loadDocument(artifact, &problems)
-	if len(problems) > 0 {
+	document, why, ok := loadDocument(artifact, &problems)
+	if !document.IsObject() {
+		if ok {
+			problems.Add(0, artifact.Rel+" "+cmp.Or(why, "is not a JSON object"))
+		}
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return
 	}
-	if !document.IsObject() {
-		emit(p.fileRow(artifact, "parser: "+artifact.Rel+" "+cmp.Or(why, "is not a JSON object"),
-			"", "", ""))
-		return
-	}
-	scope, project := p.scopeText(match), projectOf(jsonvalue.NewString(p.policy.Group(match, "project")))
+	scope, project := scopeText(p.policy, match), projectOf(jsonvalue.NewString(p.policy.Group(match, "project")))
 	if textlines.EqualFoldASCII(p.policy.Group(match, "plugin"), "_tool_access") {
 		for _, name := range policyScalars {
 			if value := document.Get(name); parserkit.Present(value) {
@@ -256,12 +234,7 @@ func (p *Parser) parseToggle(artifact *input.Artifact, match []string, emit pars
 	if p.toggle.Group(match, "state") == "1" {
 		state = "enabled"
 	}
-	text := strings.TrimLeft(p.toggle.Group(match, "plugin"), "_") + "=" + state
-	for _, name := range []string{"profile", "project"} {
-		if value := p.toggle.Group(match, name); value != "" {
-			text += " " + name + "=" + value
-		}
-	}
+	text := strings.TrimLeft(p.toggle.Group(match, "plugin"), "_") + "=" + state + scopeText(p.toggle, match)
 	emit(p.settingRow(artifact, text, projectOf(jsonvalue.NewString(p.toggle.Group(match, "project")))))
 }
 
