@@ -32,10 +32,10 @@ func argumentKeys() []string {
 }
 
 // ArgsSummary returns a tool call's most identifying argument: for an
-// object, the first of command, path, file_path, pattern, code, url and
-// query that is neither null nor empty, as text when it is a string and as
-// compact JSON otherwise, else the whole object as compact JSON; for any
-// other value, "" when it is null or empty, else the value as text or JSON.
+// object, the first of argumentKeys that is neither null nor empty, else
+// the whole object as compact JSON; for any other value, "" when it is
+// null or empty. A value is written as text when it is a string, else as
+// compact JSON.
 func ArgsSummary(arguments jsonvalue.Value) string {
 	if arguments.IsObject() {
 		for _, key := range argumentKeys() {

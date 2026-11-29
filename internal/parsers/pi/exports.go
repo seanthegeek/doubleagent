@@ -196,15 +196,15 @@ func bugJSONMember(artifact *input.Artifact, rel string, members map[string][]by
 }
 
 // bugReportRowText returns the `bug report:` row text of a zip's
-// report.json and diagnostics.json: a first line naming the report by id,
-// its session and environment, then one line per failed assistant turn. The
-// hint and the redacted settings are not written. A diagnostics assistant
-// that is not an array adds a problem.
-func bugReportRowText(report, diagnostics jsonvalue.Value, id, source string, problems *parserkit.Problems) string {
+// report.json and diagnostics.json: a first line naming the report
+// (reportID), its session and environment, then one line per failed
+// assistant turn. The hint and the redacted settings are not written. A
+// diagnostics assistant that is not an array adds a problem.
+func bugReportRowText(report, diagnostics jsonvalue.Value, reportID, source string, problems *parserkit.Problems) string {
 	dash := parserkit.SettingOrDash
 	session, environment, model := report.Get("session"), report.Get("environment"), report.Get("model")
 	var text strings.Builder
-	text.WriteString("bug report: " + id +
+	text.WriteString("bug report: " + reportID +
 		" session=" + dash(either(session.Get("id"), diagnostics.Get("sessionId"))) +
 		" transcript=" + dash(session.Get("included")) + " summary=" + dash(session.Get("summaryIncluded")) +
 		" messages=" + dash(session.Get("messageCount")) + " entries=" + dash(diagnostics.Get("entryCount")) +

@@ -65,9 +65,7 @@ func (p *Parser) Marks() parserkit.Marks {
 	return parserkit.Marks{Sync: true}
 }
 
-// Kinds returns the trust, settings, debug log and crashes files, the
-// sessions, the experimental session metadata, the crash logs and the
-// three export forms.
+// Kinds returns the kinds of file the parser reads.
 func (p *Parser) Kinds() []parserkit.Kind {
 	return []parserkit.Kind{parserkit.RelKind("trust.json", trustRel), parserkit.RelKind("settings.json", settingsRel),
 		parserkit.RelKind("pi-debug.log", debugRel), parserkit.RelKind("crashes.json", crashesRel),
@@ -76,8 +74,7 @@ func (p *Parser) Kinds() []parserkit.Kind {
 		parserkit.PatternKind("JSONL export", p.jsonlExport), parserkit.PatternKind("bug report zip", p.bugZip)}
 }
 
-// Wants reports whether the artifact is a session, trust, settings, debug,
-// crash, metadata or export file.
+// Wants reports whether the artifact is of one of the kinds.
 func (p *Parser) Wants(artifact *input.Artifact) bool {
 	return parserkit.WantsAny(p.Kinds(), artifact)
 }

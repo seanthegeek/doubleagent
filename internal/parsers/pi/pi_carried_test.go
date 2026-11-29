@@ -38,9 +38,9 @@ func TestAValueWrittenIntoTwoRowsIsCutAlikeInBoth(t *testing.T) {
 			directory + "fork.jsonl":   sessionText("F", parent, "e1", "own"),
 		}
 	}
-	bug := func(id string) map[string]string {
+	bug := func(identifier string) map[string]string {
 		return map[string]string{"pi-bug-report-a.zip": string(zipOf(t,
-			[2]string{"report.json", `{"id":"` + id + `","session":{"id":"s1"}}`},
+			[2]string{"report.json", `{"id":"` + identifier + `","session":{"id":"s1"}}`},
 			[2]string{"diagnostics.json", `{}`}, [2]string{"summary.md", "sum"}))}
 	}
 	longPath := "/home/u/" + strings.Repeat("a", 8192) + "/" + directory + "parent.jsonl"
