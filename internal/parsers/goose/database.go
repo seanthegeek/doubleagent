@@ -377,14 +377,9 @@ func (d *database) rows() error {
 // each message's. A database error ends the rows with one `parser:` row;
 // the rows before it stay.
 func (p *Parser) parseDatabase(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
-	problem := func(message string) {
-		row := p.row(artifact, 0, "", "", "", "")
-		row.TurnType, row.Text = timeline.TurnSystem, parserkit.ProblemPrefix+message
-		emit(row)
-	}
 	handle, err := parserkit.OpenDatabase(artifact, artifact.DiskPath)
 	if err != nil {
-		problem(parserkit.DatabaseError(err))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 		return
 	}
 	defer handle.Close()
@@ -392,6 +387,6 @@ func (p *Parser) parseDatabase(artifact *input.Artifact, options parserkit.Optio
 		sessions: map[string]sqlitefile.Row{}, models: parserkit.Tracker{}, modes: parserkit.Tracker{},
 		byModel: map[string]string{}, repeats: map[string]*sessionRepeat{}, emit: emit}
 	if err := reader.rows(); err != nil {
-		problem(parserkit.DatabaseError(err))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 	}
 }

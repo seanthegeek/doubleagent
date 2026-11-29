@@ -223,20 +223,19 @@ func (s *store) rows(options parserkit.Options) error {
 // with one `parser:` row; the rows before it stay.
 func (p *Parser) parseDatabase(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
 	projectPath := p.projectOf(artifact.Original)
-	problem := func(message string) {
-		row := p.system(artifact, parserkit.ProblemPrefix+message, 0)
-		row.ProjectPath = projectPath
-		emit(row)
+	problem := func(err error) {
+		parserkit.EmitAll(emit, p.ErrorRows(artifact, parserkit.Problems{{Message: parserkit.DatabaseError(err)}},
+			"", projectPath))
 	}
 	database, err := parserkit.OpenDatabase(artifact, artifact.DiskPath)
 	if err != nil {
-		problem(parserkit.DatabaseError(err))
+		problem(err)
 		return
 	}
 	defer database.Close()
 	reader := &store{parser: p, artifact: artifact, database: database, projectPath: projectPath,
 		emit: emit}
 	if err := reader.rows(options); err != nil {
-		problem(parserkit.DatabaseError(err))
+		problem(err)
 	}
 }
