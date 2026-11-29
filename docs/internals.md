@@ -637,6 +637,11 @@ a random lower-case name looked up in upper case, and a precomposed `é` looked 
 decomposed) finds that the volume folds names. The probe also decides the run's log line
 `NOTE: output directory <dir> ignores letter case or Unicode form in names; ...`.
 
+On Linux and macOS a collection sets its file creation mask to `077` before it creates
+anything (`restrictUmask`, called by `collect.runCollection`), so every file and
+directory it creates, the staging tree and the output files included, is its owner's
+only.
+
 ## Docker and Podman volumes
 
 | Package | What it owns |
@@ -650,6 +655,10 @@ image are handled alike. A matched volume's `_data` is walked as one match with 
 project those lines are never tried.
 A failure (an unreadable volumes directory, a volume that cannot be walked) is counted
 and noted and never stops the run. [`docker.md`](docker.md) has the rules.
+
+A `_data` that is a link is judged from its own lstat, before anything is read through
+it (`volumes.collection.collectVolume`), so whether the volume is skipped never depends
+on what the link points to.
 
 ## Project discovery
 
