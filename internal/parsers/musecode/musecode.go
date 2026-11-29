@@ -209,9 +209,20 @@ type envelope struct {
 // notMuse is the problem of a session log whose first record is not Muse.
 const notMuse = "not a Muse session log (the first record is neither an envelope nor a retained frame)"
 
+// branchOf returns the branch a session.workspace_branch.observed record's
+// facts give: the reference's name when its kind is "branch", else "", since
+// the head is then not on a branch.
+func branchOf(facts jsonvalue.Value) string {
+	if reference := facts.Get("reference"); parserkit.IsText(reference.Get("kind"), "branch") {
+		return parserkit.Text(reference.Get("name"))
+	}
+	return ""
+}
+
 // workspace returns the project path and branch from a session log's
 // records: the last metadata workspace_root (else the route facts' cwd) and
-// the last branch name. limit caps the lines read, 0 reads them all.
+// the branch the last branch record gives. limit caps the lines read, 0
+// reads them all.
 func workspace(log iter.Seq2[int, jsonvalue.Value], limit int) (string, string) {
 	var project, cwd, branch string
 	for number, record := range log {
@@ -230,10 +241,7 @@ func workspace(log iter.Seq2[int, jsonvalue.Value], limit int) (string, string) 
 				cwd = facts.Get("cwd").Text()
 			}
 		case "session.workspace_branch.observed":
-			if reference := facts.Get("reference"); parserkit.IsText(reference.Get("kind"), "branch") &&
-				!reference.Get("name").IsEmpty() {
-				branch = reference.Get("name").Text()
-			}
+			branch = branchOf(facts)
 		}
 	}
 	if project == "" {
@@ -823,10 +831,7 @@ func (w *walk) record(index int, entry envelope) {
 	case step.payloadType == "session.opened.observed" && parserkit.Present(step.facts.Get("security_mode")):
 		w.securityMode(step)
 	case step.payloadType == "session.workspace_branch.observed":
-		w.branch = ""
-		if reference := step.facts.Get("reference"); parserkit.IsText(reference.Get("kind"), "branch") {
-			w.branch = parserkit.Text(reference.Get("name"))
-		}
+		w.branch = branchOf(step.facts)
 	case step.payloadType == "session.name.changed":
 		w.emit(w.makeRow(step, timeline.TurnSystem, "session name: "+step.facts.Get("new_name").Text(), "", ""))
 	case step.payloadType == "runtime.model_reconfigure.completed":
@@ -861,7 +866,7 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 		approvals: map[string][2]string{}, models: parserkit.Tracker{}, modes: parserkit.Tracker{},
 		carried: parserkit.NewCarried(artifact)}
 	pass.prepass()
-	pass.project, pass.branch = workspace(seqOf(entries), 0)
+	pass.project, _ = workspace(seqOf(entries), 0)
 	if pass.isSubagent && pass.project == "" {
 		pass.project, pass.branch = p.parentWorkspace(artifact)
 	}
