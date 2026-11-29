@@ -47,8 +47,8 @@ were found and each user's agents in the order of their first catalog
 match, by agent and then pattern, then the lines of the Docker and Podman volumes under the user
 `docker`. Progress lines go to standard error, without times, unless `-q`
 is given; with both streams sent to one file (`2>&1`) they come before the
-first `host` line, unless the reader has stopped reading
-([Log](collection-output.md#log)). The exit code is `0` once the walk has
+first `host` line, unless the reader has stopped reading or reads too
+slowly ([Log](collection-output.md#log)). The exit code is `0` once the walk has
 run, also when homes or Docker data were unreadable, and `2` when the root
 is not a directory or standard output is a pipe whose reader ended or a
 terminal that hung up ([Exit codes](collect-options.md#exit-codes)). A

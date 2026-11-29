@@ -118,9 +118,9 @@ archive). The archive writer looks at the context before each member and each re
 file, so a stop during a long archive takes effect at once. An inventory run writes its
 inventory in one write from a goroutine of its own (`collect.writeStopping`), so a stop
 request that comes before the run has that write's result ends the run with exit `130`,
-also while a reader that stopped reading holds the write; the write is left behind and ends with the
-process, and standard output holds none, part or all of the inventory, its last line
-perhaps cut short. `collect.catchSignals` sets
+also while a reader that stopped reading holds the write; the write is left behind, the
+process's exit ending it if it is still blocked, and standard output holds none, part or
+all of the inventory, its last line perhaps cut short. `collect.catchSignals` sets
 the handlers from that rule when the run starts and removes them when it returns;
 `--list`, `--version` and `--help` return before it, since they stage nothing, so on
 Linux and macOS a standard output whose reader ended ends them by `SIGPIPE` (one closed

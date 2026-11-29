@@ -296,7 +296,8 @@ place (`2>&1`) every progress line comes before the first inventory line,
 unless the reader has stopped reading or reads too slowly; then the run
 goes on to write the inventory without waiting longer, and the lines still
 waiting can land among the inventory's lines, even inside one. To keep
-the inventory whole, send it to a destination of its own or pass `-q`.
+the progress lines out of the inventory, send it to a destination of its
+own or pass `-q`.
 
 An `--inventory` run writes its inventory straight to standard output,
 so a reader that keeps the pipe open and stops reading can hold the run

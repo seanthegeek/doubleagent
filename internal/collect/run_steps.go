@@ -408,7 +408,7 @@ func (state *runState) searchRelocation(ctx context.Context) error {
 // standard output directly and a reader sent both streams (`2>&1`) would
 // otherwise see a progress line among its records. A console that has not
 // taken them by then has stopped reading: the inventory is written anyway,
-// as it is the run's output, and those lines may follow it.
+// as it is the run's output, and those lines may land among its lines.
 func (state *runState) flushConsole() {
 	state.reach(consoleFlushing)
 	state.console.Flush(state.host.waitForConsole())
@@ -459,8 +459,9 @@ func (state *runState) countInventoryHomes() (scanned, unreadable int, err error
 // writeStopping writes text to w from its own goroutine and returns the
 // write's error when the run has it, or ctx's error when ctx is cancelled
 // first: a write blocked on a reader that stopped reading cannot be
-// interrupted, so it is left behind, as the console's writer is, and ends
-// with the process. reach is told the points a test holds each side at.
+// interrupted, so it is left behind, as the console's writer is, and the
+// process's exit ends it if it is still blocked. reach is told the points a
+// test holds each side at.
 func writeStopping(ctx context.Context, w io.Writer, text []byte, reach func(point string)) error {
 	written := make(chan error, 1)
 	go func() {
@@ -487,9 +488,9 @@ func writeStopping(ctx context.Context, w io.Writer, text []byte, reach func(poi
 // writeInventory is the --inventory step: it counts the homes, walks each
 // one's catalog, then prints the host line, every user's agent lines and
 // those of the Docker volumes in one write. A stop request before the run
-// has that write's result ends the run with ctx's error, and a write
-// already started is left to its goroutine (writeStopping). The progress lines go first
-// (flushConsole).
+// has that write's result ends the run with ctx's error, and the write
+// handed to its goroutine is left to it (writeStopping). The progress lines
+// go first (flushConsole).
 func (state *runState) writeInventory(ctx context.Context) error {
 	scanned, unreadable, err := state.countInventoryHomes()
 	if err != nil {
