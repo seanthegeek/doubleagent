@@ -117,9 +117,9 @@ the complete archive left under its partial name beside its `.sha256` file
 archive). The archive writer looks at the context before each member and each read of a
 file, so a stop during a long archive takes effect at once. `collect.catchSignals` sets
 the handlers from that rule when the run starts and removes them when it returns;
-`--list`, `--version` and `--help` return before it, since they stage nothing, so a
-standard output whose reader ended ends them by `SIGPIPE` (one closed before the start,
-`>&-`, leaves them exit `0`). A signal the run reacts to is caught,
+`--list`, `--version` and `--help` return before it, since they stage nothing, so on
+Linux and macOS a standard output whose reader ended ends them by `SIGPIPE` (one closed
+before the start, `>&-`, leaves them exit `0`). A signal the run reacts to is caught,
 never ignored: an ignored signal would be inherited by `getent`, `dscl` and `plutil`,
 while a caught one is reset to its default action when they start. The exception is a
 signal that was already ignored when the program started, which `collect.CatchSignals`
