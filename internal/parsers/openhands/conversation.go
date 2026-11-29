@@ -294,20 +294,14 @@ func header(conv *conversation, meta, state jsonvalue.Value, events int, first j
 	} else if _, ok := naive(first.Get("timestamp")); ok {
 		basis = "event times are host local with no zone, emitted as if UTC"
 	}
-	labelled := func(label string, value jsonvalue.Value) string {
-		if !value.IsEmpty() {
-			return label + "=" + value.Text()
-		}
-		return ""
-	}
 	model := cmp.Or(conv.initialModel, conv.model)
 	if model != "" {
 		model = "model=" + model
 	}
-	return parserkit.JoinNonEmpty(" | ", "conversation start", parserkit.Text(meta.Get("title")), labelled("id", meta.Get("id")),
-		labelled("parent", meta.Get("parent_conversation_id")),
-		labelled("forked_from", meta.Get("forked_from_conversation_id")), model,
-		labelled("status", state.Get("execution_status")), strconv.Itoa(events)+" events", basis)
+	return parserkit.JoinNonEmpty(" | ", "conversation start", parserkit.Text(meta.Get("title")),
+		parserkit.Labelled("id=", meta.Get("id")), parserkit.Labelled("parent=", meta.Get("parent_conversation_id")),
+		parserkit.Labelled("forked_from=", meta.Get("forked_from_conversation_id")), model,
+		parserkit.Labelled("status=", state.Get("execution_status")), strconv.Itoa(events)+" events", basis)
 }
 
 // naiveShape is the shape of a time written with no zone: a date, or a

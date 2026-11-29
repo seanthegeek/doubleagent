@@ -4,11 +4,9 @@ import (
 	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
 	"io/fs"
 	"path/filepath"
 	"slices"
-	"sort"
 	"strconv"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -107,10 +105,9 @@ func sha256Hex(text string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// projectIndex returns, by SHA-256, the first working directory each
-// digest names among the conversations under the .openhands directory two
-// levels above the history file, in the order of conversationGlobs and
-// then of the conversations' names.
+// projectIndex returns, by SHA-256, the first working directory of the
+// conversations under the .openhands directory two levels above the history
+// file, in the order of conversationGlobs and then of their names.
 func (p *Parser) projectIndex(artifact *input.Artifact) map[string]string {
 	index := map[string]string{}
 	for _, glob := range conversationGlobs {
@@ -122,28 +119,20 @@ func (p *Parser) projectIndex(artifact *input.Artifact) map[string]string {
 		if err != nil {
 			continue
 		}
-		names := make([]string, 0, len(entries))
 		for _, entry := range entries {
 			// A conversation is a real directory: a link in its place is
 			// never followed.
-			if entry.IsDir() && entry.Type()&fs.ModeSymlink == 0 {
-				names = append(names, entry.Name())
+			if !entry.IsDir() || entry.Type()&fs.ModeSymlink != 0 {
+				continue
 			}
-		}
-		sort.Strings(names)
-		for _, name := range names {
-			conversation, reachable := parserkit.Under(artifact, directory, name, glob.file)
+			conversation, reachable := parserkit.Under(artifact, directory, entry.Name(), glob.file)
 			if !reachable {
 				continue
 			}
 			p.Work.Add("conversations read for projects", 1)
-			// The conversation's file is parsed as its own artifact, whose
-			// parse reports its repeated member names.
-			var ignored jsonvalue.Repeats
-			document, _, _ := loadJSON(&ignored, conversation, &parserkit.Problems{})
-			dir, ok := nonEmptyText(document.Get("workspace").Get("working_dir"))
-			if _, seen := index[sha256Hex(dir)]; ok && !seen {
-				index[sha256Hex(dir)] = dir
+			dir, ok := nonEmptyText(readObject(conversation).Get("workspace").Get("working_dir"))
+			if digest := sha256Hex(dir); ok && index[digest] == "" {
+				index[digest] = dir
 			}
 		}
 	}
@@ -177,7 +166,7 @@ func (p *Parser) parseHistory(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	for index, entry := range parserkit.JSONArray(artifact.DiskPath, &problems) {
 		if !entry.IsObject() {
-			problems.AddRaw(index, parserkit.UnparseableRecord(index, errNotObject), parserkit.JSONText(entry))
+			problems.AddRaw(index, parserkit.NotObjectRecord(index), parserkit.JSONText(entry))
 			continue
 		}
 		body, ok := nonEmptyText(entry.Get("text"))
@@ -196,9 +185,6 @@ func (p *Parser) parseHistory(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project))
 }
-
-// errNotObject is the reason a prompt history entry is skipped.
-var errNotObject = errors.New("not a JSON object")
 
 // row returns a row of the conversation with the given turn type.
 func (p *Parser) row(artifact *input.Artifact, conv *conversation, turn string) timeline.Row {
