@@ -167,7 +167,7 @@ under `--inventory` it waits as long for the progress lines before it writes the
 inventory, which does not go through the queue. The log's `console:` line counts the
 lines of the dropped texts and of those not yet written when the end wait is over
 (`Console.Finish`); a text whose write fails, as when the reader has gone away, counts
-as shown.
+as shown and is not counted there.
 
 ## Paths and the file system
 

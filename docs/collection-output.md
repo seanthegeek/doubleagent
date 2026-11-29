@@ -283,18 +283,18 @@ that closes, or whose reader keeps the pipe open but stops reading, never
 stops or holds up the run: the lines it cannot take are dropped there, the
 log file still gets every one, and the run finishes as usual. At its end
 the run waits up to five seconds for the reader to take what is waiting,
-and when a reader that stopped reading left some lines not shown, the log
-file ends with `console: N lines not shown`; a line whose write failed
-because the reader went away counts as shown, so such a run gets no
-`console:` line. N counts the progress lines and the lines of the stdout
-summary, whose figures are in the log's `done:` line and in
-`collection.json`. Under `--inventory`, whose own output is written
-directly, the run also waits up to five seconds for the progress lines to
-be taken before it writes the inventory, so with both streams sent to one
-place (`2>&1`) every progress line comes before the first inventory line,
-unless the reader has stopped reading; then the run goes on to write the
-inventory without waiting longer, and the lines still waiting may follow
-it.
+and the log file ends with `console: N lines not shown` when N is not
+zero. N counts the progress lines and the lines of the stdout summary
+that were dropped while the reader was not reading and those still
+waiting when that wait is over; a line whose write failed because the
+reader had gone away is not counted. The summary's figures are also in
+the log's `done:` line and in `collection.json`. Under
+`--inventory`, whose own output is written directly, the run also waits up
+to five seconds for the progress lines to be taken before it writes the
+inventory, so with both streams sent to one place (`2>&1`) every progress
+line comes before the first inventory line, unless the reader has stopped
+reading; then the run goes on to write the inventory without waiting
+longer, and the lines still waiting may follow it.
 
 An `--inventory` run writes its inventory straight to standard output,
 so a reader that keeps the pipe open and stops reading can hold the run
@@ -368,7 +368,7 @@ Then come the warnings that apply to the whole run.
 | `interrupted` | The run was told to stop before its archive had its name, and exits `130`; a log holds this line or `done:`, never both. |
 | `FATAL: ...` | The run stopped and exits `2`; `FATAL: archive not written: REASON` when the archive failed, the reason naming the file, and `FATAL: archive not moved to its name: REASON; it is complete as PARTIAL, with its .sha256 file beside it` when the finished archive could not be given its name. |
 | `staging directory not removed: REASON` | After `done:`, `interrupted` or `FATAL:`, the last line but `console:`, when the staging directory could not be removed at the end: `remove DIR: no longer names the staging directory this run made` when another entry took its name during the run, in which case the entry at the name is left as it is and the directory itself is emptied wherever it was moved; when emptying it failed too, that error follows after `; `. Not written with `-k`. |
-| `console: N lines not shown` | The last line, written to the log file only, when N lines the run printed on standard error or standard output (the summary) were not shown there, because the reader stopped reading; a reader that went away gives no such line ([Log](#log)). |
+| `console: N lines not shown` | The last line, written to the log file only, when N is not zero: the lines the run printed on standard error or standard output (the summary) that were dropped while the reader was not reading or were still waiting at the end; a line whose write failed because the reader had gone away is not counted ([Log](#log)). |
 
 In image mode, a link whose target leads out of the image root is named
 once by the step that met it, and nothing behind it is read: a line ending
