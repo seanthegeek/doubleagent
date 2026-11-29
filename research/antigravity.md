@@ -196,8 +196,9 @@ Extraction:
   `history.jsonl` lines carry `conversationId` in
   [Joins and timestamps](#joins-and-timestamps).
 
-- **macOS desktop app**: `/Applications/Antigravity.app`, `CFBundleShortVersionString` and `CFBundleVersion` both `2.23.0`,
-  on the same Mac, first launched 2026-10-13 18:28 local time and observed the same
+- **macOS desktop app**: `/Applications/Antigravity.app`, `CFBundleShortVersionString` and
+  `CFBundleVersion` both `2.23.0`, on the same Mac, first launched 2026-10-13 18:28 local time and
+  observed the same
   day (its `app.asar` is the **bundle** source above, its other program
   files in
   [Program files and install metadata](#program-files-and-install-metadata)).
@@ -1762,7 +1763,7 @@ the same id, and the
 other files are still parsed.
 
 A `history.jsonl` that cannot be read is one whole-file row
-`parser: history.jsonl could not be read (<reason>)` as a `parser:` row. A brain transcript copy
+`parser: history.jsonl could not be read (<reason>)`. A brain transcript copy
 or one of its chunks that cannot be read is one row `parser: <file> could not be read (<reason>)`
 at the file the copy is read through (its first chunk for a chunked copy), with the conversation id
 its directory names; the chunks that can be read are still joined and parsed. A standing permission

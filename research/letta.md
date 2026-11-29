@@ -875,7 +875,7 @@ empty time and `source_line` 0, carrying the file's project path (a settings fil
 
 A `transcript.jsonl`, `messages.jsonl`, `sessions.jsonl` or `runs/*.jsonl` file, a settings file,
 `routing.json`, `crons.json` or an interrupted-turn file that cannot be read is one whole-file row
-`parser: <file> could not be read (<reason>)` as a `parser:` row, `<file>` its name, a settings
+`parser: <file> could not be read (<reason>)`, `<file>` its name, a settings
 file's row carrying its project path. `~/.letta/settings.json` read for a transcript's sync row
 gives no row there when it cannot be read (the server is `-`); its own rows report it.
 

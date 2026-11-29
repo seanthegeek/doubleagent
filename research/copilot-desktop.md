@@ -1240,7 +1240,7 @@ Every column is read as possibly NULL. A database that cannot be opened
 gives one `parser: <message>` row. A checkpoint ref file that is empty or
 not a 40-hex hash still yields the row with its content as read,
 stripped, nothing repaired; one that cannot be read is one row
-`parser: <file> could not be read (<reason>)` as a `parser:` row, `source_line` 0, with the
+`parser: <file> could not be read (<reason>)`, `source_line` 0, with the
 session id from its path.
 
 A row naming a key no stored row holds, or a NULL key, is shown with an empty `project_path`: a

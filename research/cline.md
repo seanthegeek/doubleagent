@@ -824,7 +824,7 @@ Legacy: the first `task_metadata.json` `model_usage[]` entry's `mode` yields a `
 `permission mode: <mode>` and a later entry whose `mode` differs yields `permission mode: <old> ->
 <new>`, so an entry that changes only the mode still has a row ([Model](#model-rows)).
 
-The rest is read from [`41e75ef`](https://github.com/cline/cline/commit/41e75efc53e7abbcb76564b89e6de57f78659b33),
+The rest is read from [`41e75ef`](https://github.com/cline/cline/commit/41e75efc53e7abbcb76564b89e6de57f78659b33):
 
 - Per call, SDK sessions. A call the policy does not auto-approve asks the host; a call that is not
   run gets a `tool_result` block with `is_error` true and content `{error: <reason>}`, persisted as
@@ -952,8 +952,8 @@ source that a primary store records too, see
   When a prompt is in this file and in `session-search.db` too, whichever
   secondary row the duplicate rule reaches first takes the transcript row,
   and in the fixture the index's copy is the one left over.
-- Secondary: `logs/hooks.jsonl` ([Hook audit log](#hook-audit-log)). One row per line, at its `ts`, with `session_id`
-  `sessionContext.rootSessionId` (else `taskId`, else the shutdown line's
+- Secondary: `logs/hooks.jsonl` ([Hook audit log](#hook-audit-log)). One row per line, at its `ts`,
+  with `session_id` `sessionContext.rootSessionId` (else `taskId`, else the shutdown line's
   `sessionId`), the session directory name the messages reader uses, and
   `project_path` the first `workspaceRoots` entry: `prompt_submit` a `user`
   row with the prompt; `tool_call` a `tool_use` row with `tool_name`, the

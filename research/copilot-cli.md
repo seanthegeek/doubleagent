@@ -126,8 +126,9 @@ Evidence is the **shipped bundle**; each claim names its evidence level:
   `copilot-desktop.md`](copilot-desktop.md#source-and-evidence). The CLI wrote the Linux layout
   under `C:\Users\<user>\.copilot` ([Per-user storage](#per-user-storage)): `config.json`
   (131 bytes, one key; [Credentials](#credentials)), `session-store.db` (4096 bytes, `-wal`
-  609,792 then 704,552 bytes, `-shm`), `logs/.copilot-log.lock` and 17 `logs/process-<epoch ms>-<pid>.log` (1.7 KB to 47
-  KB), `session-state/`, empty `extensions/` and empty `installed-plugins/`. Adding three MCP
+  609,792 then 704,552 bytes, `-shm`), `logs/.copilot-log.lock` and 17
+  `logs/process-<epoch ms>-<pid>.log` (1.7 KB to 47 KB), `session-state/`, empty `extensions/` and
+  empty `installed-plugins/`. Adding three MCP
   servers (Model Context Protocol servers, programs that offer the agent extra tools) from the app
   wrote `mcp-config.json` (725 bytes), `.mcp-writer.binding` (157 bytes) and `.mcp-writer.lock` (0
   bytes) ([Transcript stores](#transcript-stores); one server's `env` held a token,
@@ -1130,8 +1131,8 @@ Relay and origin: not stated.
 
 A session the Copilot Desktop app pre-created and never prompted gives a `scratch directory:` row
 from its `workspace.yaml` (the `workspace.yaml` row of the table above). The VS Code worktree of
-[Scratch directories](#scratch-directories) sits outside every catalog line, so the analysis commands'
-catalog rule does not class it as a scratch directory; the parser does not read
+[Scratch directories](#scratch-directories) sits outside every catalog line, so the analysis
+commands' catalog rule does not class it as a scratch directory; the parser does not read
 `vscode.metadata.json`.
 
 #### Deletion rows

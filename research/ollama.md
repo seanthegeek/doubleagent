@@ -853,8 +853,9 @@ That is account state, not sync state; the parser does not read it (above).
 ### Parser plan
 
 Globs (relative to the home): `Library/Application Support/Ollama/db.sqlite`,
-`AppData/Local/Ollama/db.sqlite` (with their `-wal`, read as SQLite), `.ollama/history`,
-`.ollama/config.json`, and `configLibrary/00000000-0000-4000-8000-000000000114.json` under
+`AppData/Local/Ollama/db.sqlite` (read as SQLite with their `-wal` and `-journal` files),
+`.ollama/history`, `.ollama/config.json`, and
+`configLibrary/00000000-0000-4000-8000-000000000114.json` under
 `Library/Application Support/Claude-3p` and `AppData/Local/Claude-3p`, the Claude Desktop profile,
 which the catalog attributes to `claude-desktop` and the parser is also offered
 ([Permission rows](#permission-rows)). Do not read `.ollama/logs/*`, `.ollama/backup/**`,
@@ -1010,9 +1011,9 @@ No row: a chat deleted in the desktop app is deleted only locally and leaves no 
 
 In `.ollama/history`, a line that is not valid UTF-8 becomes, after the file's other rows, one
 `system` row `parser: unparseable line (<decode error>): <line>` carrying
-the line as read less its terminator, with the same empty fields and its line number, reported
-as a `parser:` row. Such a line has not been seen on any real install:
-`Save` writes each entry with `fmt.Fprintln` and checks no encoding
+the line as read less its terminator, with the same empty fields and its line number. Such a line
+has not been seen on any real install: `Save` writes each entry with `fmt.Fprintln` and checks no
+encoding
 ([`history.go:125-150`](https://github.com/ollama/ollama/blob/b0c1ca4f7549d7acdfa52a7dcffc934bc63a43ce/readline/history.go#L125-L150)).
 A `db.sqlite` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is one row
 `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed; one that

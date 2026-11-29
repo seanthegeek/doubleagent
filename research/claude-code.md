@@ -2266,8 +2266,9 @@ the local process and its output back. The evidence is the 2.1.295 Linux binary 
 [Source and evidence](#source-and-evidence), the Ubuntu lab install of 2026-10-11, the Windows
 2.1.309 round and the Linux 2.1.310 round ([Observed](#observed)).
 
-- **Live at collection time.** `.claude/sessions/<pid>.json` is the per-process registry. Observed keys on Linux 2.1.295:
-  `pid`, `sessionId`, `cwd`, `startedAt`, `procStart`, `version`, `peerProtocol`, `peerFeatures`,
+- **Live at collection time.** `.claude/sessions/<pid>.json` is the per-process registry. Observed
+  keys on Linux 2.1.295: `pid`, `sessionId`, `cwd`, `startedAt`, `procStart`, `version`,
+  `peerProtocol`, `peerFeatures`,
   `kind`, `entrypoint`, `hostSessionId`, `pidDomain`, `messagingSocketPath`, `name`, `nameSource`,
   `nameSince`, `status`, `updatedAt`, `statusUpdatedAt`, with a sibling `<pid>.<sha256>.key`;
   evidence `claude 2.1.295 linux-arm64 @209019746`

@@ -1450,7 +1450,7 @@ deduplication (see
 
 | Source | Kind | Why |
 | --- | --- | --- |
-| `state.db` (read with its `-wal` file) | primary | the store of record for every front end |
+| `state.db` (read as SQLite with its `-wal` and `-journal` files) | primary | the store of record for every front end |
 | `state-snapshots/<id>/state.db` | secondary | an older copy of `state.db`; read with the same reader after one `system` row `state snapshot <id>: older copy of state.db`, timestamped from the id's UTC time when the id starts with one, else empty; rows pair with the live rows exactly, and the copies several snapshots keep of a pruned session collapse to the first |
 | `sessions/<id>.jsonl` | secondary | a divert of messages `state.db` did not take; `session_id` from the file name, no project path (the match is by session id), each line's own `timestamp` or none |
 | `.hermes_history` | secondary | the prompt history ([Prompt history](#prompt-history)); one `user` row per entry at its time, a `system` row `slash command: <entry>` for an entry starting `/`, no session or project |

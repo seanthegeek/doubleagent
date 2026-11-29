@@ -1604,7 +1604,7 @@ A transcript, its `.worktree.json` or `.pr.json` sidecar, `usage_record.jsonl`, 
 token usage log, a todo file, the session organization, `PROJECT_SUMMARY.md`, a channel routes,
 group history or audit file, `settings.json` or `trustedFolders.json` that cannot be read is one
 whole-file row
-`parser: <file> could not be read (<reason>)` as a `parser:` row, `<file>` its name, distinct
+`parser: <file> could not be read (<reason>)`, `<file>` its name, distinct
 from the `parser: <file> is not a JSON object` of a file that reads but decodes to something else.
 
 #### Fixtures

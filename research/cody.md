@@ -1056,7 +1056,7 @@ wrong kind: more than one gives `parser: <member> is not a JSON object in <n> en
 `holds <n> entries` row. A JetBrains chat history
 (`JetBrains-globalState/cody-local-chatHistory-v2`), model preferences file, editor
 `User/settings.json` or legacy `cody_history.xml` that cannot be read is one whole-file row
-`parser: <file> could not be read (<reason>)` as a `parser:` row, `<file>` its name; the row for
+`parser: <file> could not be read (<reason>)`, `<file>` its name; the row for
 `cody_history.xml` carries the project as `project_path` and follows the chats read before the
 failure.
 
