@@ -150,7 +150,7 @@ the collection (in a loose input, the files under a catalog path), and
 `bytes` adds up their manifest `size` (in a loose input, their size on
 disk).
 
-The second table, printed when the input holds project directories, has
+The second table, printed when there is a project directory to list, has
 one line per agent of each project, sorted by project path and then by
 agent, with the columns `project` (cut to 40 characters), `users` (the
 users whose manifest rows name the directory, sorted and joined by `,`),
@@ -161,11 +161,12 @@ column follows when the project holds shared files, and a
 sorted by name and joined by `, `, the name and its `url` values separated
 by spaces, then ` (push <pushurl> ...)` when the remote sets push URLs.
 
-The project directories are the paths in `collection.json` `projects`
-(the repositories the collection run found referenced by agent state, or
-was given with `-p`) and the `home` of each manifest row with agent
-`project`. A loose input
-holds none, so the second table is not printed for it.
+The second table lists each project directory that holds at least one
+collected file present in the collection: a path in `collection.json`
+`projects` (the repositories the collection run found referenced by agent
+state, or was given with `-p`), or the `home` of a manifest row with agent
+`project`. A loose input holds none, so the second table is not printed
+for it.
 
 A project file belongs to the agent that owns it: a repository's
 `.claude/` to `claude-code`, its `.aider.chat.history.md` to `aider`. A
@@ -384,7 +385,7 @@ doubleagent detect --json /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifact
 | `homes[].agents[].files` | integer | Files attributed to this agent in this home: collected manifest rows of type `file` whose file is present under `fs/`, or files under a matched catalog path in a loose input. |
 | `homes[].agents[].bytes` | integer | Their total size: the sum of the manifest `size` values, or of the sizes on disk in a loose input. |
 | `homes[].agents[].parser` | boolean | `true` when DoubleAgent has a parser for this agent, `false` when it is detected only. |
-| `projects` | array of objects | The second table: one per project directory the input holds (see [detect](#detect) for which they are), sorted by `path`. `[]` when there is none, always in a loose input. |
+| `projects` | array of objects | The second table: one per project directory it lists ([detect](#detect) says which), sorted by `path`. `[]` when there is none, always in a loose input. |
 | `projects[].path` | string | The project directory as the manifest's `home` records it, the path the collection run recorded; for a collection of a mounted disk image it still starts with the image root the run was given with `-r`. |
 | `projects[].users` | array of strings | The distinct users whose rows name the directory, sorted. |
 | `projects[].agents` | array of objects | One per agent that owns at least one file in the directory, sorted by `agent`. Never holds `project`; `[]` when the directory holds only shared files, such as a repository with an `AGENTS.md` and nothing else. |
@@ -1146,7 +1147,7 @@ run gathers as the agent's own files (the Codex output directory
 its files are counted under `homes` for `codex-cli`, not as project files.
 The rows keep their `project_path` in `timeline.jsonl` and
 `sessions.jsonl`, and `detect` and `detect --json`, which read no rows,
-list every project directory the input holds without applying either rule.
+apply neither rule to the project directories they list.
 
 The project directories the input holds are the paths in `collection.json`
 `projects` (the directories the collection run gathered project files from,
