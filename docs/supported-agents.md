@@ -547,8 +547,8 @@ Copilot Desktop app's sessions, which its bundled Copilot CLI writes into
 `workspace.yaml` keys `remote_steerable`, `mc_task_id`, `mc_session_id`
 and `mc_last_event_id` mark a session synced to the account (added at a
 resume on the Windows winget install, present in every Copilot Desktop
-session); the parser yields a `session synced: remote session <id> task <id> last event <id> remote_steerable=<value> (from workspace.yaml, file mtime)` row for them, `sessions.jsonl` ends
-each record with a `synced` field (`yes`, `no`, or empty when the agent's
+session); the parser yields a `session synced: remote session <id> task <id> last event <id> remote_steerable=<value> (from workspace.yaml, file mtime)` row for them, [`sessions.jsonl`](timeline-output.md#sessionsjsonl) gives
+a `synced` field (`yes`, `no`, or empty when the agent's
 parser records no sync state) and `inventory.json` counts them in
 `synced_sessions`.
 
