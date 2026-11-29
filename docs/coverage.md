@@ -180,7 +180,7 @@ takes for another entry's is not staged: its row says so (`error_copy` for
 a file, a `symlink` row with that error for a link), with no archive path.
 One entry reached through two spellings is staged once, and both rows name
 its member
-([Claimed paths and case variants in `internals.md`](internals.md#claimed-paths-and-case-variants)).
+([Staging and the archive in `internals.md`](internals.md#staging-and-the-archive)).
 
 With `--inventory` such a directory is listed once, and the agent's
 `evidence` names the first pattern, by agent and then pattern, that spells
