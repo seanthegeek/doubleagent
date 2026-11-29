@@ -146,7 +146,9 @@ included ([Options](collect-options.md#option-reference)): the run reads no
 registry, not even its profile list, and finds homes as on Linux and macOS
 ([Home directory discovery](coverage.md#home-directory-discovery)). Every
 file and directory the run opens is also checked, after it is opened, to
-lie under the image root; one that Windows
-opened outside it (through a link the path check could not see) is logged
-with `the root check allowed it but Windows opened it outside the image
-root; nothing from it was used` and is not used.
+lie under the image root; one that Windows opened outside it (through a
+link the path check could not see) is not copied or listed, and is logged
+once as
+`<path>: the root check allowed it but Windows opened it outside the image root; nothing from it was used`
+([The image root in `internals.md`](internals.md#the-image-root) has the
+detail).
