@@ -8,7 +8,7 @@ paragraph; the H2s are `SECTIONS` in order, Collection holds `COLLECTION_H3` and
 eight first; no paragraph opens with a bold label; no line assumes two documents per agent
 (`SPLIT_PHRASE`); no confidence statement stands outside `## Confidence`; no prose line passes
 `--width` (100) unless it holds a URL or is one code span. Baseline findings, each function's
-docstring giving its rule (the first bullet's exempt a "No real install." entry):
+docstring giving its rule (the first bullet's three skip a "No real install." entry):
 
 - `observed-label-missing`, `observed-cell-duplicate`, `latest-version-missing`: an Observed
   bullet without a cell label (`observed_label`), with another's label, or with no version.
@@ -17,7 +17,7 @@ docstring giving its rule (the first bullet's exempt a "No real install." entry)
   Format versions, whose version Format versions does not name, no inline link near (`link_near`).
 - `duplicate-fact`: one sentence key (`sentence_key`) and code span in two `###` sections.
 - `bare-doc-reference`: a sentence naming documentation (`documentation_reference`), unlinked.
-- `earlier-program-name`: a name of the earlier programs (`earlier_name_findings`).
+- `earlier-program-name`: a listed name or word of the earlier programs (`earlier_name_findings`).
 - `not-observed-without-install`: a Parsing sentence marked unobserved in a document with no
   real install (`not_observed_findings`).
 Where a detail is a sentence, its code spans are kept as text.
@@ -745,14 +745,16 @@ def earlier_name_findings(lines: list[str]) -> list[tuple[str, str, int, str]]:
 
     A name is an `EARLIER_IDENTIFIERS` entry as a whole word inside a code span, detail as listed,
     or `EARLIER_WORDS` in prose outside code spans, links' targets, URLs and one-line quotes,
-    detail in lower case with its white space collapsed; the line is where the name starts.
+    detail in lower case with its white space collapsed; the line is where the name starts. A
+    word is reported wherever it stands, since a document that means another program's collector
+    names its kind ("the OpenTelemetry collector"), which no listed word matches.
     """
     text = "\n".join(lines)
     found: list[tuple[str, str, int, str]] = []
+    message = "a name of the earlier programs; describe what doubleagent does"
     for span in CODE_SPAN.finditer(text):
         for match in EARLIER_IDENTIFIER.finditer(span.group(2)):
             number = text.count("\n", 0, span.start(2) + match.start()) + 1
-            message = "a name of the earlier programs; describe what doubleagent does"
             found.append(("earlier-program-name", match.group(0), number, message))
     prose = text
     for pattern in (CODE_SPAN, LINK_TARGET, URL, QUOTED):

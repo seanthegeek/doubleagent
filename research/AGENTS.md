@@ -164,12 +164,15 @@ cell. A surface is never split out to shorten a
 document nor merged in to save a catalog line.
 
 `tools/check_research_structure.py` enforces the outline, the split phrases
-and the placement of confidence paragraphs, and reports breaches of the
+and the placement of confidence paragraphs, and reports, against its
+baseline ([Quality gates](../AGENTS.md#quality-gates)), breaches of the
 Observed bullet rules (label, build and earlier-builds sentence), the
-unobserved-marker rule, and the version, duplication, documentation-link and
-earlier-programs rules below against its baseline ([Quality gates](../AGENTS.md#quality-gates)); with `--before <dir>`
-holding the previous copies it lists every citation, code span, fenced line,
-number, label, Observed label and key-table row a rewrite dropped.
+unobserved-marker rule and the version, duplication and documentation-link
+rules below, and each name of the earlier programs that its lists hold
+(`EARLIER_IDENTIFIERS` in a code span, `EARLIER_WORDS` in prose); with
+`--before <dir>` holding the previous copies it lists every citation, code
+span, fenced line, number, label, Observed label and key-table row a rewrite
+dropped.
 
 The document opens with `# <agent>` (the catalog name) and one unheaded
 intro paragraph: what the agent is, its surfaces, its lineage and the
@@ -195,11 +198,11 @@ the page has one.
      `**Linux lab container**:`); a document with no install has the one
      bullet or paragraph opening `No real install.` or `No real install:`,
      followed by the evidence that stands in.
-   - A document whose only Observed entry is `No real install.` rests every
-     row and shape on the evidence that entry names, so its Parsing part
-     never marks one "not observed on any real install"; a document with an
-     Observed cell marks only the layouts no install showed, with the
-     evidence each rests on
+   - A document whose Observed entries all open `No real install.` or
+     `No real install:` rests every row and shape on the evidence they name,
+     so its Parsing part never marks one "not observed on any real
+     install"; a document with an Observed cell marks only the layouts no
+     install showed, with the evidence each rests on
      ([Real-install rounds](../lab/AGENTS.md#real-install-rounds), step 5).
    - Each cell has one bullet, which describes the latest round of its cell,
      names that build, and, when earlier builds were observed, ends with
