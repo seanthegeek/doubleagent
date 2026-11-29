@@ -221,5 +221,6 @@ parser's agent name are the same string.
 
 A per-step real-install round on every platform and surface the agent
 ships completes the addition, filed as an issue when the lines come first;
-only after it does the evidence cell of the index table name a real
-install ([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)).
+only after a round of a cell does the evidence cell of the index table name
+a real install for it
+([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)).

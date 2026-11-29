@@ -219,10 +219,10 @@ says, a source file at its cited commit rather than the default branch, and
 note any drift in the package comment. Rechecking a citation is not redoing
 the research.
 
-A parser written from public source may come before the round of its cell,
-which is filed as an issue; one reading a store known only from other
-evidence waits for that round, an install in a clean VM with a listing
-after every user action
+Before the round of its cell, which is filed as an issue, a parser may read
+what the public source shows, cited at a commit; what only other evidence
+shows waits for a round of its cell on the build that evidence is about, an
+install in a clean VM with a listing after every user action
 ([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)). A
 round's line types and key sets go into the Record schema and Parser plan,
 and the parser is written from them.

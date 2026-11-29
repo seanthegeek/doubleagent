@@ -39,9 +39,9 @@ writes or reads rests on its own evidence:
 
 A newer build is a new round of its cell, never a confirmation of the old
 one, and so is an install of another build that differs from what the
-bullet records: it rewrites the bullet for that build, moves the older
-build into the bullet's earlier-builds sentence, and moves what the older
-build wrote differently into Format versions.
+bullet records: it rewrites the bullet for that build, moves the bullet's
+previous build into its earlier-builds sentence, and moves what the
+previous build wrote differently into Format versions.
 
 1. **Survey names first, one step at a time.**
    - A CLI agent is driven by the pipeline, `lab/lab.sh`, from its step
@@ -186,7 +186,9 @@ build wrote differently into Format versions.
    - The cell's Observed bullet is written, or rewritten, for this round
      ([Research document structure](../research/AGENTS.md#research-document-structure)).
      A layout the parser handles that no real install has shown is marked
-     "not observed on any real install, bundle-derived".
+     "not observed on any real install" with the evidence it rests on:
+     "source-derived", or "bundle-derived" for a layout an existing parser
+     reads from a bundle.
    - Every statement about a product surface (a tab, a button, a mode)
      carries the build and date; every claim about what an agent writes,
      sanitises or removes names the build or commit it was verified at.
