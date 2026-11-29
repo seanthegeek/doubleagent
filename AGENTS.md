@@ -515,7 +515,12 @@ from document links down.
   pages under `docs/` the responder or analyst; `development.md`,
   `internals.md`, `testing.md`, `lab-vms.md`, the lab README and the
   research index a contributor. Only the `AGENTS.md` files hold the rules
-  for making a change.
+  for making a change. How the program works inside (an algorithm, the
+  order of its internal steps, a library it uses, a measured cost) belongs
+  in [`docs/internals.md`](docs/internals.md); a page for the responder or
+  analyst says what they see and what to do about it.
+- A fact has one owning page, which states it in full; every other page
+  gives it at most a clause and a link to that page.
 - The `AGENTS.md` and `CLAUDE.md` files state rules, not history. A new rule
   is one or two enforceable sentences in the section that owns it, in the
   file of the area it governs, written as the lesson taught, not the
