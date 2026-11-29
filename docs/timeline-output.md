@@ -673,18 +673,89 @@ the file counts describe the whole input and do not follow the filters,
 except that `--agent` changes the parser problems, which come from the
 parsers that ran.
 
-In the example, `/srv/proj` is `collected`, with the `remotes` and `head`
-of its `.git/` files and, in `recorded_remotes`, the URL alice's Codex CLI
-thread recorded. The paths that only rows name, such as `/srv/old` of
-alice's prompt history and the GitHub repositories of the Cursor cloud
-agents, are `referenced`; `outside_projects` holds the rows with no
-project (the user-level settings rows, the Remote Control sidecar files,
-Cursor's editor-wide rows and bob's Ollama rows); and
-`scratch_directories` holds the scratchpads alice's Claude Code sessions
-name, counted there rather than as projects:
+Its keys, in order:
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `doubleagent_version` | string | The version of DoubleAgent that wrote the file, as `doubleagent --version` prints it, so the parser set and row conventions behind the counts can be looked up in the changelog. |
+| `input` | string | The input path, as on the `input:` line. |
+| `kind` | string | As in [`detect --json`](#detect---json): `archive`, `collected` or `loose`. |
+| `host` | string | The host name, `""` when unknown. |
+| `notes` | array of strings | As in [`detect --json`](#detect---json): the `note:` lines without their prefix, in the order they were made; `[]` when there are none. |
+| `problems` | array of strings | The `problem:` lines of `timeline` without their prefix, `<path>: <reason>`: first the problems met while the input was opened, as in `detect --json`, then each file a parser could not read, by its path on the source host. Not changed by `--since`, `--until` or `--match`; with `--agent`, only the parsers that ran add theirs. `[]` when there are none. |
+| `rows` | integer | The number of records in `timeline.jsonl`, after the filters. |
+| `sessions` | integer | The number of records in `sessions.jsonl`, after the filters. |
+| `parsed` | array of strings | The `parsed` group of the `agents:` line: the agents that produced rows before filtering, sorted. |
+| `detected_not_parsed` | array of strings | The `detected but not parsed` group: the agents in the input, outside or inside a project directory, that have no parser, sorted. |
+| `no_rows` | array of strings | The `parser found no rows` group, sorted; `[]` when it is empty. |
+| `homes` | array of objects | The `homes` array of [`detect --json`](#detect---json) for the same input, element for element, with `synced_sessions`, `relayed_sessions`, `remote_sessions` and `recovered_sessions` added as the last four keys of each agent object: one per user home and Docker volume, in the order its first collected row was met, never a project directory. Not filtered. |
+| `homes[].user` | string | As `homes[].user` in `detect --json`: the home's owner, `""` when unknown. |
+| `homes[].home` | string | As `homes[].home` in `detect --json`: the manifest `home`, or in a loose input the path relative to the input root with a leading `/`. |
+| `homes[].inferred` | boolean | `true` in a loose input, where user and home come from the path; `false` when they come from a manifest. |
+| `homes[].agents` | array of objects | One per agent with files in this home, sorted by `agent`; `[]` when every file of the home is missing from the collection. |
+| `homes[].agents[].agent` | string | Catalog agent name; never `project`. |
+| `homes[].agents[].files` | integer | Files of this agent in this home, counted as in `detect --json`; not filtered. |
+| `homes[].agents[].bytes` | integer | Their total size, the manifest `size` or the size on disk in a loose input; not filtered. |
+| `homes[].agents[].parser` | boolean | `true` when DoubleAgent has a parser for this agent, `false` when it is detected only. |
+| `homes[].agents[].synced_sessions` | integer | This user's sessions of this agent whose `synced` in `sessions.jsonl` is `yes`, after the filters; 0 when there is none, and always 0 for an agent whose parser records no sync state. Sessions are matched to the home by `user`. |
+| `homes[].agents[].relayed_sessions` | integer | This user's sessions of this agent whose `relayed` in `sessions.jsonl` is `yes`, after the filters; 0 when there is none, and always 0 for an agent whose parser records no relay state. Sessions are matched to the home by `user`, as for `synced_sessions`. |
+| `homes[].agents[].remote_sessions` | integer | This user's sessions of this agent whose `origin` in `sessions.jsonl` is `remote`, after the filters; 0 when there is none, and always 0 for an agent whose parser records no origin. Sessions are matched to the home by `user`, as for `synced_sessions`. |
+| `homes[].agents[].recovered_sessions` | integer | This user's sessions of this agent whose `recovered` in `sessions.jsonl` is `yes` or `partial`, after the filters; 0 when there is none, and always 0 for an agent whose parser reads no secondary source. Sessions are matched to the home by `user`, as for `synced_sessions`. |
+| `projects` | object | Keyed by project path, sorted: every distinct non-empty `project_path` of the rows, and every project directory the input holds, except the scratch directories, the agent's own working directories, which are under `scratch_directories` (see below), as the path the collection run recorded with the image root removed and Windows paths in the canonical form of [`timeline.jsonl`](#timelinejsonl) `project_path` (see below). Windows paths that differ only in case are one project, keyed by the collected directory's spelling when the project is one, else by the first spelling the rows record. `{}` when there is neither. |
+| `projects.<path>.status` | string | `collected` when the path is a project directory the input holds, so its project files are in the collection; `referenced` when only rows name it, because the directory was deleted, was out of the collection run's reach, was skipped with `--no-projects`, or is recorded in another form (see below). |
+| `projects.<path>.rows` | integer | Rows with this `project_path`, or for a Windows path any spelling of it that differs only in case, after the filters. |
+| `projects.<path>.sessions` | integer | Sessions whose `project_path` in `sessions.jsonl` is this one, compared as for `rows`, after the filters. |
+| `projects.<path>.agents` | object | Keyed by agent name, sorted: every agent with rows in the project or files in its directory, so the keys are the agents used on the project. Never has the key `project`; `{}` for a project with neither. |
+| `projects.<path>.agents.<agent>.rows` | integer | This agent's rows with this `project_path`, compared as for `rows`, after the filters; 0 for an agent with files and no rows. |
+| `projects.<path>.agents.<agent>.sessions` | integer | This agent's sessions counted under this project, after the filters. |
+| `projects.<path>.agents.<agent>.turn_types` | object | Keyed by `turn_type`, sorted: this agent's rows of each type in the project, after the filters, listing only the types that occur; `{}` with no rows. |
+| `projects.<path>.agents.<agent>.files` | integer | The files the collection holds for this agent in this directory, not filtered; 0 for an agent with rows and no files there, and for every agent of a `referenced` project. |
+| `projects.<path>.agents.<agent>.bytes` | integer | Their total manifest `size`, not filtered. |
+| `projects.<path>.shared_files` | integer | The shared files the collection holds in the directory: files several agents read, which the manifest records with agent `project` rather than an owner (`AGENTS.md`, `.agents/`, `.mcp.json`, `.github/copilot-instructions.md`, `SOUL.md`, the `.git/` metadata; see [detect](#detect) for the full list and their readers). Not filtered; 0 for a `referenced` project. |
+| `projects.<path>.synced` | string | `yes` when every session counted under the project has `synced` `yes`; `partial` when some do; `no` when none does and at least one agent of the project records sync state; `""` otherwise, and for a project with no session. |
+| `projects.<path>.relayed` | string | The same four values from `relayed`, with `no` when at least one agent of the project records relay state. |
+| `projects.<path>.origin` | string | `remote` when every session counted under the project has `origin` `remote`; `mixed` when some do; `local` when none does and at least one agent of the project records origin; `""` otherwise, and for a project with no session. |
+| `projects.<path>.recovered` | string | `yes` when every session counted under the project has `recovered` `yes`, so the project's primary transcripts are gone and only secondary sources remain; `partial` when some of its sessions are `yes` or `partial`; `no` when none is and at least one agent of the project reads a secondary source; `""` otherwise, and for a project with no session. A `referenced` project whose `recovered` is `yes` is one whose directory and whose agents' primary stores are both gone: what is left of it is the secondary sources. Counts of these sessions are kept only at the top level and per home agent. |
+| `projects.<path>.remotes` | array of objects | The remotes of the directory's `.git/config`, as `projects[].remotes` in [`detect --json`](#detect---json): `name`, `urls` and `pushurls` per remote, sorted by `name`. `[]` for a `referenced` project and for a collected one whose collection holds no `.git/config`. Not filtered. |
+| `projects.<path>.head` | string | The branch or detached commit the directory's `.git/HEAD` names, as `projects[].head` in `detect --json`; `""` for a `referenced` project and when the collection holds no `.git/HEAD`. Not filtered. |
+| `projects.<path>.recorded_remotes` | array of strings | The remote URLs the agents recorded for the project: the distinct URLs of the `git remote:` rows (see [Git remote rows](#git-remote-rows)) after the filters, sorted. A row of a session is counted under the session's project, as the session is, and a row without a session under its own `project_path`. It is filled for a `referenced` project too, so a project whose directory is gone still names the remote its agent saw; `[]` when no row names one. |
+| `outside_projects` | object | The counts for the rows and sessions whose `project_path` is empty. It has no status, no file counts and no `remotes`, `head` or `recorded_remotes`: files outside projects are counted per home under `homes`. |
+| `outside_projects.rows` | integer | Rows with an empty `project_path`, after the filters. |
+| `outside_projects.sessions` | integer | Sessions with an empty `project_path`, after the filters. |
+| `outside_projects.agents` | object | Keyed by agent name, sorted: the agents with such rows or sessions; `{}` when there is none. |
+| `outside_projects.agents.<agent>.rows` | integer | This agent's rows with an empty `project_path`, after the filters. |
+| `outside_projects.agents.<agent>.sessions` | integer | This agent's sessions with an empty `project_path`, after the filters. |
+| `outside_projects.agents.<agent>.turn_types` | object | Keyed by `turn_type`, sorted: this agent's rows of each type, listing only the types that occur. |
+| `outside_projects.synced`, `relayed`, `origin`, `recovered` | string | As for a project, by the same rules and in the same order, over the sessions with an empty `project_path` and the agents with such rows or sessions; a Copilot cloud agent task, which records no project, is counted here. |
+| `deduplicated` | object | Keyed by agent name, sorted: the agents with rows of a secondary source dropped because a primary store or another secondary source records the same event (see [Secondary sources](#secondary-sources)), the counts of the `dropped:` line. With `--agent`, only the agents selected; not changed by `--since`, `--until` or `--match`, which apply to the rows kept. `{}` when no row was dropped. |
+| `deduplicated.<agent>` | integer | The number of this agent's secondary-source rows dropped, never 0. |
+| `collected_only` | array of strings | The `collected only` group of the `agents:` line: the agents in the input, outside or inside a project directory, that have no parser because their files hold nothing to parse (the `collected` rows of the [agents page](supported-agents.md)), sorted; `[]` when it is empty. |
+| `synced_sessions` | integer | The number of records in `sessions.jsonl` whose `synced` is `yes`, after the filters, as for `sessions`; 0 when there is none. |
+| `relayed_sessions` | integer | The number of records in `sessions.jsonl` whose `relayed` is `yes`, after the filters, as for `sessions`; 0 when there is none. |
+| `remote_sessions` | integer | The number of records in `sessions.jsonl` whose `origin` is `remote`, after the filters, as for `sessions`; 0 when there is none. |
+| `recovered_sessions` | integer | The number of records in `sessions.jsonl` whose `recovered` is `yes` or `partial`, after the filters, as for `sessions`; 0 when there is none. |
+| `scratch_directories` | object | Keyed by path, sorted, and grouped as `projects` is: every `project_path` of the rows, and every project directory the input holds, that is a scratch directory (see below); `{}` when there is none. |
+| `scratch_directories.<path>.status` | string | As `projects.<path>.status`: `collected` when the collection run gathered project files from the directory, `referenced` when only rows name it. |
+| `scratch_directories.<path>.rows`, `sessions`, `agents`, `shared_files` | integer, object | As for a project, over the rows and sessions with this `project_path` and the files in the directory; each agent object has the keys of `projects.<path>.agents.<agent>`. |
+| `scratch_directories.<path>.synced`, `relayed`, `origin`, `recovered` | string | As for a project, by the same rules and in the same order. |
+| `scratch_directories.<path>.remotes`, `head`, `recorded_remotes` | array of objects, string, array of strings | As for a project, by the same rules and in the same order, as the last keys of the entry. |
+
+
+The example is a run over alice's Claude Code and Codex CLI files alone.
+`homes`, `notes` and the problems met while the input was opened still
+describe the whole input, bob's agents included. `/srv/proj` is
+`collected`, with the `remotes` and `head` of its `.git/` files and, in
+`recorded_remotes`, the URL alice's Codex CLI thread recorded. The paths
+that only rows name are `referenced`: `/srv/old`, from alice's prompt
+history, with `recovered` `yes`, and `/srv/proj2` and `/srv/work`, which
+a Claude Code transcript and settings file name. `outside_projects` holds
+the rows with no project (alice's user-level Claude Code settings, the
+Remote Control sidecar files, and Codex CLI's feedback upload and
+automation), and `scratch_directories` the scratchpads alice's Claude
+Code sessions name, counted there rather than as projects:
 
 ```sh
-doubleagent timeline /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifacts.tar.gz out
+doubleagent timeline --agent claude-code --agent codex-cli /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifacts.tar.gz out
 ```
 
 <!-- example output: inventory-json -->
@@ -700,15 +771,11 @@ doubleagent timeline /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifacts.tar
   "problems": [
     "/home/bob/.gemini/tmp/6b9af143446a411aefa3edb76e4693799bd7513e7ed8d919962d6713d3d3b972/chats/session-2026-09-30T08-00-b2c3d4e5.json: missing from the collection"
   ],
-  "rows": 335,
-  "sessions": 22,
+  "rows": 169,
+  "sessions": 11,
   "parsed": [
-    "aider",
     "claude-code",
-    "codex-cli",
-    "cursor",
-    "gemini-cli",
-    "ollama"
+    "codex-cli"
   ],
   "detected_not_parsed": [
     "amp"
@@ -728,7 +795,7 @@ doubleagent timeline /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifacts.tar
           "synced_sessions": 0,
           "relayed_sessions": 0,
           "remote_sessions": 0,
-          "recovered_sessions": 2
+          "recovered_sessions": 0
         },
         {
           "agent": "amp",
@@ -765,10 +832,10 @@ doubleagent timeline /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifacts.tar
           "files": 11,
           "bytes": 100667,
           "parser": true,
-          "synced_sessions": 2,
+          "synced_sessions": 0,
           "relayed_sessions": 0,
-          "remote_sessions": 2,
-          "recovered_sessions": 2
+          "remote_sessions": 0,
+          "recovered_sessions": 0
         }
       ]
     },
@@ -785,7 +852,7 @@ doubleagent timeline /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifacts.tar
           "synced_sessions": 0,
           "relayed_sessions": 0,
           "remote_sessions": 0,
-          "recovered_sessions": 1
+          "recovered_sessions": 0
         },
         {
           "agent": "ollama",
@@ -801,33 +868,6 @@ doubleagent timeline /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifacts.tar
     }
   ],
   "projects": {
-    "/home/alice": {
-      "status": "referenced",
-      "rows": 23,
-      "sessions": 2,
-      "agents": {
-        "aider": {
-          "rows": 23,
-          "sessions": 2,
-          "turn_types": {
-            "assistant": 2,
-            "system": 11,
-            "tool_result": 5,
-            "user": 5
-          },
-          "files": 0,
-          "bytes": 0
-        }
-      },
-      "shared_files": 0,
-      "synced": "",
-      "relayed": "",
-      "origin": "",
-      "recovered": "partial",
-      "remotes": [],
-      "head": "",
-      "recorded_remotes": []
-    },
     "/srv/old": {
       "status": "referenced",
       "rows": 1,
@@ -852,34 +892,10 @@ doubleagent timeline /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifacts.tar
       "head": "",
       "recorded_remotes": []
     },
-    "/srv/other": {
-      "status": "referenced",
-      "rows": 1,
-      "sessions": 0,
-      "agents": {
-        "gemini-cli": {
-          "rows": 1,
-          "sessions": 0,
-          "turn_types": {
-            "system": 1
-          },
-          "files": 0,
-          "bytes": 0
-        }
-      },
-      "shared_files": 0,
-      "synced": "",
-      "relayed": "",
-      "origin": "",
-      "recovered": "",
-      "remotes": [],
-      "head": "",
-      "recorded_remotes": []
-    },
     "/srv/proj": {
       "status": "collected",
-      "rows": 250,
-      "sessions": 16,
+      "rows": 151,
+      "sessions": 10,
       "agents": {
         "claude-code": {
           "rows": 124,
@@ -903,32 +919,6 @@ doubleagent timeline /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifacts.tar
             "tool_result": 4,
             "tool_use": 4,
             "user": 2
-          },
-          "files": 0,
-          "bytes": 0
-        },
-        "cursor": {
-          "rows": 38,
-          "sessions": 3,
-          "turn_types": {
-            "assistant": 4,
-            "system": 19,
-            "tool_result": 4,
-            "tool_use": 5,
-            "user": 6
-          },
-          "files": 0,
-          "bytes": 0
-        },
-        "gemini-cli": {
-          "rows": 61,
-          "sessions": 3,
-          "turn_types": {
-            "assistant": 4,
-            "system": 37,
-            "tool_result": 7,
-            "tool_use": 7,
-            "user": 6
           },
           "files": 0,
           "bytes": 0
@@ -1011,59 +1001,11 @@ doubleagent timeline /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifacts.tar
       "remotes": [],
       "head": "",
       "recorded_remotes": []
-    },
-    "github.com/alice-gh/demo": {
-      "status": "referenced",
-      "rows": 8,
-      "sessions": 1,
-      "agents": {
-        "cursor": {
-          "rows": 8,
-          "sessions": 1,
-          "turn_types": {
-            "system": 8
-          },
-          "files": 0,
-          "bytes": 0
-        }
-      },
-      "shared_files": 0,
-      "synced": "yes",
-      "relayed": "",
-      "origin": "remote",
-      "recovered": "no",
-      "remotes": [],
-      "head": "",
-      "recorded_remotes": []
-    },
-    "github.com/alice-gh/web": {
-      "status": "referenced",
-      "rows": 5,
-      "sessions": 1,
-      "agents": {
-        "cursor": {
-          "rows": 5,
-          "sessions": 1,
-          "turn_types": {
-            "system": 5
-          },
-          "files": 0,
-          "bytes": 0
-        }
-      },
-      "shared_files": 0,
-      "synced": "yes",
-      "relayed": "",
-      "origin": "remote",
-      "recovered": "no",
-      "remotes": [],
-      "head": "",
-      "recorded_remotes": []
     }
   },
   "outside_projects": {
-    "rows": 42,
-    "sessions": 1,
+    "rows": 12,
+    "sessions": 0,
     "agents": {
       "claude-code": {
         "rows": 10,
@@ -1078,48 +1020,22 @@ doubleagent timeline /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifacts.tar
         "turn_types": {
           "system": 2
         }
-      },
-      "cursor": {
-        "rows": 24,
-        "sessions": 1,
-        "turn_types": {
-          "system": 24
-        }
-      },
-      "gemini-cli": {
-        "rows": 2,
-        "sessions": 0,
-        "turn_types": {
-          "system": 1,
-          "user": 1
-        }
-      },
-      "ollama": {
-        "rows": 4,
-        "sessions": 0,
-        "turn_types": {
-          "system": 3,
-          "user": 1
-        }
       }
     },
-    "synced": "no",
+    "synced": "",
     "relayed": "",
-    "origin": "local",
-    "recovered": "no"
+    "origin": "",
+    "recovered": ""
   },
   "deduplicated": {
-    "aider": 2,
     "claude-code": 2,
-    "codex-cli": 12,
-    "cursor": 3,
-    "gemini-cli": 8
+    "codex-cli": 12
   },
   "collected_only": [],
-  "synced_sessions": 7,
+  "synced_sessions": 5,
   "relayed_sessions": 0,
-  "remote_sessions": 4,
-  "recovered_sessions": 7,
+  "remote_sessions": 2,
+  "recovered_sessions": 2,
   "scratch_directories": {
     "/private/tmp/claude-501/-srv-proj/11111111-2222-4333-8444-000000000002/scratchpad": {
       "status": "referenced",
@@ -1173,73 +1089,6 @@ doubleagent timeline /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifacts.tar
 }
 ```
 <!-- end example output: inventory-json -->
-
-Its keys, in order:
-
-| Key | Type | Meaning |
-| --- | --- | --- |
-| `doubleagent_version` | string | The version of DoubleAgent that wrote the file, as `doubleagent --version` prints it, so the parser set and row conventions behind the counts can be looked up in the changelog. |
-| `input` | string | The input path, as on the `input:` line. |
-| `kind` | string | As in [`detect --json`](#detect---json): `archive`, `collected` or `loose`. |
-| `host` | string | The host name, `""` when unknown. |
-| `notes` | array of strings | As in [`detect --json`](#detect---json): the `note:` lines without their prefix, in the order they were made; `[]` when there are none. |
-| `problems` | array of strings | The `problem:` lines of `timeline` without their prefix, `<path>: <reason>`: first the problems met while the input was opened, as in `detect --json`, then each file a parser could not read, by its path on the source host. Not changed by `--since`, `--until` or `--match`; with `--agent`, only the parsers that ran add theirs. `[]` when there are none. |
-| `rows` | integer | The number of records in `timeline.jsonl`, after the filters. |
-| `sessions` | integer | The number of records in `sessions.jsonl`, after the filters. |
-| `parsed` | array of strings | The `parsed` group of the `agents:` line: the agents that produced rows before filtering, sorted. |
-| `detected_not_parsed` | array of strings | The `detected but not parsed` group: the agents in the input, outside or inside a project directory, that have no parser, sorted. |
-| `no_rows` | array of strings | The `parser found no rows` group, sorted; `[]` when it is empty. |
-| `homes` | array of objects | The `homes` array of [`detect --json`](#detect---json) for the same input, element for element, with `synced_sessions`, `relayed_sessions`, `remote_sessions` and `recovered_sessions` added as the last four keys of each agent object: one per user home and Docker volume, in the order its first collected row was met, never a project directory. Not filtered. |
-| `homes[].user` | string | As `homes[].user` in `detect --json`: the home's owner, `""` when unknown. |
-| `homes[].home` | string | As `homes[].home` in `detect --json`: the manifest `home`, or in a loose input the path relative to the input root with a leading `/`. |
-| `homes[].inferred` | boolean | `true` in a loose input, where user and home come from the path; `false` when they come from a manifest. |
-| `homes[].agents` | array of objects | One per agent with files in this home, sorted by `agent`; `[]` when every file of the home is missing from the collection. |
-| `homes[].agents[].agent` | string | Catalog agent name; never `project`. |
-| `homes[].agents[].files` | integer | Files of this agent in this home, counted as in `detect --json`; not filtered. |
-| `homes[].agents[].bytes` | integer | Their total size, the manifest `size` or the size on disk in a loose input; not filtered. |
-| `homes[].agents[].parser` | boolean | `true` when DoubleAgent has a parser for this agent, `false` when it is detected only. |
-| `homes[].agents[].synced_sessions` | integer | This user's sessions of this agent whose `synced` in `sessions.jsonl` is `yes`, after the filters; 0 when there is none, and always 0 for an agent whose parser records no sync state. Sessions are matched to the home by `user`. |
-| `homes[].agents[].relayed_sessions` | integer | This user's sessions of this agent whose `relayed` in `sessions.jsonl` is `yes`, after the filters; 0 when there is none, and always 0 for an agent whose parser records no relay state. Sessions are matched to the home by `user`, as for `synced_sessions`. |
-| `homes[].agents[].remote_sessions` | integer | This user's sessions of this agent whose `origin` in `sessions.jsonl` is `remote`, after the filters; 0 when there is none, and always 0 for an agent whose parser records no origin. Sessions are matched to the home by `user`, as for `synced_sessions`. |
-| `homes[].agents[].recovered_sessions` | integer | This user's sessions of this agent whose `recovered` in `sessions.jsonl` is `yes` or `partial`, after the filters; 0 when there is none, and always 0 for an agent whose parser reads no secondary source. Sessions are matched to the home by `user`, as for `synced_sessions`. |
-| `projects` | object | Keyed by project path, sorted: every distinct non-empty `project_path` of the rows, and every project directory the input holds, except the scratch directories, the agent's own working directories, which are under `scratch_directories` (see below), as the path the collection run recorded with the image root removed and Windows paths in the canonical form of [`timeline.jsonl`](#timelinejsonl) `project_path` (see below). Windows paths that differ only in case are one project, keyed by the collected directory's spelling when the project is one, else by the first spelling the rows record. `{}` when there is neither. |
-| `projects.<path>.status` | string | `collected` when the path is a project directory the input holds, so its project files are in the collection; `referenced` when only rows name it, because the directory was deleted, was out of the collection run's reach, was skipped with `--no-projects`, or is recorded in another form (see below). |
-| `projects.<path>.rows` | integer | Rows with this `project_path`, or for a Windows path any spelling of it that differs only in case, after the filters. |
-| `projects.<path>.sessions` | integer | Sessions whose `project_path` in `sessions.jsonl` is this one, compared as for `rows`, after the filters. |
-| `projects.<path>.agents` | object | Keyed by agent name, sorted: every agent with rows in the project or files in its directory, so the keys are the agents used on the project. Never has the key `project`; `{}` for a project with neither. |
-| `projects.<path>.agents.<agent>.rows` | integer | This agent's rows with this `project_path`, compared as for `rows`, after the filters; 0 for an agent with files and no rows. |
-| `projects.<path>.agents.<agent>.sessions` | integer | This agent's sessions counted under this project, after the filters. |
-| `projects.<path>.agents.<agent>.turn_types` | object | Keyed by `turn_type`, sorted: this agent's rows of each type in the project, after the filters, listing only the types that occur; `{}` with no rows. |
-| `projects.<path>.agents.<agent>.files` | integer | The files the collection holds for this agent in this directory, not filtered; 0 for an agent with rows and no files there, and for every agent of a `referenced` project. |
-| `projects.<path>.agents.<agent>.bytes` | integer | Their total manifest `size`, not filtered. |
-| `projects.<path>.shared_files` | integer | The shared files the collection holds in the directory: files several agents read, which the manifest records with agent `project` rather than an owner (`AGENTS.md`, `.agents/`, `.mcp.json`, `.github/copilot-instructions.md`, `SOUL.md`, the `.git/` metadata; see [detect](#detect) for the full list and their readers). Not filtered; 0 for a `referenced` project. |
-| `projects.<path>.synced` | string | `yes` when every session counted under the project has `synced` `yes`; `partial` when some do; `no` when none does and at least one agent of the project records sync state; `""` otherwise, and for a project with no session. |
-| `projects.<path>.relayed` | string | The same four values from `relayed`, with `no` when at least one agent of the project records relay state. |
-| `projects.<path>.origin` | string | `remote` when every session counted under the project has `origin` `remote`; `mixed` when some do; `local` when none does and at least one agent of the project records origin; `""` otherwise, and for a project with no session. |
-| `projects.<path>.recovered` | string | `yes` when every session counted under the project has `recovered` `yes`, so the project's primary transcripts are gone and only secondary sources remain; `partial` when some of its sessions are `yes` or `partial`; `no` when none is and at least one agent of the project reads a secondary source; `""` otherwise, and for a project with no session. A `referenced` project whose `recovered` is `yes` is one whose directory and whose agents' primary stores are both gone: what is left of it is the secondary sources. Counts of these sessions are kept only at the top level and per home agent. |
-| `projects.<path>.remotes` | array of objects | The remotes of the directory's `.git/config`, as `projects[].remotes` in [`detect --json`](#detect---json): `name`, `urls` and `pushurls` per remote, sorted by `name`. `[]` for a `referenced` project and for a collected one whose collection holds no `.git/config`. Not filtered. |
-| `projects.<path>.head` | string | The branch or detached commit the directory's `.git/HEAD` names, as `projects[].head` in `detect --json`; `""` for a `referenced` project and when the collection holds no `.git/HEAD`. Not filtered. |
-| `projects.<path>.recorded_remotes` | array of strings | The remote URLs the agents recorded for the project: the distinct URLs of the `git remote:` rows (see [Git remote rows](#git-remote-rows)) after the filters, sorted. A row of a session is counted under the session's project, as the session is, and a row without a session under its own `project_path`. It is filled for a `referenced` project too, so a project whose directory is gone still names the remote its agent saw; `[]` when no row names one. |
-| `outside_projects` | object | The counts for the rows and sessions whose `project_path` is empty. It has no status, no file counts and no `remotes`, `head` or `recorded_remotes`: files outside projects are counted per home under `homes`. |
-| `outside_projects.rows` | integer | Rows with an empty `project_path`, after the filters. |
-| `outside_projects.sessions` | integer | Sessions with an empty `project_path`, after the filters. |
-| `outside_projects.agents` | object | Keyed by agent name, sorted: the agents with such rows or sessions; `{}` when there is none. |
-| `outside_projects.agents.<agent>.rows` | integer | This agent's rows with an empty `project_path`, after the filters. |
-| `outside_projects.agents.<agent>.sessions` | integer | This agent's sessions with an empty `project_path`, after the filters. |
-| `outside_projects.agents.<agent>.turn_types` | object | Keyed by `turn_type`, sorted: this agent's rows of each type, listing only the types that occur. |
-| `outside_projects.synced`, `relayed`, `origin`, `recovered` | string | As for a project, by the same rules and in the same order, over the sessions with an empty `project_path` and the agents with such rows or sessions; a Copilot cloud agent task, which records no project, is counted here. |
-| `deduplicated` | object | Keyed by agent name, sorted: the agents with rows of a secondary source dropped because a primary store or another secondary source records the same event (see [Secondary sources](#secondary-sources)), the counts of the `dropped:` line. With `--agent`, only the agents selected; not changed by `--since`, `--until` or `--match`, which apply to the rows kept. `{}` when no row was dropped. |
-| `deduplicated.<agent>` | integer | The number of this agent's secondary-source rows dropped, never 0. |
-| `collected_only` | array of strings | The `collected only` group of the `agents:` line: the agents in the input, outside or inside a project directory, that have no parser because their files hold nothing to parse (the `collected` rows of the [agents page](supported-agents.md)), sorted; `[]` when it is empty. |
-| `synced_sessions` | integer | The number of records in `sessions.jsonl` whose `synced` is `yes`, after the filters, as for `sessions`; 0 when there is none. |
-| `relayed_sessions` | integer | The number of records in `sessions.jsonl` whose `relayed` is `yes`, after the filters, as for `sessions`; 0 when there is none. |
-| `remote_sessions` | integer | The number of records in `sessions.jsonl` whose `origin` is `remote`, after the filters, as for `sessions`; 0 when there is none. |
-| `recovered_sessions` | integer | The number of records in `sessions.jsonl` whose `recovered` is `yes` or `partial`, after the filters, as for `sessions`; 0 when there is none. |
-| `scratch_directories` | object | Keyed by path, sorted, and grouped as `projects` is: every `project_path` of the rows, and every project directory the input holds, that is a scratch directory (see below); `{}` when there is none. |
-| `scratch_directories.<path>.status` | string | As `projects.<path>.status`: `collected` when the collection run gathered project files from the directory, `referenced` when only rows name it. |
-| `scratch_directories.<path>.rows`, `sessions`, `agents`, `shared_files` | integer, object | As for a project, over the rows and sessions with this `project_path` and the files in the directory; each agent object has the keys of `projects.<path>.agents.<agent>`. |
-| `scratch_directories.<path>.synced`, `relayed`, `origin`, `recovered` | string | As for a project, by the same rules and in the same order. |
-| `scratch_directories.<path>.remotes`, `head`, `recorded_remotes` | array of objects, string, array of strings | As for a project, by the same rules and in the same order, as the last keys of the entry. |
 
 A row is counted under its own `project_path` and a session under the
 session's, the first non-empty `project_path` among its rows, so a session
