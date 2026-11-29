@@ -350,7 +350,7 @@ The parser reads every `input` list and keeps the prompts that no chat of the sa
 for the top-level list none of the top-level chats, holds in a message's `text` or `displayText`
 ([Joins and timestamps](#joins-and-timestamps)).
 Cody keeps no per-prompt history file and no other copy of its chats
-([Other stores](#other-stores)). The analyzer reads the history value and, as a
+([Other stores](#other-stores)). The parser reads the history value and, as a
 secondary source, the legacy XML (see
 [Secondary sources](../docs/timeline-output.md#secondary-sources)).
 
@@ -859,8 +859,7 @@ deduplication matches only rows of different files.
 
 #### Permission rows
 
-All rows are `system` ([issue 96](https://github.com/seanthegeek/doubleagent/issues/96) and
-[issue 97](https://github.com/seanthegeek/doubleagent/issues/97)):
+All rows are `system`:
 
 - `permission decision: <decision> confirmation state=<state> error=<error.message> title=<title>`
   for a `processes[]` entry of `type` `confirmation`, which the source describes as "a process that
@@ -873,29 +872,27 @@ All rows are `system` ([issue 96](https://github.com/seanthegeek/doubleagent/iss
   [Permission records](#permission-records): `rejected` for `state` `error` with `error.message` `Command
   rejected`, and `approved or unanswered` for `pending`, which source cannot split. Any other state
   is written `permission decision: confirmation state=<state>`, with `error=` when the step has an
-  `error.message`, and the row does not interpret it
-  ([issue 169](https://github.com/seanthegeek/doubleagent/issues/169)).
+  `error.message`, and the row does not interpret it.
 
 The agentic chat records no per-call decision, so it yields no row.
 
 The standing settings in [Permission records](#permission-records) are read from the editor's
-`User/settings.json`, which the catalog attributes to the editor's agent (the parser lists the
-editors in `reads_agents`), as JSONC (JSON with comments and trailing commas, the form VS Code
-accepts): one `permission setting: <key>=<value> (from <file>, file mtime)` per leaf of
-`cody.agentic.context.experimentalOptions` (`...experimentalOptions.shell.allow=["git","ls"]`),
-for `cody.agentic.context.experimentalShell` and `cody.chat.agenticContext`, and for `disabled`
-and `disabledTools` of each `cody.mcpServers.<server>`, at the file's modification time with an
-empty `session_id`. A server's `headers`, `env`, `url`, `command` and `args` are not read, since
-they carry its credentials ([Credentials](#credentials)). A `settings.json` that does not decode
-yields `parser: settings.json is not a JSON object` only when its text names a `cody.` key. These
-rows are source-derived; not observed on any real install. The JetBrains copies of the same keys
-(`cody_settings.json` and the `jsonConfig` of `cody.xml`) are collected but not parsed: they are
-HOCON ([JetBrains IDE settings](#jetbrains-ide-settings)), which the analyzer has no reader for.
+`User/settings.json`, which the catalog attributes to the editor's agent (the parser is also offered
+the editors' files), as JSONC (JSON with comments and trailing commas, the form VS Code accepts):
+one `permission setting: <key>=<value> (from <file>, file mtime)` per leaf of
+`cody.agentic.context.experimentalOptions` (`...experimentalOptions.shell.allow=["git","ls"]`), for
+`cody.agentic.context.experimentalShell` and `cody.chat.agenticContext`, and for `disabled` and
+`disabledTools` of each `cody.mcpServers.<server>`, at the file's modification time with an empty
+`session_id`. A server's `headers`, `env`, `url`, `command` and `args` are not read, since they
+carry its credentials ([Credentials](#credentials)). A `settings.json` that does not decode yields
+`parser: settings.json is not a JSON object` only when its text names a `cody.` key. The JetBrains
+copies of the same keys (`cody_settings.json` and the `jsonConfig` of `cody.xml`) are collected but
+not parsed: they are HOCON ([JetBrains IDE settings](#jetbrains-ide-settings)), which the parser has
+no reader for.
 
 #### Model rows
 
-All rows are `system` ([issue 96](https://github.com/seanthegeek/doubleagent/issues/96) and
-[issue 97](https://github.com/seanthegeek/doubleagent/issues/97)):
+All rows are `system`:
 
 - `model: <id>` at the first assistant message of a chat whose `model`
   is set and `model: <old> -> <new>` on every later assistant message
@@ -913,31 +910,27 @@ of the account key, `<endpoint>-<username>`, in each chat's
 after the file name for the database row, the `model` column the id, an empty `session_id` and the
 file's modification time, since the value records no time. The legacy XML's chat model (the `model`
 inside its `llm` element, else the deprecated `model`) gives `model: <id>` before the chat's
-first assistant message, the row the agent store's copy of the chat also yields. These rows are
-source-derived; not observed on any real install.
+first assistant message, the row the agent store's copy of the chat also yields.
 
 #### Past-use rows and secondary sources
 
 `<project>/.idea/cody_history.xml` ([Legacy JetBrains history](#legacy-jetbrains-history)) is a
-secondary source, collected through the project table and read on every run with `secondary()`
-true. Per chat it yields `chat: <internalId> | account=<accountId> | messages=<n> (legacy
-JetBrains history)` (an `AccountData`'s `accountId` is repeated in the heading of each chat under
-it, so one longer than 4,096 bytes is cut there as a carried value, with one `parser: account
-longer than 4096 bytes, cut to 4096 bytes (<n> times)` row for the file; a chat's own `accountId`
-is written whole), `model: <id>` before the first assistant message, and a `user` or
-`assistant` row per `HUMAN` or `ASSISTANT` message with text, all with the chat's `updatedAt` as
-`session_id` (else `internalId`) and as the time, read as UTC like the same string in the agent
-store, and the project the file sits in as `project_path`. A migrated chat's complete pairs
-match the agent store's rows on session, text and time and are dropped as copies; an unpaired
-message the migration skipped, and a chat the agent store no longer holds, are kept. The account
-is the XML's account id, which names the agent store's account key only through
-`cody_accounts.xml` ([JetBrains IDE settings](#jetbrains-ide-settings)), which the parser does
-not join. These rows are source-derived; not observed on any real install. The `input` list of
-the builds up to 1.8.3 records past use too
+secondary source, collected through the project table and read on every run. Per chat it yields
+`chat: <internalId> | account=<accountId> | messages=<n> (legacy JetBrains history)` (an
+`AccountData`'s `accountId` is repeated in the heading of each chat under it, so one longer than
+4,096 bytes is cut there as a carried value, with one `parser: account longer than 4096 bytes, cut
+to 4096 bytes (<n> times)` row for the file; a chat's own `accountId` is written whole), `model:
+<id>` before the first assistant message, and a `user` or `assistant` row per `HUMAN` or `ASSISTANT`
+message with text, all with the chat's `updatedAt` as `session_id` (else `internalId`) and as the
+time, read as UTC like the same string in the agent store, and the project the file sits in as
+`project_path`. A migrated chat's complete pairs match the agent store's rows on session, text and
+time and are dropped as copies; an unpaired message the migration skipped, and a chat the agent
+store no longer holds, are kept. The account is the XML's account id, which names the agent store's
+account key only through `cody_accounts.xml` ([JetBrains IDE settings](#jetbrains-ide-settings)),
+which the parser does not join. The `input` list of the builds up to 1.8.3 records past use too
 ([What survives a delete](#what-survives-a-delete)): it is part of the primary store, not a
 secondary source, and its prompts that no chat of its scope holds give recovered `user` rows
-([Parser plan](#parser-plan)). These rows are source-derived; not observed on any real install.
-No other source records past use ([Other stores](#other-stores)).
+([Parser plan](#parser-plan)). No other source records past use ([Other stores](#other-stores)).
 
 #### Sync, relay and origin rows
 
@@ -1063,7 +1056,7 @@ wrong kind: more than one gives `parser: <member> is not a JSON object in <n> en
 `holds <n> entries` row. A JetBrains chat history
 (`JetBrains-globalState/cody-local-chatHistory-v2`), model preferences file, editor
 `User/settings.json` or legacy `cody_history.xml` that cannot be read is one whole-file row
-`parser: <file> could not be read (<reason>)` through `error_rows`, `<file>` its name; the row for
+`parser: <file> could not be read (<reason>)` as a `parser:` row, `<file>` its name; the row for
 `cody_history.xml` carries the project as `project_path` and follows the chats read before the
 failure.
 
