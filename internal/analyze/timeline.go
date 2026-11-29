@@ -199,12 +199,7 @@ func prepareOutput(directory string, inputDirectory fs.FileInfo, out output, std
 
 // groupedSecondary reports whether any secondary row belongs to a group.
 func groupedSecondary(rows []dedup.Secondary) bool {
-	for _, secondary := range rows {
-		if secondary.Row.Group != nil {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(rows, func(secondary dedup.Secondary) bool { return secondary.Row.Group != nil })
 }
 
 // choose settles the parent each group of a repeated id goes with

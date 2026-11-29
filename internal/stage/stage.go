@@ -7,7 +7,6 @@ import (
 	"io"
 	"io/fs"
 	"os"
-	"slices"
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/fsmeta"
@@ -50,14 +49,6 @@ func (stager Stager) Through(from, into string) Stager {
 	return stager
 }
 
-// hasDotComponent reports whether path, canonical, has a `.` or `..`
-// component.
-func hasDotComponent(path string) bool {
-	return slices.ContainsFunc(strings.Split(path, "/"), func(part string) bool {
-		return part == "." || part == ".."
-	})
-}
-
 // Dest returns the archive member of path (fs/ and the path without the
 // root) and where it is staged. The root is removed only as a leading
 // string (ignoring ASCII case on Windows); a path not under it keeps every
@@ -68,7 +59,7 @@ func hasDotComponent(path string) bool {
 // entry point replaces one by the path the system reaches
 // (walk.RootCheck.Reached), and kept, it would stage the copy elsewhere.
 func (stager Stager) Dest(path string) (archivePath, destPath string, err error) {
-	if hasDotComponent(path) {
+	if syspath.HasDotComponent(path) {
 		return "", "", &fs.PathError{Op: "stage", Path: syspath.ToNative(path), Err: dottedPath{}}
 	}
 	relative := path

@@ -1,16 +1,6 @@
 package timeutil
 
-import (
-	"regexp"
-	"time"
-)
-
-// isoShape is the shape of the date and time forms the package comment
-// lists, checked before time.Parse, which would also take a one-digit hour
-// and an offset of 24 hours.
-var isoShape = regexp.MustCompile(`\A[0-9]{4}-[0-9]{2}-[0-9]{2}` +
-	`(?:T[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:[.,][0-9]+)?)?` +
-	`(?:Z|[+-](?:[01][0-9]|2[0-3])(?::?[0-5][0-9])?)?)?\z`)
+import "time"
 
 // isoLayouts are the time.Parse layouts of the accepted forms, the zoned
 // seconds forms first because they occur most often; a seconds layout also
@@ -32,9 +22,6 @@ func fromISO(text string) string {
 	}
 	if data[len(data)-1] == 'z' {
 		data[len(data)-1] = 'Z'
-	}
-	if !isoShape.Match(data) {
-		return ""
 	}
 	for _, form := range isoLayouts() {
 		moment, err := time.Parse(form, string(data))

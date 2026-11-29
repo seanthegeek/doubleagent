@@ -3,6 +3,8 @@ package urlcredentials
 import (
 	"strings"
 
+	"github.com/seanthegeek/doubleagent/internal/evidencepath"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/textset"
 )
 
@@ -70,14 +72,10 @@ func separatorAt(text string, i int) int {
 	return 0
 }
 
-// isLetter reports whether a byte is an ASCII letter.
-func isLetter(char byte) bool {
-	return 'a' <= char && char <= 'z' || 'A' <= char && char <= 'Z'
-}
-
 // isSchemeByte reports whether a byte may stand in a scheme.
 func isSchemeByte(char byte) bool {
-	return isLetter(char) || '0' <= char && char <= '9' || char == '+' || char == '-' || char == '.'
+	return evidencepath.IsASCIILetter(char) || textlines.IsASCIIDigit(char) ||
+		char == '+' || char == '-' || char == '.'
 }
 
 // schemeStart returns where the scheme before the colon at byte colon of
@@ -89,7 +87,7 @@ func schemeStart(text string, from, colon int) (int, int) {
 		start--
 	}
 	read := colon - start
-	for start < colon && !isLetter(text[start]) {
+	for start < colon && !evidencepath.IsASCIILetter(text[start]) {
 		start++
 	}
 	if start == colon {
@@ -234,39 +232,10 @@ func Schemes(text string) [][2]int {
 	return spans
 }
 
-// hexValue returns the value of the hex digit at byte i of text, -1 when
-// there is none.
-func hexValue(text string, i int) int {
-	if i >= len(text) {
-		return -1
-	}
-	switch char := text[i]; {
-	case '0' <= char && char <= '9':
-		return int(char - '0')
-	case 'a' <= char && char <= 'f':
-		return int(char-'a') + 10
-	case 'A' <= char && char <= 'F':
-		return int(char-'A') + 10
-	}
-	return -1
-}
-
 // decodedName returns a parameter's name with each %XX escape decoded and
 // ASCII capitals lowered; an escape that is not two hex digits is kept.
 func decodedName(name string) string {
-	var out strings.Builder
-	for i := 0; i < len(name); i++ {
-		char := name[i]
-		if high, low := hexValue(name, i+1), hexValue(name, i+2); char == '%' && high >= 0 && low >= 0 {
-			char = byte(high<<4 | low)
-			i += 2
-		}
-		if 'A' <= char && char <= 'Z' {
-			char += 'a' - 'A'
-		}
-		out.WriteByte(char)
-	}
-	return out.String()
+	return textlines.LowerASCII(textlines.PercentDecode(name))
 }
 
 // IsCredentialName reports whether name, its percent-escapes decoded and

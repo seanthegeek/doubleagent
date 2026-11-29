@@ -1,6 +1,8 @@
 package parserkit
 
 import (
+	"slices"
+
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 )
@@ -39,10 +41,5 @@ func RelFuncKind(name string, test func(rel string) bool) Kind {
 // order and stopping at the first that does, so a kind whose test reads
 // the file is tried only when the ones before it said no.
 func WantsAny(kinds []Kind, artifact *input.Artifact) bool {
-	for _, kind := range kinds {
-		if kind.Wants(artifact) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(kinds, func(kind Kind) bool { return kind.Wants(artifact) })
 }

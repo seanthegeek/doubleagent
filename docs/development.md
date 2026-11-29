@@ -101,8 +101,8 @@ targets twice in temporary directories and fails unless the hashes agree.
 | `make vet` | `go vet ./...` for Linux, macOS and Windows |
 | `make fmt-check` | fails when `gofmt` would change a file, naming it |
 | `make staticcheck`, `make govulncheck` | each at the version CI pins; `govulncheck` needs the network |
-| `make test-dash`, `make test-nojsonv2` | the two extra test runs of the CI `go` job: the glob tests against dash, which must be installed, and the JSON depth test without `encoding/json` v2 |
-| `make check` | the Go gates of the CI `go` job, in its order: `fmt-check`, `vet`, `staticcheck`, `govulncheck`, `race`, `test-dash`, `test-nojsonv2`, `reproducible` |
+| `make test-dash` | the extra test run of the CI `go` job: the glob tests against dash, which must be installed |
+| `make check` | the Go gates of the CI `go` job, in its order: `fmt-check`, `vet`, `staticcheck`, `govulncheck`, `race`, `test-dash`, `reproducible` |
 | `make reproducible` | two builds of the six targets, compared |
 | `make clean` | removes `dist/` |
 

@@ -136,6 +136,11 @@ func CutSuffixFoldASCII(text, suffix string) (string, bool) {
 	return text[:len(text)-len(suffix)], true
 }
 
+// IsASCIIDigit reports whether char is an ASCII digit, 0 to 9.
+func IsASCIIDigit(char byte) bool {
+	return char >= '0' && char <= '9'
+}
+
 // IsASCIIDigits reports whether text is one or more ASCII digits '0' to '9';
 // empty text is not.
 func IsASCIIDigits(text string) bool {
@@ -143,7 +148,7 @@ func IsASCIIDigits(text string) bool {
 		return false
 	}
 	for i := 0; i < len(text); i++ {
-		if text[i] < '0' || text[i] > '9' {
+		if !IsASCIIDigit(text[i]) {
 			return false
 		}
 	}
@@ -157,4 +162,55 @@ func CollapseASCIIWhitespace(text string) string {
 	return strings.Join(strings.FieldsFunc(text, func(character rune) bool {
 		return character < utf8.RuneSelf && strings.ContainsRune(ASCIIWhitespace, character)
 	}), " ")
+}
+
+// HexValue returns the value of the hexadecimal digit at byte position of
+// text, either case, and false when position is past the end or holds
+// another byte.
+func HexValue(text string, position int) (byte, bool) {
+	if position < 0 || position >= len(text) {
+		return 0, false
+	}
+	switch char := text[position]; {
+	case '0' <= char && char <= '9':
+		return char - '0', true
+	case 'a' <= char && char <= 'f':
+		return char - 'a' + 10, true
+	case 'A' <= char && char <= 'F':
+		return char - 'A' + 10, true
+	}
+	return 0, false
+}
+
+// PercentDecode replaces every %XX escape, XX two hexadecimal digits of
+// either case, by the byte it encodes, and keeps any other % as it is, so
+// a malformed escape never fails the text.
+func PercentDecode(text string) string {
+	if !strings.Contains(text, "%") {
+		return text
+	}
+	decoded := make([]byte, 0, len(text))
+	for i := 0; i < len(text); i++ {
+		high, highOK := HexValue(text, i+1)
+		low, lowOK := HexValue(text, i+2)
+		if text[i] == '%' && highOK && lowOK {
+			decoded = append(decoded, high<<4|low)
+			i += 2
+			continue
+		}
+		decoded = append(decoded, text[i])
+	}
+	return string(decoded)
+}
+
+// SplitNonEmpty splits text at separator and drops the empty parts; text
+// with no part gives nil.
+func SplitNonEmpty(text, separator string) []string {
+	var parts []string
+	for _, part := range strings.Split(text, separator) {
+		if part != "" {
+			parts = append(parts, part)
+		}
+	}
+	return parts
 }

@@ -6,6 +6,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/evidencepath"
 	"github.com/seanthegeek/doubleagent/internal/fsmeta"
 	"github.com/seanthegeek/doubleagent/internal/syspath"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 )
 
 // pathRules says how localProjectPath turns a value a discovery source holds
@@ -40,44 +41,6 @@ type pathRules struct {
 // is a byte string, so no UTF-8 is decoded to find other blanks.
 const asciiBlanks = " \t\n\v\f\r"
 
-// hexDigit returns the value of the hexadecimal digit at position in text,
-// and false when position is past the end or holds another byte.
-func hexDigit(text string, position int) (byte, bool) {
-	if position >= len(text) {
-		return 0, false
-	}
-	switch digit := text[position]; {
-	case '0' <= digit && digit <= '9':
-		return digit - '0', true
-	case 'a' <= digit && digit <= 'f':
-		return digit - 'a' + 10, true
-	case 'A' <= digit && digit <= 'F':
-		return digit - 'A' + 10, true
-	}
-	return 0, false
-}
-
-// percentDecode replaces every %XX escape, XX two hexadecimal digits of
-// either case, by the byte it encodes, and keeps any other % as it is, so
-// a malformed escape never fails the value.
-func percentDecode(text string) string {
-	if !strings.Contains(text, "%") {
-		return text
-	}
-	decoded := make([]byte, 0, len(text))
-	for i := 0; i < len(text); i++ {
-		high, highOK := hexDigit(text, i+1)
-		low, lowOK := hexDigit(text, i+2)
-		if text[i] == '%' && highOK && lowOK {
-			decoded = append(decoded, high<<4|low)
-			i += 2
-			continue
-		}
-		decoded = append(decoded, text[i])
-	}
-	return string(decoded)
-}
-
 // fileURIPath returns the path of a file:// URI, percent-decoded whole,
 // without the slash a drive URI puts before its letter; any other value
 // comes back unchanged.
@@ -85,7 +48,7 @@ func fileURIPath(value string) string {
 	if !strings.HasPrefix(value, "file://") {
 		return value
 	}
-	value = percentDecode(value[len("file://"):])
+	value = textlines.PercentDecode(value[len("file://"):])
 	if len(value) >= 3 && value[0] == '/' && evidencepath.IsASCIILetter(value[1]) && value[2] == ':' {
 		value = value[1:]
 	}

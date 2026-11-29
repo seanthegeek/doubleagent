@@ -3,6 +3,7 @@ package tomldoc
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -26,144 +27,17 @@ func newSyntaxError(err error) error {
 // decode runs the reader. The reader turns its own parse failures into
 // errors but lets a panic from a defect of its own through; that panic
 // becomes an error here, so one malformed file cannot stop a run.
-func decode(text string) (mapping map[string]any, keys []toml.Key, err error) {
+func decode(text string) (mapping map[string]any, err error) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
-			mapping, keys, err = nil, nil, &Error{
+			mapping, err = nil, &Error{
 				text: fmt.Sprintf("invalid TOML: the reader failed on this input: %v", recovered)}
 		}
 	}()
-	meta, err := toml.Decode(text, &mapping)
-	if err != nil {
-		return nil, nil, newSyntaxError(err)
+	if _, err := toml.Decode(text, &mapping); err != nil {
+		return nil, newSyntaxError(err)
 	}
-	return mapping, meta.Keys(), nil
-}
-
-// newBuilder starts a builder over the reader's values and key paths.
-func newBuilder(mapping map[string]any, keys []toml.Key) *builder {
-	return &builder{mapping: mapping, keys: keys, root: &Table{}}
-}
-
-// builder rebuilds the document's order by walking the reader's key paths
-// and creating each table at its first appearance; the values are the
-// reader's map's.
-type builder struct {
-	mapping map[string]any
-	keys    []toml.Key
-	root    *Table
-}
-
-// walkedKeys returns the walk's keys of a table, and whether they are
-// exactly the keys of the reader's table: the same number, each one there.
-func walkedKeys(raw map[string]any, walked *Table) ([]string, bool) {
-	if walked == nil || walked.Len() != len(raw) {
-		return nil, false
-	}
-	keys := make([]string, 0, len(raw))
-	for _, entry := range walked.entries {
-		if _, ok := raw[entry.Key]; !ok {
-			return nil, false
-		}
-		keys = append(keys, entry.Key)
-	}
-	return keys, true
-}
-
-// sortedKeys returns a map's keys in byte order.
-func sortedKeys(raw map[string]any) []string {
-	keys := make([]string, 0, len(raw))
-	for key := range raw {
-		keys = append(keys, key)
-	}
-	slices.Sort(keys)
-	return keys
-}
-
-// orderedTable converts a table of the reader's map in the walk's key order
-// when walked holds exactly its keys, and in byte order otherwise.
-func orderedTable(raw map[string]any, walked *Table) *Table {
-	keys, established := walkedKeys(raw, walked)
-	if !established {
-		keys, walked = sortedKeys(raw), &Table{}
-	}
-	table := &Table{}
-	for _, key := range keys {
-		child, _ := walked.Get(key)
-		table.set(key, orderedValue(raw[key], child))
-	}
-	return table
-}
-
-// descend returns the table and the map that hold the last part of a path,
-// creating the tables on the way, or false when the path runs into an array
-// of plain values.
-func (b *builder) descend(path toml.Key) (*Table, map[string]any, bool) {
-	table, node := b.root, b.mapping
-	for _, part := range path[:len(path)-1] {
-		if _, ok := table.Get(part); !ok {
-			if _, isTable := node[part].(map[string]any); !isTable {
-				return nil, nil, false
-			}
-			table.set(part, Value{kind: KindTable, table: &Table{}})
-		}
-		child, _ := table.Get(part)
-		switch child.kind {
-		case KindTable:
-			table, node = child.table, node[part].(map[string]any)
-		case KindArray:
-			elements, isTables := node[part].([]map[string]any)
-			if !isTables || len(child.items) == 0 || len(child.items) > len(elements) {
-				return nil, nil, false
-			}
-			table, node = child.items[len(child.items)-1].table, elements[len(child.items)-1]
-		default:
-			return nil, nil, false
-		}
-	}
-	return table, node, true
-}
-
-// addTableArrayElement appends a new empty table to the `[[name]]` array.
-func (b *builder) addTableArrayElement(table *Table, name string) {
-	element := Value{kind: KindTable, table: &Table{}}
-	current, exists := table.Get(name)
-	if !exists {
-		current = Value{kind: KindArray}
-	}
-	current.items = append(current.items, element)
-	table.set(name, current)
-}
-
-// hasPrefix says whether path starts with every part of prefix; path is
-// at least as long.
-func hasPrefix(path, prefix toml.Key) bool {
-	for i, part := range prefix {
-		if path[i] != part {
-			return false
-		}
-	}
-	return true
-}
-
-// followers returns the keys after position that lie inside the key at
-// position, which are the keys of inline tables in its array value.
-func (b *builder) followers(position int) []toml.Key {
-	path := b.keys[position]
-	end := position + 1
-	for end < len(b.keys) && len(b.keys[end]) > len(path) && hasPrefix(b.keys[end], path) {
-		end++
-	}
-	return b.keys[position+1 : end]
-}
-
-// relativeRun cuts the first depth parts off every path.
-func relativeRun(run []toml.Key, depth int) [][]string {
-	relative := make([][]string, len(run))
-	for i, path := range run {
-		relative[i] = path[depth:]
-	}
-	return relative
+	return mapping, nil
 }
 
 // temporal converts a date or time the reader returned to its RFC 3339
@@ -182,9 +56,18 @@ func temporal(moment time.Time) Value {
 	return Value{kind: KindDatetime, text: moment.Format(time.RFC3339Nano)}
 }
 
-// convert turns a value the reader returned into a Value. The run is the key
-// paths of the inline tables inside an array value, in document order.
-func convert(raw any, run [][]string) Value {
+// convertArray converts the elements of an array, an array of tables
+// included, in the reader's order, which is the document's.
+func convertArray[Element any](items []Element) Value {
+	array := Value{kind: KindArray, items: make([]Value, len(items))}
+	for i, item := range items {
+		array.items[i] = convert(item)
+	}
+	return array
+}
+
+// convert turns a value the reader returned into a Value.
+func convert(raw any) Value {
 	switch value := raw.(type) {
 	case string:
 		return Value{kind: KindString, text: value}
@@ -199,48 +82,22 @@ func convert(raw any, run [][]string) Value {
 	case map[string]any:
 		return Value{kind: KindTable, table: sortedTable(value)}
 	case []map[string]any:
-		items := make([]any, len(value))
-		for i, element := range value {
-			items[i] = element
-		}
-		return convertArray(items, nil)
+		return convertArray(value)
 	case []any:
-		return convertArray(value, run)
+		return convertArray(value)
 	}
 	return Value{kind: KindString, text: fmt.Sprint(raw)}
 }
 
-// addKey adds the key at keys[position] and returns how many following keys
-// it consumed (those that belong to an inline table inside an array).
-func (b *builder) addKey(position int) int {
-	path := b.keys[position]
-	table, node, ok := b.descend(path)
-	if !ok {
-		return 0
+// sortedTable builds a table with its keys in byte order: the reader's map
+// keeps no order, and byte order makes the same document give the same
+// table on every run.
+func sortedTable(raw map[string]any) *Table {
+	table := &Table{}
+	for _, key := range slices.Sorted(maps.Keys(raw)) {
+		table.set(key, convert(raw[key]))
 	}
-	last := path[len(path)-1]
-	switch value := node[last].(type) {
-	case []map[string]any:
-		b.addTableArrayElement(table, last)
-	case map[string]any:
-		if _, exists := table.Get(last); !exists {
-			table.set(last, Value{kind: KindTable, table: &Table{}})
-		}
-	default:
-		run := b.followers(position)
-		table.set(last, convert(value, relativeRun(run, len(path))))
-		return len(run)
-	}
-	return 0
-}
-
-// build walks the key paths in order, then takes every value from the
-// reader's map with the order the walk found.
-func (b *builder) build() *Table {
-	for i := 0; i < len(b.keys); i++ {
-		i += b.addKey(i)
-	}
-	return orderedTable(b.mapping, b.root)
+	return table
 }
 
 // Parse reads a TOML 1.1 document. The error, an *Error, says where the
@@ -253,144 +110,9 @@ func Parse(text string) (*Table, error) {
 	// Every CR LF becomes LF before reading, so a multi-line string holds LF
 	// however the file ended its lines; TOML lets a reader normalise
 	// newlines so.
-	mapping, keys, err := decode(strings.ReplaceAll(text, "\r\n", "\n"))
+	mapping, err := decode(strings.ReplaceAll(text, "\r\n", "\n"))
 	if err != nil {
 		return nil, err
 	}
-	return newBuilder(mapping, keys).build(), nil
-}
-
-// orderedValue converts raw, a value of the reader's map, in the key order
-// of walked, the walk's value at the same place, as orderedTable decides.
-// Every value and every array length comes from raw, so the walk can change
-// only the order.
-func orderedValue(raw any, walked Value) Value {
-	switch value := raw.(type) {
-	case map[string]any:
-		var walkedTable *Table
-		if walked.kind == KindTable {
-			walkedTable = walked.table
-		}
-		return Value{kind: KindTable, table: orderedTable(value, walkedTable)}
-	case []map[string]any:
-		return orderedArray(value, walked)
-	case []any:
-		return orderedArray(value, walked)
-	}
-	return convert(raw, nil)
-}
-
-// orderedArray converts an array of the reader's map, pairing each element
-// with the walk's element at the same index when the walk has an array of
-// the same length.
-func orderedArray[Element any](raw []Element, walked Value) Value {
-	paired := walked.kind == KindArray && len(walked.items) == len(raw)
-	array := Value{kind: KindArray, items: make([]Value, len(raw))}
-	for i, element := range raw {
-		var walkedElement Value
-		if paired {
-			walkedElement = walked.items[i]
-		}
-		array.items[i] = orderedValue(element, walkedElement)
-	}
-	return array
-}
-
-// containsTable says whether an array element is, or holds, a table.
-func containsTable(raw any) bool {
-	switch value := raw.(type) {
-	case map[string]any, []map[string]any:
-		return true
-	case []any:
-		for _, item := range value {
-			if containsTable(item) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
-// sameKeys says whether keys are exactly the keys of table, none twice.
-func sameKeys(keys []string, table map[string]any) bool {
-	seen := map[string]bool{}
-	for _, key := range keys {
-		if _, ok := table[key]; !ok || seen[key] {
-			return false
-		}
-		seen[key] = true
-	}
-	return len(seen) == len(table)
-}
-
-// orderedKeys splits the run among the inline tables of an array, one key
-// list per element, or returns nil when that cannot be done exactly: when a
-// table has a table inside it, or the run does not match the tables' keys.
-func orderedKeys(items []any, run [][]string) [][]string {
-	if len(run) == 0 {
-		return nil
-	}
-	ordered := make([][]string, len(items))
-	position := 0
-	for i, item := range items {
-		table, isTable := item.(map[string]any)
-		if !isTable {
-			if containsTable(item) {
-				return nil
-			}
-			continue
-		}
-		if position+len(table) > len(run) {
-			return nil
-		}
-		for _, path := range run[position : position+len(table)] {
-			if len(path) != 1 {
-				return nil
-			}
-			ordered[i] = append(ordered[i], path[0])
-		}
-		position += len(table)
-		if !sameKeys(ordered[i], table) {
-			return nil
-		}
-	}
-	if position != len(run) {
-		return nil
-	}
-	return ordered
-}
-
-// convertArray converts the elements of an array, giving each inline table
-// its keys in document order when the run can be matched to the tables.
-func convertArray(items []any, run [][]string) Value {
-	ordered := orderedKeys(items, run)
-	array := Value{kind: KindArray, items: make([]Value, len(items))}
-	for i, item := range items {
-		if table, isTable := item.(map[string]any); isTable && ordered != nil {
-			array.items[i] = Value{kind: KindTable, table: tableInOrder(table, ordered[i])}
-			continue
-		}
-		array.items[i] = convert(item, nil)
-	}
-	return array
-}
-
-// tableInOrder builds a table whose values hold no table, with keys in the
-// given order.
-func tableInOrder(raw map[string]any, keys []string) *Table {
-	table := &Table{}
-	for _, key := range keys {
-		table.set(key, convert(raw[key], nil))
-	}
-	return table
-}
-
-// sortedTable builds a table with its keys in sorted order, for a table whose
-// document order is not known.
-func sortedTable(raw map[string]any) *Table {
-	table := &Table{}
-	for _, key := range sortedKeys(raw) {
-		table.set(key, convert(raw[key], nil))
-	}
-	return table
+	return sortedTable(mapping), nil
 }

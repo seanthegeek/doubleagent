@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/seanthegeek/doubleagent/internal/evidencepath"
 	"github.com/seanthegeek/doubleagent/internal/fsmeta"
 )
 
@@ -53,7 +54,7 @@ func absoluteForm(name string, symlink bool) (linkForm, bool) {
 		return linkForm{}, false
 	}
 	head := parts[0]
-	if len(head) == 2 && head[1] == ':' && isASCIILetter(head[0]) && len(parts) > 1 {
+	if len(head) == 2 && head[1] == ':' && evidencepath.IsASCIILetter(head[0]) && len(parts) > 1 {
 		return linkForm{target: strings.TrimSuffix(strings.Join(parts, "/"), "/"),
 			kind: absoluteTarget}, true
 	}

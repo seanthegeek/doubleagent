@@ -3,6 +3,8 @@ package gitmeta
 import (
 	"strings"
 	"unicode/utf8"
+
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 )
 
 // header is a section header that was read: its name lowered, its quoted
@@ -54,16 +56,11 @@ func readSubsection(line string, start int) (string, int, bool) {
 	return "", 0, false
 }
 
-// isDigit reports whether char is an ASCII digit.
-func isDigit(char byte) bool {
-	return char >= '0' && char <= '9'
-}
-
 // isNameByte reports whether char may appear in a key name (ASCII
 // letters, digits and hyphens) or, with section set, in a section name,
 // which may also hold points.
 func isNameByte(char byte, section bool) bool {
-	return (char >= 'a' && char <= 'z') || (char >= 'A' && char <= 'Z') || isDigit(char) ||
+	return (char >= 'a' && char <= 'z') || (char >= 'A' && char <= 'Z') || textlines.IsASCIIDigit(char) ||
 		char == '-' || (section && char == '.')
 }
 
@@ -114,7 +111,7 @@ func skipBlanks(line string, position int) int {
 // false for a key without = (a boolean, never a URL) and for any other
 // line.
 func readKey(line string) (string, string, bool) {
-	if line == "" || !isNameByte(line[0], false) || isDigit(line[0]) || line[0] == '-' {
+	if line == "" || !isNameByte(line[0], false) || textlines.IsASCIIDigit(line[0]) || line[0] == '-' {
 		return "", "", false
 	}
 	end := 1

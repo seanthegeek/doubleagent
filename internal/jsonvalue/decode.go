@@ -40,16 +40,12 @@ func (e *Error) Unwrap() error { return e.Err }
 // errExtraData is the cause of an error for text after a whole document.
 var errExtraData = errors.New("extra data after the value")
 
-// MaxDepth is how deep arrays and objects of a decoded document may nest,
-// so the writer (JSON and Text) and Equal, which recurse once per level,
-// keep a bounded stack; a value built with NewArray and NewObject is not
-// held to it. It is the token reader's own limit where it has one, so both
-// builds refuse the same documents with the same error.
+// MaxDepth is how deep arrays and objects of a decoded document may nest.
+// The limit is the standard token reader's own: it refuses a deeper array
+// or object with "exceeded max depth", so the writer (JSON and Text) and
+// Equal, which recurse once per level, keep a bounded stack. A value built
+// with NewArray and NewObject is not held to it.
 const MaxDepth = 10_000
-
-// errTooDeep is the cause of an error for an array or object that opens
-// deeper than MaxDepth, worded as the token reader words its own.
-var errTooDeep = errors.New("exceeded max depth")
 
 // Document is a JSON text whose values are read one at a time with
 // DecodePrefix, for a reader that walks the values of one text in order,
@@ -228,8 +224,7 @@ func scalar(token json.Token) Value {
 // readValue reads one value from decoder, which reads the document's text
 // from byte start, building arrays and objects on a stack of its own rather than by
 // recursion, and notes in found each member that repeats a name of its
-// object. An array or object that opens below MaxDepth others is refused
-// at its opening bracket.
+// object.
 func readValue(decoder *json.Decoder, document *Document, start int, found *Repeats) (Value, error) {
 	var stack []*frame
 	for {
@@ -241,9 +236,6 @@ func readValue(decoder *json.Decoder, document *Document, start int, found *Repe
 		switch typed := token.(type) {
 		case json.Delim:
 			if typed == '{' || typed == '[' {
-				if len(stack) == MaxDepth {
-					return Value{}, document.errorAt(start+int(decoder.InputOffset())-1, errTooDeep)
-				}
 				stack = append(stack, openFrame(typed))
 				continue
 			}

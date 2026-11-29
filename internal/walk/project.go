@@ -371,11 +371,6 @@ func isLinkProbe(path string) (bool, error) {
 	return err == nil && meta.IsLink(), err
 }
 
-// isASCIILetter reports whether char is an ASCII letter, a drive letter.
-func isASCIILetter(char byte) bool {
-	return ('a' <= char && char <= 'z') || ('A' <= char && char <= 'Z')
-}
-
 // joinPath returns name joined to dir with one slash.
 func joinPath(dir, name string) string {
 	if strings.HasSuffix(dir, "/") {

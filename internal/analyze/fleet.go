@@ -22,6 +22,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/reason"
 	"github.com/seanthegeek/doubleagent/internal/runlog"
+	"github.com/seanthegeek/doubleagent/internal/syspath"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
@@ -291,18 +292,6 @@ func plural(count int, noun string) string {
 	return noun + "s"
 }
 
-// hasDotElement reports whether path, as written, has an element that is
-// . or ..: the system resolves it where the name before it lies, which a
-// step up by name (filepath.Dir) does not.
-func hasDotElement(path string) bool {
-	for _, element := range strings.Split(filepath.ToSlash(path), "/") {
-		if element == "." || element == ".." {
-			return true
-		}
-	}
-	return false
-}
-
 // fleetTemporaryName returns a new name for fleet's temporary file: the
 // prefix, 16 random hexadecimal digits and the suffix.
 func fleetTemporaryName() string {
@@ -386,7 +375,9 @@ func writeFleetCSV(path string, rows [][]fleetCell) error {
 	parent := outputParent(path)
 	var created []string
 	if parent != "" {
-		if !hasDotElement(parent) {
+		// The system resolves a `.` or `..` where the name before it lies,
+		// which a step up by name (filepath.Dir) does not.
+		if !syspath.HasDotComponent(filepath.ToSlash(parent)) {
 			created = missingDirectories(parent)
 		}
 		if err := osfile.MkdirAll(parent, 0o777); err != nil {

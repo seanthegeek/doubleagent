@@ -6,7 +6,7 @@ import (
 )
 
 // maxDocumentBytes is the largest document Parse reads, one mebibyte, which
-// bounds one file's cost to about a second, far above a real file's size;
+// bounds one file's cost to under a second, far above a real file's size;
 // the measurement is in docs/internals.md.
 const maxDocumentBytes = 1 << 20
 

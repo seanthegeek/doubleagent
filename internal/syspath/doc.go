@@ -11,7 +11,8 @@
 //
 // path/filepath has Clean, ToSlash, FromSlash and VolumeName, but only for the
 // OS's own form; it keeps no second form, and os adds the \\?\ prefix only to
-// a path of 248 bytes or more. This package keeps the canonical form beside
+// a path of 248 bytes or more, and never when the system allows long paths.
+// This package keeps the canonical form beside
 // the native one, gives every absolute path the prefix and resolves . and ..
 // by name before it (never above a drive or share), compares paths by an
 // ASCII-only key and by file identity (Entries), and rewrites the paths in an

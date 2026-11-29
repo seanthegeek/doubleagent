@@ -226,3 +226,15 @@ func TestABrainLineThatIsNotAnObjectIsReported(t *testing.T) {
 		t.Errorf("rows %q, want %q and the broken line", texts, want)
 	}
 }
+
+// testdata/damaged_field.db is built by testdata/gen_conversation.py.
+func TestAStepWithADamagedFieldStillGivesItsGoodRow(t *testing.T) {
+	data, err := osfile.ReadFile(filepath.Join("testdata", "damaged_field.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	texts := parseFile(t, ".gemini/antigravity-cli/conversations/damaged_field.db", data)
+	if want := []string{"good prompt"}; !slices.Equal(texts, want) {
+		t.Errorf("rows %q, want %q", texts, want)
+	}
+}

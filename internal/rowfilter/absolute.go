@@ -78,11 +78,6 @@ func (d *dateTime) setOrdinalDate(ordinal int) string {
 	return ""
 }
 
-// isDigit reports whether char is an ASCII digit.
-func isDigit(char byte) bool {
-	return char >= '0' && char <= '9'
-}
-
 // digitsAt returns the number the width ASCII digits at offset start of
 // text spell, and false when text is too short or holds another byte.
 func digitsAt(text string, start, width int) (int, bool) {
@@ -91,7 +86,7 @@ func digitsAt(text string, start, width int) (int, bool) {
 	}
 	value := 0
 	for i := start; i < start+width; i++ {
-		if !isDigit(text[i]) {
+		if !textlines.IsASCIIDigit(text[i]) {
 			return 0, false
 		}
 		value = value*10 + int(text[i]-'0')
@@ -131,7 +126,7 @@ func (d *dateTime) readWeekOrOrdinal(value string) (string, string, bool) {
 	ordinal, ok := digitsAt(rest, 0, 3)
 	// A basic ordinal date before a space is refused: seven digits there
 	// read as well as a year, a month and a day, so the form is ambiguous.
-	if !ok || (len(rest) > 3 && (isDigit(rest[3]) || (!dashed && rest[3] == ' '))) {
+	if !ok || (len(rest) > 3 && (textlines.IsASCIIDigit(rest[3]) || (!dashed && rest[3] == ' '))) {
 		return "", "", false
 	}
 	detail := d.setOrdinalDate(ordinal)
@@ -163,7 +158,7 @@ func (d *dateTime) readDate(value string) (string, string, bool) {
 		}
 	}
 	if month, ok := digitsAt(value, 4, 2); ok {
-		if day, ok := digitsAt(value, 6, 2); ok && (len(value) == 8 || !isDigit(value[8])) {
+		if day, ok := digitsAt(value, 6, 2); ok && (len(value) == 8 || !textlines.IsASCIIDigit(value[8])) {
 			d.month, d.day, d.precision = month, day, inDay
 			return value[8:], "", true
 		}
@@ -200,7 +195,7 @@ func (d *dateTime) readClock(text string) (string, bool) {
 		return text, true
 	}
 	end := 0
-	for end < len(fraction) && isDigit(fraction[end]) {
+	for end < len(fraction) && textlines.IsASCIIDigit(fraction[end]) {
 		end++
 	}
 	if end == 0 {

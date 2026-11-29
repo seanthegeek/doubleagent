@@ -1,6 +1,7 @@
 package analyze
 
 import (
+	"maps"
 	"slices"
 	"strings"
 
@@ -260,11 +261,9 @@ func (p *projectInventory) entry(key string, marks []sessionMark,
 // status, files, shared files, repository and recorded remotes.
 func (p *projectInventory) entries(marks []sessionMark,
 	remotes map[string]map[string]bool) []projectEntryJSON {
-	keys := make([]string, 0, len(p.groups))
-	for key := range p.groups {
-		keys = append(keys, key)
-	}
-	slices.SortFunc(keys, func(left, right string) int { return strings.Compare(p.names[left], p.names[right]) })
+	keys := slices.SortedFunc(maps.Keys(p.groups), func(left, right string) int {
+		return strings.Compare(p.names[left], p.names[right])
+	})
 	out := make([]projectEntryJSON, len(keys))
 	for i, key := range keys {
 		out[i] = projectEntryJSON{p.names[key], p.entry(key, marks, remotes)}

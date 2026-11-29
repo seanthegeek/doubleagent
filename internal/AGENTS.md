@@ -70,7 +70,7 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   | Module | Version | Why |
   | --- | --- | --- |
   | `golang.org/x/sys` | v0.50.0 | System calls the standard library does not expose: birth times (`Statx` on Linux, `Lstat` on macOS), `Uname`, and on Windows handles opened without following a reparse point, reparse tags, file owners, final paths, directory symlinks, file times set on a handle and the registry; pure Go. |
-  | `github.com/BurntSushi/toml` | v1.6.0 | TOML 1.1 documents with their tables' keys in document order, which `internal/tomldoc` builds on; it has no setting that limits it to TOML 1.0; pure Go with no dependencies. |
+  | `github.com/BurntSushi/toml` | v1.6.0 | A TOML 1.1 reader, which the standard library lacks, and which `internal/tomldoc` wraps with size and depth bounds; it has no setting that limits it to TOML 1.0; pure Go with no dependencies. |
   | `github.com/klauspost/compress` | v1.20.4 | zstd decoding (only its `zstd` package and the packages beneath it), which the standard library offers only as `internal/zstd`; no cgo and no requirements, but assembly on `amd64` and `arm64` and `unsafe` memory reads that the `noasm` and `nounsafe` tags leave out, so neither is linked. `internal/zstdframe` runs it in the calling goroutine with a 128 MiB window limit. |
 
 ### Files, programs and paths
@@ -224,6 +224,9 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   `os` path functions, the package comment names the standard facility and
   says in a few sentences what it does differently that the project needs
   ([Stand-ins for the standard library](../docs/internals.md#stand-ins-for-the-standard-library)).
+  Each difference is the requirement a caller or an output has and what the
+  library does instead, shown by a run on the pinned toolchain; a difference
+  that no output, safety property or platform fact depends on is not written.
   A new package of this kind is added only with that explanation, and when
   the reason stops holding the package goes.
 - **Readers follow the specification.** A reader for a specified format (a

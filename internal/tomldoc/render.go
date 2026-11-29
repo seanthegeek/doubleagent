@@ -4,8 +4,9 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
 )
 
-// JSONValue returns a value as a JSON value: a table as an object in
-// document order, a date or time as its text.
+// JSONValue returns a value as a JSON value: a table as an object with
+// its keys in the table's order (byte order for a table Parse built), a
+// date or time as its text.
 func JSONValue(value Value) jsonvalue.Value {
 	switch value.kind {
 	case KindInteger:
@@ -31,7 +32,7 @@ func JSONValue(value Value) jsonvalue.Value {
 }
 
 // CompactJSON returns a value as compact JSON through jsonvalue: tables'
-// keys in document order, non-ASCII characters kept, a float in its
+// keys in the tables' order, non-ASCII characters kept, a float in its
 // shortest form. A date or time inside an array or table is written as a
 // JSON string of its text.
 func CompactJSON(value Value) string {

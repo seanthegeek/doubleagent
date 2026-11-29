@@ -21,7 +21,7 @@ STATICCHECK_VERSION = 0.8.2
 GOVULNCHECK_VERSION = 1.9.0
 
 .PHONY: all build test race vet fmt-check staticcheck govulncheck test-dash \
-	test-nojsonv2 check reproducible clean
+	check reproducible clean
 
 # The six release binaries (macOS, Linux and Windows on amd64 and arm64) in
 # dist/, with the SHA-256 of each printed.
@@ -65,16 +65,10 @@ govulncheck:
 test-dash:
 	CGO_ENABLED=1 $(TAGGED) $(GO) test -race -tags dash,$(TAGS) ./internal/glob/
 
-# The JSON depth limit test, in the build without encoding/json v2 where the
-# limit applies.
-test-nojsonv2:
-	GOEXPERIMENT=nojsonv2 $(TAGGED) $(GO) test \
-		-run '^TestArraysAndObjectsNestAtMostTenThousandDeep$$' ./internal/jsonvalue/
-
 # The Go gates of the "go" CI job, in its order: formatting, vet, staticcheck,
-# govulncheck, the tests under the race detector, the dash and JSON depth
-# tests, and the reproducible build.
-check: fmt-check vet staticcheck govulncheck race test-dash test-nojsonv2 reproducible
+# govulncheck, the tests under the race detector, the dash test, and the
+# reproducible build.
+check: fmt-check vet staticcheck govulncheck race test-dash reproducible
 
 # Builds the six binaries twice in temporary directories and fails unless the
 # two lists of hashes are the same.

@@ -1,6 +1,8 @@
 package tomldoc
 
 import (
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -135,26 +137,28 @@ func TestParseIgnoresBracketsInStringsAndComments(t *testing.T) {
 
 func TestParseReadsAFlatDocumentJustUnderTheSizeLimit(t *testing.T) {
 	var text strings.Builder
-	var keys []string
+	values := map[string]int64{}
 	for i := 0; ; i++ {
 		line := "k" + strconv.Itoa(i) + " = " + strconv.Itoa(i) + "\n"
 		if text.Len()+len(line) > maxDocumentBytes {
 			break
 		}
 		text.WriteString(line)
-		keys = append(keys, "k"+strconv.Itoa(i))
+		values["k"+strconv.Itoa(i)] = int64(i)
 	}
 	document, err := Parse(text.String())
 	if err != nil {
 		t.Fatalf("a flat document of %d bytes: %v", text.Len(), err)
 	}
+	keys := slices.Sorted(maps.Keys(values))
 	entries := document.Entries()
 	if len(entries) != len(keys) {
 		t.Fatalf("read %d keys, want %d", len(entries), len(keys))
 	}
 	for i, entry := range entries {
-		if entry.Key != keys[i] || entry.Value.Kind() != KindInteger || entry.Value.Int() != int64(i) {
-			t.Fatalf("entry %d is %s = %d, want %s = %d", i, entry.Key, entry.Value.Int(), keys[i], i)
+		want := values[keys[i]]
+		if entry.Key != keys[i] || entry.Value.Kind() != KindInteger || entry.Value.Int() != want {
+			t.Fatalf("entry %d is %s = %d, want %s = %d", i, entry.Key, entry.Value.Int(), keys[i], want)
 		}
 	}
 }

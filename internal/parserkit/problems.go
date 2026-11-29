@@ -1,6 +1,7 @@
 package parserkit
 
 import (
+	"slices"
 	"strconv"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -33,12 +34,7 @@ type Problems []Problem
 // that treats a file differently once any of it was damaged asks this,
 // not whether the list is empty.
 func (p Problems) Damaged() bool {
-	for _, problem := range p {
-		if !problem.note {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(p, func(problem Problem) bool { return !problem.note })
 }
 
 // Add records a problem without raw text.

@@ -13,6 +13,7 @@ import (
 
 	"github.com/seanthegeek/doubleagent/internal/catalog"
 	"github.com/seanthegeek/doubleagent/internal/stage"
+	"github.com/seanthegeek/doubleagent/internal/syspath"
 )
 
 // nastyImage builds an image root and an outside directory: a/b real, l a
@@ -171,7 +172,7 @@ func TestReachedAgreesWithTheKernel(t *testing.T) {
 				path := prefix + "/" + rel
 				got := check.Reached(path)
 				kernel, kernelErr := os.Stat(path)
-				if !hasDotComponent(rel) {
+				if !syspath.HasDotComponent(rel) {
 					if got != path {
 						t.Errorf("Reached(%s) = %s, want it unchanged", path, got)
 					}
@@ -195,7 +196,7 @@ func TestReachedAgreesWithTheKernel(t *testing.T) {
 					}
 					return
 				}
-				if hasDotComponent(got) {
+				if syspath.HasDotComponent(got) {
 					t.Fatalf("Reached(%s) = %s, still dotted", path, got)
 				}
 				if info, err := os.Stat(got); err != nil || !os.SameFile(info, kernel) {

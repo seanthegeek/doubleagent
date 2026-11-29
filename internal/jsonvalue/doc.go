@@ -13,11 +13,11 @@
 // text order (DecodePrefix). A Document also notes each member that
 // repeats a name of its object (TakeRepeats), a count and the first few
 // names, so a reader can report the value it replaced. Arrays and objects
-// nest at most 10,000 deep: the decoder counts the levels itself and
-// refuses a deeper document with an error ("exceeded max depth" at its
-// opening bracket), and it builds the value without recursion, so reading
-// never overflows the stack. Errors wrap the standard library's and give
-// the byte offset, line and column where reading stopped.
+// nest at most 10,000 deep: the standard token reader refuses a deeper
+// document with an error ("exceeded max depth"), and the decoder builds the
+// value without recursion, so reading never overflows the stack. Errors
+// wrap the standard library's and give the byte offset, line and column
+// where reading stopped.
 //
 // Text gives a value as row text (an array or object as compact JSON).
 // IsEmpty is DoubleAgent's rule for a value that is left out of a row: null,

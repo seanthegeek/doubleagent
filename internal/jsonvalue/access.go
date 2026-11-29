@@ -3,6 +3,7 @@ package jsonvalue
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -225,12 +226,7 @@ func (object *members) find(key string) int {
 		}
 		return -1
 	}
-	for i, member := range object.list {
-		if member.Key == key {
-			return i
-		}
-	}
-	return -1
+	return slices.IndexFunc(object.list, func(member Member) bool { return member.Key == key })
 }
 
 // Lookup returns the value of key in an object and true, or null and false
@@ -316,15 +312,7 @@ func Equal(left, right Value) bool {
 	case String:
 		return left.text == right.text
 	case Array:
-		if len(left.items) != len(right.items) {
-			return false
-		}
-		for i := range left.items {
-			if !Equal(left.items[i], right.items[i]) {
-				return false
-			}
-		}
-		return true
+		return slices.EqualFunc(left.items, right.items, Equal)
 	case Object:
 		return objectsEqual(left, right)
 	}

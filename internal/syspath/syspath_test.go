@@ -302,3 +302,25 @@ func TestOpenedWindowsIsThePathWin32Opens(t *testing.T) {
 		})
 	}
 }
+
+func TestHasDotComponent(t *testing.T) {
+	cases := []struct {
+		name string
+		path string
+		want bool
+	}{
+		{"a plain path has none", "/img/home/alice", false},
+		{"a dot component", "/img/./alice", true},
+		{"a dot-dot component", "/img/home/../alice", true},
+		{"a trailing dot-dot", "C:/img/..", true},
+		{"a name that only starts with dots is a name", "/img/..alice/.config", false},
+		{"empty components are not dots", "//server/share//x", false},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			if got := HasDotComponent(testCase.path); got != testCase.want {
+				t.Fatalf("HasDotComponent(%q) = %v, want %v", testCase.path, got, testCase.want)
+			}
+		})
+	}
+}

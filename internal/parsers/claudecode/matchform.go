@@ -4,6 +4,8 @@ import (
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/dedup"
+	"github.com/seanthegeek/doubleagent/internal/evidencepath"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
@@ -310,11 +312,6 @@ const (
 	commandNot
 )
 
-// isASCIILetter reports whether a byte is an ASCII letter.
-func isASCIILetter(character byte) bool {
-	return 'a' <= character && character <= 'z' || 'A' <= character && character <= 'Z'
-}
-
 // commandAfter returns typedCommand's state after text, from state.
 func commandAfter(text string, state uint64) uint64 {
 	for i := 0; i < len(text) && state < commandTyped; i++ {
@@ -322,10 +319,10 @@ func commandAfter(text string, state uint64) uint64 {
 		switch {
 		case state == commandStart && character == '/':
 			state = commandSlash
-		case state == commandSlash && isASCIILetter(character):
+		case state == commandSlash && evidencepath.IsASCIILetter(character):
 			state = commandName
-		case state == commandName && (isASCIILetter(character) || '0' <= character && character <= '9' ||
-			character == ':' || character == '_' || character == '-'):
+		case state == commandName && (evidencepath.IsASCIILetter(character) ||
+			textlines.IsASCIIDigit(character) || character == ':' || character == '_' || character == '-'):
 		case state == commandName && (character == ' ' || character == '\t'):
 			state = commandTyped
 		default:

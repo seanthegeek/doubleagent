@@ -7,10 +7,16 @@
 // link, which the caller handles. A live run passes a nil check, and the
 // functions follow as the operating system does.
 //
-// os.Stat and filepath.EvalSymlinks follow any link; os.Root
-// refuses every link that leaves its directory, and every absolute link,
-// with a plain error. Here an absolute link naming a path under the root is
-// followed, and a refusal says which link and why, which the log prints.
+// os.Stat and filepath.EvalSymlinks follow any link; os.Root refuses every
+// link that leaves its directory, and every absolute link, with a plain
+// error that names the path asked for, not the link. Here an absolute link
+// naming a path under the root is followed, which a root that is a volume's
+// own mount point needs (-r C:\, or an offline volume given at its own
+// drive letter), where links and junctions name paths on that volume. A
+// refusal says which link and why, which the log prints. os.Root also
+// resolves a ".." that follows a directory the account may not search,
+// which the operating system refuses, and it gives no reached path, which
+// RootCheck.Reached returns.
 //
 // A test in this package denies by default. Outside this package and the
 // ones it is built on (osfile, fsmeta, stage), a non-test Go file of the

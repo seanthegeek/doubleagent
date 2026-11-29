@@ -3,6 +3,7 @@ package manifest
 import (
 	"encoding/json"
 	"io"
+	"maps"
 
 	"github.com/seanthegeek/doubleagent/internal/syspath"
 )
@@ -61,11 +62,7 @@ func (writer *Writer) Write(row Row) error {
 
 // Counts returns the rows written per status and the collected bytes.
 func (writer *Writer) Counts() Counts {
-	byStatus := make(map[Status]int, len(writer.counts.ByStatus))
-	for status, count := range writer.counts.ByStatus {
-		byStatus[status] = count
-	}
-	return Counts{ByStatus: byStatus, CollectedBytes: writer.counts.CollectedBytes}
+	return Counts{ByStatus: maps.Clone(writer.counts.ByStatus), CollectedBytes: writer.counts.CollectedBytes}
 }
 
 // HasPath reports whether a row was written for the file system entry the

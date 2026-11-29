@@ -1,6 +1,7 @@
 package gitmeta
 
 import (
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -45,11 +46,7 @@ func addValue(byName map[string]*Remote, name, key, value string) {
 
 // sortedRemotes returns the remotes sorted by name.
 func sortedRemotes(byName map[string]*Remote) []Remote {
-	names := make([]string, 0, len(byName))
-	for name := range byName {
-		names = append(names, name)
-	}
-	slices.Sort(names)
+	names := slices.Sorted(maps.Keys(byName))
 	remotes := make([]Remote, 0, len(names))
 	for _, name := range names {
 		remotes = append(remotes, *byName[name])

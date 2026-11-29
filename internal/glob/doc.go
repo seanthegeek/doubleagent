@@ -7,14 +7,18 @@
 // matches inside a base; "Glob matching" in docs/internals.md says which
 // table each serves.
 //
-// The standard library's path.Match, filepath.Match and filepath.Glob read
-// another language: `*` and `?` stop at `/` and match UTF-8 characters,
-// case counts outside Windows, a leading dot is no special case and
-// negation is `[^...]`. Here matching is by byte, so a name that is not
-// valid UTF-8 matches predictably, and case never counts, so one catalog
-// line reaches a directory however an install or a mount spells it. Expand
-// compares each segment with the names its directory lists, so a match is
-// spelled as the disk holds it, asks the image root's check before it lists
-// a directory and reports each link it refused, and reads the disk only
-// through osfile and fsmeta, where filepath.Glob follows links freely.
+// The language is the sh glob language the catalog is written in, which
+// "make test-dash" compares with dash: a name starting with a dot is matched
+// only by a segment starting with one, and negation is `[!...]`. Matching is
+// by byte, so a name that is not valid UTF-8 matches predictably.
+//
+// Two needs the standard library does not meet. In path.Match `*` stops at
+// `/`, where the EXCLUDES and SECRET_GLOBS tables need it to cross. And
+// filepath.Glob compares each segment from the first wildcard on with the
+// names its directory lists, case counting, and returns the literal
+// segments before it as the pattern spells them, where one catalog line
+// must reach a directory however an install or a mount spells it, and a
+// match is spelled as the disk holds it. Expand also asks the image root's
+// check before it lists a directory, reports each link it refused, and
+// reads the disk only through osfile and fsmeta.
 package glob

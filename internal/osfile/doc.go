@@ -10,7 +10,9 @@
 //
 // A path with the \\?\ prefix reaches the entry it names, unnormalised and
 // past the 260-character limit. The os package adds that prefix only to a
-// long path; every function here calls its os counterpart on
+// path of 248 bytes or more, and not at all when the system allows long
+// paths, so it never makes a name ending in a dot or a space name its own
+// entry. Every function here calls its os counterpart on
 // syspath.Extended(path), which adds it to any absolute path. Code built
 // for Windows calls these functions, never the os ones; a test in this
 // package fails on a direct call.

@@ -176,14 +176,6 @@ type probes struct {
 	searchable func(path string) bool
 }
 
-// hasDotComponent reports whether path, canonical, has a `.` or `..`
-// component.
-func hasDotComponent(path string) bool {
-	return slices.ContainsFunc(strings.Split(path, "/"), func(part string) bool {
-		return part == "." || part == ".."
-	})
-}
-
 // Reached returns, for a path that enters the run from outside a listing (a
 // passwd home, a discovered project value, a -p) and holds a `.` or `..`
 // component, the path the kernel reaches for it: the physical path the
@@ -195,7 +187,7 @@ func hasDotComponent(path string) bool {
 // dotted path (stage.Stager.Dest), so nothing of it is staged under a
 // guessed name.
 func (check RootCheck) Reached(path string) string {
-	if !hasDotComponent(path) {
+	if !syspath.HasDotComponent(path) {
 		return path
 	}
 	if check.given == "" {

@@ -2276,7 +2276,7 @@ file mtime)` for each of `enabled`, `maxAge`, `maxCount` and
 `minRetention` that is set; from each `.gemini/policies/*.toml` (and
 `auto-saved.toml.bak`) in the home or a project, `permission setting:
 policy <decision> <toolName> <key>=<value> ... (from <file>, file
-mtime)` per rule, its other keys in file order; from
+mtime)` per rule, its other keys in byte order; from
 `.gemini/trusted_hooks.json`, `permission setting:
 trustedHooks=<name>:<command> (from <file>, file mtime)`; and from
 `.gemini/acknowledgments/agents.json`, `permission setting:

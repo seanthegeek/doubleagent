@@ -1,6 +1,11 @@
 package relocation
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/seanthegeek/doubleagent/internal/evidencepath"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
+)
 
 // maxValueBytes is the longest relocation value that is resolved: Linux's
 // limit on the length of a path (PATH_MAX, which counts the path's end byte).
@@ -28,18 +33,12 @@ func hasControl(text string) bool {
 	return false
 }
 
-// isLetter reports an ASCII letter; no other letter counts in a name.
-func isLetter(char byte) bool { return (char|0x20) >= 'a' && (char|0x20) <= 'z' }
-
 // isNameStart reports an ASCII letter or underscore.
-func isNameStart(char byte) bool { return isLetter(char) || char == '_' }
-
-// isDigit reports an ASCII digit.
-func isDigit(char byte) bool { return char >= '0' && char <= '9' }
+func isNameStart(char byte) bool { return evidencepath.IsASCIILetter(char) || char == '_' }
 
 // isWordByte reports an ASCII letter, digit or underscore, the characters a
 // shell variable name holds.
-func isWordByte(char byte) bool { return isNameStart(char) || isDigit(char) }
+func isWordByte(char byte) bool { return isNameStart(char) || textlines.IsASCIIDigit(char) }
 
 // wordLength returns the length of the run of letters, digits and
 // underscores that text starts with.
@@ -58,7 +57,7 @@ func dollarReason(value string) string {
 	_, name, _ := strings.Cut(value, "$")
 	name = strings.TrimPrefix(name, "{")
 	name = name[:wordLength(name)]
-	if name == "" || isDigit(name[0]) {
+	if name == "" || textlines.IsASCIIDigit(name[0]) {
 		return "holds a $"
 	}
 	return "references $" + name
@@ -103,11 +102,12 @@ func relativeReason(value string) string {
 		reason = "relative"
 	}
 	scheme, _, hasColon := strings.Cut(value, ":")
-	if !hasColon || len(scheme) == 1 || (scheme != "" && !isLetter(scheme[0])) {
+	if !hasColon || len(scheme) == 1 || (scheme != "" && !evidencepath.IsASCIILetter(scheme[0])) {
 		return reason
 	}
 	for i := 0; i < len(scheme); i++ {
-		if !isLetter(scheme[i]) && !isDigit(scheme[i]) && strings.IndexByte("+.-", scheme[i]) < 0 {
+		if !evidencepath.IsASCIILetter(scheme[i]) && !textlines.IsASCIIDigit(scheme[i]) &&
+			strings.IndexByte("+.-", scheme[i]) < 0 {
 			return reason
 		}
 	}

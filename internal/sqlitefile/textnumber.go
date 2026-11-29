@@ -4,6 +4,8 @@ import (
 	"math"
 	"strconv"
 	"strings"
+
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 )
 
 // realReading is what SQLite's text-to-real conversion (sqlite3AtoF)
@@ -28,7 +30,7 @@ const maxMantissa = (math.MaxUint64 - 9) / 10
 // mantissa and power, the digits read and the text after them.
 func gatherDigits(text string, mantissa uint64, power int, fraction bool) (uint64, int, int, string) {
 	digits := 0
-	for digits < len(text) && isDigit(text[digits]) {
+	for digits < len(text) && textlines.IsASCIIDigit(text[digits]) {
 		full := mantissa >= maxMantissa
 		switch {
 		case !full:
@@ -56,11 +58,11 @@ func readExponent(text string) (int, string, bool) {
 	} else if strings.HasPrefix(rest, "+") {
 		rest = rest[1:]
 	}
-	if rest == "" || !isDigit(rest[0]) {
+	if rest == "" || !textlines.IsASCIIDigit(rest[0]) {
 		return 0, text, false
 	}
 	exponent := 0
-	for rest != "" && isDigit(rest[0]) {
+	for rest != "" && textlines.IsASCIIDigit(rest[0]) {
 		if exponent < maxExponent {
 			exponent = exponent*10 + int(rest[0]-'0')
 		} else {
@@ -140,7 +142,7 @@ func readInteger(text string) (value int64, fits, whole bool) {
 		rest = rest[1:]
 	}
 	end := 0
-	for end < len(rest) && isDigit(rest[end]) {
+	for end < len(rest) && textlines.IsASCIIDigit(rest[end]) {
 		end++
 	}
 	whole = end > 0 && strings.TrimLeftFunc(rest[end:], isASCIISpace) == ""
