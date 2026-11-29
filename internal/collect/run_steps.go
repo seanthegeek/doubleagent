@@ -457,8 +457,8 @@ func (state *runState) countInventoryHomes() (scanned, unreadable int, err error
 }
 
 // writeStopping writes text to w from its own goroutine and returns the
-// write's error, or ctx's error when ctx is cancelled before the write
-// returns: a write blocked on a reader that stopped reading cannot be
+// write's error when the run has it, or ctx's error when ctx is cancelled
+// first: a write blocked on a reader that stopped reading cannot be
 // interrupted, so it is left behind, as the console's writer is, and ends
 // with the process. reach is told the points a test holds each side at.
 func writeStopping(ctx context.Context, w io.Writer, text []byte, reach func(point string)) error {
@@ -473,8 +473,8 @@ func writeStopping(ctx context.Context, w io.Writer, text []byte, reach func(poi
 	case err := <-written:
 		return err
 	case <-ctx.Done():
-		// select takes either case when both are ready: a write that has
-		// returned is the run's result.
+		// select takes either case when both are ready: the write's result,
+		// when the run has it, is the run's result.
 		select {
 		case err := <-written:
 			return err
@@ -486,11 +486,10 @@ func writeStopping(ctx context.Context, w io.Writer, text []byte, reach func(poi
 
 // writeInventory is the --inventory step: it counts the homes, walks each
 // one's catalog, then prints the host line, every user's agent lines and
-// those of the Docker volumes in one write. A stop request any time before
-// that write returns ends the run with ctx's error: one before the write
-// starts, also while the run waits for the console, prints nothing; one
-// during it leaves the write to its goroutine (writeStopping). The progress
-// lines go first (flushConsole).
+// those of the Docker volumes in one write. A stop request before the run
+// has that write's result ends the run with ctx's error, and a write
+// already started is left to its goroutine (writeStopping). The progress lines go first
+// (flushConsole).
 func (state *runState) writeInventory(ctx context.Context) error {
 	scanned, unreadable, err := state.countInventoryHomes()
 	if err != nil {

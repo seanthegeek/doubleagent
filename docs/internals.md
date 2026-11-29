@@ -117,8 +117,8 @@ the complete archive left under its partial name beside its `.sha256` file
 archive). The archive writer looks at the context before each member and each read of a
 file, so a stop during a long archive takes effect at once. An inventory run writes its
 inventory in one write from a goroutine of its own (`collect.writeStopping`), so a stop
-request any time before that write returns ends the run with exit `130`, also while a
-reader that stopped reading holds the write; the write is left behind and ends with the
+request that comes before the run has that write's result ends the run with exit `130`,
+also while a reader that stopped reading holds the write; the write is left behind and ends with the
 process, and standard output holds none, part or all of the inventory, its last line
 perhaps cut short. `collect.catchSignals` sets
 the handlers from that rule when the run starts and removes them when it returns;
@@ -147,7 +147,7 @@ a program can catch, with what a run does on each:
 
 | Signals | What the run does | Why |
 | --- | --- | --- |
-| `SIGINT`, `SIGTERM` | Caught (a `SIGINT` ignored when the program started stays ignored, and the run continues): before the archive's move to its name begins, the run logs `interrupted`, removes the staging directory unless `-k` is given, and the partial archive, its `.sha256` file and `collection.json`, and exits `130`; once the move has begun, the run finishes as if no request had come. An inventory run ends so any time before its inventory's write returns, its standard output then holding none, part or all of the inventory. | A request to stop. |
+| `SIGINT`, `SIGTERM` | Caught (a `SIGINT` ignored when the program started stays ignored, and the run continues): before the archive's move to its name begins, the run logs `interrupted`, removes the staging directory unless `-k` is given, and the partial archive, its `.sha256` file and `collection.json`, and exits `130`; once the move has begun, the run finishes as if no request had come. An inventory run ends with exit `130` when the request comes before the run has the result of the inventory's write, its standard output then holding none, part or all of the inventory. | A request to stop. |
 | `SIGHUP`, `SIGPIPE` | Caught and dropped (a `SIGHUP` ignored when the program started stays ignored): the run continues, and a write to the lost terminal or pipe fails and is dropped (or, under `--inventory`, is fatal when it is standard output that was lost). | The terminal or the reader of the output went away. |
 | `SIGQUIT`, `SIGABRT`, `SIGILL`, `SIGTRAP`, `SIGSYS`, `SIGEMT` (macOS), `SIGSTKFLT` (Linux), and `SIGBUS`, `SIGFPE` or `SIGSEGV` sent by another program | Go's default: a stack dump on standard error and exit `2`, leaving the staging directory and a log with no closing line. | Each is a request for a stack dump or a sign that the program itself is broken; the dump is how a hung run is diagnosed, and a run that is hung could not clean up anyway. The staging directory left behind can be opened by its owner only, as every directory the run creates can (a staged copy inside keeps its source's permission bits), and is removed by hand. |
 | `SIGBUS`, `SIGFPE`, `SIGSEGV` raised by the program's own fault | Go's default: a run-time panic, exit `2`, as above. | A bug in the program. |
