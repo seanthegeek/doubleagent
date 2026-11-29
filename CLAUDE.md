@@ -12,10 +12,11 @@ names the area files its work needs.
 Notes for Claude Code on this workstation:
 
 - Go is installed under `/usr/local/go/bin`, which a tool call's shell does
-  not have on its `PATH`: run `export PATH=/usr/local/go/bin:$PATH
-  GOFLAGS=-tags=noasm,nounsafe` first, or a `make` target, which passes the
-  tags itself and needs only the `PATH`. After editing the program, run the
-  tests of the changed packages, then `make check` or the Go rows of
+  not have on its `PATH`: run
+  `export PATH=/usr/local/go/bin:$PATH GOFLAGS=-tags=noasm,nounsafe` first,
+  or a `make` target, which passes the tags itself and needs only the
+  `PATH`. After editing the program, run the tests of the changed packages,
+  then `make check` or the Go rows of
   [Quality gates](AGENTS.md#quality-gates). This Mac runs its own platform's
   tests; the Windows and Linux code is only vetted here (`make vet`), and its
   tests run on the CI runners or a lab VM.
@@ -25,13 +26,12 @@ Notes for Claude Code on this workstation:
   it under the scratchpad and delete it afterwards.
 - This Mac's `python3` is 3.14 without pytest. Make a venv in the scratchpad
   for the checkers under `tools/` and the lab tools under `lab/`
-  (`python3 -m venv venv && venv/bin/pip install pytest ruff==0.16.10
-  pyright==1.1.414`) and run `-m pytest tools/tests lab/tests` from the
-  repository root with that venv's python, and pyright with
-  `--pythonpath venv/bin/python`. `uv` (Homebrew) installs any CPython: to
-  run the tests under the minimum version, `uv python install 3.11`, then
-  `uv venv --python 3.11 venv311 && uv pip install --python
-  venv311/bin/python pytest`.
+  (`python3 -m venv venv && venv/bin/pip install pytest ruff==0.16.10 pyright==1.1.414`)
+  and run `-m pytest tools/tests lab/tests` from the repository root with
+  that venv's python, and pyright with `--pythonpath venv/bin/python`. `uv`
+  (Homebrew) installs any CPython: to run the tests under the minimum
+  version, `uv python install 3.11`, then
+  `uv venv --python 3.11 venv311 && uv pip install --python venv311/bin/python pytest`.
 - This Mac has `/bin/dash` (the `make test-dash` run uses it), `uv` with
   `uvx`, and Homebrew's shellcheck and shfmt at the pinned versions, but no
   pwsh or checkbashisms; CI runs checkbashisms, and PSScriptAnalyzer

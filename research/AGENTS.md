@@ -102,10 +102,11 @@ before any install.
      (`${h?"Enabling":"Disabling"} remote control for session ${s}`); "not
      in the bundle" needs a second fragment to miss.
    - A compiled CLI or a bundle keeps its source strings at offsets that
-     differ per platform build: cite `<tool> <version> <platform> @<byte
-     offset>` with the literal snippet (`<file> @<byte offset>` for a file
-     inside a bundle), the offset the 0-based one `grep -ob` prints for the
-     cited string, the snippet the text around it, as
+     differ per platform build: cite
+     `<tool> <version> <platform> @<byte offset>` with the literal snippet
+     (`<file> @<byte offset>` for a file inside a bundle), the offset the
+     0-based one `grep -ob` prints for the cited string, the snippet the text
+     around it, as
      [`research/claude-code.md`](claude-code.md) does for
      `claude 2.1.295 linux-arm64`. The artifact's size, sha256 and origin
      are recorded once, in Source and evidence, never in a citation. Where a
