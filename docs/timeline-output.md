@@ -1975,6 +1975,15 @@ is one row `session usage: project <project> duration <ms>ms models
 with `-` for an absent part, the record's `sessionId` and `project`, at
 its `startTime`; the line is written when a session ends, at `/clear`
 and before a session is deleted, so it can be all that is left of one.
+A Gemini CLI session whose project directory is
+`.gemini/worktrees/<name>`, the checkout `gemini --worktree` makes, gives
+`scratch directory: <project> (gemini --worktree <name>)` at the
+session's first start, and a Qwen Code session whose
+`<sessionId>.worktree.json` sidecar names a `worktreePath`, a worktree the
+`enter_worktree` tool made, gives
+`scratch directory: <worktreePath> (enter_worktree <name>)` at its first
+record, `<name>` the path's last part; each row's `project_path` is that
+directory.
 
 ### Antigravity model rows
 
