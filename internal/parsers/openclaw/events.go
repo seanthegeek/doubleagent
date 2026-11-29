@@ -121,12 +121,10 @@ func (a *agentDatabase) archives() error {
 }
 
 // chunks returns the chunks of a session's cold archive, by chunk_index:
-// the rows whose session_id is the session id as text, the key the agent
-// gives a cold archive and its chunks. The chunks table is read once, on
-// first use, and grouped by session id. The match is on the exact text,
-// not the column's affinity and collation: research/openclaw.md "Archive
-// tables" gives session_id as a string the agent writes as text, so the two
-// differ only for a schema the agent never writes.
+// the rows whose session_id is the session id as text, read once and
+// grouped by session id. The match is on the exact text, not the column's
+// affinity and collation, since the agent writes session_id as text
+// (research/openclaw.md "Archive tables").
 func (a *agentDatabase) chunks(sessionID string) ([]namedBlob, error) {
 	if a.chunksBySession == nil {
 		rows, err := a.table("session_transcript_cold_archive_chunks", func(table *sqlitefile.Table) sqlitefile.Query {
@@ -158,12 +156,9 @@ type namedBlob struct {
 }
 
 // cold emits the cold archives stored in the database, by archived_at,
-// chunk by chunk when the chunks table exists. Every row of an archive
-// carries the archive's rowid, the chunks table having none; an archive or
-// chunk whose blob is NULL has lost its bytes and is one `parser:` row.
-// The chunks name only their session, so they are read for the first
-// archive of a session; a later archive of that session, which the agent's
-// schema does not allow, is read from its own blob.
+// chunk by chunk when the chunks table exists, each row with the archive's
+// rowid. The chunks name only their session, so they go to its first
+// archive and a later one reads its own blob; a NULL blob is one problem.
 func (a *agentDatabase) cold() error {
 	rows, err := a.table("session_transcript_cold_archives", func(table *sqlitefile.Table) sqlitefile.Query {
 		return table.Select("session_id", "archive_name", "archived_at", "archive_blob").

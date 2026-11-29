@@ -10,13 +10,10 @@ import (
 )
 
 // windowRepeat is a session id session_windows holds in more than one row,
-// which only damage or an edit writes, since the id is the table's key.
-// Its rows are a group (timeline.Group): each stored row is a parent, with
-// a `parser:` row of its own naming its key, columns and model at its
-// start, and its relay rows; the rows of the id's transcripts whose model
-// is the window's are members, taking the model of the stored row the
-// group goes with. A row's text cannot follow that choice, so the id's
-// session-start rows name no window's key or columns.
+// which only damage or an edit writes: a group (timeline.Group) whose
+// parents are the stored rows, each with its `parser:` row and relay rows,
+// and whose members are the id's transcript rows of the window's model
+// (research/openclaw.md, Parser plan).
 type windowRepeat struct {
 	group   *timeline.Group
 	parents []*timeline.Parent
@@ -94,11 +91,9 @@ func (a *agentDatabase) windowNotices() {
 }
 
 // keyRepeat is a session key session_nodes holds in more than one row,
-// which only damage or an edit writes, since the key is the table's key.
-// Its rows are a group (timeline.Group): each stored row is a parent, with
-// a `parser:` row of its own at its updated_at and the rows of its entry,
-// each with its own generation; the key's channel deliveries are members,
-// taking the session and project of the stored row the group goes with.
+// which only damage or an edit writes: a group (timeline.Group) whose
+// parents are the stored rows, each with its `parser:` row and entry rows,
+// and whose members are the key's channel deliveries.
 type keyRepeat struct {
 	group *timeline.Group
 	count int

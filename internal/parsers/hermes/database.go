@@ -202,12 +202,9 @@ func (s *stateReader) sessionRows(session jsonvalue.Value, seen parserkit.Tracke
 }
 
 // readSessions emits the rows of the sessions table by started_at. The id
-// is the table's key, so a repeat is damage: each row of a repeated id is a
-// parent of the id's group (timeline.Group), and the id's usage rows,
-// messages and deletion fences its members, shown once with the project,
-// branch and model of the row the group goes with. The usage rows give
-// their model rows after the id's first row, each later row its model from
-// its own model column, and the table one problem row.
+// is the table's key, so each row of a repeated id is a parent of the id's
+// group (timeline.Group), whose members are the id's usage rows, messages
+// and deletion fences (research/hermes.md, Parser plan).
 func (s *stateReader) readSessions() error {
 	var sessions []jsonvalue.Value
 	counts := map[string]int{}
@@ -265,8 +262,8 @@ func jsonObject(artifact *input.Artifact, value jsonvalue.Value) (jsonvalue.Valu
 
 // retiredRows emits one "session deleted:" row per state_meta deletion
 // fence (key gateway.retired_session.v1.<session id>, matched with SQL's
-// LIKE, so the prefix's letters match in either case), at its retired_at; " sweep" follows the id
-// when a sweep, not a delete, retired it.
+// LIKE, so the prefix's letters match in either case), at its retired_at;
+// " sweep" follows the id when a sweep, not a delete, retired it.
 func (s *stateReader) retiredRows() error {
 	table, err := s.handle.Table("state_meta")
 	if err != nil {
