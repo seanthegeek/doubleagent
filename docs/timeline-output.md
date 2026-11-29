@@ -1452,7 +1452,7 @@ beside its `session synced: server conversation` row.
 | `gemini-cli` | `.gemini/tmp/<slug>/logs.json`; `shell_history` (no timestamp or session: matches on text and project, and pairs with the `logs.json` copy of the command), `checkpoint-<tag>.json` from `/chat save` and `bug-report-history-<ms>.json` from `/bug` (no timestamp or session: match on text and project, tool rows on `tool_use_id`) in the same directory; each also under `.cache/.gemini` | `.gemini/tmp/<slug>/chats/*.jsonl` |
 | `goose` | `.local/state/goose/history.txt` and `.config/goose/history.txt` (`AppData/Roaming/Block/goose/data/history.txt` on Windows; no timestamp, session or project: matches on text alone); `.local/state/goose/logs/llm_request.<N>.jsonl` (`AppData/Roaming/Block/goose/data/logs/` on Windows; the last 10 provider calls, with no session or project: a 600-second window, since a log row is stamped at its message's first streamed chunk and the database row at the later of that time and the session's newest stored message; streamed chunks of one message are assembled first; the `llm request` row has no twin and is always kept) | `.local/share/goose/sessions/sessions.db` |
 | `hermes` | `.hermes/state-snapshots/<id>/state.db` (copies of `state.db`; several snapshots collapse to one copy) and `.hermes/sessions/<id>.jsonl` (no timestamp on some lines: those match on text within the session); `.hermes/.hermes_history` (no session or project: matches on text and time) and `.hermes/cron/output/<job>/<time>.md` (no session: matches on text and time), both within 14 hours and 2 seconds, since they record host local time, emitted as if UTC, against the true UTC of `state.db` (the TUI's history entries are true UTC and fall within it as well), `.hermes/response_store.db` (no timestamp per message: matches on text within the session) and the `trajectory_samples.jsonl` and `failed_trajectories.jsonl` files of a project (no timestamp per turn: matches on text within the project); all but the trajectory files also under `.hermes<suffix>`, `AppData/Local/hermes`, `AppData/Local/hermes<suffix>`, `profiles/<name>/` and the root of a Docker or Podman volume | `.hermes/state.db` |
-| `kilo-code` | `.local/state/kilo/prompt-history.jsonl` (no timestamp, session or project: matches on text alone) | `.local/share/kilo/kilo.db` |
+| `kilo-code` | `.local/state/kilo/prompt-history.jsonl` (no timestamp, session or project: matches on text alone); `.local/state/kilo/session.json` (its `session pinned:` rows are `system` rows and never pair) | `.local/share/kilo/kilo.db` |
 | `kiro` | `.aws/amazonq/.cli_bash_history`, the chat prompt history (no timestamp, session or project: matches on text alone); in each conversation, the checkpoint snapshots and the tangent-mode main history, read only for the turns the conversation no longer holds and paired by the parser itself | `data.sqlite3` `conversations` under `amazon-q/` or `kiro-cli/`, and `/save` exports |
 | `letta` | `.letta/transcripts/<agent>/<conversation>/transcript.jsonl` (stamped at the end of the turn: a one-hour window; a turn longer than that leaves its earlier lines shown twice) | `.letta/lc-local-backend/conversations/<key>/messages.jsonl` |
 | `little-coder` | the v0.0.x `.little-coder/sessions/history.json` and `sessions/mr_sessions/session_latest.json` (the same sessions under the same id and `saved_at`); `.little-coder/input_history.txt` (no timestamp, session or project: matches on text alone) | the v0.0.x `.little-coder/sessions/daily/<date>/session_*.json` and the `/save` files under `sessions/` |
@@ -2327,6 +2327,7 @@ The `kilo-code` parser reads Kilo Code's OpenCode stores with the
 | `permission setting: <action> <resource>=allow (from <database> permission, time_created)` | each saved "always" grant | with the project as `project_path` |
 | `user` rows, or `tool_use` rows with tool `shell` for a shell command | the terminal UI's `prompt-history.jsonl`, a secondary source | no time |
 | `prompt stashed (unsent): <text> (from <file>, timestamp)` | each prompt set aside in `prompt-stash.jsonl` | |
+| `session pinned: <id> (from <file> pinned, file mtime)` | each session pinned in the terminal UI's `session.json`, which outlives a deleted session | file mtime |
 
 `<database>` is the database's file name (`opencode.db`, `kilo.db`). A
 2.0 database's 1.x `message` and `part` tables
@@ -2334,10 +2335,7 @@ are read only for a session its `session_message` table does not hold,
 matched exactly on the session id, and their event rows are marked
 `recovered` `yes` ([Secondary sources](#secondary-sources)).
 
-The `opencode` parser alone reads the terminal UI's `session.json`: one
-`session pinned: <id> (from <file> pinned, file mtime)` row per pinned
-session, which outlives a deleted session. The `kilo-code` parser alone
-writes:
+The `kilo-code` parser alone writes:
 
 | Row text | From | When |
 | --- | --- | --- |
