@@ -1765,8 +1765,9 @@ row's rowid), and a `connections.json` `quarantined` that is present but not an 
 `parser: quarantined is not a JSON array` (`source_line` 0); an absent, null or empty one gives no
 row. `.hermes_history` goes through
 the Aider parser's `read_input_history`, whose bad line is `parser: unparseable line (not a
-FileHistory line): <line>`; a trajectory file's line that does not decode, is not an object or has
-no `conversations` list is `parser: unparseable line (<reason>): <line>`. A pairing file or
+FileHistory line): <line>`; a trajectory file's line that does not decode or is not an object is
+`parser: unparseable line (<reason>): <line>`, and one with no `conversations` list
+`parser: unparseable line (conversations is not a list): <line>`. A pairing file or
 `connections.json` that does not decode as JSON is one whole-file row,
 `parser: <file> did not parse (<reason>)`, the reader's error in full, or where it stopped
 (`invalid JSON at line <n>, column <n>: REDACTED`) when the run withholds secrets, since either

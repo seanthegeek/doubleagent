@@ -233,22 +233,17 @@ func (p *Parser) parseTrajectory(artifact *input.Artifact, emit parserkit.Emit) 
 	var problems parserkit.Problems
 	project := parserkit.HomeProject(artifact)
 	name := path.Base(artifact.Rel)
-	for number, raw := range parserkit.Lines(artifact.DiskPath, &problems) {
-		if len(strings.Trim(string(raw), textlines.ASCIIWhitespace)) == 0 {
-			continue
+	var last []byte
+	lines := func(yield func(int, []byte) bool) {
+		for number, raw := range parserkit.Lines(artifact.DiskPath, &problems) {
+			if last = raw; !yield(number, raw) {
+				return
+			}
 		}
-		record, err := parserkit.DecodeJSONBytes(artifact, raw)
-		reason := ""
-		switch {
-		case err != nil:
-			reason = err.Error()
-		case !record.IsObject():
-			reason = "not a JSON object"
-		case !record.Get("conversations").IsArray():
-			reason = "conversations is not a list"
-		}
-		if reason != "" {
-			problems.AddRaw(number, "unparseable line ("+reason+")", parserkit.LineText(raw))
+	}
+	for number, record := range parserkit.JSONRecordsIn(artifact, lines, &problems) {
+		if !record.Get("conversations").IsArray() {
+			problems.AddRaw(number, "unparseable line (conversations is not a list)", parserkit.LineText(last))
 			continue
 		}
 		p.trajectoryRows(artifact, number, project, name, record, emit)
