@@ -92,13 +92,11 @@ below; the others are the reviewer's.
   whole lines (`|` sorts after `-`, so a whole-line sort puts `pi-x|`
   before `pi|`): `CATALOG`, `PROJECT_CATALOG` and `DOCKER_VOLUMES` by agent,
   then glob; `RELOCATION_VARS` by agent, variable, then replaced path;
-  `EXCLUDES` and `SECRET_GLOBS` by glob, the `volume|` lines after the
-  others; `STARTUP_FILES` by scope, then glob. A new line goes in its sorted place (`TestEveryTableIsSorted`).
-  `catalog.Parse` sorts each table by the same keys after reading it, so
-  no outcome depends on where a line sits in the file; the file is held to
-  that order because `collect --list` and `catalog` print it as written,
-  and code never gives meaning to the order of a table's lines beyond
-  these keys.
+  `EXCLUDES` and `SECRET_GLOBS` by glob, the `volume|` lines last;
+  `STARTUP_FILES` by scope, then glob (`TestEveryTableIsSorted`). The order
+  is for whoever reads `collect --list` and `catalog`, which print the file
+  as written: `catalog.Parse` re-sorts each table by these keys, and no
+  code gives line order any other meaning.
 - **Comments.** A comment run sits directly above a table line and covers
   that line and the lines of the same agent below it (of the same scope in
   `STARTUP_FILES`; only that line in `EXCLUDES` and `SECRET_GLOBS`) up to
@@ -115,8 +113,8 @@ below; the others are the reviewer's.
 
 ## Adding an agent to the catalog
 
-Prefer reading the tool's source over installing it. Decide what counts as
-one agent first, by the rule under
+Prefer reading a surface's public source over installing it. Decide what
+counts as one agent first, by the rule under
 [Research document structure](../../research/AGENTS.md#research-document-structure);
 the name in the `agent|path` lines, the document's file name and the
 parser's agent name are the same string.
@@ -124,15 +122,17 @@ parser's agent name are the same string.
 1. Shallow-clone the repository into the scratchpad, grep for the terms
    under
    [Validating catalog entries from source](../../research/AGENTS.md#validating-catalog-entries-from-source),
-   read the paths module, and cite file and line in the issue. For a
-   closed-source tool, follow the evidence order there (documentation, then
-   the shipped bundle or binary, then forums and write-ups) and say which
-   level each claim came from.
+   read the paths module, and cite file and line in the issue. For what the
+   public source does not show, follow the evidence order there and say
+   which level each claim came from; lines from that evidence go into the
+   tables too, so that `collect` gathers the files.
 2. Identify transcripts, history, config, credentials and anything large
    (binaries, model weights, caches, indexes, shadow git checkpoints,
    worktrees, marketplace clones). Many tools use `~/.config` and
-   `~/.local/share` on macOS and Windows too, and several keep credentials
-   in the OS keychain with a file fallback only on headless hosts.
+   `~/.local/share` on every platform
+   ([Research checks](../../research/AGENTS.md#research-checks)), and
+   several keep credentials in the OS keychain with a file fallback only on
+   headless hosts.
 3. Add `agent|path` lines to `CATALOG` in `internal/catalog/catalog.txt` for
    every platform path, including the Windows `AppData` location, each in
    its sorted place under the agent's comment, and an `Added` line under
@@ -149,7 +149,8 @@ parser's agent name are the same string.
      credential file.
    - Exclude what the agent copied, collect what it made: worktrees,
      clones, marketplace checkouts, `node_modules`, caches, embedding
-     indexes, model weights and downloaded binaries are excluded. A scratch
+     indexes, model weights, extension binaries and downloaded binaries are
+     excluded by default. A scratch
      or output directory (Claude Code's temp root) is collected whole,
      capped by size; a large copied subtree inside it is excluded by name.
    - A line that collects a directory whole is written against the
@@ -218,10 +219,8 @@ parser's agent name are the same string.
    ([Validation and testing](../../AGENTS.md#validation-and-testing)),
    reading the `skipped_excluded` and `secret: true` rows.
 
-Source validation gets the lines into the tables; a per-step real-install
-round on every platform and surface the agent ships, one listing diff (the
-change between listings of the agent's directories before and after a user
-action) per user action, completes the addition
-([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)). An agent
-added from source alone gets its round filed as an issue, and its evidence
-cell in the index table names a real install only after the round.
+A per-step real-install round on every platform and surface the agent
+ships completes the addition, filed as an issue when the lines come first;
+only after a round of a cell does the evidence cell of the index table name
+a real install for it
+([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)).

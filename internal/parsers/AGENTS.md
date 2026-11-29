@@ -36,23 +36,23 @@ The analysis commands run on the analyst's workstation, never on the host.
   `textlines.EqualFoldASCII`, `HasSuffixFoldASCII` or `CutSuffixFoldASCII`,
   never `==`, a `strings` prefix or suffix test, `regexp` with `(?i)` or
   `strings.EqualFold`; a value cut from the path keeps the disk's spelling.
-  `TestEveryParserReadsAHomeSpelledInAnotherCase` in `internal/growthtests`
-  holds every growth case to it, and a new growth case declares in `keptCase`
-  only a name joined in memory with a name the evidence holds, with the
-  reason; a name the parser asks the kit for is found in any case. A file or
+- **Names are matched in any case.** A name the parser asks the kit for is
+  found in any case. `TestEveryParserReadsAHomeSpelledInAnotherCase` in
+  `internal/growthtests` holds every growth case to this rule and the one
+  above, and a new growth case declares in `keptCase` only a name joined in
+  memory with a name the evidence holds, with the reason. A file or
   directory name that a parser looks up in an index or store of ids the
   evidence holds (a task index's entries, a database's keys) is resolved
   through `parserkit.EvidenceIDs`, and the row takes the evidence's
   spelling; a session id cut from a file name and looked up in no such store
-  keeps the disk's. Every
-  new input shape `detect`
-  tells apart (a collection layout, an archive, a loose home or agent
-  directory) gets a case in `allInputCases` in
-  `internal/input/input_cases_test.go`, which `TestOpenReadsEachInput` runs.
+  keeps the disk's.
 - **Inputs are read, never followed.** The analysis commands follow no link
   when they read an input and create none when they extract an archive:
   `internal/input` makes only directories and regular files, each file new
-  ([`docs/inputs.md`](../../docs/inputs.md)).
+  ([`docs/inputs.md`](../../docs/inputs.md)). Every new input shape `detect`
+  tells apart (a collection layout, an archive, a loose home or agent
+  directory) gets a case in `allInputCases` in
+  `internal/input/input_cases_test.go`, which `TestOpenReadsEachInput` runs.
 - **Joins are one predicate.** A one-to-one join of a secondary source
   against its primary store is one predicate: scope, text form, window and
   direction. Whatever reserves a record for one claimant (a bound, a
@@ -140,11 +140,11 @@ The analysis commands run on the analyst's workstation, never on the host.
 - **Validation evidence.** The agent's subsection under
   [Parsed agents](../../docs/supported-agents.md#parsed-agents) names the real
   installs (platform, version, date) behind the parser's paths and shapes,
-  and says "fixture only" for a path resting on source or a bundle alone.
+  and says "fixture only" for a path no real install has shown.
   The research document holds one Observed bullet per cell
   ([Research document structure](../../research/AGENTS.md#research-document-structure)).
 
-### What the kit's tests hold every parser to
+### What the tests hold every parser to
 
 - **A parser package builds no disk path itself.** Outside its tests it
   calls none of `filepath.Join`, `Dir`, `Clean`, `Abs`, `Rel`,
@@ -219,12 +219,13 @@ says, a source file at its cited commit rather than the default branch, and
 note any drift in the package comment. Rechecking a citation is not redoing
 the research.
 
-A per-step round (an install in a clean VM with a listing after every user
-action; [Real-install rounds](../../lab/AGENTS.md#real-install-rounds))
-comes first for an agent whose research rests on source alone, a newer agent
-version, and a [surface](../../lab/AGENTS.md#real-install-rounds) not yet
-exercised. Its line types and key sets go into the Record schema and Parser
-plan, and the parser is written from them.
+Before the round of its cell, which is filed as an issue, a parser may read
+what the public source shows, cited at a commit; what only other evidence
+shows waits for a round of its cell on the build that evidence is about, an
+install in a clean VM with a listing after every user action
+([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)). A
+round's line types and key sets go into the Record schema and Parser plan,
+and the parser is written from them.
 
 1. Create the package `internal/parsers/<name>`, named for the agent, with a
    type that embeds `parserkit.Base` (`parserkit.NewBase(agent, name)`) and
@@ -243,13 +244,12 @@ plan, and the parser is written from them.
      `parserkit.ToleranceSetter` for a wider window, `parserkit.HooksDeclarer` for
      another match form, window or anchor, `parserkit.Marker` for the session
      marks, and `parserkit.AgentReader` for a file the catalog attributes to
-     another agent; nothing else routes files across agents. A wrapper over
-     another agent's format, or a parser of a shape another parser package
-     already reads, reuses that package's reader rather than writing a
-     second one.
-   - A helper two parsers need lives in the kit or its own package, never in
-     a parser package. A parser package imports another parser package only
-     to reuse its reader, one way.
+     another agent; nothing else routes files across agents.
+   - A wrapper over another agent's format, or a parser of a shape another
+     parser package already reads, imports that package to reuse its
+     reader, one way, and writes no second one; parser packages import each
+     other for nothing else. A helper two parsers need lives in the kit or
+     its own package, never in a parser package.
 2. Register its constructor in `constructors` in
    `internal/parsers/parsers.go`, at its place; no existing line moves,
    since the order decides ties in the output. Nothing else discovers
@@ -353,7 +353,7 @@ plan, and the parser is written from them.
    without the code under test goes under the package's `testdata` with the
    script that built it ([Tests](../AGENTS.md#tests)).
 5. Add the growth cases of step 3's rule
-   ([What the kit's tests hold every parser to](#what-the-kits-tests-hold-every-parser-to)).
+   ([What the tests hold every parser to](#what-the-tests-hold-every-parser-to)).
 6. Give the agent's files to the analysis commands' expected-output inputs
    (the fixed archives under `internal/input/testdata/fixtures` and the
    inputs under `internal/analyze/testdata/golden-inputs`), rewrite the

@@ -15,13 +15,10 @@ in `internal/parsers` itself, the tests of the registered parsers together in
 
 ### Gates and builds
 
-- **Gates.** `gofmt -l cmd internal` prints nothing; `go vet ./...` for
-  Linux, macOS and Windows, `staticcheck ./...` and `govulncheck ./...`
-  (all with the build tags below) pass at the versions the
-  [Quality gates](../AGENTS.md#quality-gates) table pins; `go test -race ./...`
-  passes. `make check` runs them in the order of the `go` CI job, which runs
-  them on the Ubuntu, macOS and Windows runners, then builds the six release
-  targets twice and fails when any hash differs.
+- **Gates.** The Go rows of [Quality gates](../AGENTS.md#quality-gates)
+  pass, with the build tags below, at the versions that table pins;
+  `make check` runs them in the order of the `go` CI job, which runs them on
+  the Ubuntu, macOS and Windows runners.
 - **Build tags `noasm` and `nounsafe`.** Every `go` command of the project
   (build, vet, test, `staticcheck`, `govulncheck`) runs with both tags, so the
   zstd module's assembly and its unchecked memory reads are never built and
@@ -55,7 +52,7 @@ in `internal/parsers` itself, the tests of the registered parsers together in
 
 ### Dependencies
 
-- **Standard library first.** A third-party module is added only with a row
+- **Third-party modules.** A third-party module is added only with a row
   in the table below naming the module, its version, why the standard
   library cannot serve, and whether it uses cgo or assembly or requires
   other modules. `vendor/` is committed, so a build needs no network, and
@@ -63,9 +60,9 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   version updates `THIRD_PARTY_NOTICES.txt` in the same commit, with its
   licence files verbatim; the tests in `internal/version` fail until it
   does. The development tools (`staticcheck`, `govulncheck`) are not module
-  requirements: the workflow's `env` block, the `Makefile` and the gates
-  table pin their versions and run them with `go run <module>@<version>`, so
-  `go.mod` and `vendor/` hold only what the binary links.
+  requirements: they are pinned as [Quality gates](../AGENTS.md#quality-gates)
+  says and run with `go run <module>@<version>`, so `go.mod` and `vendor/`
+  hold only what the binary links.
 
   | Module | Version | Why |
   | --- | --- | --- |
@@ -157,7 +154,7 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   `error` field holds the innermost `*fs.PathError` text.
 - **State.** No package-level mutable state; a run's state lives in a struct
   passed down. The one exception is the version variable that `-ldflags -X`
-  sets. `init` only validates an embedded file. Timestamps come from one
+  sets. No package has an `init` function. Timestamps come from one
   injectable clock so tests can pin them.
 - **Goroutines.** Every goroutine is bounded by a `context.Context` and
   waited for; the caller decides output order, never scheduling. Every loop
@@ -166,23 +163,20 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   `context.Context`, ended by its closed queue instead, and the one that may
   be left behind, after its stated wait, because a write blocked on a pipe
   cannot be interrupted.
-- **Signals.** A `collect` run ends before its archive is written only when
-  it is told to stop (an interrupt or a termination request) or meets a
-  fatal error; in both cases it removes its staging directory unless `-k`
-  is given. Losing its terminal or the reader of its output is neither: the
-  run continues, because the log file is its record. So `SIGINT` and
-  `SIGTERM` cancel the context, and the run logs `interrupted` and exits
-  130; `SIGHUP` and `SIGPIPE` are caught and dropped; every other signal
-  keeps Go's default, decided one by one in
-  [Signals](../docs/internals.md#signals), which a new handler updates. A
-  signal the run reacts to is caught, never ignored, so the programs a run
-  starts keep their defaults, except one that was ignored when the program
-  started (`signal.Ignored`), which stays ignored. The handlers cover a
+- **Signals.** `SIGINT` and `SIGTERM` cancel a `collect` run: it logs
+  `interrupted`, removes its staging directory unless `-k` is given (as a
+  fatal error does), and exits 130. `SIGHUP` and `SIGPIPE` are caught and
+  dropped, since the log file, not the terminal or the reader of the
+  output, is the run's record. Every other signal keeps Go's default. A
+  signal the run reacts to is caught, never ignored, unless it was ignored
+  when the program started (`signal.Ignored`). The handlers cover a
   collection and an inventory run and are removed when `collect.Run`
-  returns; `--list`, `--version` and `--help` stage nothing and set none.
-  The analysis commands set theirs through `collect.CatchSignals` too, and
-  on Linux and macOS also catch `SIGPIPE`, so a reader that goes away ends
-  them with their own exit code and cleanup.
+  returns; `--list`, `--version` and `--help` set none. The analysis
+  commands set theirs through `collect.CatchSignals` too, and on Linux and
+  macOS also catch `SIGPIPE`, so a reader that goes away ends them with
+  their own exit code and cleanup. [Signals](../docs/internals.md#signals)
+  gives the reasons and decides each other signal; a new handler updates
+  it.
 - **Logging and output.** Log lines go through the run log
   (`internal/runlog`); `fmt.Print*` outside the summary, inventory and usage
   writers is a defect; no file contents, secret or matched line reaches the
@@ -191,10 +185,9 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   standard error never ends a
   collection or inventory run: the run drops the failure, since the log
   file is the record, except under `--inventory`, whose standard output is
-  its output and whose failed write is fatal. On Linux and macOS the run
-  catches the `SIGPIPE` and `SIGHUP` such a loss sends
-  (the Signals bullet above); on Windows the write fails
-  without a signal.
+  its output and whose failed write is fatal. On Linux and macOS the loss
+  also sends the `SIGPIPE` or `SIGHUP` that the Signals bullet above drops;
+  on Windows only the write fails.
 - **No fixed values, no repeated checks.** An output field or log value
   that can only ever hold one text is not written. A test made before an
   operation that the operation itself repeats (a writability test before a
@@ -213,10 +206,6 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   each bad byte; the archive member keeps the real bytes. Likewise a helper
   another package of the project already exports (`textlines.LowerASCII`,
   `parserkit.IsLink`) is called, never copied.
-- **A package's comment is in its `doc.go`.** The file holds the comment
-  (`// Package name ...`, or `// Command name ...` for a `main` package) and
-  the package clause, nothing else, at most 80 lines
-  ([Short comments](../AGENTS.md#code-style)).
 - **A package that stands in for the standard library says why.** Where the
   project has its own package or function for something the standard
   library (or a well-known module) also offers, such as `internal/glob`

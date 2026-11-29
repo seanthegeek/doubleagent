@@ -21,14 +21,27 @@ direct download), and a cell is one surface on one platform.
 A round covers every surface the agent ships on every platform it ships it
 for; each cell is its own round, and has one Observed bullet, kept current
 ([Research document structure](../research/AGENTS.md#research-document-structure)).
-A round is required, before any table, document or parser changes, when an
-agent is added to the catalog, when its coverage is extended (a cell
-without an Observed bullet, a feature the documents do not mention), and
-when a version newer than the last Observed bullet's is in use. A newer
-build is a new round of its cell, never a confirmation of the old one: it
-rewrites the bullet for that build, moves the older build into the
-bullet's earlier-builds sentence, and moves what the older build wrote
-differently into Format versions.
+Every cell gets a round; cells of a surface without public source are
+queued first, by the agent's popularity. Each claim about what an agent
+writes or reads rests on its own evidence:
+
+- A claim the public source shows, cited at a commit, may go into the
+  research document, the tables and a parser from that source, with the
+  round of its cell filed as an issue.
+- A claim that rests on anything else (a shipped bundle or binary, vendor
+  documentation, a write-up) may go into the research document, with its
+  evidence level, and into the catalog tables, so that `collect` gathers
+  the files. A parser reads what such a claim describes only after a round
+  of its cell, on the build the claim is about, has shown it.
+- Only a round lets an Observed bullet, or the evidence cell of the index
+  table in [`research/README.md`](../research/README.md), name a real
+  install.
+
+A newer build is a new round of its cell, never a confirmation of the old
+one, and so is an install of another build that differs from what the
+bullet records: it rewrites the bullet for that build, moves the bullet's
+previous build into its earlier-builds sentence, and moves what the
+previous build wrote differently into Format versions.
 
 1. **Survey names first, one step at a time.**
    - A CLI agent is driven by the pipeline, `lab/lab.sh`, from its step
@@ -114,26 +127,24 @@ differently into Format versions.
      `gh auth logout` before the VM is released; the logout removes only the
      local token, and the grant itself is revoked under the account's
      authorized OAuth apps.
-   - An agent driven over SSH may fail to reach the OS credential store and
-     write a file fallback instead, and whether it fails can turn on a
-     desktop session being logged in at the time. On every platform, record
-     where its credentials land at the ssh sign-in (the credential entered
-     in the session started over SSH): where the agent takes a key at a
-     prompt, the pipeline types it from its credentials file before anyone
-     has logged in to the VM's desktop since the clean snapshot; where the
-     sign-in has a browser part, the person attaches to that session from
-     the VM's desktop, and the research document says a desktop session was
-     logged in. Then sign out, as its own step with a listing; then the
+   - An agent driven over SSH may not reach the OS credential store and
+     write a file fallback instead, depending on whether a desktop session
+     is logged in. On every platform, record where its credentials land at
+     the ssh sign-in (the credential entered in the session started over
+     SSH): a key the agent asks for is typed by the pipeline from
+     its credentials file before anyone has logged in to the VM's desktop
+     since the clean snapshot; for a sign-in with a browser part, the person
+     attaches to that session from the VM's desktop, and the research
+     document says a desktop session was logged in. Then sign out over SSH,
+     as its own step with a listing, with the agent's own command or dialog
+     option (from its completion list or research document); where it has
+     none, the person removes the credential as a user would, and the
+     document says the agent offers no sign-out. Once the last SSH-driven
+     step is done (the next bullet's store-or-fallback steps aside), the
      person makes the desktop sign-in (the agent's own sign-in from a
-     terminal of the VM's desktop), with a listing after, once the last step
-     driven over SSH is done, except the steps of the store-or-fallback
-     variable the next bullet names. The sign-out is the agent's own command
-     or dialog option, taken from its completion list or its research
-     document and run over SSH; where the agent has none, the person removes
-     the stored credential the way a user would, and the research document
-     says the agent offers no sign-out. A source-host CLI the agent leans on
-     follows the same order, once per tool and platform; later cells cite
-     the research document.
+     terminal on the VM's desktop), with a listing after. A source-host CLI
+     the agent leans on follows the same order once per tool and platform;
+     later cells cite the research document.
    - Every environment variable or dotfile the research document names that
      moves a store, adds one or decides whether a credential is written gets
      its own steps: a start with it set, one tool-free question, a stop, and
@@ -170,13 +181,14 @@ differently into Format versions.
    it tests; the evidence row records settled, contradicted or new. A
    shape-tool change lands with its tests before the next listing. An ad hoc
    check (a listing diff, a row count, a grep) expecting matches fails on
-   zero; one expecting none is first run against a known match, since a
-   filter aimed at the wrong path returns an empty, passing-looking result.
+   zero; one expecting none is first run against a known match.
 5. **Write it down the same day.**
-   - The cell's Observed bullet is written, or rewritten, for this round:
-     version, build, date, what was exercised and what each surface wrote. A
-     layout the parser handles that no real install has shown is marked "not
-     observed on any real install, bundle-derived".
+   - The cell's Observed bullet is written, or rewritten, for this round
+     ([Research document structure](../research/AGENTS.md#research-document-structure)).
+     A layout the parser handles that no real install has shown is marked
+     "not observed on any real install" with the evidence it rests on:
+     "source-derived", or "bundle-derived" for a layout an existing parser
+     reads from a bundle.
    - Every statement about a product surface (a tab, a button, a mode)
      carries the build and date; every claim about what an agent writes,
      sanitises or removes names the build or commit it was verified at.

@@ -75,9 +75,9 @@ dependency: no interpreter, no library, no installed tool. It runs only
 `getent`, `dscl` and `plutil`, for the user list and launchd values no file
 gives ([Programs run](internal/AGENTS.md#files-programs-and-paths)).
 
-**Non-interactive.** No prompt, nothing read from stdin, every output under
-`-o`, concise stdout, and exit `0` when an archive was written even if some
-files failed.
+**Non-interactive.** No prompt, no `sudo`, nothing read from stdin, every
+output under `-o`, concise stdout, and exit `0` when an archive was written
+even if some files failed.
 
 **The log is the responder's timing view.** Every log line carries a
 timestamp, and a line about one file follows the match line it belongs to,
@@ -86,10 +86,9 @@ batches matches in a way that moves a `copy failed:` line away from its
 file.
 
 **The catalog is data.** Agent paths live in the seven tables of
-`internal/catalog/catalog.txt`, never in code; a new agent is new lines.
-Every catalog entry is tried against every home directory, and every
-`STARTUP_FILES` line against each base of its scope. The table rules are
-in [`internal/catalog/AGENTS.md`](internal/catalog/AGENTS.md).
+`internal/catalog/catalog.txt`, never in code: a new agent is new lines,
+tried against every home
+([Catalog rules](internal/catalog/AGENTS.md#catalog-rules)).
 
 **The outputs are interfaces.**
 
@@ -137,11 +136,12 @@ the Python docstrings ([Quality gates](#quality-gates)).
 - **Short comments.** A run of whole-line comments is at most ten lines,
   the file header excepted. A docstring or a function's comment is at most
   ten lines; a Python module docstring, which says what the module is for,
-  at most thirty. A Go package comment lives in the package's `doc.go`, which
-  holds nothing else, at most 80 lines, since no code sits below it and Go's
-  doc formatting needs room; a package comment in a test file stays there,
-  at most thirty. What needs more is a paragraph in the owning documentation
-  page.
+  at most thirty. A Go package comment lives in the package's `doc.go`,
+  which holds only the comment (`// Package name ...`, or
+  `// Command name ...` for a `main` package) and the package clause, at
+  most 80 lines, since no code sits below it and Go's doc formatting needs
+  room; a package comment in a test file stays there, at most thirty. What
+  needs more is a paragraph in the owning documentation page.
 - **One comment per function**, directly above it: its purpose, its inputs,
   what it returns, prints or writes, and at most one quirk it exists for,
   never a walk through the body's branches.
@@ -198,11 +198,9 @@ the runners and the weekly govulncheck workflow.
 
 CI runs a job only for the parts a change touches:
 [`.github/classify-changes.sh`](.github/classify-changes.sh) sorts the files
-a pull request changed into the categories sh files, Python and Go (Go
-taking `docs/timeline-output.md` and `docs/internals.md` too, and Python
-this file and the `Makefile`, since tests read them), and runs everything
-for a file it does not list. A commit that makes
-a job read another file adds that file to the job's category in the
+a pull request changed into the categories sh files, Python and Go, and
+runs everything for a file it does not list. A commit that makes a job
+read another file adds that file to the job's category in the
 classifier, and the classifier's comments, the workflow's and the table in
 [What CI runs](docs/testing.md#what-ci-runs) change with it. A change whose
 files set no category is documentation only; locally it needs markdownlint,
@@ -210,13 +208,13 @@ the site build and the document and drift checks.
 
 Before committing a change to the program, run from the repository root
 `make check` (the Go job's gates in its order), or the commands of the
-[Quality gates](#quality-gates) table the change touches. This machine
-checks its own platform; `make vet` also vets the Windows and Linux builds,
-whose tests run on the CI runners. A change is done when every check on
-its pull request, CI and CodeQL, is green and Copilot's review of the final
-commit has no unanswered finding, its suppressed and body-only findings
-included; watch them with `gh pr checks --watch` and fix what fails before
-reporting the pull request ready.
+[Quality gates](#quality-gates) table the change touches. `make check`
+runs the tests of the platform it runs on; `make vet` also vets the
+Windows and Linux builds, whose tests run on the CI runners. A change is done
+when every check on its pull request, CI and CodeQL, is green and Copilot's
+review of the final commit has no unanswered finding, its suppressed and
+body-only findings included; watch them with `gh pr checks --watch` and fix
+what fails before reporting the pull request ready.
 
 After a catalog change, run a live collection against your own host into a
 new private scratch directory, and read the summary:
@@ -248,10 +246,9 @@ is done in a lab VM
   wait is for every `.rc` file. Never poll with `pgrep -f` or `ps | grep`,
   which match the waiting shell itself.
 - Never wait by searching a log for a line that says the job ended
-  (`until grep -q '^ok' "$log"; do sleep 15; done`). A job that ends another
-  way, or that prints its result in another form, never writes that line: a
-  compiled test binary ends with `PASS` where `go test` prints `ok`, and a
-  job that is killed prints nothing. The loop then waits for ever.
+  (`until grep -q '^ok' "$log"; do sleep 15; done`): a job that ends another
+  way never writes it (a compiled test binary prints `PASS`, not `ok`; a
+  killed job prints nothing), and the loop waits for ever.
 - Bound every wait (`timeout 1800 ...`, or a loop of N rounds); a timeout
   is a failure.
 - Stop only a process you started, by its process id. Never stop
@@ -271,19 +268,17 @@ is done in a lab VM
 
 ### Quality gates
 
-Every gate but PSScriptAnalyzer runs in CI: the Go gates in the `go` job,
-the site build in the `site` job on the Python the Pages workflow uses,
-the others in the `lint` job. The versions are pinned in the workflow's
-`env` block, and staticcheck's and govulncheck's also in the `Makefile`;
-change them and this table together. `tools/tests/test_version_pins.py`
-checks staticcheck and govulncheck only, and fails when their three pins
-disagree; the other versions are kept in step by hand. PSScriptAnalyzer, for the lab's
-Windows guest scripts, is run by hand. Run the commands from the repository
-root before pushing; the `make` targets pass the build tags themselves, and
-a `go` command run directly needs `export GOFLAGS=-tags=noasm,nounsafe`
-first ([Build tags](internal/AGENTS.md#gates-and-builds)). A
-documentation-only change needs markdownlint, the site build and the rows
-from document links down.
+CI runs every gate below except PSScriptAnalyzer, which is run by hand
+for the lab's Windows guest scripts: the Go gates in the `go` job, the site
+build in the `site` job on the Python the Pages workflow uses, the rest in
+the `lint` job. The workflow's `env` block pins the versions, and the
+`Makefile` pins staticcheck's and govulncheck's too; change a pin and this
+table together. `tools/tests/test_version_pins.py` fails when those two
+tools' three pins disagree; the others are kept in step by hand, the ruff
+and pyright pins of the venv line in [`CLAUDE.md`](CLAUDE.md) among them.
+The `make` targets pass the build tags; a `go` command run directly needs
+`export GOFLAGS=-tags=noasm,nounsafe` first
+([Build tags](internal/AGENTS.md#gates-and-builds)).
 
 | Gate | Version | Local command | Configuration |
 | --- | --- | --- | --- |
@@ -322,7 +317,6 @@ from document links down.
   source, audited as a dependency ([Go standards](internal/AGENTS.md#go-standards)),
   never held to this project's style, links or pages.
 - `shfmt -f .` finds sh files by shebang as well as extension.
-- pyright runs with pytest installed, which the checkers' tests import.
 - [Installing the linters](docs/development.md#installing-the-linters) says
   how to install the linters that are not on PyPI or npm.
 
@@ -439,20 +433,17 @@ from document links down.
   closed issues or filed before the work is committed. Changes with no
   behaviour of their own (typos, formatting, a test-only refactor) need
   none.
-- A commit implementing an issue says `Refs #<n>` in its body, never
-  `Fixes` or `Closes`, and each changelog line for it ends with `([#<n>])`.
-  GitHub closes an issue for any closing keyword (`close`, `fix`, `resolve`
-  and their `-s` and `-d` forms) followed by `#<n>` anywhere in a commit
-  message or a pull request body, so in a commit message, and in a pull
-  request body outside its `Closes #<n>` lines, write `the fix for #29`,
-  never `fixes #29`. The pull request that finishes an issue says
-  `Closes #<n>` in its body, one line per issue; a pull request that
-  advances an issue without finishing it says `Refs #<n>`. An issue still
-  open once the work that finishes it is on `main` (its last pull request
-  said `Refs #<n>`, a round settled it, a comment answered it) is closed by
+- A commit for an issue says `Refs #<n>` in its body, never `Fixes` or
+  `Closes`, and each changelog line for it ends `([#<n>])`. GitHub closes
+  an issue on any closing keyword (`close`, `fix`, `resolve` and their `-s`
+  and `-d` forms) before `#<n>` anywhere in a commit message or pull
+  request body, so outside a pull request's `Closes #<n>` lines write
+  `the fix for #29`, never `fixes #29`. A pull request that finishes an issue
+  has one `Closes #<n>` line per issue; one that advances it says `Refs #<n>`.
+  An issue still open once the work that finishes it is on `main` (a round or
+  a comment settled it, or the last pull request said `Refs`) is closed by
   hand with a comment naming the commit or the answer. No issue waits for a
-  release: the changelog entry, not the issue's state, records what a
-  version ships.
+  release: the changelog, not the issue's state, records what a version ships.
 - Evidence lives in the research documents, not in issues: the commit that
   files or acts on an issue recording file names, keys, field values or
   offsets puts those facts, cited, in `research/<agent>.md`; the issue keeps
@@ -515,7 +506,13 @@ from document links down.
   pages under `docs/` the responder or analyst; `development.md`,
   `internals.md`, `testing.md`, `lab-vms.md`, the lab README and the
   research index a contributor. Only the `AGENTS.md` files hold the rules
-  for making a change.
+  for making a change. How the program works inside (an algorithm, the
+  order of its internal steps, a library it uses, a measured cost) belongs
+  in [`docs/internals.md`](docs/internals.md); a page for the responder or
+  analyst says what they see and what to do about it.
+- A fact has one owning page, which states it in full; every other page
+  gives it at most a clause and a link to that page. The `AGENTS.md` files
+  still state each rule they hold in full, even where a page explains it.
 - The `AGENTS.md` and `CLAUDE.md` files state rules, not history. A new rule
   is one or two enforceable sentences in the section that owns it, in the
   file of the area it governs, written as the lesson taught, not the
@@ -646,12 +643,3 @@ from document links down.
   documentation, research documents, the `AGENTS.md` files or the linter
   configuration gets no tag of its own; a pending tag may sit on it or on
   the last code commit, as the user prefers.
-
-## Things to avoid
-
-- Parsing transcripts on the host, or giving `collect` a dependency the
-  host must provide.
-- Collecting model weights, editor caches or extension binaries by default.
-- Reading files through symlinks or descending into symlinked directories.
-- Writing to `/tmp` by default or anywhere other than `-o`.
-- Interactive prompts, `sudo` calls, or anything that reads stdin.

@@ -797,7 +797,7 @@ and took about 20.7 seconds with the lookup and without it.
 **Evidence JSON goes through the kit**, so an object that repeats a member name gives a
 `parser:` row, and a repeat is reported once, by the parse of the file that holds it.
 The tests that hold parsers to this are named in
-[What the kit's tests hold every parser to in `internal/parsers/AGENTS.md`](../internal/parsers/AGENTS.md#what-the-kits-tests-hold-every-parser-to).
+[What the tests hold every parser to in `internal/parsers/AGENTS.md`](../internal/parsers/AGENTS.md#what-the-tests-hold-every-parser-to).
 
 ## Readers of evidence formats
 
@@ -981,7 +981,7 @@ value, deep nesting and damaged siblings, many files that look at each other, eq
 keys, directories that cannot be listed), and builds the home's files at a size `n`.
 `TestEveryParserGrowsInStepWithItsInput` parses each case at `n` and `2n` and fails when
 the rows, their bytes, the allocations or the bytes allocated grow by more than the
-limits [the parser rules](../internal/parsers/AGENTS.md#what-the-kits-tests-hold-every-parser-to) give;
+limits [the parser rules](../internal/parsers/AGENTS.md#what-the-tests-hold-every-parser-to) give;
 `TestEveryFileKindHasGrowthCases` fails for a kind with no case and no exemption, and
 `TestWantsIsTheUnionOfTheKinds` for a `Wants` that disagrees with the kinds. The measures
 are counts, never times, so the result does not depend on the machine.

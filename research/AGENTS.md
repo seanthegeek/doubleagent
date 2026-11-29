@@ -40,8 +40,7 @@ before any install.
    formats (`agent|glob` for `CATALOG`, globs for `EXCLUDES` and
    `SECRET_GLOBS`, `project|glob` for `PROJECT_CATALOG`), dropped when the
    lines land. The build named in an Observed bullet is the version the
-   evidence rests on; an install of another build that differs from it means
-   a new round.
+   evidence rests on.
 4. **Evidence order.** Best first; the report names each claim's level, and
    the evidence column of the index table in
    [`research/README.md`](README.md) records it.
@@ -50,15 +49,16 @@ before any install.
       Windows, macOS and Linux.
    2. Source code at a named commit, whatever its licence says about reuse,
       read with the project's documentation, each claim linking its line.
-   3. For an agent without public source: first the vendor's documentation
-      site and official public repository, cited at a commit like source
-      unless its licence or terms expressly forbid the use. Then the
-      shipped package or binary (`npm pack`, then grep or `strings`),
-      always read, for key names, record shapes, path strings, enum values
-      and log templates; a bundle string the documentation does not explain
-      is recorded with the closest page and marked unexplained. Then vendor
-      forums and issue trackers, then published DFIR or reverse-engineering
-      write-ups.
+   3. For what the public source does not show (a surface without public
+      source, or a build or feature the public source does not show): first
+      the vendor's documentation site and official public repository, cited
+      at a commit like source unless its licence or terms expressly forbid
+      the use. Then the shipped package or binary (`npm pack`, then grep or
+      `strings`), always read, for key names, record shapes, path strings,
+      enum values and log templates; a bundle string the documentation does
+      not explain is recorded with the closest page and marked unexplained.
+      Then vendor forums and issue trackers, then published DFIR or
+      reverse-engineering write-ups.
    4. A vendor's own statement counts as documentation only where each
       claim points at something checkable (a documentation page, a release
       note, a bundle string, a path seen on a real install). An uncited
@@ -68,25 +68,21 @@ before any install.
       and the round stay with the project.
 
    When sources disagree, a real install settles it; before one, the
-   shipped package beats the page, and the document records both. Every
-   agent gets a round; closed-source agents are queued first, by
-   popularity, and an open-source agent is added from source with its round
-   filed as an issue.
+   shipped package beats the page, and the document records both. What
+   each kind of evidence may go into before its cell's round is under
+   [Real-install rounds](../lab/AGENTS.md#real-install-rounds).
 
    A change written from a research document (table lines, discovery, a
-   parser, a fixture) rechecks each claim it builds on against every source
-   the document cites for it (a real install's Observed bullet, source code,
-   a page, a bundle, a forum thread), one source at a time in the evidence
-   order above; where they disagree, the document is corrected in the same
-   commit, a real install settling it, then the shipped package. Before
-   review, the change's review report (the subagent's report, or the commit
-   body) lists each claim with the sources checked and the result, and
-   answers each bullet of step 3 of
-   [Adding a parser](../internal/parsers/AGENTS.md#adding-a-parser) and each
-   step of
+   parser, a fixture) rechecks each claim it uses against every source the
+   document cites for it, one at a time in the evidence order above, and
+   corrects the document in the same commit where they disagree. Before
+   review, its report (the subagent's report or the commit body) lists each
+   claim with the sources checked and the result, and answers each bullet of
+   step 3 of [Adding a parser](../internal/parsers/AGENTS.md#adding-a-parser)
+   and each step of
    [Adding an agent to the catalog](../internal/catalog/AGENTS.md#adding-an-agent-to-the-catalog)
-   the change touches, with the file and line that satisfies it or the
-   reason it does not apply.
+   the change touches, with the file and line that satisfies it or the reason
+   it does not apply.
 
    A question about the product's surface (where a menu item lives, how a
    chat is deleted, what a command offers) is answered during a round first
@@ -106,10 +102,11 @@ before any install.
      (`${h?"Enabling":"Disabling"} remote control for session ${s}`); "not
      in the bundle" needs a second fragment to miss.
    - A compiled CLI or a bundle keeps its source strings at offsets that
-     differ per platform build: cite `<tool> <version> <platform> @<byte
-     offset>` with the literal snippet (`<file> @<byte offset>` for a file
-     inside a bundle), the offset the 0-based one `grep -ob` prints for the
-     cited string, the snippet the text around it, as
+     differ per platform build: cite
+     `<tool> <version> <platform> @<byte offset>` with the literal snippet
+     (`<file> @<byte offset>` for a file inside a bundle), the offset the
+     0-based one `grep -ob` prints for the cited string, the snippet the text
+     around it, as
      [`research/claude-code.md`](claude-code.md) does for
      `claude 2.1.295 linux-arm64`. The artifact's size, sha256 and origin
      are recorded once, in Source and evidence, never in a citation. Where a
@@ -189,11 +186,11 @@ the page has one.
    release tag in what it writes, the document names that tag beside the
    commit, and Format versions says which shapes the tag's build writes
    differently, since a host runs a released build.
-   - An Observed bullet is one cell, one platform and surface: build, date,
-     the steps run and what each wrote, in one paragraph. It opens with its
-     cell label in bold, `**<Platform> <surface>**:` (the colon inside or
-     after the bold), where Platform is one of macOS, Windows, Linux,
-     FreeBSD or OpenBSD and surface names the product's form
+   - An Observed bullet is one cell, one platform and surface: version and
+     build, date, the steps run and what each wrote, in one paragraph. It
+     opens with its cell label in bold, `**<Platform> <surface>**:` (the colon
+     inside or after the bold), where Platform is one of macOS, Windows,
+     Linux, FreeBSD or OpenBSD and surface names the product's form
      (`**macOS CLI**:`, `**Windows desktop app**:`,
      `**Linux lab container**:`); a document with no install has the one
      bullet or paragraph opening `No real install.` or `No real install:`,
@@ -314,10 +311,9 @@ research documents, and the checkers skip them.
 ### Research rounds with subagents
 
 The split in the [root `CLAUDE.md`](../CLAUDE.md) applies: the main
-session writes one brief and a per-tool assignment, one research subagent
-per tool runs in parallel, one integration subagent makes the table, test
-and index changes, and the main session reviews. The brief names the
-`AGENTS.md` files each subagent reads (this one, and
+session writes one brief and a per-tool assignment for the researchers of
+step 1 and the integration agent of step 5, and reviews their work. The
+brief names the `AGENTS.md` files each subagent reads (this one, and
 [`internal/catalog/AGENTS.md`](../internal/catalog/AGENTS.md) for the
 integration) and sets the safety envelope:
 
@@ -356,18 +352,19 @@ checkers, `make check` and the catalog coverage test.
   `index/globalContext.json` sits beside the embedding index).
 - A tool may store sessions inside the repository or gitignore its state
   directory: the project list, not git, is the index.
-- Auth tokens and chat history can share one SQLite file; collect it
-  unflagged and document the keys to redact.
+- Auth tokens and chat history can share one SQLite file: such a store is
+  listed in Secrets with the keys to redact, as the outline's
+  `### Credentials` item says.
 - Forks drift and repositories move or stop being the product: confirm
   what the current commit ships before reading paths, and follow a move.
 - A wrapper around another agent needs that agent in the catalog;
   researchers report every other agent whose state directory their tool
   reads or writes.
-- Every glob ignores letter case, so a line reaches a directory in any
-  spelling: report a path once, and where two surfaces keep directories
-  whose names differ only in case on Linux (`.config/Cursor` and
-  `.config/cursor`), report the larger one's caches and credential stores,
-  which the smaller one's line also takes there.
+- Every glob ignores letter case
+  ([Catalog rules](../internal/catalog/AGENTS.md#catalog-rules)): report a
+  path once, and where two surfaces' Linux directories differ only in case
+  (`.config/Cursor` and `.config/cursor`), report the larger one's caches
+  and credential stores, which the smaller one's line also takes there.
 - The integration agent derives the number of agents from the documents in
   the tree, not the brief, and says when they differ.
 - Chat history outside the home cannot be a catalog line: record it in
