@@ -546,7 +546,9 @@ Copilot Desktop app's sessions, which its bundled Copilot CLI writes into
 `workspace.yaml` keys `remote_steerable`, `mc_task_id`, `mc_session_id`
 and `mc_last_event_id` mark a session synced to the account (added at a
 resume on the Windows winget install, present in every Copilot Desktop
-session); the parser yields a `session synced: remote session <id> task <id> last event <id> remote_steerable=<value> (from workspace.yaml, file mtime)` row for them, so the session reads `synced` `yes` in
+session); the parser yields a `session synced: remote session <id> task <id> last event <id> remote_steerable=<value> (from workspace.yaml, file mtime)` row for them
+([Copilot CLI in `timeline-output.md`](timeline-output.md#copilot-cli)),
+so the session reads `synced` `yes` in
 [`sessions.jsonl`](timeline-output.md#sessionsjsonl).
 
 ### `copilot-desktop`
