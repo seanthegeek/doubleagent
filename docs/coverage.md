@@ -15,7 +15,7 @@ Windows paths, and a Windows image mounted on a Linux workstation is
 collected correctly. The evidence for each entry is one document per
 agent, listed in the [research index](../research/README.md); the
 [agents page](supported-agents.md) lists every agent with what is done
-with its files. Everything a run cannot reach is in
+with its files. Everything a run cannot reach is listed, or linked, in
 [What to copy by hand](#what-to-copy-by-hand).
 
 ## Editors, extensions and shared directories
@@ -870,7 +870,7 @@ databases:
 ## Agents outside dot directories
 
 Most agents keep their state in a dot directory. These keep some of it
-elsewhere in the home, where the catalog collects it:
+elsewhere in the home; each entry says what the catalog collects there:
 
 - **Agent Zero** lives in its install directory (`~/agent-zero`,
   `~/Desktop/agent-zero`); it is also commonly deployed in containers (see
@@ -916,8 +916,10 @@ that path is the one to look in.
 | Claude Code | `/tmp/claude-<uid>` on Linux, `/private/tmp/claude-<uid>` on macOS (on Windows `AppData/Local/Temp/claude` is collected) | Session scratchpads, background task output and short-lived git snapshots of the project, and the Claude Desktop Code tab's shadow git state. | [Claude Code temp root](#claude-code-temp-root-and-git-excludes), [issue 163](https://github.com/seanthegeek/doubleagent/issues/163) |
 | Claude Code | `/tmp/cc-socks/` on macOS | One socket per running CLI process, or one that did not end through `/exit`, named by its process ID; no data, so its listing is the evidence. | [Claude Code temp root](#claude-code-temp-root-and-git-excludes) |
 | Claude Code | `~/.config/git/ignore` | The user's global git exclude file, where Claude Code adds `**/.claude/settings.local.json`. | [Claude Code temp root](#claude-code-temp-root-and-git-excludes) |
+| Claude Code | `$XDG_CACHE_HOME/claude-cli-nodejs` on Linux, when `XDG_CACHE_HOME` was set (a relocation hint names it) | The CLI's per-project MCP server logs. | [Claude Code CLI cache directory](#claude-code-cli-cache-directory) |
 | Claude Desktop | The directory `CLAUDE_USER_DATA_DIR` names, when it was set | The data directory and the logs. | [Claude Desktop data directories](#claude-desktop-data-directories) |
 | Claude Desktop | `vm_bundles/claudevm.bundle/sessiondata.img` in the macOS data directory | Files a Cowork session wrote only inside its VM; excluded by default. Copy it (`cp -p`, then hash it) rather than collecting the bundle with `--full`. | [Cowork VM disks](#cowork-vm-disks) |
+| ChatGPT desktop | The `.tmp<6 characters>` directories in `AppData/Local/Temp` on Windows | The scratch of the app's sandbox and plugins; they have no stable name. | [ChatGPT desktop data directories](#chatgpt-desktop-data-directories) |
 | Cursor | `cursor-agent-logs-<uid>/` in `$TMPDIR` | The agent worker's session logs, `session-<time>-<pid>-1.log`, and a `latest.log` symlink. The worker rotates or removes them: on the macOS install they were gone within an hour. | [`research/cursor.md`](../research/cursor.md) |
 | Cursor | `<user>-cursor-zsh/` in `$TMPDIR` | Copies of the user's `.zshrc`, `.zshenv`, `.zprofile` and `.zlogin` that the IDE's terminal uses for shell integration; like Codex's shell snapshots, they can hold any API key the login shell exports. | [`research/cursor.md`](../research/cursor.md) |
 | Cursor | `AppData/Local/Temp/cursor-inno-updater-<epoch s>.log` on Windows | The updater's own log (4.9 MB on one install). | [`research/cursor.md`](../research/cursor.md) |
@@ -937,6 +939,7 @@ that path is the one to look in.
 | Zed | `$TMPDIR/zed-agent-terminal-<random>` on macOS | The temp directory of an agent thread whose terminal runs in the OS sandbox, kept until the thread is deleted; the thread's record in the collected `threads.db` names it. | [Scratch directories in `research/zed.md`](../research/zed.md#scratch-directories) |
 | Ollama | `ollama-codex-models-*` in the system temp directory | A copy of `~/.codex/auth.json`, the Codex sign-in, that `ollama launch chatgpt` makes while it lists Codex's models and that a crash or a kill leaves behind. | [Credentials in `research/codex-cli.md`](../research/codex-cli.md#credentials) |
 | Ollama | `models/manifests` in a Docker Ollama volume's `_data` | Which models were pulled and when; the volume's `models` exclusion takes it with the weights. | [Default exclusions](#default-exclusions) |
+| Muse Code | The directory `MUSE_INSTALL_DIR` names on Windows, when it was set | The launcher's install directory, otherwise collected from `AppData/Local/Programs/muse`. | [Muse Code](#muse-code) |
 | Muse Code | The registry key `HKLM\SOFTWARE\Policies\Muse` on Windows; `.enterprise-defaults.json` and `enterprise-policy.json`, read as `/Library/Application Support/muse/` on macOS; the Linux location is not known | The enterprise policy, which is system-wide. | [System-wide locations in `research/muse-code.md`](../research/muse-code.md#system-wide-locations) |
 | Muse Code | The elevated shell-sandbox setup root under `%ProgramData%` on Windows | System-wide sandbox setup. | [System-wide locations in `research/muse-code.md`](../research/muse-code.md#system-wide-locations) |
 | OpenClaw | The `archive_path` column of the `backup_runs` table in the collected `state/openclaw.sqlite`, one row per backup attempt. An archive made without `--output` goes to the working directory it was run from (the home when that directory is inside the state tree); a repository is wherever `--repository` pointed | `openclaw backup create` archives (`.tar.gz` archives of OpenClaw's state and configuration and, unless `--no-include-workspace` was passed, the workspace), `openclaw backup sqlite create` snapshot repositories and `openclaw backup git` repositories, local copies of what may also have been uploaded offsite or pushed to a Git remote. | [Other stores in `research/openclaw.md`](../research/openclaw.md#other-stores) |
@@ -945,7 +948,11 @@ that path is the one to look in.
 
 The state some agent frameworks and self-hosted platforms keep in a
 project or a database is in
-[Agent frameworks and self-hosted platforms](#agent-frameworks-and-self-hosted-platforms).
+[Agent frameworks and self-hosted platforms](#agent-frameworks-and-self-hosted-platforms),
+a store an environment variable moved in
+[Collect the moved store](relocation.md#collect-the-moved-store), and the
+volumes inside Docker Desktop's virtual machine disk in
+[Docker Desktop](docker.md#docker-desktop).
 
 ## Agent frameworks and self-hosted platforms
 
