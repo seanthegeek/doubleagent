@@ -291,7 +291,10 @@ up to five seconds for the progress lines to be taken before it writes the
 inventory, so with both streams sent to one place (`2>&1`) every progress
 line comes before the first inventory line, unless the reader has stopped
 reading; then the inventory is written all the same, and the lines still
-waiting may follow it.
+waiting may follow it. The inventory itself is written straight to
+standard output, so a reader that stays but stops reading holds an
+inventory run up until it reads again or goes away, which ends the run
+with exit `2`.
 
 A control character in a line (a newline, a carriage return or a terminal
 escape in a file name) and each byte that is not part of a valid UTF-8

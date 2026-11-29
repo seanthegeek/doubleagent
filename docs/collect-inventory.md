@@ -51,8 +51,9 @@ first `host` line, unless the reader has stopped reading
 ([Log](collection-output.md#log)). The exit code is `0` once the walk has
 run, also when homes or Docker data were unreadable, and `2` when the root
 is not a directory or standard output is a pipe whose reader ended or a
-terminal that hung up ([Exit codes](collect-options.md#exit-codes)). Over
-a mounted image:
+terminal that hung up ([Exit codes](collect-options.md#exit-codes)). A
+reader that stays but stops reading holds the run up until it reads again
+or goes away. Over a mounted image:
 
 ```jsonl
 {"type":"host","host":"ir-ws01","collector":"<version>","mode":"image","at":"2026-11-22T05:09:59Z","users_scanned":1,"users_unreadable":0,"docker_volumes":2}
