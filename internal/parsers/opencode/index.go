@@ -129,7 +129,7 @@ func (x *treeIndex) session(artifact *input.Artifact, directory, sessionID strin
 	for _, place := range files.Holders(name) {
 		work.Add("session file candidates", 1)
 		candidate, ok := files.Directory(place).Child(name)
-		if !ok || !parserkit.RegularFile(candidate) {
+		if !ok {
 			continue
 		}
 		if decoded, ok := quietObject(nil, candidate, true); ok {

@@ -58,8 +58,8 @@ func jsonStem(name string) string {
 	return name
 }
 
-// children returns the names of the regular .json files of directory,
-// sorted; none when it cannot be listed.
+// children returns the names of the regular .json files of directory, in
+// the kit's listing order; none when it cannot be listed.
 func children(directory parserkit.Directory) []string {
 	entries, err := parserkit.ReadDir(directory.Path())
 	if err != nil {
@@ -74,12 +74,12 @@ func children(directory parserkit.Directory) []string {
 			names = append(names, entry.Name())
 		}
 	}
-	slices.Sort(names)
 	return names
 }
 
 // subdirectories returns the names of the directories of directory that
-// are not links, sorted; none when it cannot be listed or is a link.
+// are not links, in the kit's listing order; none when it cannot be listed
+// or is a link.
 func subdirectories(directory string) []string {
 	entries, err := parserkit.ReadDir(directory)
 	if err != nil {
@@ -91,7 +91,6 @@ func subdirectories(directory string) []string {
 			names = append(names, entry.Name())
 		}
 	}
-	slices.Sort(names)
 	return names
 }
 
