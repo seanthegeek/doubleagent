@@ -1,8 +1,7 @@
 # camel-ai
 
 CAMEL is a multi-agent Python framework (package `camel-ai`) with toolkits for the terminal,
-browser, Gmail and files. It came into the catalog from the agent framework sweep for
-[issue #64](https://github.com/seanthegeek/doubleagent/issues/64); see
+browser, Gmail and files. It came into the catalog from the agent framework sweep; see
 [`research/frameworks.md`](frameworks.md) for the frameworks that got no catalog line. It is
 collected only, with no parser: CAMEL keeps no transcripts under the home.
 

@@ -4,21 +4,6 @@ check_parser_research|parser-message-undocumented|pairing.json is not a JSON obj
 check_parser_research|parser-message-undocumented|unparseable session metadata (not a JSON object)
 check_parser_research|pattern-undocumented|^\.nanobot(?:-[^/]+)?/(?:.+/)?memory/history\.jsonl$
 check_parser_research|pattern-undocumented|^\.nanobot(?:-[^/]+)?/pairing\.json$
-check_research_structure|earlier-program-name|collector 1.14.0
-check_research_structure|earlier-program-name|collector 1.22.0
-check_research_structure|earlier-program-name|discover_projects
-check_research_structure|earlier-program-name|error_rows
-check_research_structure|earlier-program-name|iter_jsonl
-check_research_structure|earlier-program-name|read_input_history
-check_research_structure|earlier-program-name|records_relay
-check_research_structure|earlier-program-name|secondary()
-check_research_structure|earlier-program-name|sqlite_util.py
-check_research_structure|earlier-program-name|the analyzer
-check_research_structure|earlier-program-name|the collector
-check_research_structure|not-observed-without-install|A /model <preset> switch is kept in the transcript as a user and assistant message pair flagged _command (shapes in Record schema); the parser keeps both as plain rows and, source-derived and not observed on any real install (issue 207), writes after each reply that starts Switched model preset to `<preset>` a system row model: <old> -> <new> (preset) requested=<name> resolved=<model id>, <name> from the preceding _command user message /model <name> and <model id> from the reply's - Model: `<id>` line (command/builtin.py:405-448).
-check_research_structure|not-observed-without-install|Relay: source-derived; not observed on any real install (issue 207).
-check_research_structure|not-observed-without-install|Run records and sidebar cache (done, source-derived; not observed on any real install; issue 207): the rows in the table above, from the shapes in Other stores.
-check_research_structure|not-observed-without-install|Source-derived; not observed on any real install.
 check_tables_research|line-unnamed|exclude .nanobot*/bin
 check_tables_research|line-unnamed|exclude .nanobot*/cache
 check_tables_research|line-unnamed|exclude .nanobot*/run

@@ -3,7 +3,7 @@
 Local Deep Research (LDR) is a research agent with a web UI, written in Python. Its parser is in
 the backlog ([issue 56](https://github.com/seanthegeek/doubleagent/issues/56)): research history
 and chat live in a per-user SQLCipher (encrypted SQLite) database encrypted with the user's
-login password ([Credentials](#credentials)), so the analyzer cannot parse them without that
+login password ([Credentials](#credentials)), so a parser cannot read them without that
 password.
 
 ## Source and evidence
@@ -140,7 +140,7 @@ Pre-1.0 (v0.x) kept a single unencrypted `ldr.db` in the data directory
 The Docker deployment sets `LDR_DATA_DIR=/data` on a named volume
 ([docker-compose.yml:57](https://github.com/LearningCircuit/local-deep-research/blob/3b965431351bb17c523fa38fdcfced4a3f891d49/docker-compose.yml#L57),
 [127-128](https://github.com/LearningCircuit/local-deep-research/blob/3b965431351bb17c523fa38fdcfced4a3f891d49/docker-compose.yml#L127-L128)),
-which is outside any home directory. Since collector 1.5.0 the `DOCKER_VOLUMES` table collects
+which is outside any home directory. The `DOCKER_VOLUMES` table collects
 `*ldr_data` volumes, with data-relative exclusions.
 
 #### Database detail

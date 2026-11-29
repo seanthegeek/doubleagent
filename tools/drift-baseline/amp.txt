@@ -1,4 +1,3 @@
-check_research_structure|earlier-program-name|collector 1.22.0
 check_tables_research|credential-wording|can embed `settings.json`
 check_tables_research|line-unnamed|home .cache/amp/terminal
 check_tables_research|line-unnamed|home AppData/Local/amp/logs

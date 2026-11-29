@@ -1,8 +1,7 @@
 # metagpt
 
 MetaGPT is a Python multi-agent "software company" framework with the `metagpt` CLI. It came
-into the catalog from the agent framework sweep for
-[issue #64](https://github.com/seanthegeek/doubleagent/issues/64); see
+into the catalog from the agent framework sweep; see
 [`research/frameworks.md`](frameworks.md) for the frameworks that got no catalog line. It is
 collected only, with no parser: MetaGPT keeps no transcripts under the home.
 
@@ -111,7 +110,7 @@ Nowhere under the home.
 
 ## Parsing
 
-MetaGPT is `collected` only: the collector gathers its configuration, and there is nothing to
+MetaGPT is `collected` only: `collect` gathers its configuration, and there is nothing to
 parse under the home. The team state and the run logs are written under `METAGPT_ROOT`, under no
 MetaGPT-specific name ([Workspace](#workspace)), so no catalog line reaches them and a parser
 would have no collected file to read.

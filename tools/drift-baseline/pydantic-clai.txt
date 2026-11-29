@@ -1,4 +1,1 @@
-check_research_structure|earlier-program-name|Find-Projects
-check_research_structure|earlier-program-name|discover_projects
-check_research_structure|earlier-program-name|the analyzer
 check_tables_research|credential-wording|can embed `headers`

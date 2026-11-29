@@ -2,7 +2,7 @@
 
 CrewAI is a Python multi-agent framework with a `crewai` CLI, whose traced runs can be sent to
 AMP (Agent Management Platform), CrewAI's hosted service. It came into the catalog from the
-agent framework sweep for [issue #64](https://github.com/seanthegeek/doubleagent/issues/64); see
+agent framework sweep; see
 [`research/frameworks.md`](frameworks.md) for the frameworks that got no catalog line. Its
 parser is in the backlog ([issue 140](https://github.com/seanthegeek/doubleagent/issues/140)).
 
@@ -246,7 +246,7 @@ so git is no index of these files.
 
 Only indirectly: the run data directory is named after the project
 folder's basename, not its full path. Nothing records the full path, so
-`discover_projects` has nothing to read. The project-local files in
+project discovery has nothing to read. The project-local files in
 [Project-local files](#project-local-files) hold no path either: at
 [`65cdd70`](https://github.com/crewAIInc/crewAI/commit/65cdd70ac0fc0ba93c553fa30d3dd13a498559e2)
 `last_run.py` and `eval_crew.py` use the working directory only to locate the files (grepped for

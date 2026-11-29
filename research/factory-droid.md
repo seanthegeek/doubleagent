@@ -23,7 +23,8 @@ for Linux, macOS and Windows. Its parser is in the backlog
 
 ### Observed
 
-No real install.
+No real install: every claim is from the strings of the binary and the vendor docs
+above.
 
 ### Source reviews
 
