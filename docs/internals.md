@@ -733,6 +733,97 @@ with the square of the assignments: `collect -r` over an image whose `etc/enviro
 repeats `CODEX_HOME=/x` took 0.5 s, 0.9 s and 3.3 s for 20,000, 40,000 and 80,000 lines,
 and takes 0.14 s, 0.26 s and 0.5 s with the index, on macOS.
 
+**The registry's order.** The registry pass (`userVariables` in `registry.go`) reads
+the values in the order Windows reads them to build the environment of a new logon, so
+each hint holds the value a new logon gives the variable:
+
+1. `SystemRoot`, the running system's Windows directory, and `SystemDrive`,
+   its drive; the `SystemRoot` value of
+   `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion` is not read, since
+   Windows ignores it for a logon. `ProgramData` and `ALLUSERSPROFILE`, both
+   from the `ProgramData` value of
+   `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList`,
+   and `PUBLIC`, from its `Public` value. A `REG_SZ` (plain text) value is
+   taken as written; a `REG_EXPAND_SZ` (expandable text) value has its
+   `%NAME%` references to `SystemRoot` and `SystemDrive` replaced; a missing
+   or empty value sets nothing.
+2. The system key. Its `REG_SZ` values are taken as written, all of them
+   first. Then each `REG_EXPAND_SZ` value, in the order the key lists them,
+   has its `%NAME%` references replaced once from the names set so far. A
+   system value named `ProgramData`, `ALLUSERSPROFILE`, `PUBLIC` or
+   `SystemDrive` replaces that name's value from step 1, and only that
+   one: the profile path and the other names of step 1 keep the drive of
+   `SystemRoot`.
+3. For a user, the program folders: `ProgramFiles`, `CommonProgramFiles`,
+   `ProgramFiles(x86)`, `CommonProgramFiles(x86)`, `ProgramW6432`,
+   `CommonProgramW6432`, `ProgramFiles(Arm)` and `CommonProgramFiles(Arm)`,
+   from `ProgramFilesDir`, `CommonFilesDir` and the like under
+   `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion`, read as in step 1;
+   `COMPUTERNAME`; and the profile's `USERPROFILE`, `APPDATA` and
+   `LOCALAPPDATA`, taken from the user's profile path and the hive's
+   `User Shell Folders` key. These replace a system value of the same name,
+   so a system value sees a program folder or `COMPUTERNAME` only when the
+   system key itself holds one. `COMPUTERNAME` comes from no registry value
+   the program reads, and a program folder whose value is missing, empty or
+   still holds a `%` is not known either: a user value referring to one is
+   not resolved.
+4. The user key, as the system key in step 2. A user value replaces a
+   system value of the same name, an empty value removes it, and a user
+   `Path`, `LibPath` or `Os2LibPath` is added after the system value with a
+   `;` between them (none when the system value ends with one).
+5. The `Volatile Environment` key, as the user key in step 4, over
+   everything before it. A user value referring to one of its values is not
+   resolved.
+6. Each session subkey of `Volatile Environment` (`0`, `1` and so on), as
+   step 5, over the `Volatile Environment` values but not over another
+   session's. A process sees only the subkey of the session it runs in,
+   which a collection cannot tell, so every session subkey gives its hints.
+7. `USERNAME` and `USERDOMAIN`, which Windows sets after every key, so no
+   value sees them: a reference to `USERNAME` gets the system key's value
+   (`SYSTEM` on a usual host) or a user value's.
+
+A name a key lists more than once, in any ASCII case, or lists without a
+value that can be read, gets no value: Windows sets the variable from a
+value the program cannot pick out or cannot read, so the hint has no value
+and the reason `listed more than once` or `unreadable`.
+From the start of that key the name's value is unknown. A value referring
+to it, in the same key or, after the system key, in a user key, keeps the
+reference and is not resolved (`references %NAME%`); it is never built from
+what the name held before the key was read, such as a system value or the
+profile's `USERPROFILE`. A user `Path`, `LibPath` or `Os2LibPath` added
+after an unknown system value is unknown too. `ProfileImagePath`, the
+`User Shell Folders` values and the `ProfileList` values of step 1 count as
+missing when listed more than once or unreadable; a program folder of step 3
+is then not known.
+
+So an expandable value sees the names of step 1, its own key's plain values
+and the expandable values listed before it, and, in a later key, every
+value of the keys before it and the names of step 3 too. A replacement is
+not searched for references again. A reference to an expandable value
+listed later, to a value of a later key, or to a name the program does not
+know (such as `COMPUTERNAME`, `HOMEDRIVE`, `HOMEPATH` or `USERDOMAIN`)
+stays in the text, and the value is not resolved (`references %NAME%`).
+Limits keep a key built to exhaust memory from doing so. A replacement that
+would make one value longer than 32,767 bytes is not made, and that value
+is kept as written. Reading one key copies at
+most 1 MiB of replacement text in all, counting text copied into a value
+the 32,767-byte limit then refuses: the replacement that would pass it is
+not made, that value and every later expandable value of the key are kept
+as written, and the log says
+`registry: KEY: more than 1 MiB of replaced text; the values after that are kept as written`,
+with `KEY` the key path as a hint's `source` starts
+(`HKU\S-1-5-21-...\Environment`), before that key's hints. A value kept as
+written that still holds a reference is not resolved, and neither is a user
+value built on a system value the system key kept as written; when the
+1 MiB limit kept it, the log line names the system key, not the user's. A
+user `Path`, `LibPath` or `Os2LibPath` that the join would make longer than
+32,767 bytes is not added, and the variable keeps the system value. That
+limit is the program's own: Windows joins the two whatever their length, so
+a later reference to `%Path%` sees only the system value here where Windows
+would see both. Names are compared ignoring the case of ASCII letters only;
+Windows also ignores the case of other letters, so a reference differing
+from a name by a non-ASCII letter's case stays unresolved here.
+
 ## Analysis input
 
 | Package | What it owns |
