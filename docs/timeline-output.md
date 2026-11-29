@@ -1219,7 +1219,7 @@ Its keys, in order:
 | `projects.<path>.recovered` | string | `yes` when every session counted under the project has `recovered` `yes`, so the project's primary transcripts are gone and only secondary sources remain; `partial` when some of its sessions are `yes` or `partial`; `no` when none is and at least one agent of the project reads a secondary source; `""` otherwise, and for a project with no session. A `referenced` project whose `recovered` is `yes` is one whose directory and whose agents' primary stores are both gone: what is left of it is the secondary sources. Counts of these sessions are kept only at the top level and per home agent. |
 | `projects.<path>.remotes` | array of objects | The remotes of the directory's `.git/config`, as `projects[].remotes` in [`detect --json`](#detect---json): `name`, `urls` and `pushurls` per remote, sorted by `name`. `[]` for a `referenced` project and for a collected one whose collection holds no `.git/config`. Not filtered. |
 | `projects.<path>.head` | string | The branch or detached commit the directory's `.git/HEAD` names, as `projects[].head` in `detect --json`; `""` for a `referenced` project and when the collection holds no `.git/HEAD`. Not filtered. |
-| `projects.<path>.recorded_remotes` | array of strings | The remote URLs the agents recorded for the project: the distinct URLs of the `git remote:` rows (see [Row order and system rows](#row-order-and-system-rows)) after the filters, sorted. A row of a session is counted under the session's project, as the session is, and a row without a session under its own `project_path`. It is filled for a `referenced` project too, so a project whose directory is gone still names the remote its agent saw; `[]` when no row names one. |
+| `projects.<path>.recorded_remotes` | array of strings | The remote URLs the agents recorded for the project: the distinct URLs of the `git remote:` rows (see [Git remote rows](#git-remote-rows)) after the filters, sorted. A row of a session is counted under the session's project, as the session is, and a row without a session under its own `project_path`. It is filled for a `referenced` project too, so a project whose directory is gone still names the remote its agent saw; `[]` when no row names one. |
 | `outside_projects` | object | The counts for the rows and sessions whose `project_path` is empty. It has no status, no file counts and no `remotes`, `head` or `recorded_remotes`: files outside projects are counted per home under `homes`. |
 | `outside_projects.rows` | integer | Rows with an empty `project_path`, after the filters. |
 | `outside_projects.sessions` | integer | Sessions with an empty `project_path`, after the filters. |
@@ -1285,9 +1285,8 @@ scratch directory when any of these holds:
    (`<repo>/.worktrees/<name>` on a `hermes/<name>` branch), the
    `openhands` parser for a conversation in the Agent Server's default
    worktree root `/tmp/conversation-worktrees`, and the `agent-zero`
-   parser for an editor (ACP) chat's container working directory; each
-   paragraph under [Row order and system rows](#row-order-and-system-rows)
-   gives the row's text. The `claude-code` parser writes
+   parser for an editor (ACP) chat's container working directory;
+   [Row forms by agent](#row-forms-by-agent) gives each row's text. The `claude-code` parser writes
    `scratch directory: <path> (session scratchpad, from the environment
    attachment)` for the session scratchpad a transcript's `environment`
    attachment names (`%LOCALAPPDATA%\Temp\claude\<slug>\<session>\scratchpad`
