@@ -492,6 +492,16 @@ def test_earlier_program_identifiers_need_a_whole_word_in_a_code_span(tmp_path, 
         assert (status, kinds(output)) == (0, []), schema
 
 
+def test_earlier_schema_table_is_the_name_alone_or_its_subscript(tmp_path, capsys):
+    for schema in ("The parser's `SCHEMA` lists them.", 'Its `SCHEMA["Step"]` names it.'):
+        write_document(tmp_path, document(schema=schema))
+        assert details(tmp_path, "earlier-program-name") == ["SCHEMA"], schema
+    for schema in ("The repository's `SCHEMA.md` lists them.", "The shell's `$SCHEMA` names it."):
+        write_document(tmp_path, document(schema=schema))
+        status, output = run(tmp_path, capsys)
+        assert (status, kinds(output)) == (0, []), schema
+
+
 def test_earlier_program_identifier_detail_is_each_name(tmp_path, capsys):
     write_document(tmp_path, document(schema="Both `iter_jsonl` and `error_rows` (`iter_jsonl`)."))
     assert details(tmp_path, "earlier-program-name") == ["iter_jsonl", "error_rows", "iter_jsonl"]

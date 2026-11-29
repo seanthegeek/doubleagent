@@ -131,7 +131,6 @@ EARLIER_IDENTIFIERS = (
     "OpenInterpreterParser",
     "PearAIParser",
     "ContinueParser",
-    "SCHEMA",
     "build_antigravity",
     "build_antigravity_app",
     "build_antigravity_brain",
@@ -144,6 +143,9 @@ EARLIER_IDENTIFIER = re.compile(
     r"(?<![\w.-])(?:%s)(?![\w-])"
     % "|".join(re.escape(name) for name in sorted(EARLIER_IDENTIFIERS, key=len, reverse=True))
 )
+# The Antigravity parser's protobuf table, `SCHEMA` or `SCHEMA["Step"]`: a span holding only the
+# name or opening with its subscript, since `SCHEMA.md` and `$SCHEMA` name other things.
+EARLIER_SCHEMA = re.compile(r"^SCHEMA(?:\[|$)")
 # The earlier programs named in prose: "the analyzer", "the sh collector", "both collectors",
 # "collector 1.18.0". "the collector document" and its kin are `SPLIT_PHRASE` failures already.
 EARLIER_WORDS = re.compile(
@@ -743,8 +745,8 @@ def reference_findings(lines: list[str]) -> list[tuple[str, str, int, str]]:
 def earlier_name_findings(lines: list[str]) -> list[tuple[str, str, int, str]]:
     """Return (kind, detail, line, message) of each name of the earlier programs.
 
-    A name is an `EARLIER_IDENTIFIERS` entry as a whole word inside a code span, detail as listed,
-    or `EARLIER_WORDS` in prose outside code spans, links' targets, URLs and one-line quotes,
+    A name is an `EARLIER_IDENTIFIERS` entry as a whole word inside a code span or an
+    `EARLIER_SCHEMA` span, detail as listed, or `EARLIER_WORDS` in prose outside code spans, links' targets, URLs and one-line quotes,
     detail in lower case with its white space collapsed; the line is where the name starts. A
     word is reported wherever it stands, since a document that means another program's collector
     names its kind ("the OpenTelemetry collector"), which no listed word matches.
@@ -756,6 +758,9 @@ def earlier_name_findings(lines: list[str]) -> list[tuple[str, str, int, str]]:
         for match in EARLIER_IDENTIFIER.finditer(span.group(2)):
             number = text.count("\n", 0, span.start(2) + match.start()) + 1
             found.append(("earlier-program-name", match.group(0), number, message))
+        if EARLIER_SCHEMA.match(span.group(2)):
+            number = text.count("\n", 0, span.start(2)) + 1
+            found.append(("earlier-program-name", "SCHEMA", number, message))
     prose = text
     for pattern in (CODE_SPAN, LINK_TARGET, URL, QUOTED):
         prose = pattern.sub(lambda match: re.sub(r"[^\n]", " ", match.group(0)), prose)
