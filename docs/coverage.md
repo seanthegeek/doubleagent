@@ -234,6 +234,9 @@ the project directory being collected) and the matched path.
   `fs/home/bob/dotfiles/pi/proj/AGENTS.md`, beside a `symlink` row for
   `.pi`, and the project's log line ends
   `(through the symlinked directory <link>, archived under <physical path>)`.
+  In image mode an absolute target leads out of the image root, so the
+  project is not walked
+  ([Links in a disk image](#links-in-a-disk-image)).
 - Two rows can share one `archive_path`, as when `foo|.a/sub` runs through
   `.a -> b` and `bar|b/sub` names the same files. The archive holds one
   copy of each file, named in both rows, and the link the first row
