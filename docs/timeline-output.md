@@ -162,8 +162,8 @@ by spaces, then ` (push <pushurl> ...)` when the remote sets push URLs.
 
 The project directories are the paths in `collection.json` `projects`
 (the repositories the collection run found referenced by agent state, or
-was given with `-p`), and, for a collection whose `collection.json` lists
-none, the `home` of each manifest row with agent `project`. A loose input
+was given with `-p`) and the `home` of each manifest row with agent
+`project`. A loose input
 holds none, so the second table is not printed for it.
 
 A project file belongs to the agent that owns it: a repository's
@@ -1150,9 +1150,8 @@ directory the input holds without applying either rule.
 
 The project directories the input holds are the paths in `collection.json`
 `projects` (the directories the collection run gathered project files from,
-discovered or given with `-p`) and, for a collection whose
-`collection.json` is missing or has no `projects`, the `home` of each
-collected manifest row with agent `project`. A loose input holds none:
+discovered or given with `-p`) and the `home` of each collected manifest
+row with agent `project`. A loose input holds none:
 DoubleAgent does not look for project directories in a loose tree, so
 every key there is `referenced`. Each such directory is listed even when
 no row names it, and even when the filters left no rows at all.
