@@ -1,9 +1,7 @@
 # Reading and searching the output
 
 A timeline from a busy host can run to gigabytes, because `text` holds
-full tool output and `doubleagent timeline` never shortens it. Cutting the
-output down to the rows and fields a question needs is the analyst's step,
-done with tools already on the workstation. Each line of `timeline.jsonl`
+full tool output and `doubleagent timeline` never shortens it. Each line of `timeline.jsonl`
 and `sessions.jsonl` is one complete JSON record, so jq, grep, ripgrep,
 DuckDB and PowerShell stream the file line by line and use little memory
 however large it is. The fields are described in [timeline.jsonl](timeline-output.md#timelinejsonl)
@@ -53,9 +51,9 @@ jq -r 'select(.tool_calls > 3) | [.first_timestamp_utc, .user, .agent, .session_
 jq -r 'select(.agent == "codex-cli") | [.timestamp_utc, .host, .user, .agent, .session_id, .turn_type, .tool_name, .text[0:200]] | @csv' timeline.jsonl > codex.csv
 ```
 
-jq's `test` uses jq's own regular expressions, which differ from the Go
-regular expressions `timeline --match` takes ([Matching text](filtering.md#matching-text)):
-jq has lookaround and backreferences, for instance.
+jq's `test` takes jq's own regular expressions, not the Go ones of
+`timeline --match` ([Matching text](filtering.md#matching-text)): jq has
+lookaround and backreferences, for instance.
 
 ## grep first, then jq
 
@@ -72,12 +70,11 @@ grep -F 'rm -rf' timeline.jsonl | jq -c 'select(.text | contains("rm -rf")) | {t
 ```
 
 A long text that several rows name, such as a paste that several history
-lines repeat, is written in full only in the first row that names it; the
-later rows hold a pointer to that row's `source_file` and `source_line`
-instead
-([A long text that many rows name](timeline-output.md#a-long-text-that-many-rows-name)).
-A grep for words inside such a text finds the
-first row only; `timeline --match` reads every row with the text in full.
+lines repeat, is written in full only in the first row that names it, and
+the later rows hold a pointer
+([A long text that many rows name](timeline-output.md#a-long-text-that-many-rows-name)),
+so a grep for words inside it finds the first row only; `timeline --match`
+reads every row with the text in full.
 
 ## Split or compress
 
@@ -152,9 +149,9 @@ to keep the string.
 
 `timestamp_utc` always has one fixed form, `2026-10-03T16:55:31.123Z`, so
 plain string comparison puts times in the right order and needs no date
-parsing in any tool. The `--since` and `--until` options
-([Filtering the timeline](filtering.md)) do this while writing the
-timeline; these recipes do it on a timeline already written.
+parsing in any tool. `--since` and `--until`
+([Filtering the timeline](filtering.md)) do the same while the timeline is
+written.
 
 ```sh
 # Everything on 1 October 2026 (UTC)
