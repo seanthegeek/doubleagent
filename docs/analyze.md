@@ -16,7 +16,6 @@ the input.
 An input to `detect` or `timeline` can be the archive a collection run
 wrote, that archive already extracted, or a loose tree such as a copied
 home directory or a mounted disk image ([Inputs and detection](inputs.md)).
-`doubleagent --version` prints the version, as `doubleagent <version>`.
 
 ## Quick start
 
@@ -56,35 +55,11 @@ doubleagent fleet -o /cases/fleet/fleet-inventory.csv /cases/fleet/inventory
 ```
 
 The output directory of `timeline` must be new or empty, and outside the
-input. `detect` over the example collection prints:
-
-```text
-input:   wsdev14_20261015T165610Z_agent-artifacts.tar.gz
-kind:    archive
-host:    wsdev14
-note:    1 manifest row did not parse
-problem: /home/bob/.gemini/tmp/6b9af143446a411aefa3edb76e4693799bd7513e7ed8d919962d6713d3d3b972/chats/session-2026-09-30T08-00-b2c3d4e5.json: missing from the collection
-
-user           home                             agent                 files        bytes  parser
-alice          /home/alice                      claude-code              23        40040  yes
-alice          /home/alice                      codex-cli                 8        59166  yes
-alice          /home/alice                      cursor                   11       100667  yes
-alice          /home/alice                      aider                     4         1379  yes
-alice          /home/alice                      amp                       1           96  detect only
-bob            /home/bob                        gemini-cli               17        20363  yes
-bob            /home/bob                        ollama                    6          300  yes
-
-project                                  users          agent                 files        bytes  parser
-/srv/proj                                alice          claude-code               1           70  yes
-                                                        (shared)                  2          486
-  remotes: origin git@github.com:alice/proj.git https://mirror.example.com/alice/proj.git (push https://alice:FIXTURE-TOKEN@github.com/alice/proj.git), upstream https://github.com/upstream/proj.git
-```
-
-The `note:` and `problem:` lines say what in the input could not be read;
-[Unreadable inputs](inputs.md#unreadable-inputs) lists them. The example
-collection is synthetic and its archive is damaged on purpose, so these
-lines appear; [The example collection](timeline-output.md#the-example-collection)
-describes what it holds.
+input. `detect` names the input and its host, then prints one line per
+user, home and agent with its files, bytes and whether a parser reads it,
+and one per agent of each project directory;
+[detect in Output](timeline-output.md#detect) shows it over the example
+collection and explains its `note:` and `problem:` lines.
 
 ## What comes out
 
@@ -100,32 +75,27 @@ directory:
 The fields of each file, and the summary lines, are in
 [Output](timeline-output.md). By default the output shows the evidence as
 written, live credentials included; `--no-secrets` replaces the ones the
-commands identify, and [Secrets](timeline-output.md#secrets) says which
-those are and which it cannot find.
+commands identify ([Secrets](timeline-output.md#secrets)).
 
 ## Exit codes
 
-| Exit code | Meaning |
-| --- | --- |
-| `0` | Something was found: `detect` found agent files (or `--json` was given), `timeline` wrote at least one row, `fleet` wrote at least one row; also `catalog` and `--help`. |
-| `1` | Nothing was found: no agent files, no timeline rows, no inventory rows. `timeline` and `fleet` still write their files. |
-| `2` | An error, or a mistake on the command line. |
-| `130` | The run was interrupted (Ctrl-C, or `SIGTERM`). |
-
-[Options](analyze-options.md) has every option of every command and the
-cases behind each exit code.
+`0` usually means something was found and `1` that nothing was (`timeline`
+and `fleet` still write their files); `2` is an error or a command-line
+mistake, and `130` an interrupted run.
+[Exit codes in Options](analyze-options.md#exit-codes) gives each command's
+cases, and [Options](analyze-options.md) every option.
 
 ## Where to go next
 
-| Page | Covers |
+| Page | Read it for |
 | --- | --- |
-| [Inputs and detection](inputs.md) | What an input may be, how host, user, home and agent are attributed, the work directory, what is never followed or written, and the lines for what cannot be read. |
-| [Options](analyze-options.md) | Every option of `detect`, `timeline`, `fleet` and `catalog`, with defaults and exit codes. |
-| [Output](timeline-output.md) | The `detect` tables and `--json` keys, the `timeline` summary, and every field of `inventory.json`, `timeline.jsonl` and `sessions.jsonl`. |
-| [Filtering the timeline](filtering.md) | `--since`, `--until`, `--keep-undated`, `--match` and `--agent`, the time forms they take, and what `sessions.jsonl` then describes. |
-| [Reading and searching the output](searching.md) | Cutting a large timeline down with jq, grep and DuckDB, and comparing times. |
-| [Fleet inventory](fleet.md) | `doubleagent fleet`: its inputs, CSV columns and summary. |
-| [Supported agents](supported-agents.md) | Every agent in the catalog, whether a parser reads it, the files each parser reads and the evidence behind it. |
+| [Inputs and detection](inputs.md) | What an input may be, how files are attributed, the work directory, what cannot be read |
+| [Options](analyze-options.md) | Every option of every command, its default, exit codes |
+| [Output](timeline-output.md) | The `detect` output, the `timeline` summary, every field of the three files |
+| [Filtering the timeline](filtering.md) | Time windows, `--match`, `--agent`, the time forms |
+| [Reading and searching the output](searching.md) | jq, grep and DuckDB recipes, comparing times |
+| [Fleet inventory](fleet.md) | `doubleagent fleet`: inputs, CSV columns, summary |
+| [Supported agents](supported-agents.md) | Every catalog agent, whether it is parsed, the files read and the evidence |
 
 The evidence behind every parser, with citations and the level each claim
 rests on, is one document per agent, listed in the
