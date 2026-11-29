@@ -529,19 +529,17 @@ func (p *Parser) load(artifact *input.Artifact, paths conversationFiles) *conver
 	return conv
 }
 
-// conversation returns the conversation in a directory, loaded once for as
-// long as its files keep their times, by the parse of artifact that first
-// asks for it.
+// conversation returns the conversation in a directory, loaded once per
+// home by the parse of artifact that first asks for it.
 func (p *Parser) conversation(artifact *input.Artifact, files conversationFiles) *conversation {
-	key := cacheKey{directory: files.directory, meta: mtimeOf(files.meta), state: mtimeOf(files.state),
-		events: mtimeOf(files.events)}
-	if held, ok := p.cache[key]; ok {
+	cache := p.cache.For(artifact.Home)
+	if held, ok := cache[files.directory]; ok {
 		return held
 	}
 	loaded := p.load(artifact, files)
-	if len(p.cache) > cacheLimit {
-		clear(p.cache)
+	if len(cache) > cacheLimit {
+		clear(cache)
 	}
-	p.cache[key] = loaded
+	cache[files.directory] = loaded
 	return loaded
 }

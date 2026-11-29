@@ -13,15 +13,15 @@ import (
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
-	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
 
-// cacheLimit is how many conversations the parser keeps before it drops them
-// all.
+// cacheLimit is how many conversations of a home the parser keeps before it
+// drops them all, so a home with many conversations does not hold every
+// conversation's models and actions at once.
 const cacheLimit = 256
 
 // conversationGlobs are the files, under .openhands, that name a project's
@@ -42,7 +42,8 @@ type Parser struct {
 	parserkit.Base
 	event, state, meta, history, legacy *parserkit.RelPattern
 	eventName                           *parserkit.RelPattern
-	cache                               map[cacheKey]*conversation
+	// cache holds the conversations loaded, per home and by directory.
+	cache *parserkit.PerHome[map[string]*conversation]
 	// legacyLowest is the lowest event number of each legacy session's
 	// events directory listed, so its other event files are passed over
 	// without a listing of their own.
@@ -58,14 +59,6 @@ type legacyKey struct {
 	home, events string
 }
 
-// cacheKey names a conversation as loaded: its directory and the
-// modification times of the files and directory it was read from, so a
-// changed conversation is read again.
-type cacheKey struct {
-	directory           string
-	meta, state, events int64
-}
-
 // New returns the parser.
 func New() *Parser {
 	const conversations = `\.openhands/(?:agent-canvas/(?:dev_)?conversations|conversations)/` +
@@ -79,7 +72,7 @@ func New() *Parser {
 		history:   parserkit.MustRelPattern(`\A\.openhands/projects/([0-9a-f]{64})/prompt_history\.json\z`),
 		legacy: parserkit.MustRelPattern(
 			`\A\.openhands/(?:sessions|users/[^/]+/conversations)/([^/]+)/events/([0-9]+)\.json\z`),
-		cache:        map[cacheKey]*conversation{},
+		cache:        parserkit.NewPerHome(func() map[string]*conversation { return map[string]*conversation{} }),
 		legacyLowest: map[legacyKey]string{},
 	}
 }
@@ -417,16 +410,6 @@ func (p *Parser) Parse(artifact *input.Artifact, options parserkit.Options, emit
 		p.parseEvent(artifact, options, emit)
 	}
 	return nil
-}
-
-// mtimeOf returns a file's modification time in nanoseconds, 0 when it
-// cannot be read.
-func mtimeOf(path string) int64 {
-	info, err := osfile.Lstat(path)
-	if err != nil {
-		return 0
-	}
-	return info.ModTime().UnixNano()
 }
 
 // The interfaces the registry looks for, checked when the package builds.
