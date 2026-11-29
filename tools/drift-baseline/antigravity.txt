@@ -56,24 +56,6 @@ check_parser_research|key-undocumented|write_in_response
 check_parser_research|pattern-undocumented|^\.gemini/(antigravity(?:-cli|-ide|-backup)?)/brain/([^/]+)/\.system_generated/logs/(?:(transcript(?:_full)?)\.jsonl|chunks/(transcript(?:_full)?)/([0-9]+)\.jsonl)$
 check_parser_research|pattern-undocumented|^\.gemini/(antigravity(?:-cli|-ide|-backup)?)/conversation_summaries\.db$
 check_parser_research|pattern-undocumented|^\.gemini/(antigravity(?:-cli|-ide|-backup)?)/conversations/[^/]+\.db$
-check_research_structure|earlier-program-name|Find-Projects
-check_research_structure|earlier-program-name|SCHEMA
-check_research_structure|earlier-program-name|analyzer 0.13.0
-check_research_structure|earlier-program-name|antigravity_app_steps
-check_research_structure|earlier-program-name|antigravity_steps
-check_research_structure|earlier-program-name|build_antigravity
-check_research_structure|earlier-program-name|build_antigravity_app
-check_research_structure|earlier-program-name|build_antigravity_brain
-check_research_structure|earlier-program-name|build_antigravity_config
-check_research_structure|earlier-program-name|dedup.deduplicate
-check_research_structure|earlier-program-name|discover_projects
-check_research_structure|earlier-program-name|error_rows
-check_research_structure|earlier-program-name|the analyzer
-check_research_structure|earlier-program-name|the collector
-check_research_structure|earlier-program-name|the collectors
-check_research_structure|earlier-program-name|the powershell collector
-check_research_structure|earlier-program-name|the sh collector
-check_research_structure|earlier-program-name|uri_to_path
 check_research_structure|observed-label-missing|**Linux, CLI** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83), [issue 89](https://github.com/seanthegeek/doubleagent/issues/89) and [issue
 check_research_structure|observed-label-missing|**Linux, desktop app** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83) and [issue 91](https://github.com/seanthegeek/doubleagent/issues/91)):
 check_research_structure|observed-label-missing|**Windows, CLI** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83), [issue 89](https://github.com/seanthegeek/doubleagent/issues/89) and [issue
