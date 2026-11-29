@@ -17,9 +17,10 @@
 //
 // The fraction may have any number of digits, after a point or a comma;
 // T, a lower-case t or one space separates date and time; a lower-case z
-// is Z; no zone is UTC. The hour has two digits and an offset's hours run
-// to 23. Anything else gives "": week and ordinal dates, a basic date and
-// time without separators (a basic date alone is all digits, so an epoch),
+// is Z; no zone is UTC. The hour has one or two digits, and an offset may
+// run to 24 hours and 60 minutes, as time.Parse reads them. Anything else
+// gives "": week and ordinal dates, a basic date and time without
+// separators (a basic date alone is all digits, so an epoch),
 // any other separator, a date with an offset but no time, 24:00, a second
 // of 60, an offset with seconds, non-ASCII digits.
 //

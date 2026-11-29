@@ -296,10 +296,11 @@ func header(conv *conversation, meta, state jsonvalue.Value, events int, first j
 
 // naiveShape is the shape of a time written with no zone: a date, or a
 // date and a time to the minute, second or fraction, as timeutil's forms
-// without the Z or offset (a T, t or space before the time). time.Parse is
-// given only text of this shape, since it would also take a one-digit hour.
+// without the Z or offset (a T, t or space before the time), the hour in
+// one or two digits as timeutil reads it, so a time timeutil would read as
+// UTC is corrected by the host's offset here.
 var naiveShape = regexp.MustCompile(`\A[0-9]{4}-[0-9]{2}-[0-9]{2}` +
-	`(?:[Tt ][0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:[.,][0-9]+)?)?)?\z`)
+	`(?:[Tt ][0-9]{1,2}:[0-9]{2}(?::[0-9]{2}(?:[.,][0-9]+)?)?)?\z`)
 
 // scratchText returns the "scratch directory:" text for a directory under
 // the default worktree root.

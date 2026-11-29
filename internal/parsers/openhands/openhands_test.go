@@ -46,7 +46,7 @@ func TestNaiveReadsAZonelessISOTimeAndNothingElse(t *testing.T) {
 		{"a dangling dot", "2026-10-01T08:00:00.", ""},
 		{"month 13", "2026-13-01T00:00:00", ""},
 		{"February 30", "2026-02-30", ""},
-		{"a one digit hour", "2026-10-01T8:00:00", ""},
+		{"a one digit hour", "2026-10-01T8:00:00", "2026-10-01T08:00:00.000000"},
 		{"second 60", "2026-10-01T08:00:60", ""},
 		{"a letter after the fraction", "2026-10-01T08:00:00.12345678a", ""},
 		{"blank text", "  ", ""},

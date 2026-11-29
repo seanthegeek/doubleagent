@@ -13,6 +13,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ### Changed
 
+- `timeline` now reads a timestamp text with a one-digit hour (`2026-10-01T8:00:00`), an offset of 24 hours (`+24:00`) or offset minutes of 60 (`+05:60`) as `time.Parse` does, where it gave an empty `timestamp_utc` before; no agent writes these forms ([#754]).
 - On Linux and macOS a candidate home that cannot be looked at for a reason other than not existing, such as a passwd home below a directory the account cannot enter, is now logged `profile not accessible (skipped): PATH` and, when its parent directory lists it, gets an `error_read` row, as on Windows, where it was dropped with no line and no row. Its user now counts as found, so a `-u` naming it no longer warns that it matches no user home ([#631]).
 - The analysis commands read an agent's TOML files as TOML 1.1, which adds to TOML 1.0 a newline or a trailing comma inside an inline table, a time or date-time without seconds, and the `\x` and `\e` string escapes: a file using one of these now gives its rows where it gave one error row. Every TOML 1.0 file reads as before ([#569]).
 - `collect` keeps its staging directory open for the whole run and stages, archives and removes through it, so moving the directory aside and putting a link at its name during the run no longer sends staged copies through the link; on Windows the directory cannot be renamed or deleted while the run works, and on a volume that keeps access lists (NTFS) it is made with its own, the running account and Administrators only, while on FAT, exFAT or a network share it is made as any other directory there. A run now ends with exit `2` (`Cannot create staging dir: ...`) when the staging directory it has just made and opened is not an empty directory it can take as its own, and leaves that directory in the output directory ([#542]).
@@ -154,6 +155,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - The `collection.json` `capabilities` fields `hash_tool`, `archiver` and `grep_text`, which always held `crypto/sha256`, `archive/tar` and `true`, and the `hash=crypto/sha256` word of the log's second start line are removed; `capabilities` keeps `plutil`. This changes the `collection.json` interface ([#638]).
 
 [Unreleased]: https://github.com/seanthegeek/doubleagent/commits/main
+[#754]: https://github.com/seanthegeek/doubleagent/issues/754
 [#753]: https://github.com/seanthegeek/doubleagent/issues/753
 [#751]: https://github.com/seanthegeek/doubleagent/issues/751
 [#750]: https://github.com/seanthegeek/doubleagent/issues/750
