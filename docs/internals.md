@@ -118,7 +118,8 @@ archive). The archive writer looks at the context before each member and each re
 file, so a stop during a long archive takes effect at once. `collect.catchSignals` sets
 the handlers from that rule when the run starts and removes them when it returns;
 `--list`, `--version` and `--help` return before it, since they stage nothing, so a
-closed standard output ends them by `SIGPIPE`. A signal the run reacts to is caught,
+standard output whose reader ended ends them by `SIGPIPE` (one closed before the start,
+`>&-`, leaves them exit `0`). A signal the run reacts to is caught,
 never ignored: an ignored signal would be inherited by `getent`, `dscl` and `plutil`,
 while a caught one is reset to its default action when they start. The exception is a
 signal that was already ignored when the program started, which `collect.CatchSignals`
@@ -142,7 +143,7 @@ a program can catch, with what a run does on each:
 | Signals | What the run does | Why |
 | --- | --- | --- |
 | `SIGINT`, `SIGTERM` | Caught (a `SIGINT` ignored when the program started stays ignored, and the run continues): before the archive's move to its name begins, the run logs `interrupted`, removes the staging directory unless `-k` is given, and the partial archive, its `.sha256` file and `collection.json`, and exits `130`; once the move has begun, the run finishes as if no request had come. | A request to stop. |
-| `SIGHUP`, `SIGPIPE` | Caught and dropped (a `SIGHUP` ignored when the program started stays ignored): the run continues, and a write to the lost terminal or pipe fails and is dropped (or, under `--inventory`, is fatal). | The terminal or the reader of the output went away. |
+| `SIGHUP`, `SIGPIPE` | Caught and dropped (a `SIGHUP` ignored when the program started stays ignored): the run continues, and a write to the lost terminal or pipe fails and is dropped (or, under `--inventory`, is fatal when it is standard output that was lost). | The terminal or the reader of the output went away. |
 | `SIGQUIT`, `SIGABRT`, `SIGILL`, `SIGTRAP`, `SIGSYS`, `SIGEMT` (macOS), `SIGSTKFLT` (Linux), and `SIGBUS`, `SIGFPE` or `SIGSEGV` sent by another program | Go's default: a stack dump on standard error and exit `2`, leaving the staging directory and a log with no closing line. | Each is a request for a stack dump or a sign that the program itself is broken; the dump is how a hung run is diagnosed, and a run that is hung could not clean up anyway. The staging directory left behind can be opened by its owner only, as every directory the run creates can (a staged copy inside keeps its source's permission bits), and is removed by hand. |
 | `SIGBUS`, `SIGFPE`, `SIGSEGV` raised by the program's own fault | Go's default: a run-time panic, exit `2`, as above. | A bug in the program. |
 | `SIGUSR1`, `SIGUSR2`, `SIGALRM`, `SIGVTALRM`, `SIGXCPU`, `SIGXFSZ`, `SIGIO` and `SIGPWR` (Linux), the real-time signals from 35 (Linux) | Go's default: caught and dropped, so the run continues. | None asks the run to stop. A write past a file size limit then fails, a fatal error; on Linux a run past its hard CPU-time limit is killed by `SIGKILL`. |
