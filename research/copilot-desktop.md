@@ -82,8 +82,9 @@ claim names its evidence level:
 - **Windows**: GitHub Copilot Desktop 1.1.30, the arm64 NSIS installer of the
   **Shipped binary (Windows)** source above, installed per user at 19:48Z on 2026-10-17 on a
   Windows 11 ARM64 Parallels VM (build 10.0.26300.9550, Windows PowerShell 5.1.26100.9549, user
-  `sean`, home `C:\Users\sean`), surveyed over SSH for names, sizes, modification times, key names
-  and types only; all times are UTC. Exercised: first start at 19:53:23Z (`data.db` created
+  `<user>`, home `C:\Users\<user>`), surveyed over SSH for names, sizes, modification times,
+  key names and types only; all times are UTC. Exercised: first start at 19:53:23Z (`data.db`
+  created
   19:53:24Z); sign-in by device-code flow (a sign-in under OAuth, the open standard for delegated
   authorisation, in which the app shows a short code that the user enters on github.com in a
   browser) at 19:54:27Z; three MCP servers (Model Context Protocol servers, programs that offer the
@@ -113,7 +114,7 @@ claim names its evidence level:
   model switch, a resumed session, a fork, a side chat, a remote session.
 - **Linux**: GitHub Copilot Desktop 1.1.29, the arm64 `.deb` of the **Shipped binary** source
   above, installed at 21:59Z on 2026-10-16 on an Ubuntu 26.04.1 arm64 Parallels VM (home
-  `/home/sean`, `/bin/sh` dash) that already held the Copilot CLI 1.0.98 round's `~/.copilot`
+  `/home/<user>`, `/bin/sh` dash) that already held the Copilot CLI 1.0.98 round's `~/.copilot`
   ([Source and evidence in `copilot-cli.md`](copilot-cli.md#source-and-evidence)), surveyed for
   names, sizes, modification times, key names and types only. Exercised: app start at 22:00:30Z;
   sign-in by device-code flow (app log task `auth_device_code_flow`), which modified the GNOME
@@ -220,7 +221,7 @@ the URL protocol handlers `HKCU\Software\Classes\github-app`, `ghapp` and
 `gh` (each `shell\open\command` runs `github.exe "%1"`), with no Run
 (autostart) entry, and the shortcuts `AppData/Roaming/Microsoft/Windows/Start
 Menu/Programs/GitHub Copilot.lnk` and `Desktop/GitHub Copilot.lnk`. The
-registry is outside the collector's scope.
+registry is outside the scope of `collect`.
 
 #### Inside `~/.copilot`
 
@@ -263,7 +264,7 @@ extension(s) for session",
 `copilot-user-cache.json` grew to 6.5 KB.
 
 On Windows (real install, CLI 1.0.99-2) `.copilot` sits at the top of the
-profile (`C:\Users\sean\.copilot`, the `COPILOT_HOME` default under
+profile (`C:\Users\<user>\.copilot`, the `COPILOT_HOME` default under
 `USERPROFILE`; `github.exe` and the CLI's `copilot.exe` both carry the
 strings `COPILOT_HOME`, and `copilot.exe` also `USERPROFILE`) with the
 same layout. The bundled CLI wrote `config.json`, `session-store.db`, 17
@@ -292,7 +293,7 @@ sessions the app pre-created and never prompted (app log tasks
 `research/`, with no `events.jsonl` and no `session.db`, and
 `workspace.yaml` `client_name` `github/autopilot`, `user_named` false.
 Their `cwd` was the app's install directory
-`C:\Users\sean\AppData\Local\Programs\GitHub Copilot` (four sessions),
+`C:\Users\<user>\AppData\Local\Programs\GitHub Copilot` (four sessions),
 `.copilot/canvas-catalog-probe` (two) or the clone
 `.copilot/repos/doubleagent` (one, created after the project session,
 with `git_root`, `repository`, `host_type` and `branch`). The two
@@ -347,7 +348,7 @@ worktree and the pool's `copilot-prewarm-<adjective>-<noun>` worktree;
 the app log `logs/github-app.5688.log` (193,758 bytes after quit) has the
 start line `GitHub Copilot app started pid=N version=N.N.N commit=<hex>
 platform=windows arch=aarch64 ...`, `opening database
-db_path="C:\\Users\\sean\\.copilot\\data.db"`, `embedded git installed
+db_path="C:\\Users\\<user>\\.copilot\\data.db"`, `embedded git installed
 path=<path>`, `Prepared executable built-in plugin plugin_name=...`
 (three times) and `Executable built-in plugin is not bundled for this
 platform` (once).
@@ -384,7 +385,7 @@ On Windows (real install, 1.1.30) these were written outside `.copilot`:
 | `AppData/Local/github-copilot-sdk/cli/1.0.99-2/copilot.exe` | 158,577,952 bytes, sha256 `b7bc340acf1c82228de2e3504444847f8e18beec1f07f72f260f1bbeb4c3a9b2` | the Copilot CLI that runs the app's sessions, with `.copilot-cli.ok` (9 bytes), downloaded 19:53:31Z to 19:53:51Z; not collected |
 | `AppData/Local/github-copilot-git-2.53.0-4/` | 517 files, 114 MB | the embedded git in the MinGW layout (Minimalist GNU for Windows, the GNU toolchain port Git for Windows is built with): `clangarm64/`, `cmd/git.exe`, `etc/`, `usr/`, `LICENSE.txt` and an `.integrity-<sha256>` marker; not collected |
 | `AppData/Local/copilot-desktop-gh-2.102.0/gh.exe` | 39,351,608 bytes | GitHub's `gh` CLI; not collected |
-| `.github-copilot-cli/` | | Foundry Local's directory, as on Linux: `cache/models/foundry.modelinfo.json` (72,935 bytes, 44 models), empty `ep/`, `logs/foundry.core20261017.log` (3,887 bytes; its cache line names `C:\Users\sean/.github-copilot-cli/cache/models` with mixed separators, and it says "Model ... is not supported on Arm64 currently"); no device id file beside it |
+| `.github-copilot-cli/` | | Foundry Local's directory, as on Linux: `cache/models/foundry.modelinfo.json` (72,935 bytes, 44 models), empty `ep/`, `logs/foundry.core20261017.log` (3,887 bytes; its cache line names `C:\Users\<user>/.github-copilot-cli/cache/models` with mixed separators, and it says "Model ... is not supported on Arm64 currently"); no device id file beside it |
 | `AppData/Roaming/Microsoft/Credentials/<32 hex>` | 666 bytes | a file of Credential Manager, the per-user credential vault of Windows, written at the sign-in minute ([Credentials](#credentials)); outside the catalog |
 
 The three downloads under `AppData/Local` have the names Linux keeps
@@ -569,8 +570,7 @@ Top-level `Last Version`, `lockfile`, `Variations*` and the empty
   marketplace, cloned 19:55:19Z to 19:55:34Z, two minutes after the app's
   first start), with `.cache/copilot/marketplaces` and
   `Library/Caches/copilot/marketplaces` beside it; see
-  [Exclusions in `copilot-cli.md`](copilot-cli.md#exclusions) and
-  [issue 131](https://github.com/seanthegeek/doubleagent/issues/131).
+  [Exclusions in `copilot-cli.md`](copilot-cli.md#exclusions).
 - Not collected, outside every entry: `~/.cache/github-copilot-sdk`
   (the 180 MB CLI binary), `~/.cache/github-copilot-git-<version>` (53 MB
   of git binaries) and `~/.cache/copilot-desktop-gh-<version>` (38 MB, the
@@ -601,8 +601,8 @@ an app file.
   `~/.copilot/repos/`), with `github_owner` and `github_repo`;
   `worktrees.path` and `branch`; `workspace_checkout_bindings.repo_path`,
   `checkout_path` and `repo_full_name`; `settings.storage_location`
-  (`/home/sean/.copilot/repos` on the install, the root under which the app
-  clones). SQLite only, so discovery does not read them; the analyzer
+  (`/home/<user>/.copilot/repos` on the install, the root under which the app
+  clones). SQLite only, so project discovery does not read them; the parser
   does.
 - `session-state/<uuid>/workspace.yaml` `cwd`, as for Copilot CLI: a
   general chat's `cwd` is its empty `~/.copilot/chats/<date>/<slug>-<id8>`
@@ -610,15 +610,14 @@ an app file.
   `~/.copilot/repos/copilot-worktrees/`. Neither is a project the user
   works in ([Scratch directories](#scratch-directories)). Project
   discovery skips a `workspace.yaml` `cwd` that lies under the same
-  home's `.copilot/` directory, in both collectors; the repository the
+  home's `.copilot/` directory; the repository the
   user added is identified by `data.db` `projects` and by the project
   session's `workspace.yaml` `repository` key instead.
 - The pool and probe sessions the app pre-creates and never prompts
   ([Inside `~/.copilot`](#inside-copilot)) have a `cwd` too, on Windows
   the app's install directory for four of them. Project discovery skips
-  the `cwd` of a session directory that has no `events.jsonl`, in both
-  collectors: every prompted session on the Linux and Windows installs had
-  one, and none of the pool or probe sessions did.
+  the `cwd` of a session directory that has no `events.jsonl`: every prompted session on the
+  Linux and Windows installs had one, and none of the pool or probe sessions did.
 - `events.jsonl` `session.start` `data.context` carries `cwd`, and for a
   project session `branch`, `gitRoot`, `headCommit`, `hostType`
   (`github`), `repository` and `repositoryHost` (`github.com`).
@@ -628,7 +627,7 @@ an app file.
   row and `session-store.db` `sessions` (`cwd`, `repository`, `branch`)
   still name the repository, and the checkpoint refs under the clone's
   `.git/refs/copilot/checkpoints/` still name the session id. The
-  analyzer lists the app's own directories under `scratch_directories`
+  analysis commands list the app's own directories under `scratch_directories`
   rather than as projects ([Scratch directory rows](#scratch-directory-rows)).
 
 ## Parsing
@@ -775,8 +774,8 @@ After the quit the six `run/` files, the seven pool session directories, the 18
 `.session-operation-locks` files, the app log (193,758 bytes) and `repo-metadata-cache.db-wal`
 (98,912 bytes) stayed on disk.
 
-The analyzer reads the surviving `session-store.db` rows through the
-`copilot-cli` parser, `data.db` and the checkpoint refs through this one
+The `copilot-cli` parser reads the surviving `session-store.db` rows, and this
+one `data.db` and the checkpoint refs
 ([Deletion rows](#deletion-rows)); how secondary rows with no primary left are kept is in
 [Secondary sources](../docs/timeline-output.md#secondary-sources).
 
@@ -1123,11 +1122,10 @@ Windows build, `cliVersion.d.ts` and `sdkProtocolVersion.d.ts`).
 
 ### Parser plan
 
-`wants()` by `artifact.rel`: `^\.copilot/data\.db$`, opened through
-`sqlite_util.py`, which reads the WAL sidecar from the evidence copy, and
-the checkpoint refs (below). No secondary source. Rows from `data.db`,
-each `system`, with `source_file` the database and `source_line` empty,
-timestamps converted with `to_utc`:
+The parser wants, by path relative to the home, `^\.copilot/data\.db$`, read as
+SQLite with its `-wal` and `-journal` files, and the checkpoint refs (below). No
+secondary source. Rows from `data.db`, each `system`, with `source_file` the database and
+`source_line` empty, timestamps converted to UTC:
 
 | Table | Row |
 | --- | --- |
@@ -1170,12 +1168,12 @@ first key of its chain that repeats (its alias, else its workspace, else its pro
 keys after that one give their first stored row's path; a stored row of a repeated workspace id
 gives the path of its project's first stored row.
 
-Checkpoint refs: `wants()` also takes
+Checkpoint refs: the parser also wants
 `^\.copilot/repos/[^/]+/\.git/refs/copilot/checkpoints/([0-9a-f-]{36})/(\d+)/([0-9a-f-]{36})$`
 and yields one `system` row per ref file:
 `checkpoint ref <seq as an integer>: commit <file content, stripped> event <event id> (file mtime)`,
 with `session_id` the first group, `timestamp_utc` the file's
-modification time (`file_mtime` from `parsers/base.py`), `project_path`
+modification time, `project_path`
 empty and `source_file` the ref file. No secondary.
 
 #### Permission rows
@@ -1199,7 +1197,7 @@ writes as `model:` rows. `data.db` records no per-switch history.
 #### Past-use rows and secondary sources
 
 `data.db` is a primary source for the app's own records and repeats no
-event of the session logs, so no `secondary()` file.
+event of the session logs, so no secondary source.
 `activity_items.preview` overlaps the start of an assistant reply in the
 log but is shorter text at a different time, so it stays its own row.
 The logs' `hook.*` events, which the `copilot-cli` parser writes as
@@ -1213,8 +1211,6 @@ Not stated.
 
 #### Scratch directory rows
 
-Since analyzer 0.18.0
-([issue 149](https://github.com/seanthegeek/doubleagent/issues/149))
 `inventory.json` lists the app's own working directories
 ([Scratch directories](#scratch-directories)) under
 `scratch_directories`, the working directories that belong to the agent
@@ -1244,7 +1240,7 @@ Every column is read as possibly NULL. A database that cannot be opened
 gives one `parser: <message>` row. A checkpoint ref file that is empty or
 not a 40-hex hash still yields the row with its content as read,
 stripped, nothing repaired; one that cannot be read is one row
-`parser: <file> could not be read (<reason>)` through `error_rows`, `source_line` 0, with the
+`parser: <file> could not be read (<reason>)` as a `parser:` row, `source_line` 0, with the
 session id from its path.
 
 A row naming a key no stored row holds, or a NULL key, is shown with an empty `project_path`: a
