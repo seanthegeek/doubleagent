@@ -163,7 +163,10 @@ or has stopped reading, each progress line one text and the stdout summary one m
 beyond that a text is dropped from the console, never from the log file. At its end a
 run waits up to five seconds (`collect.consoleWait`) for the queue to be written, and
 under `--inventory` it waits as long for the progress lines before it writes the
-inventory, which does not go through the queue.
+inventory, which does not go through the queue. The log's `console:` line counts the
+lines of the dropped texts and of those not yet written when the end wait is over
+(`Console.Finish`); a text whose write fails, as when the reader has gone away, counts
+as shown.
 
 ## Paths and the file system
 
