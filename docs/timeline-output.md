@@ -1571,7 +1571,7 @@ from the rows kept, so it describes only the rows shown.
 
 Every field but `text` and
 `source_line` is at most 4,096 bytes, the bound the input also puts on a
-file's path (one byte more than the longest path Linux takes): the
+file's path (one byte more than the longest path Linux takes):
 DoubleAgent cuts each longer one, whichever parser wrote it. A row of a
 repeated id that takes a value from one of the id's stored rows takes it
 cut as that stored row's own rows show it, with no problem row of its own. A key, name or
