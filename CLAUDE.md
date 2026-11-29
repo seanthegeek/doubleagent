@@ -123,10 +123,8 @@ In a [real-install round](lab/AGENTS.md#real-install-rounds) of a CLI
 agent, Fable runs the lab pipeline, `lab/lab.sh`, which drives the agent in
 the VM; the user does only the browser, phone and GUI steps.
 
-Opus is the fallback for the planning and review steps only when Fable is
-unavailable. If Fable becomes unavailable mid-task (a usage-limit or
-rate-limit error), say so to the user in plain words first, then run the
-planning and review steps through `model: opus` subagents and label the
-result Opus-reviewed, so the user can decide whether a Fable pass is still
-wanted. Never fabricate a report from a subagent that was cut off; relaunch
+When Fable becomes unavailable (a usage-limit or rate-limit error), say so
+to the user in plain words, save the state of the work, stop the running
+subagents, and wait; no other model stands in for the planning and review
+steps. Never fabricate a report from a subagent that was cut off; relaunch
 it.
