@@ -22,8 +22,8 @@ doubleagent help
   options with `--` first.
 - An option may be written with one dash or two (`-json` or `--json`), and
   an option that takes a value takes it as the next argument or after `=`
-  (`--since 3d`, `--since=3d`). An option that takes no value is never
-  followed by one.
+  (`--since 3d`, `--since=3d`). An option that takes no value never
+  takes the next argument as its value.
 - `INPUT` of `detect` and `timeline` is a collection archive, an extracted
   collection or any directory ([Inputs and detection](inputs.md)). On Linux
   and macOS an input is opened by its absolute path, so a relative `INPUT`
