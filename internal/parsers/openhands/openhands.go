@@ -318,20 +318,18 @@ func (p *Parser) parseEvent(artifact *input.Artifact, options parserkit.Options,
 		p.headerRows(artifact, conv, emit)
 	}
 	var problems parserkit.Problems
+	defer func() { parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, conv.sessionID, conv.projectPath)) }()
 	var repeats jsonvalue.Repeats
 	event, decoded, err := loadJSON(&repeats, artifact.DiskPath, &problems)
 	parserkit.NoteRepeats(artifact, repeats)
-	if len(problems) > 0 {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, conv.sessionID, conv.projectPath))
+	if problems.Damaged() {
 		return
 	}
 	if !decoded || !event.IsObject() {
-		row := p.row(artifact, conv, timeline.TurnSystem)
 		if err == nil {
 			err = errFileNotObject
 		}
-		row.Text = "parser: event file " + err.Error()
-		emit(row)
+		problems.Add(1, "event file "+err.Error())
 		return
 	}
 	timestamp := conv.timestamp(event.Get("timestamp"))
@@ -345,7 +343,7 @@ func (p *Parser) parseEvent(artifact *input.Artifact, options parserkit.Options,
 		row.Text = before
 		rows = append(rows, row)
 	}
-	rows = append(rows, p.eventRows(artifact, conv, event, options)...)
+	rows = append(rows, p.eventRows(artifact, conv, event, options, &problems)...)
 	for _, row := range rows {
 		row.TimestampUTC = timestamp
 		row.Model = model

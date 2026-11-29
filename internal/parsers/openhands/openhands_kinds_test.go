@@ -3,6 +3,7 @@ package openhands
 import (
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -95,6 +96,34 @@ func TestAnEventMemberOfTheWrongKindIsReported(t *testing.T) {
 			}
 			if got := problemTexts(rows); !slices.Equal(got, test.want) {
 				t.Errorf("problem rows %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
+func TestAnEventsProblemRowHasNoTimeAndNoModelAndComesLast(t *testing.T) {
+	const rel = kindsConversation + "events/event-00000-0123abcd.json"
+	const message = `{"kind": "MessageEvent", "timestamp": "2026-01-01T10:00:00", "llm_message": {"role": "assistant", `
+	tests := []struct {
+		name, event, want string
+	}{
+		{"a member of the wrong kind", message + `"content": "x", "tool_calls": "c"}}`,
+			"parser: tool_calls is not a JSON array"},
+		{"a carried value cut", `{"kind": "SecurityAnalysisEvent", "timestamp": "2026-01-01T10:00:00", "analyzer": "` +
+			strings.Repeat("a", 5000) + `", "risks": {"a1": "LOW"}}`,
+			"parser: analyzer longer than 4096 bytes, cut to 4096 bytes (1 time)"},
+		{"an event that is not an object", `[1]`, "parser: event file is not a JSON object"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			home := writeTree(t, t.TempDir(), map[string]string{rel: test.event,
+				kindsConversation + "base_state.json": `{"agent": {"llm": {"model": "gpt-x"}}, ` +
+					`"workspace": {"working_dir": "/srv/proj"}}`})
+			rows := parseRel(t, home, rel)
+			last := rows[len(rows)-1]
+			if last.Text != test.want || last.TimestampUTC != "" || last.Model != "" || last.SourceLine != 1 ||
+				last.SessionID != "0123456789abcdef0123456789abcdef" || last.ProjectPath != "/srv/proj" {
+				t.Errorf("last row %+v, want %q with no time or model, line 1, the session and the project", last, test.want)
 			}
 		})
 	}

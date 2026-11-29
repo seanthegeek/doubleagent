@@ -953,8 +953,9 @@ conversation ([What survives a delete](#what-survives-a-delete)).
 
 No file is read line by line, and an event file that does not decode gives one
 `parser: event file could not be decoded (<reason>)` row, and one that decodes to a JSON value
-other than an object one `parser: event file is not a JSON object` row. An event file that cannot
-be read is one
+other than an object one `parser: event file is not a JSON object` row, with `source_line` 1, an
+empty timestamp, no model and the conversation's session id and `project_path`. An event file that
+cannot be read is one
 row `parser: <file name> could not be read (<reason>)` through `error_rows`, with `source_line` 0
 and the conversation's session id and `project_path`. A `meta.json` or `base_state.json` that
 exists but cannot be read, does not decode or is not a JSON object is read as empty and gives one
@@ -971,7 +972,9 @@ it would have held being lost: in `base_state.json`,
 `parser: stats.usage_to_metrics.<key>.token_usages is not a JSON array` and
 `parser: blocked_actions is not a JSON object`, reported with the file's other problems; in an
 event, `parser: tool_calls is not a JSON array` or `parser: thinking_blocks is not a JSON array`
-(the latter only when thinking rows are asked for), after the event's rows. An absent, null or
+(the latter only when thinking rows are asked for), and the cut of a security analysis's
+`analyzer` or `policy`, after the event's rows, with `source_line` 1, an empty timestamp, no model
+and the conversation's session id and `project_path`. An absent, null or
 empty member gives no row. A `prompt_history.json` that cannot be
 read is one whole-file row `parser: <file name> could not be read (<reason>)` through
 `error_rows`. A legacy 0.x `events/<n>.json` that cannot be read gives the session's one row with
