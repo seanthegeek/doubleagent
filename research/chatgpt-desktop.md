@@ -13,9 +13,9 @@ composer, has a mode dropdown with two entries (build 26.1013.40934 on macOS, 20
 conversations on chatgpt.com, OpenAI's web chat service. A ChatGPT-mode conversation keeps its text
 on OpenAI's servers: on the Windows and macOS installs checked the app keeps no local chat
 transcript, and a reply to a ChatGPT conversation from inside the app (build 26.1013.40934 on
-macOS, 2026-10-18) left none either ([Transcript stores](#transcript-stores)). The agent is parsed
-([Issue 49](https://github.com/seanthegeek/doubleagent/issues/49) tracks the parser): the one local
-trace of the account's ChatGPT conversations, the `chatgpt` rows of the app's own database
+macOS, 2026-10-18) left none either ([Transcript stores](#transcript-stores)).
+The agent is parsed: the one
+local trace of the account's ChatGPT conversations, the `chatgpt` rows of the app's own database
 `~/.codex/sqlite/codex-dev.db` `local_thread_catalog`, is what the `chatgpt-desktop` parser turns
 into timeline rows.
 
@@ -604,17 +604,16 @@ every column as possibly absent or NULL, so an older table without a column stil
 `host_id` carries the ChatGPT workspace id and the user id, and
 `display_title` the conversation's title, which is user content. No
 token is stored in the table. The app's credentials are in
-`~/.codex/auth.json`, flagged `secret: true` by the collector; see
+`~/.codex/auth.json`, flagged `secret: true`; see
 [Credentials](#credentials).
 
 ### Parser plan
 
-`wants()` by `artifact.rel == ".codex/sqlite/codex-dev.db"`; the
-analyzer offers the file, which the catalog attributes to `codex-cli`,
-to this parser through `reads_agents = ("codex-cli",)`, the routing
-Cody and Twinny use for an editor's `state.vscdb`. The `codex-cli`
-parser does not want the file. The database is opened through
-`sqlite_util.py`, which reads the WAL sidecar from a scratch copy. Rows
+The parser wants the file at the home-relative path `.codex/sqlite/codex-dev.db`; the
+catalog attributes it to `codex-cli`, so the parser is also offered `codex-cli`'s files, the
+routing Cody and Twinny use for an editor's `state.vscdb`. The `codex-cli`
+parser does not want the file. The database is read as SQLite, with its `-wal` and `-journal`
+files. Rows
 come only from `local_thread_catalog` rows whose `source_kind` is
 `chatgpt`, in rowid order; the `vscode` rows are the Codex threads the
 rollouts already give.
@@ -659,7 +658,7 @@ threads were not uploaded to the account on the macOS install
 ([Sync, relay and origin rows in `codex-cli.md`](codex-cli.md#sync-relay-and-origin-rows)),
 and nothing in this table marks one as uploaded.
 
-The parser sets `records_origin` and `records_sync`, so `sessions.jsonl`
+The parser records origin and sync, so `sessions.jsonl`
 reads `origin` `remote` and `synced` `yes` for these sessions, and
 `relayed` `""`. Their `user_turns`, `assistant_turns` and `tool_calls`
 are 0, since the text is not on disk. Relay: none.
@@ -687,8 +686,8 @@ the `session origin:` and `session synced:` rows, and after the conversation row
 
 #### Fixtures
 
-The fixture home, `internal/input/testdata/fixtures/loose.tar.gz` (`chatgpt_desktop_records()`),
-holds `.codex/sqlite/codex-dev.db` with the `local_thread_catalog` columns of
+The fixture home, `internal/input/testdata/fixtures/loose.tar.gz` holds
+`.codex/sqlite/codex-dev.db` with the `local_thread_catalog` columns of
 [Record schema](#record-schema) and a `local_thread_catalog_hosts` table, its rows only in the WAL
 sidecar as on a running app: one `vscode` row (a Codex thread, which the parser skips), a `chatgpt`
 row with a title, an empty `conversation_origin` and REAL times with a fraction, and a `chatgpt`
