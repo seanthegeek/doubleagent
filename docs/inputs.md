@@ -76,13 +76,14 @@ new:
   is not a JSON integer, is counted in the note
   `<n> manifest rows did not parse` (`row` for one).
 - **Projects**: the directories `collection.json` lists under `projects`,
-  and the home of any row whose agent is `project`, are project
-  directories rather than homes. Their files are the project files the
-  collection run gathered there, and `inventory.json` marks those projects
-  `collected` ([inventory.json](timeline-output.md#inventoryjson)). A row
-  whose agent is `project` is given the agent that owns its path in the
-  project part of the catalog, such as `aider` for `.aider.chat.history.md`;
-  a file no single agent owns, such as `AGENTS.md`, keeps `project`.
+  and the home of any collected file row whose agent is `project`, are
+  project directories rather than homes. Their files are the project files
+  the collection run gathered there, and `inventory.json` marks those
+  projects `collected`
+  ([inventory.json](timeline-output.md#inventoryjson)). A row whose agent
+  is `project` is given the agent that owns its path in the project part
+  of the catalog, such as `aider` for `.aider.chat.history.md`; a file no
+  single agent owns, such as `AGENTS.md`, keeps `project`.
 - **Paths**: a backslash in a row's `path`, `home` or `archive_path`
   separates folders only when the row comes from a Windows host (its
   `home` or `path` starts with a drive letter or `\\`); in a row from

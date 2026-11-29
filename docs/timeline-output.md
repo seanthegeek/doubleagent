@@ -166,8 +166,8 @@ The second table counts each file present in the collection whose row's
 (the directories the collection run collected from, found or given with
 `-p`), or the `home` of a collected file row of the same user with agent
 `project`. A project directory none of whose files is in the collection is
-therefore not listed, and a loose input holds none, so the second table is
-not printed for it.
+therefore not listed, and a loose input holds no project directory, so the
+second table is not printed for it.
 
 A project file belongs to the agent that owns it: a repository's
 `.claude/` to `claude-code`, its `.aider.chat.history.md` to `aider`. A
