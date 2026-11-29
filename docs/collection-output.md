@@ -281,19 +281,20 @@ time to the second. Unless `-q` is given, the same lines go to standard
 error during the run, without the time. In a collection run, a console
 that closes, or whose reader keeps the pipe open but stops reading, never
 stops or holds up the run: the lines it cannot take are dropped there, the
-log file still gets every one, and the run finishes as usual. At its end the run waits up to
-five seconds for the reader to take what is waiting, and when a reader
-that stopped reading left some lines not shown, the log file ends with
-`console: N lines not shown`; a line whose write failed because the
-reader went away counts as shown, so such a run gets no `console:` line. N
-counts the progress lines and the lines of the stdout summary, whose
-figures are in the log's `done:` line and in `collection.json`. Under
-`--inventory`, whose own output is written directly, the run also waits
-up to five seconds for the progress lines to be taken before it writes the
-inventory, so with both streams sent to one place (`2>&1`) every progress
-line comes before the first inventory line, unless the reader has stopped
-reading; then the run goes on to write the inventory without waiting
-longer, and the lines still waiting may follow it.
+log file still gets every one, and the run finishes as usual. At its end
+the run waits up to five seconds for the reader to take what is waiting,
+and when a reader that stopped reading left some lines not shown, the log
+file ends with `console: N lines not shown`; a line whose write failed
+because the reader went away counts as shown, so such a run gets no
+`console:` line. N counts the progress lines and the lines of the stdout
+summary, whose figures are in the log's `done:` line and in
+`collection.json`. Under `--inventory`, whose own output is written
+directly, the run also waits up to five seconds for the progress lines to
+be taken before it writes the inventory, so with both streams sent to one
+place (`2>&1`) every progress line comes before the first inventory line,
+unless the reader has stopped reading; then the run goes on to write the
+inventory without waiting longer, and the lines still waiting may follow
+it.
 
 An `--inventory` run writes its inventory straight to standard output,
 so a reader that keeps the pipe open and stops reading can hold the run
