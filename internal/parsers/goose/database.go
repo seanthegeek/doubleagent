@@ -10,7 +10,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/sqlitefile"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
-	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
 
 // storedJSON is a decoded JSON column of sessions.db: the value (JSON null
@@ -49,13 +48,14 @@ func readStored(artifact *input.Artifact, column sqlitefile.Value, array bool) s
 	return storedJSON{value: decoded, raw: text}
 }
 
-// epochColumn returns a created_timestamp column as epochNumber reads a
-// number, text as timeutil reads it.
+// epochColumn returns a created_timestamp column: a float, or an integer
+// above millisecondsAbove, as epochNumber reads it, anything else as
+// parserkit.ColumnTime does.
 func epochColumn(value sqlitefile.Value) string {
 	switch value.Type {
 	case sqlitefile.Integer:
-		if value.Int > 10_000_000_000 {
-			return timeutil.FromEpoch(float64(value.Int) / 1000.0)
+		if value.Int > millisecondsAbove {
+			return epochNumber(float64(value.Int))
 		}
 	case sqlitefile.Float:
 		return epochNumber(value.Float)

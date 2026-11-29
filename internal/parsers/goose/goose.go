@@ -130,11 +130,12 @@ func (p *Parser) parseHistory(artifact *input.Artifact, emit parserkit.Emit) {
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
 
-// epochJSON returns a decoded created time as epochNumber reads a number,
-// any other value as timeutil reads it.
+// epochJSON returns a decoded created time: a number above
+// millisecondsAbove as epochNumber reads it, any other value as timeutil
+// reads it.
 func epochJSON(value jsonvalue.Value) string {
-	if number, ok := value.Float(); ok && value.IsNumber() && number > 10_000_000_000 {
-		return timeutil.FromEpoch(number / 1000.0)
+	if number, ok := value.Float(); ok && number > millisecondsAbove {
+		return epochNumber(number)
 	}
 	return timeutil.FromValue(value)
 }
@@ -222,11 +223,15 @@ func modelName(provider, name string) string {
 	return name
 }
 
-// epochNumber returns a created timestamp in seconds as a timeline time;
-// some clients write milliseconds, so Goose divides anything above 1e10
-// by 1000.
+// millisecondsAbove is the created time above which Goose reads the number
+// as milliseconds, since some clients write them; timeutil's own threshold
+// is 1e11.
+const millisecondsAbove = 10_000_000_000
+
+// epochNumber returns a created timestamp in seconds, or in milliseconds
+// above millisecondsAbove, as a timeline time.
 func epochNumber(value float64) string {
-	if value > 10_000_000_000 {
+	if value > millisecondsAbove {
 		return timeutil.FromEpoch(value / 1000.0)
 	}
 	return timeutil.FromEpoch(value)
