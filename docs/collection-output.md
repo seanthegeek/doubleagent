@@ -17,7 +17,7 @@ the [quick start](collect.md#quick-start)):
 | `archive:`, `manifest:`, `summary:`, `log:` | The full paths of the archive, the manifest, `collection.json` and the log. |
 | `size:` | The archive's size in bytes, then the same size in binary units (`B`, `KiB`, `MiB`, `GiB`, `TiB`, one decimal) in parentheses. |
 | `sha256:` | The archive's SHA-256, as in its `.sha256` file. |
-| `users:` | The number of homes that produced at least one manifest row, the length of `collection.json` `users_with_artifacts`. A home that was searched and held nothing is not counted, but is listed in `users`. |
+| `users:` | The number of homes that produced at least one manifest row other than their own `error_read` row, the length of `collection.json` `users_with_artifacts`. A home that was searched and held nothing, or could not be read, is not counted, but is listed in `users`. |
 | `projects:` | The number of project directories collected from, the length of `collection.json` `projects`. |
 | `collected:` | The `collected` rows and their bytes, `N files, N bytes`, then the bytes in binary units. |
 | `skipped:` | The `skipped_excluded`, `skipped_size`, `skipped_secret` and `skipped_special` rows, as `N excluded, N too large, N secret, N special`. |
