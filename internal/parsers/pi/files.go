@@ -77,42 +77,31 @@ func (p *Parser) parseSettings(artifact *input.Artifact, emit parserkit.Emit) {
 			" (from "+artifact.Rel+", file mtime)"))
 }
 
-// addDebugMessage adds one message line of the debug log as a message
-// entry, or its problem when it is not a JSON object.
-func (s *Session) addDebugMessage(artifact *input.Artifact, number int, line string) {
-	message, err := parserkit.DecodeJSON(artifact, line)
-	switch {
-	case err != nil:
-		s.Problems.AddRaw(number, parserkit.UnparseableLine(err), line)
-	case !message.IsObject():
-		s.Problems.AddRaw(number, "unparseable line (not a JSON object)", line)
-	default:
-		s.Entries = append(s.Entries, Entry{Line: number, Record: jsonvalue.NewObject(
-			jsonvalue.Member{Key: "type", Value: jsonvalue.NewString("message")},
-			jsonvalue.Member{Key: "message", Value: message})})
-	}
-}
-
 // parseDebugLog emits the snapshot row of pi-debug.log and the rows of the
 // messages after its JSONL marker, with no session id: the log does not
 // name its session. The screen lines before the marker are not read. A log
 // that cannot be opened is its one unreadable row, with no snapshot row.
 func (p *Parser) parseDebugLog(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
 	session := &Session{}
-	written, inMessages, readAny := "", false, false
-	for number, raw := range parserkit.Lines(artifact.DiskPath, &session.Problems) {
-		readAny = true
-		line := parserkit.LineText(raw)
-		if number == 1 && strings.HasPrefix(line, debugHeader) {
-			written = timeutil.FromText(strings.TrimSpace(line[len(debugHeader):]))
+	written, readAny := "", false
+	messageLines := func(yield func(int, []byte) bool) {
+		inMessages := false
+		for number, raw := range parserkit.Lines(artifact.DiskPath, &session.Problems) {
+			readAny = true
+			line := parserkit.LineText(raw)
+			if number == 1 && strings.HasPrefix(line, debugHeader) {
+				written = timeutil.FromText(strings.TrimSpace(line[len(debugHeader):]))
+			}
+			if inMessages && !yield(number, raw) {
+				return
+			}
+			inMessages = inMessages || line == debugMarker
 		}
-		if !inMessages {
-			inMessages = line == debugMarker
-			continue
-		}
-		if strings.Trim(line, textlines.JSONSpace) != "" {
-			session.addDebugMessage(artifact, number, line)
-		}
+	}
+	for number, message := range parserkit.JSONRecordsIn(artifact, messageLines, &session.Problems) {
+		session.Entries = append(session.Entries, Entry{Line: number, Record: jsonvalue.NewObject(
+			jsonvalue.Member{Key: "type", Value: jsonvalue.NewString("message")},
+			jsonvalue.Member{Key: "message", Value: message})})
 	}
 	if !readAny && len(session.Problems) > 0 {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, session.Problems, "", ""))
