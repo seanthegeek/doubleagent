@@ -57,14 +57,6 @@ func exitSucceeded(value jsonvalue.Value) bool {
 	return value.IsNull() || ((value.IsNumber() || value.IsBool()) && value.IsEmpty())
 }
 
-// label returns "<prefix>: <text>", or the prefix alone when text is empty.
-func label(prefix, text string) string {
-	if text == "" {
-		return prefix
-	}
-	return prefix + ": " + text
-}
-
 // ModelText returns the text of the `model:` row when model is new or
 // changed for key in seen, else "". The text ends with " provider=<name>"
 // when provider is set and, when the provider answered with another model
@@ -157,17 +149,17 @@ func entryText(kind string, record jsonvalue.Value) (string, bool) {
 	case "thinking_level_change":
 		return "thinking_level_change: " + field("thinkingLevel"), true
 	case "compaction":
-		return label("compaction: tokensBefore="+field("tokensBefore"), field("summary")), true
+		return parserkit.JoinNonEmpty(": ", "compaction: tokensBefore="+field("tokensBefore"), field("summary")), true
 	case "branch_summary":
-		return label("branch_summary from "+field("fromId"), field("summary")), true
+		return parserkit.JoinNonEmpty(": ", "branch_summary from "+field("fromId"), field("summary")), true
 	case "custom_message":
-		return label("custom_message "+field("customType"), parserkit.TextOf(record.Get("content"))), true
+		return parserkit.JoinNonEmpty(": ", "custom_message "+field("customType"), parserkit.TextOf(record.Get("content"))), true
 	case "context_edit":
 		what := "omitted from context"
 		if replacement := record.Get("replacement"); replacement.IsObject() {
 			what = parserkit.TextOf(replacement.Get("content"))
 		}
-		return label("context_edit target="+field("targetId"), what), true
+		return parserkit.JoinNonEmpty(": ", "context_edit target="+field("targetId"), what), true
 	case "session_info":
 		return "session_info: name=" + field("name"), true
 	}
@@ -214,7 +206,7 @@ func (w *entryWriter) assistant(message jsonvalue.Value) {
 		}
 	}
 	if stop := message.Get("stopReason"); parserkit.IsText(stop, "error") || parserkit.IsText(stop, "aborted") {
-		w.put(timeline.TurnSystem, label("assistant stopReason="+stop.StringValue(),
+		w.put(timeline.TurnSystem, parserkit.JoinNonEmpty(": ", "assistant stopReason="+stop.StringValue(),
 			parserkit.Text(message.Get("errorMessage"))), model, "", "")
 	}
 }
@@ -274,11 +266,11 @@ func (w *entryWriter) message(message, record jsonvalue.Value) {
 	case parserkit.IsText(role, "bashExecution"):
 		w.bash(message, parserkit.Text(record.Get("id")))
 	case parserkit.IsText(role, "system"):
-		w.system(label("system prompt", parserkit.TextOf(content)))
+		w.system(parserkit.JoinNonEmpty(": ", "system prompt", parserkit.TextOf(content)))
 	case parserkit.IsText(role, "custom"):
-		w.system(label("custom "+parserkit.Text(message.Get("customType")), parserkit.TextOf(content)))
+		w.system(parserkit.JoinNonEmpty(": ", "custom "+parserkit.Text(message.Get("customType")), parserkit.TextOf(content)))
 	case parserkit.IsText(role, "branchSummary"), parserkit.IsText(role, "compactionSummary"):
-		w.system(label(role.StringValue(), parserkit.Text(message.Get("summary"))))
+		w.system(parserkit.JoinNonEmpty(": ", role.StringValue(), parserkit.Text(message.Get("summary"))))
 	}
 }
 
