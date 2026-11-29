@@ -842,7 +842,7 @@ A cleared override (`null`) gives no row.
 
 #### Past-use rows and secondary sources
 
-For the sources table in [Records of past use](#records-of-past-use):
+For the sources table in [Records of past use](#records-of-past-use),
 `usr/scheduler/tasks.json` is secondary: per
 task, with
 `session_id` the `context_id` and `project_path`
