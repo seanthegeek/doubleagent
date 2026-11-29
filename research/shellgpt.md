@@ -461,9 +461,10 @@ decodes whole, an element that is not an object is
 message's `tool_calls` that is present but not an array is
 `parser: tool_calls is not a JSON array`, one row for the file however many messages hold it so
 (`parser: tool_calls is not a JSON array in <n> entries` for more than one); both come after the
-messages. A chat file in which no element is an object with a `role` gives no message rows: after
-the problems of its elements comes one row `parser: not a ShellGPT chat file`, followed by `: ` and
-the reason when the file did not decode whole. A line of `.sgptrc` with no `=` yields
+messages. A chat file in which no element is an object with a `role` gives no message rows: beside
+the problem rows of its elements it gives one row `parser: not a ShellGPT chat file` at line 1,
+followed by `: ` and the reason when the file did not decode whole. A line of `.sgptrc` with no `=`
+yields
 `parser: unparseable line <n> (no "=" separator): <the line>`, the line shown as written and, since
 the file holds the key and such a line can be a key pasted alone, replaced with the placeholder
 under `timeline --no-secrets` and `detect --no-secrets`; the other lines are still read. The
