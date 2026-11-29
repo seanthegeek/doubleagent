@@ -186,8 +186,8 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   collection or inventory run: the run drops the failure, since the log
   file is the record, except under `--inventory`, whose standard output is
   its output and whose failed write is fatal. On Linux and macOS the loss
-  also sends the `SIGPIPE` or `SIGHUP` that Signals drops; on Windows only
-  the write fails.
+  also sends the `SIGPIPE` or `SIGHUP` that the Signals bullet above drops;
+  on Windows only the write fails.
 - **No fixed values, no repeated checks.** An output field or log value
   that can only ever hold one text is not written. A test made before an
   operation that the operation itself repeats (a writability test before a
