@@ -5,9 +5,9 @@ core and one state directory: the VS Code extension `continue.continue`, the Jet
 core via `binary/`) and the `cn` CLI (`extensions/cli`), which share
 [`core/util/history.ts`](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/core/util/history.ts)
 ([`extensions/cli/src/session.ts:12`](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/extensions/cli/src/session.ts#L12),[`50-51`](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/extensions/cli/src/session.ts#L50-L51)).
-PearAI is a fork of it ([`pearai.md`](pearai.md)). The analyzer parses its sessions, `dev_data`
-events, `cn.log`, the CLI's `permissions.yaml` and its prompt history, from source and fixtures
-only.
+PearAI is a fork of it ([`pearai.md`](pearai.md)). The `continue` parser parses its sessions,
+`dev_data` events, `cn.log`, the CLI's `permissions.yaml` and its prompt history, from source and
+fixtures only.
 
 ## Source and evidence
 
@@ -26,7 +26,7 @@ from the clone.
 
 ### Observed
 
-- No real install.
+- No real install: every claim is from source at the commit above.
 
 ### Source reviews
 
@@ -128,7 +128,7 @@ permission mode, and removes it in a `finally` block with `git worktree remove -
 The worker changes into the worktree before it starts its services or adds the first message, and a
 CLI session takes `process.cwd()` as its `workspaceDirectory` when it is created
 ([`extensions/cli/src/session.ts:92-106`](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/extensions/cli/src/session.ts#L92-L106)),
-so the review session's file and `sessions.json` entry name the temp path, and `discover_projects`
+so the review session's file and `sessions.json` entry name the temp path, and project discovery
 lists it as a project. The system temp directory is outside the home on Linux and macOS and is
 `AppData/Local/Temp` on Windows; no catalog line collects it, and the worktree is normally gone
 before collection. Nothing in the path or the session marks it as the agent's own; the basename
@@ -254,7 +254,7 @@ time per prompt but no session id or directory and at most 1000
 entries; so do the `dev_data` lines that carry the session's
 `sessionId`, `logs/cn.log` and any `/share` Markdown export. No command
 deletes the remote copy; a deletion marker is not stated. The
-analyzer reads all of these but the `/share` exports: the `chatInteraction`, `toolUsage`,
+parser reads all of these but the `/share` exports: the `chatInteraction`, `toolUsage`,
 `editInteraction` and `editOutcome` event files and `cn.log` as primary records, and
 `input_history.json` and the `chatFeedback` events as secondary sources, so a deleted session's
 prompts and rated replies are shown again
@@ -545,7 +545,7 @@ Upstream Continue writes no editor output channel: no TypeScript file in this cl
 `promptLogs[].prompt` and `dev_data/*/chatInteraction.jsonl` `prompt` embed full context, possibly
 `.env` contents. `dev_data` `userId` is the Continue hub `userToken`
 ([`log.ts:64-66`](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/core/data/log.ts#L64-L66)).
-Session files hold no API keys; the collector flags `config.yaml`, `config.json` and
+Session files hold no API keys; `collect` flags `config.yaml`, `config.json` and
 `index/globalContext.json`. A `data:` block in `config.yaml` can carry an `apiKey` that the
 extension sends as a bearer token to the block's `destination`
 ([`packages/config-yaml/src/schemas/data/index.ts:71-81`](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/packages/config-yaml/src/schemas/data/index.ts#L71-L81),
@@ -623,15 +623,13 @@ Standing and session-level rows, typed `system`:
   tools. One value per file, so there is no
   `permission mode: <old> -> <new>` row.
 
-All of these are source-derived; not observed on any real install.
-
 The CLI's permission mode (`normal`, `plan` or `auto`, cycled in the TUI or set by `--auto` and
 `--readonly`, with `--allow`, `--ask` and `--exclude` overrides) is recorded nowhere on disk: the
 switch is logged at `debug`, below the file's `info` level
 ([`extensions/cli/src/services/ToolPermissionService.ts:285-290`](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/extensions/cli/src/services/ToolPermissionService.ts#L285-L290);
 [`extensions/cli/src/ui/UserInput.tsx:206-213`](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/extensions/cli/src/ui/UserInput.tsx#L206-L213);
 [`extensions/cli/src/index.ts:232-239`](https://github.com/continuedev/continue/blob/5522c6f44ca0ac3528b37244818fbfa39b5af470/extensions/cli/src/index.ts#L232-L239)).
-The extension's `toolSettings` live in the editor's webview storage, which the collector does not
+The extension's `toolSettings` live in the editor's webview storage, which `collect` does not
 gather ([Editor extensions](#editor-extensions)).
 
 #### Model rows
@@ -660,7 +658,7 @@ edit, as `assistant`, at the line's `timestamp` with no session; `editOutcome` y
 decision row of [Permission rows](#permission-rows), since its prompt and completion repeat the
 edit request.
 
-Secondary, with `secondary()` true ([Other stores](#other-stores)):
+Secondary, read as secondary sources ([Other stores](#other-stores)):
 
 - `input_history.json`: one `user` row per entry at its `timestamp`, with no session or project,
   `source_line` the entry's position in the array.
@@ -668,14 +666,13 @@ Secondary, with `secondary()` true ([Other stores](#other-stores)):
   `chatInteraction` line, then `chat feedback: feedback=<true|false|-> model=<modelTitle|->`, with
   the line's `sessionId`, the session's `workspaceDirectory` and the line's time.
 
-Both pair with their twins at any distance in time (`secondary_tolerance` is ten years): a
+Both pair with their twins at any distance in time (matched within ten years): a
 session's rows carry its creation time, not the prompt's, so a history entry stamped at
 submission is later by as long as the session ran, and a rating is stamped at the click, any time
 after its `chatInteraction` line. A history entry pairs with a session `user` row or a
 `chatInteraction` `user` row of the same text; it never pairs a `user` row with no
 `timestamp_utc`, as a session the index lost has. A slash command the TUI kept, which no session
-records as a message, is kept as a recovered row. All of these are source-derived; not observed on
-any real install.
+records as a message, is kept as a recovered row.
 
 #### Sync, relay and origin rows
 
@@ -725,7 +722,7 @@ names no session, and the line's own time read as if it were UTC, as the
 aider parser reads its host-local headers. The `[metadata] Request body`
 line is never put in a row. Neither row starts `session synced:`: the
 posts are an agent's metadata, not a session's transcript, and name no
-local session, so the parser does not set `records_sync`. Both rest on a fixture alone: no real
+local session, so the parser records no sync. Both rest on a fixture alone: no real
 install has shown either line. A deleted session's `cn.log` lines survive, and no command deletes
 the remote copy ([What survives a delete](#what-survives-a-delete)).
 
@@ -764,7 +761,7 @@ No relay through a messaging platform: not found in `core/`, `extensions/cli/src
 component `cn-review-<digits>-<digits>` (with `/` or `\` separators) yields `scratch directory:
 <workspaceDirectory> (cn review worktree)` after the session's other session-level rows, at the
 session time with that directory as `project_path`, so the inventory lists it under
-`scratch_directories` rather than `projects`. Source-derived; not observed on any real install.
+`scratch_directories` rather than `projects`.
 
 #### Deletion rows
 
@@ -775,7 +772,7 @@ it (`input_history.json`, `dev_data`,
 #### Bad-line rows
 
 `chatInteraction.jsonl`, `toolUsage.jsonl`, `editInteraction.jsonl`, `editOutcome.jsonl` and
-`chatFeedback.jsonl` go through `iter_jsonl` and `error_rows`, a file that cannot be read giving one
+`chatFeedback.jsonl` are read line by line, a file that cannot be read giving one
 whole-file row `parser: <file> could not be read (<reason>)`, `<file>` its name. So is an
 `input_history.json`, `permissions.yaml`, session file or `cn.log` that cannot be read (the
 session file's row carries the session id of its file name, the log's rows read before the failure
@@ -789,13 +786,11 @@ that element to the end of the file>`, the entries before it kept; an element th
 object with a string `text` is `parser: unparseable record <N> (not an object with a text): <the
 element as JSON>` and the walk goes on; `parser: not a JSON array`, `parser: array cut off after
 record <N>` and `parser: unexpected data after the array` describe the whole file; the
-other layouts of `permissions.yaml` are the one row of [Permission rows](#permission-rows). These
-are source-derived; not observed on any real install. `sessions.json` is read by
-`read_index` in `continue_dev.py` (the PearAI parser shares it), whose
-errors the index's own artifact reports through `error_rows`, once,
-with an empty `session_id` and time
-([issue 170](https://github.com/seanthegeek/doubleagent/issues/170)): `parser: <file> could not be
-read (<reason>)` with `<file>` `sessions.json`, `parser: not a JSON array`, `parser:
+other layouts of `permissions.yaml` are the one row of [Permission rows](#permission-rows).
+`sessions.json` is read by the `continue` parser's index reader (the PearAI parser shares it), whose
+errors are reported once, as `parser:` rows with an empty `session_id` and time:
+`parser: <file> could not be read (<reason>)` with `<file>` `sessions.json`,
+`parser: not a JSON array`, `parser:
 unparseable record <N> (<reason>): <the text from that entry to the
 end of the file>` for an entry cut mid-write (the entries before it
 still time their sessions), `parser: array cut off after record <N>`,
@@ -803,9 +798,9 @@ still time their sessions), `parser: array cut off after record <N>`,
 <the entry as JSON>` (an entry keyed by the pre-1.0 `session_id` is
 skipped without a row, as the extension filters it) and `parser:
 unexpected data after the array`. A session the index lost
-keeps its rows with an empty `timestamp_utc`. These damaged-index layouts are not observed on any
-real install, source-derived (continuedev/continue at
-[`5522c6f`](https://github.com/continuedev/continue/commit/5522c6f44ca0ac3528b37244818fbfa39b5af470));
+keeps its rows with an empty `timestamp_utc`. These damaged-index layouts rest on
+continuedev/continue at
+[`5522c6f`](https://github.com/continuedev/continue/commit/5522c6f44ca0ac3528b37244818fbfa39b5af470);
 the index can be cut because the extension rewrites it whole on every save
 ([Transcript stores](#transcript-stores)).
 
