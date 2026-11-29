@@ -76,9 +76,7 @@ Extraction:
 
 ### Observed
 
-- **Windows, CLI** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83),
-  [issue 89](https://github.com/seanthegeek/doubleagent/issues/89) and
-  [issue 90](https://github.com/seanthegeek/doubleagent/issues/90)): `agy` 1.3.5 (`agy --version`)
+- **Windows CLI**: `agy` 1.3.5 (`agy --version`)
   at `%LOCALAPPDATA%\agy\bin\agy.exe`, on `PATH`, 184,062,616 B, sha256
   `223953a7d64ad199bbeaae3cf84d634b0ec3917979c7a60feac6ade05d50888b`, installed 2026-10-14T23:56:21Z
   in the author's Parallels lab VM, Windows 11 ARM64 build 26300 (`ver` reports `10.0.26300.9550`;
@@ -103,9 +101,7 @@ Extraction:
   [Credentials](#credentials) and its project-path spellings in
   [Where the project path is recorded](#where-the-project-path-is-recorded).
 
-- **Windows, desktop app** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83),
-  [issue 84](https://github.com/seanthegeek/doubleagent/issues/84) and
-  [issue 91](https://github.com/seanthegeek/doubleagent/issues/91)): version 2.23.1 (`main.log`:
+- **Windows desktop app**: version 2.23.1 (`main.log`:
   `Starting app (v2.23.1) with dynamic port…`; the version resource of `Antigravity.exe` has
   `ProductVersion` `2.23.1.0` and `FileVersion` `2.23.1`), in the same VM, installed per user and
   first launched 2026-10-14T23:56:11Z (program files in
@@ -136,9 +132,7 @@ Extraction:
   `~/.antigravity`, `~/.config`, `~/.cache` or `~/.antigravity-server` under
   the profile, and no `%APPDATA%\Antigravity IDE`.
 
-- **Linux, CLI** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83),
-  [issue 89](https://github.com/seanthegeek/doubleagent/issues/89) and
-  [issue 90](https://github.com/seanthegeek/doubleagent/issues/90)): `agy` 1.3.4 (`agy --version`)
+- **Linux CLI**: `agy` 1.3.4 (`agy --version`)
   at `~/.local/bin/agy`, which is not on the non-interactive `PATH`, ELF aarch64, 204,492,984 bytes,
   sha256 `08d619ae3969c33b9cba5eac2a54f4566cbca1b5de68968167cb908ced5b4824`, in the author's Ubuntu
   lab VM (Ubuntu 26.04.1 LTS, aarch64, Linux 7.0.0-38-generic), installed 2026-10-13 21:37 local
@@ -156,8 +150,7 @@ Extraction:
   [CLI data directory](#cli-data-directory), and the file secret store its
   log names in [Credentials](#credentials).
 
-- **Linux, desktop app** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83) and
-  [issue 91](https://github.com/seanthegeek/doubleagent/issues/91)): version 2.23.1 (`main.log`:
+- **Linux desktop app**: version 2.23.1 (`main.log`:
   `Starting app (v2.23.1) with dynamic port…`), in the same VM, first run 2026-10-13 21:29 local
   time, unpacked by hand from a tarball
   ([Program files and install metadata](#program-files-and-install-metadata)). The user ran a few
@@ -179,7 +172,7 @@ Extraction:
   (lower case), `~/.antigravity`, `~/.antigravity-server`,
   `~/.gemini/antigravity-ide` or `~/.gemini/antigravity-backup`.
 
-- **macOS, CLI** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83)): two builds on
+- **macOS CLI**: two builds on
   the author's Mac (macOS 26.4, Darwin 25.4.0, Apple silicon, arm64). `agy` 1.2.16 (`agy --version`;
   the embedded changelog's newest heading is still `## 1.2.15`) at
   `~/.local/bin/agy`, Mach-O 64-bit arm64 (the macOS executable format),
@@ -203,8 +196,7 @@ Extraction:
   `history.jsonl` lines carry `conversationId` in
   [Joins and timestamps](#joins-and-timestamps).
 
-- **macOS, desktop app** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83)):
-  `/Applications/Antigravity.app`, `CFBundleShortVersionString` and `CFBundleVersion` both `2.23.0`,
+- **macOS desktop app**: `/Applications/Antigravity.app`, `CFBundleShortVersionString` and `CFBundleVersion` both `2.23.0`,
   on the same Mac, first launched 2026-10-13 18:28 local time and observed the same
   day (its `app.asar` is the **bundle** source above, its other program
   files in

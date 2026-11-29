@@ -69,7 +69,7 @@ shown:
 
 ### Observed
 
-- macOS, Cursor IDE, 2026-10-19 and 2026-10-20: `Cursor.app`, bundle id
+- **macOS IDE**: Cursor IDE, 2026-10-19 and 2026-10-20, `Cursor.app`, bundle id
   `com.todesktop.230313mzl4w4u92`, 3.24.18 at first launch, 3.25.9 after an in-app update and
   3.26.13 after a second, in the author's macOS lab VM (macOS 26.6.2, Darwin 25.6.0, arm64), one
   user, one project (a git repository with one commit, `README.md` and `calc.py`), the agent pane

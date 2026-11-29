@@ -56,12 +56,6 @@ check_parser_research|key-undocumented|write_in_response
 check_parser_research|pattern-undocumented|^\.gemini/(antigravity(?:-cli|-ide|-backup)?)/brain/([^/]+)/\.system_generated/logs/(?:(transcript(?:_full)?)\.jsonl|chunks/(transcript(?:_full)?)/([0-9]+)\.jsonl)$
 check_parser_research|pattern-undocumented|^\.gemini/(antigravity(?:-cli|-ide|-backup)?)/conversation_summaries\.db$
 check_parser_research|pattern-undocumented|^\.gemini/(antigravity(?:-cli|-ide|-backup)?)/conversations/[^/]+\.db$
-check_research_structure|observed-label-missing|**Linux, CLI** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83), [issue 89](https://github.com/seanthegeek/doubleagent/issues/89) and [issue
-check_research_structure|observed-label-missing|**Linux, desktop app** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83) and [issue 91](https://github.com/seanthegeek/doubleagent/issues/91)):
-check_research_structure|observed-label-missing|**Windows, CLI** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83), [issue 89](https://github.com/seanthegeek/doubleagent/issues/89) and [issue
-check_research_structure|observed-label-missing|**Windows, desktop app** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83), [issue 84](https://github.com/seanthegeek/doubleagent/issues/84) and
-check_research_structure|observed-label-missing|**macOS, CLI** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83)): two builds on the
-check_research_structure|observed-label-missing|**macOS, desktop app** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83)): `/Applications/Antigravity.app`, `CFBundleShortVersionString` and
 check_tables_research|credential-wording|can embed `~/.gemini/config/mcp_config.json`
 check_tables_research|credential-wording|collected unflagged `Local Storage/leveldb/`
 check_tables_research|credential-wording|collected unflagged `uninstall_metrics`
