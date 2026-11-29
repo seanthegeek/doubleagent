@@ -137,7 +137,9 @@ To stop a run, send `INT` or `TERM` on Linux and macOS, or press Ctrl+C or
 Ctrl+Break or close the console window on Windows: the run exits `130` and
 leaves the log and the manifest
 ([Output files](collection-output.md#output-files) says what each ending
-leaves). A run started in the background by a shell that is not
+leaves). A `--inventory` run, which writes no files, exits `130` too, also
+while a reader that stopped reading holds its output
+([Log](collection-output.md#log)). A run started in the background by a shell that is not
 interactive, such as the `nohup` line above sent as a script, ignores
 `INT`: stop it with `kill -TERM`. On Windows, a logoff or shutdown ends a
 run started from an interactive session without telling it, and a run

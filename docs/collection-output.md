@@ -301,6 +301,9 @@ An `--inventory` run writes its inventory straight to standard output,
 so a reader that keeps the pipe open and stops reading can hold the run
 up until it reads again or goes away. A reader of standard output that
 goes away before the inventory is written ends the run with exit `2`.
+A stop request (`INT` or `TERM`) ends a run held this way: the run prints
+`interrupted` on standard error, unless `-q` is given, and exits `130`,
+and what the reader had not yet taken of the inventory is not written.
 
 A control character in a line (a newline, a carriage return or a terminal
 escape in a file name) and each byte that is not part of a valid UTF-8
