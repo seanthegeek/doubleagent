@@ -2766,19 +2766,21 @@ Both take the run's time, a session header's or the last prompt's.
 ### ShellGPT
 
 The `shellgpt` chat files record no model, permission or time. From
-`.config/shell_gpt/.sgptrc` the parser reads four keys and no other,
-since the file also holds the API key: `DEFAULT_MODEL` is `model:
-<value> (configured default, from .config/shell_gpt/.sgptrc, file
-mtime)`, with the value in the `model` column, and
-`OPENAI_USE_FUNCTIONS`, `DEFAULT_EXECUTE_SHELL_CMD` and
+`.config/shell_gpt/.sgptrc` the parser reads five keys and no other, in
+file order: `DEFAULT_MODEL` is `model: <value> (configured default, from
+.config/shell_gpt/.sgptrc, file mtime)`, with the value in the `model`
+column; `OPENAI_USE_FUNCTIONS`, `DEFAULT_EXECUTE_SHELL_CMD` and
 `SHELL_INTERACTION` are each `permission setting: <key>=<value> (from
-.config/shell_gpt/.sgptrc, file mtime)`, in file order. A line of that
-file with no `=` is `parser: unparseable line <n> (no "=" separator; not
-shown, the file holds the API key)`, without the line. Each file in the
-function store is `permission setting: function <file name> (from
-.config/shell_gpt/functions, file mtime)`; the function calls in the
-chat files ran with no confirmation. All of these rows carry the file's
-modification time and an empty `session_id`.
+.config/shell_gpt/.sgptrc, file mtime)`; and the API key is `stored
+credentials: OPENAI_API_KEY=<value> (from .config/shell_gpt/.sgptrc, file
+mtime)`, the value replaced with the placeholder under `--no-secrets`.
+Each file in the function store is `permission setting: function <file
+name> (from .config/shell_gpt/functions, file mtime)`; the function calls
+in the chat files ran with no confirmation. These rows carry the file's
+modification time and an empty `session_id`. A line of `.sgptrc` with no
+`=` is `parser: unparseable line <n> (no "=" separator): <line>`, with no
+time and the line as written; under `--no-secrets` the line is replaced
+with the placeholder, since it can be a key pasted alone.
 
 ### Tabby
 

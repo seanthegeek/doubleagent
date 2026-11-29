@@ -253,10 +253,10 @@ func webuiEvents(artifact *input.Artifact, record jsonvalue.Value, line int, opt
 // session id websocket:<chat_id>, else one named after the file.
 func (p *Parser) parseWebUI(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
 	match := p.files.webui.FindStringSubmatch(artifact.Rel)
-	segment := group(p.files.webui, match, "seg")
+	segment := p.files.webui.Group(match, "seg")
 	stem := segment
 	if stem == "" {
-		stem = group(p.files.webui, match, "stem")
+		stem = p.files.webui.Group(match, "stem")
 	}
 	fallback := stem
 	if chat := p.files.websocket.FindStringSubmatch(stem); chat != nil {

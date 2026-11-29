@@ -11,11 +11,8 @@ import (
 
 // sidebarRepeat is a thread key sidebar_threads holds in more than one
 // row, which only damage or an edit writes, since thread_id is the table's
-// primary key. Its rows are a group (timeline.Group): each stored row of
-// the key is a parent, with a `parser:` row of its own saying so, at its
-// updated_at and with its session and project, beside its own sidebar row;
-// the key's drafts and the rows of the archived worktrees linked to it are
-// members, shown once with the stored row the group goes with.
+// primary key. Its rows are a group (timeline.Group): each stored row is a
+// parent, and the key's drafts and linked worktree rows are members.
 type sidebarRepeat struct {
 	group *timeline.Group
 	count int

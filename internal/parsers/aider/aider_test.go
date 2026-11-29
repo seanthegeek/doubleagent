@@ -30,7 +30,10 @@ func TestMarkerLinesTakeASCIIDigitsAndSpaceOrTab(t *testing.T) {
 			_, ok := chatHeader(line)
 			return ok
 		}},
-		{"input timestamp", "# 2026-10-01 08:00:00.123456", isInputStamp},
+		{"input timestamp", "# 2026-10-01 08:00:00.123456", func(line string) bool {
+			_, ok := inputStamp(line)
+			return ok
+		}},
 		{"LLM marker", "TO LLM 2026-10-01T08:00:00", func(line string) bool {
 			_, _, ok := llmMarker(line)
 			return ok

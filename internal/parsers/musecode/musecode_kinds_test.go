@@ -14,9 +14,9 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
-// parseFile writes text at rel under a new home and returns the texts of
-// the rows the parser gives it.
-func parseFile(t *testing.T, rel, text string) []string {
+// parseRows writes text at rel under a new home and returns the rows the
+// parser gives it.
+func parseRows(t *testing.T, rel, text string) []timeline.Row {
 	t.Helper()
 	home := t.TempDir()
 	path := filepath.Join(home, filepath.FromSlash(rel))
@@ -28,9 +28,20 @@ func parseFile(t *testing.T, rel, text string) []string {
 	}
 	artifact := &input.Artifact{DiskPath: path, Original: "/h/" + rel, Rel: rel, Agent: "musecode",
 		Home: &input.Home{DiskPath: home}, Manifest: jsonvalue.NewNull()}
-	var texts []string
-	if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) { texts = append(texts, row.Text) }); err != nil {
+	var rows []timeline.Row
+	if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) { rows = append(rows, row) }); err != nil {
 		t.Fatal(err)
+	}
+	return rows
+}
+
+// parseFile writes text at rel under a new home and returns the texts of
+// the rows the parser gives it.
+func parseFile(t *testing.T, rel, text string) []string {
+	t.Helper()
+	var texts []string
+	for _, row := range parseRows(t, rel, text) {
+		texts = append(texts, row.Text)
 	}
 	return texts
 }
@@ -140,6 +151,40 @@ func TestATrustProjectsThatIsNotAnObjectIsReported(t *testing.T) {
 	checkMember(t, ".config/muse/trust.json", "projects", jsonvalue.Object, `[1]`, func(value string) string {
 		return `{` + field("projects", value) + `"version": 1}`
 	})
+}
+
+func TestTrustProblemsCarryNoTimeAndNoLine(t *testing.T) {
+	const rel = ".config/muse/trust.json"
+	tests := []struct {
+		name, text string
+		want       []string
+	}{
+		{"a projects that is not an object", `{"projects": 5}`, []string{"parser: projects is not a JSON object"}},
+		{"a file that is not an object", `[]`, []string{"parser: trust.json is not a JSON object"}},
+		{"a file that is not JSON keeps the reason", `{`,
+			[]string{"parser: trust.json is not JSON (invalid JSON at line 1, column 2: unexpected end of JSON input)"}},
+		{"a project that is not an object, after the decisions",
+			`{"projects": {"/w": {"decision": "trust"}, "/x": 7}}`, []string{
+				"permission setting: projects./w.decision=trust (from " + rel + ", file mtime)",
+				"parser: projects holds 1 entry that is not a JSON object"}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			rows := parseRows(t, rel, test.text)
+			var texts []string
+			for _, row := range rows {
+				texts = append(texts, row.Text)
+				problem := strings.HasPrefix(row.Text, parserkit.ProblemPrefix)
+				if problem != (row.TimestampUTC == "") || problem != (row.SourceLine == 0) {
+					t.Errorf("row %q at %q line %d: a problem has no time and line 0, a setting both",
+						row.Text, row.TimestampUTC, row.SourceLine)
+				}
+			}
+			if !slices.Equal(texts, test.want) {
+				t.Errorf("rows %q, want %q", texts, test.want)
+			}
+		})
+	}
 }
 
 func TestEntriesThatAreNotObjectsAreReportedOncePerList(t *testing.T) {

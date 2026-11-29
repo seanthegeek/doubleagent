@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"errors"
 	"io/fs"
-	"strconv"
 	"strings"
 	"syscall"
 
@@ -34,14 +33,6 @@ var (
 	lastContextKeys = []string{"AGENT_ZERO_LAST_CONTEXT_HOST", "AGENT_ZERO_LAST_CONTEXT_ID"}
 )
 
-// key returns a field as row text, "-" when it is absent or empty.
-func key(record jsonvalue.Value, name string) string {
-	if value := record.Get(name); parserkit.Present(value) {
-		return value.Text()
-	}
-	return "-"
-}
-
 // projectOf returns the container path of an Agent Zero project, "" for
 // none.
 func projectOf(name jsonvalue.Value) string {
@@ -60,27 +51,30 @@ func (p *Parser) fileRow(artifact *input.Artifact, text, timestamp, sessionID, p
 	return row
 }
 
-// loadDocument returns the file as JSON and whether it decoded, or why it
-// did not: "not JSON (<reason>)". A file that cannot be read adds its
+// loadDocument returns the file as JSON, why it did not decode, "not JSON
+// (<reason>)" through parserkit.ReaderErrorText since a plugin config or
+// the scheduler's tasks can hold keys and tokens the reader's error could
+// quote, and false for a file that cannot be read, after adding its
 // unreadable problem to problems.
-func loadDocument(artifact *input.Artifact, problems *parserkit.Problems) (jsonvalue.Value, string) {
+func loadDocument(artifact *input.Artifact, problems *parserkit.Problems) (jsonvalue.Value, string, bool) {
 	content, ok := parserkit.FileBytes(artifact.DiskPath, problems)
 	if !ok {
-		return jsonvalue.NewNull(), ""
+		return jsonvalue.NewNull(), "", false
 	}
 	document, err := parserkit.DecodeJSONBytes(artifact, content)
 	if err != nil {
-		return jsonvalue.NewNull(), "not JSON (" + err.Error() + ")"
+		return jsonvalue.NewNull(), "not JSON (" + parserkit.ReaderErrorText(artifact, err) + ")", true
 	}
-	return document, ""
+	return document, "", true
 }
 
 // taskRows emits the rows of one scheduler task.
 func (p *Parser) taskRows(artifact *input.Artifact, number int, task jsonvalue.Value, emit parserkit.Emit) {
 	sessionID := parserkit.Text(parserkit.FirstNonEmpty(task.Get("context_id"), task.Get("uuid")))
 	projectPath := projectOf(task.Get("project_name"))
-	row := p.fileRow(artifact, "scheduled task: "+key(task, "name")+" type="+key(task, "type")+
-		" state="+key(task, "state"), timeutil.FromValue(task.Get("created_at")), sessionID, projectPath)
+	row := p.fileRow(artifact, "scheduled task: "+parserkit.SettingOrDash(task.Get("name"))+
+		" type="+parserkit.SettingOrDash(task.Get("type"))+" state="+parserkit.SettingOrDash(task.Get("state")),
+		timeutil.FromValue(task.Get("created_at")), sessionID, projectPath)
 	row.SourceLine = number
 	emit(row)
 	if prompt := task.Get("prompt"); !prompt.IsEmpty() {
@@ -108,22 +102,15 @@ func (p *Parser) taskRows(artifact *input.Artifact, number int, task jsonvalue.V
 // no time of its own, and the last result at last_run.
 func (p *Parser) parseTasks(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	document, why := loadDocument(artifact, &problems)
-	if len(problems) > 0 {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
-		return
-	}
+	document, why, ok := loadDocument(artifact, &problems)
 	tasks := document.Get("tasks")
-	if !tasks.IsArray() {
-		emit(p.fileRow(artifact, "parser: scheduler tasks file "+cmp.Or(why, "has no tasks list"),
-			"", "", ""))
-		return
+	if ok && !tasks.IsArray() {
+		problems.Add(0, "scheduler tasks file "+cmp.Or(why, "has no tasks list"))
 	}
 	for i, task := range tasks.Items() {
 		number := i + 1
 		if !task.IsObject() {
-			problems.AddRaw(number, "unparseable record "+strconv.Itoa(number)+" (not a JSON object)",
-				parserkit.JSONText(task))
+			problems.AddRaw(number, parserkit.NotObjectRecord(number), parserkit.JSONText(task))
 			continue
 		}
 		p.taskRows(artifact, number, task, emit)
@@ -131,66 +118,46 @@ func (p *Parser) parseTasks(artifact *input.Artifact, emit parserkit.Emit) {
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
 
-// absentLookup reports whether a failed look at a path is as good as the
-// path being absent.
-func absentLookup(err error) bool {
-	return errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) ||
-		errors.Is(err, syscall.ELOOP)
-}
-
-// chatPresent reports whether the chat of a context id is among the files:
-// usr/chats/<id>/chat.json or usr/chats/<id>.json as a regular file, usr
-// being two levels above the state file's directory, which the state file's
-// path (plugins/_telegram_integration/state.json at the least) always has
-// below its home. An id that is not a plain file name is a chat that is not
-// there. A failure other than the path being absent is returned.
-func chatPresent(artifact *input.Artifact, contextID string) (bool, error) {
+// chatAbsent reports whether the chat of a context id is known to be
+// missing: neither usr/chats/<id>/chat.json nor usr/chats/<id>.json is a
+// regular file, usr being two levels above the state file's directory,
+// which the state file's path always has below its home. An id that is not
+// a plain file name is a chat that is not there. A path that cannot be
+// looked at adds its unreadable problem, and the chat is then not known to
+// be missing.
+func chatAbsent(artifact *input.Artifact, contextID string, problems *parserkit.Problems) bool {
 	name, named := parserkit.Component(contextID)
 	if !named {
-		return false, nil
+		return true
 	}
 	nested, _ := parserkit.Above(artifact, 2, "chats", name, "chat.json")
 	flat, _ := parserkit.Above(artifact, 2, "chats", name+".json")
 	for _, path := range []string{nested, flat} {
 		info, err := osfile.Lstat(path)
-		if err != nil {
-			if absentLookup(err) {
-				continue
-			}
-			return false, err
-		}
-		if info.Mode().IsRegular() {
-			return true, nil
+		switch {
+		case errors.Is(err, fs.ErrNotExist), errors.Is(err, syscall.ENOTDIR):
+		case err != nil:
+			problems.AddUnreadable(0, path, err)
+			return false
+		case info.Mode().IsRegular():
+			return false
 		}
 	}
-	return false, nil
+	return true
 }
 
 // parseTelegram emits a "session deleted:" row per Telegram chat whose chat
-// file is not in the input. A failure to look for a chat file, other than
-// the file being absent, stops the parse and is returned.
-func (p *Parser) parseTelegram(artifact *input.Artifact, emit parserkit.Emit) error {
+// file is not in the input.
+func (p *Parser) parseTelegram(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	document, why := loadDocument(artifact, &problems)
-	if len(problems) > 0 {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
-		return nil
-	}
+	document, why, ok := loadDocument(artifact, &problems)
 	chats := document.Get("chats")
-	if !chats.IsObject() {
-		emit(p.fileRow(artifact, "parser: state.json "+cmp.Or(why, "has no chats map"), "", "", ""))
-		return nil
+	if ok && !chats.IsObject() {
+		problems.Add(0, "state.json "+cmp.Or(why, "has no chats map"))
 	}
 	for _, member := range chats.Members() {
 		contextID := parserkit.Text(member.Value)
-		if contextID == "" {
-			continue
-		}
-		present, err := chatPresent(artifact, contextID)
-		if err != nil {
-			return err
-		}
-		if present {
+		if contextID == "" || !chatAbsent(artifact, contextID, &problems) {
 			continue
 		}
 		bot, user, chat := member.Key, "-", "-"
@@ -202,7 +169,7 @@ func (p *Parser) parseTelegram(artifact *input.Artifact, emit parserkit.Emit) er
 			" ctxid "+contextID+" (from state.json, no chat.json in the input, file mtime)",
 			parserkit.FileMtime(artifact), contextID, ""))
 	}
-	return nil
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
 
 // settingRow returns the "permission setting:" row of a plugin file.
@@ -211,12 +178,12 @@ func (p *Parser) settingRow(artifact *input.Artifact, text, project string) time
 		parserkit.FileMtime(artifact), "", project)
 }
 
-// scopeText returns " profile=<p> project=<n>" for a scoped plugin file,
-// each part when it is set.
-func (p *Parser) scopeText(match []string) string {
+// scopeText returns " profile=<p> project=<n>" for a scoped plugin file
+// matched by pattern, each part when it is set.
+func scopeText(pattern *parserkit.RelPattern, match []string) string {
 	var text string
 	for _, name := range []string{"profile", "project"} {
-		if value := groupOf(p.policy, match, name); value != "" {
+		if value := pattern.Group(match, name); value != "" {
 			text += " " + name + "=" + value
 		}
 	}
@@ -228,18 +195,16 @@ func (p *Parser) scopeText(match []string) string {
 // policy list that is not an array adds a problem.
 func (p *Parser) parsePolicy(artifact *input.Artifact, match []string, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	document, why := loadDocument(artifact, &problems)
-	if len(problems) > 0 {
+	document, why, ok := loadDocument(artifact, &problems)
+	if !document.IsObject() {
+		if ok {
+			problems.Add(0, artifact.Rel+" "+cmp.Or(why, "is not a JSON object"))
+		}
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 		return
 	}
-	if !document.IsObject() {
-		emit(p.fileRow(artifact, "parser: "+artifact.Rel+" "+cmp.Or(why, "is not a JSON object"),
-			"", "", ""))
-		return
-	}
-	scope, project := p.scopeText(match), projectOf(jsonvalue.NewString(groupOf(p.policy, match, "project")))
-	if textlines.EqualFoldASCII(groupOf(p.policy, match, "plugin"), "_tool_access") {
+	scope, project := scopeText(p.policy, match), projectOf(jsonvalue.NewString(p.policy.Group(match, "project")))
+	if textlines.EqualFoldASCII(p.policy.Group(match, "plugin"), "_tool_access") {
 		for _, name := range policyScalars {
 			if value := document.Get(name); parserkit.Present(value) {
 				emit(p.settingRow(artifact, "tool_access."+name+"="+parserkit.SettingValue(value)+scope, project))
@@ -266,16 +231,11 @@ func (p *Parser) parsePolicy(artifact *input.Artifact, match []string, emit pars
 // Orchestrator on (1) or off (0).
 func (p *Parser) parseToggle(artifact *input.Artifact, match []string, emit parserkit.Emit) {
 	state := "disabled"
-	if groupOf(p.toggle, match, "state") == "1" {
+	if p.toggle.Group(match, "state") == "1" {
 		state = "enabled"
 	}
-	text := strings.TrimLeft(groupOf(p.toggle, match, "plugin"), "_") + "=" + state
-	for _, name := range []string{"profile", "project"} {
-		if value := groupOf(p.toggle, match, name); value != "" {
-			text += " " + name + "=" + value
-		}
-	}
-	emit(p.settingRow(artifact, text, projectOf(jsonvalue.NewString(groupOf(p.toggle, match, "project")))))
+	text := strings.TrimLeft(p.toggle.Group(match, "plugin"), "_") + "=" + state + scopeText(p.toggle, match)
+	emit(p.settingRow(artifact, text, projectOf(jsonvalue.NewString(p.toggle.Group(match, "project")))))
 }
 
 // restoreTokenKey is the connector .env key of the computer-use restore

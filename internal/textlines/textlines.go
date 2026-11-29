@@ -136,6 +136,20 @@ func CutSuffixFoldASCII(text, suffix string) (string, bool) {
 	return text[:len(text)-len(suffix)], true
 }
 
+// IsASCIIDigits reports whether text is one or more ASCII digits '0' to '9';
+// empty text is not.
+func IsASCIIDigits(text string) bool {
+	if text == "" {
+		return false
+	}
+	for i := 0; i < len(text); i++ {
+		if text[i] < '0' || text[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
+
 // CollapseASCIIWhitespace returns text with each run of ASCII whitespace
 // (ASCIIWhitespace: space, tab, LF, CR, form feed, vertical tab) replaced by
 // one space and no space at either end. Other spaces, such as U+00A0, stay.

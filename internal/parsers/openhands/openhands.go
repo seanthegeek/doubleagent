@@ -4,25 +4,22 @@ import (
 	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
 	"io/fs"
 	"path/filepath"
 	"slices"
-	"sort"
 	"strconv"
-	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
-	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
 
-// cacheLimit is how many conversations the parser keeps before it drops them
-// all.
+// cacheLimit is how many conversations of a home the parser keeps before it
+// drops them all, so a home with many conversations does not hold every
+// conversation's models and actions at once.
 const cacheLimit = 256
 
 // conversationGlobs are the files, under .openhands, that name a project's
@@ -43,7 +40,8 @@ type Parser struct {
 	parserkit.Base
 	event, state, meta, history, legacy *parserkit.RelPattern
 	eventName                           *parserkit.RelPattern
-	cache                               map[cacheKey]*conversation
+	// cache holds the conversations loaded, per home and by directory.
+	cache *parserkit.PerHome[map[string]*conversation]
 	// legacyLowest is the lowest event number of each legacy session's
 	// events directory listed, so its other event files are passed over
 	// without a listing of their own.
@@ -59,14 +57,6 @@ type legacyKey struct {
 	home, events string
 }
 
-// cacheKey names a conversation as loaded: its directory and the
-// modification times of the files and directory it was read from, so a
-// changed conversation is read again.
-type cacheKey struct {
-	directory           string
-	meta, state, events int64
-}
-
 // New returns the parser.
 func New() *Parser {
 	const conversations = `\.openhands/(?:agent-canvas/(?:dev_)?conversations|conversations)/` +
@@ -80,7 +70,7 @@ func New() *Parser {
 		history:   parserkit.MustRelPattern(`\A\.openhands/projects/([0-9a-f]{64})/prompt_history\.json\z`),
 		legacy: parserkit.MustRelPattern(
 			`\A\.openhands/(?:sessions|users/[^/]+/conversations)/([^/]+)/events/([0-9]+)\.json\z`),
-		cache:        map[cacheKey]*conversation{},
+		cache:        parserkit.NewPerHome(func() map[string]*conversation { return map[string]*conversation{} }),
 		legacyLowest: map[legacyKey]string{},
 	}
 }
@@ -115,10 +105,9 @@ func sha256Hex(text string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// projectIndex returns, by SHA-256, the first working directory each
-// digest names among the conversations under the .openhands directory two
-// levels above the history file, in the order of conversationGlobs and
-// then of the conversations' names.
+// projectIndex returns, by SHA-256, the first working directory of the
+// conversations under the .openhands directory two levels above the history
+// file, in the order of conversationGlobs and then of their names.
 func (p *Parser) projectIndex(artifact *input.Artifact) map[string]string {
 	index := map[string]string{}
 	for _, glob := range conversationGlobs {
@@ -130,41 +119,30 @@ func (p *Parser) projectIndex(artifact *input.Artifact) map[string]string {
 		if err != nil {
 			continue
 		}
-		names := make([]string, 0, len(entries))
 		for _, entry := range entries {
 			// A conversation is a real directory: a link in its place is
 			// never followed.
-			if entry.IsDir() && entry.Type()&fs.ModeSymlink == 0 {
-				names = append(names, entry.Name())
+			if !entry.IsDir() || entry.Type()&fs.ModeSymlink != 0 {
+				continue
 			}
-		}
-		sort.Strings(names)
-		for _, name := range names {
-			conversation, reachable := parserkit.Under(artifact, directory, name, glob.file)
+			conversation, reachable := parserkit.Under(artifact, directory, entry.Name(), glob.file)
 			if !reachable {
 				continue
 			}
 			p.Work.Add("conversations read for projects", 1)
-			// The conversation's file is parsed as its own artifact, whose
-			// parse reports its repeated member names.
-			var ignored jsonvalue.Repeats
-			document, _, _ := loadJSON(&ignored, conversation, &parserkit.Problems{})
-			dir, ok := nonEmptyText(document.Get("workspace").Get("working_dir"))
-			if _, seen := index[sha256Hex(dir)]; ok && !seen {
-				index[sha256Hex(dir)] = dir
+			dir, ok := nonEmptyText(readObject(conversation).Get("workspace").Get("working_dir"))
+			if digest := sha256Hex(dir); ok && index[digest] == "" {
+				index[digest] = dir
 			}
 		}
 	}
 	return index
 }
 
-// projectForHash returns the working directory under the .openhands
-// directory, two levels above the history file, whose SHA-256 is
-// digest, else "". The directories are the
-// conversations' workspace.working_dir, and the digest is the name the CLI
-// gives a project's directory under projects/. The conversations are read
-// once per .openhands directory for the run, since each project's history
-// looks its digest up among all of them.
+// projectForHash returns the conversations' working directory whose SHA-256
+// is digest, the name of a project's directory under projects/, in either
+// case of its hex digits, else "". The conversations are read once per
+// .openhands directory, since every project's history looks itself up there.
 func (p *Parser) projectForHash(artifact *input.Artifact, digest string) string {
 	base, found := parserkit.Above(artifact, 2)
 	if !found {
@@ -178,7 +156,7 @@ func (p *Parser) projectForHash(artifact *input.Artifact, digest string) string 
 		}
 		p.projects[base] = index
 	}
-	return index[digest]
+	return index[textlines.LowerASCII(digest)]
 }
 
 // parseHistory emits one user row per prompt of the CLI's prompt history.
@@ -188,7 +166,7 @@ func (p *Parser) parseHistory(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	for index, entry := range parserkit.JSONArray(artifact.DiskPath, &problems) {
 		if !entry.IsObject() {
-			problems.AddRaw(index, parserkit.UnparseableRecord(index, errNotObject), parserkit.JSONText(entry))
+			problems.AddRaw(index, parserkit.NotObjectRecord(index), parserkit.JSONText(entry))
 			continue
 		}
 		body, ok := nonEmptyText(entry.Get("text"))
@@ -207,9 +185,6 @@ func (p *Parser) parseHistory(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project))
 }
-
-// errNotObject is the reason a prompt history entry is skipped.
-var errNotObject = errors.New("not a JSON object")
 
 // row returns a row of the conversation with the given turn type.
 func (p *Parser) row(artifact *input.Artifact, conv *conversation, turn string) timeline.Row {
@@ -319,20 +294,19 @@ func (p *Parser) parseEvent(artifact *input.Artifact, options parserkit.Options,
 		p.headerRows(artifact, conv, emit)
 	}
 	var problems parserkit.Problems
+	defer func() { parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, conv.sessionID, conv.projectPath)) }()
 	var repeats jsonvalue.Repeats
 	event, decoded, err := loadJSON(&repeats, artifact.DiskPath, &problems)
 	parserkit.NoteRepeats(artifact, repeats)
-	if len(problems) > 0 {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, conv.sessionID, conv.projectPath))
+	if problems.Damaged() {
 		return
 	}
 	if !decoded || !event.IsObject() {
-		row := p.row(artifact, conv, timeline.TurnSystem)
-		if err == nil {
-			err = errFileNotObject
+		message := parserkit.WrongKind("event file", jsonvalue.Object)
+		if err != nil {
+			message = "event file " + err.Error()
 		}
-		row.Text = "parser: event file " + err.Error()
-		emit(row)
+		problems.Add(1, message)
 		return
 	}
 	timestamp := conv.timestamp(event.Get("timestamp"))
@@ -346,7 +320,7 @@ func (p *Parser) parseEvent(artifact *input.Artifact, options parserkit.Options,
 		row.Text = before
 		rows = append(rows, row)
 	}
-	rows = append(rows, p.eventRows(artifact, conv, event, options)...)
+	rows = append(rows, p.eventRows(artifact, conv, event, options, &problems)...)
 	for _, row := range rows {
 		row.TimestampUTC = timestamp
 		row.Model = model
@@ -378,8 +352,7 @@ func (p *Parser) parseLegacy(artifact *input.Artifact, emit parserkit.Emit) {
 	if entries, err := parserkit.ReadDir(directory); found && err == nil {
 		for _, entry := range entries {
 			stem, isJSON := textlines.CutSuffixFoldASCII(entry.Name(), ".json")
-			if isJSON && stem != "" && strings.Trim(stem, "0123456789") == "" &&
-				entry.Type()&fs.ModeSymlink == 0 {
+			if isJSON && textlines.IsASCIIDigits(stem) && entry.Type()&fs.ModeSymlink == 0 {
 				numbers = append(numbers, stem)
 			}
 		}
@@ -424,16 +397,6 @@ func (p *Parser) Parse(artifact *input.Artifact, options parserkit.Options, emit
 		p.parseEvent(artifact, options, emit)
 	}
 	return nil
-}
-
-// mtimeOf returns a file's modification time in nanoseconds, 0 when it
-// cannot be read.
-func mtimeOf(path string) int64 {
-	info, err := osfile.Lstat(path)
-	if err != nil {
-		return 0
-	}
-	return info.ModTime().UnixNano()
 }
 
 // The interfaces the registry looks for, checked when the package builds.

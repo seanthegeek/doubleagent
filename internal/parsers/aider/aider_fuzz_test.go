@@ -21,7 +21,7 @@ func FuzzInputHistory(fuzz *testing.F) {
 		var problems parserkit.Problems
 		ReadInputHistory(path, &problems)
 		_, _ = chatHeader(data)
-		_ = isInputStamp(data)
+		_, _ = inputStamp(data)
 		_, _, _ = llmMarker(data)
 	})
 }

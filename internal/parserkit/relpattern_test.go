@@ -219,3 +219,24 @@ func TestOnlyAFlagGroupNamingTheCaseFlagIsRefused(t *testing.T) {
 		}
 	}
 }
+
+func TestGroupReturnsTheNamedGroupOrEmpty(t *testing.T) {
+	pattern := MustRelPattern(`\Aa_(?P<first>x+)(?:_(?P<second>y+))?\z`)
+	match := pattern.FindStringSubmatch("A_xx")
+	cases := []struct {
+		name  string
+		match []string
+		group string
+		want  string
+	}{
+		{"a group that took part", match, "first", "xx"},
+		{"a group that took no part", match, "second", ""},
+		{"a group the pattern lacks", match, "third", ""},
+		{"no match", nil, "first", ""},
+	}
+	for _, testCase := range cases {
+		if got := pattern.Group(testCase.match, testCase.group); got != testCase.want {
+			t.Errorf("%s: Group(%q) = %q, want %q", testCase.name, testCase.group, got, testCase.want)
+		}
+	}
+}

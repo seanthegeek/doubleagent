@@ -1,6 +1,7 @@
 package shellgpt
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -87,8 +88,8 @@ func TestReadSettingsKeepsOnlyPermissionAndModelKeys(t *testing.T) {
 	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
 		t.Errorf("got %v, want %v", got, want)
 	}
-	if len(problems) != 1 || problems[0].Line != 3 || problems[0].Raw != "" ||
-		problems[0].Message != `unparseable line 3 (no "=" separator): bad line` {
+	if len(problems) != 1 || problems[0].Line != 3 || problems[0].Raw != "bad line" ||
+		problems[0].Message != `unparseable line 3 (no "=" separator)` {
 		t.Errorf("got problems %+v", problems)
 	}
 }
@@ -125,6 +126,37 @@ func TestWantsTheFourFileShapesAtAnyDepth(t *testing.T) {
 			if subject.Wants(artifact) != test.wants || subject.Secondary(artifact) != test.secondary {
 				t.Errorf("got wants %v secondary %v", subject.Wants(artifact),
 					subject.Secondary(artifact))
+			}
+		})
+	}
+}
+
+func TestAChatFileReportsEveryProblemWithItsWholeFileProblemLast(t *testing.T) {
+	tests := []struct {
+		name, text string
+		want       []string
+	}{
+		{"a file without a role keeps the problems of its elements", `[{"a":1},5]`,
+			[]string{"parser: unparseable record 2 (not a JSON object): 5", "parser: not a ShellGPT chat file"}},
+		{"a file without a role says why it did not decode", `{"a":1}`,
+			[]string{"parser: not a ShellGPT chat file: not a JSON array"}},
+		{"a chat gives its messages before its problems", `[{"role":"user","content":"hi"},5]`,
+			[]string{"hi", "parser: unparseable record 2 (not a JSON object): 5"}},
+		{"a cut chat ends with the cut", `[{"role":"user","content":"hi"},`,
+			[]string{"hi", "parser: truncated after 1 message(s): invalid JSON at line 1, column 33: unexpected end of JSON input"}},
+		{"a cut file without a role names both", `[{"a":1},`,
+			[]string{"parser: not a ShellGPT chat file: truncated after 1 message(s): invalid JSON at line 1, column 10: unexpected end of JSON input"}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			rows := parseSecrets(t, secrets.Setting{}, "chat_cache/c1", test.text)
+			if got := textsOf(rows); !slices.Equal(got, test.want) {
+				t.Fatalf("got %q, want %q", got, test.want)
+			}
+			for _, row := range rows {
+				if row.SessionID != "c1" || row.TimestampUTC != "" || row.SourceLine == 0 {
+					t.Errorf("row %+v: want session c1, no time and a source line", row)
+				}
 			}
 		})
 	}

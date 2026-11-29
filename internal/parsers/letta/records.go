@@ -37,18 +37,14 @@ func (p *Parser) lineOne(artifact *input.Artifact, timestamp, text string) timel
 	return row
 }
 
-// readDocument reads a JSON file of the artifact, emitting its unreadable
-// row when it cannot be read. It returns the document, whether it is an
-// object, and whether the file was read at all.
-func (p *Parser) readDocument(artifact *input.Artifact, emit parserkit.Emit,
-	project string) (jsonvalue.Value, bool, bool) {
-	var problems parserkit.Problems
-	document, isObject := readSettings(artifact, artifact.DiskPath, &problems)
-	if len(problems) > 0 {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project))
-		return document, false, false
+// readObject reads the artifact as a JSON object, or gives false after
+// adding to problems that it could not be read or is not an object.
+func readObject(artifact *input.Artifact, problems *parserkit.Problems) (jsonvalue.Value, bool) {
+	document, isObject := readSettings(artifact, artifact.DiskPath, problems)
+	if !isObject && !problems.Damaged() {
+		problems.Add(0, artifact.Rel+" is not a JSON object")
 	}
-	return document, isObject, true
+	return document, isObject
 }
 
 // plainEnvVariables returns the environment variables Letta Code reads that
@@ -65,12 +61,9 @@ func plainEnvVariables() []string {
 }
 
 // storedCredentials returns "<key>=<value>" of each env member and of the
-// refreshToken of a settings file, joined by spaces, or "" when it holds
-// none: the file the CLI writes the API key and refresh token into when the
-// keychain cannot hold them. The refresh token and each env value go
-// through parserkit.SecretText but those of the variables the CLI reads that
-// hold no credential (plainEnvVariables). An env that is not an object adds
-// a problem.
+// refreshToken of a settings file, joined by spaces: where the CLI keeps the
+// API key and refresh token when the keychain cannot hold them. Each value
+// but those of plainEnvVariables goes through parserkit.SecretText.
 func storedCredentials(artifact *input.Artifact, document jsonvalue.Value, problems *parserkit.Problems) string {
 	var parts []string
 	for _, member := range parserkit.ObjectMember(document.Get("env"), "env", 0, problems) {
@@ -115,17 +108,15 @@ func listOf(value jsonvalue.Value) []jsonvalue.Value {
 	return []jsonvalue.Value{value}
 }
 
-// parseSettings emits the sync and permission rows of a settings file, at
-// its modification time: one sync row per sessionsByServer entry whose key
-// does not start "local:" (not in the legacy file, which Letta reads only
-// for its permissions), then one row per permissions entry, then one
-// "stored credentials:" row of each env value and the refreshToken, each
-// through parserkit.SecretText. A sessionsByServer or permissions that is not
-// an object adds a problem row.
+// parseSettings emits a settings file's sync, permission and stored
+// credentials rows at its modification time, then its problem rows. The
+// legacy file gives no sync rows: Letta reads only its permissions.
 func (p *Parser) parseSettings(artifact *input.Artifact, emit parserkit.Emit) {
 	project := parserkit.HomeProject(artifact)
-	document, isObject, read := p.readDocument(artifact, emit, project)
-	if !read {
+	var problems parserkit.Problems
+	defer func() { parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", project)) }()
+	document, isObject := readObject(artifact, &problems)
+	if !isObject {
 		return
 	}
 	timestamp := parserkit.FileMtime(artifact)
@@ -134,13 +125,6 @@ func (p *Parser) parseSettings(artifact *input.Artifact, emit parserkit.Emit) {
 		row.SessionID, row.ProjectPath = sessionID, project
 		emit(row)
 	}
-	if !isObject {
-		row := p.lineOne(artifact, timestamp, "")
-		row.Text, row.ProjectPath = "parser: "+artifact.Rel+" is not a JSON object", project
-		emit(row)
-		return
-	}
-	var problems parserkit.Problems
 	if !textlines.EqualFoldASCII(artifact.Rel, legacySettingsRel) {
 		syncRows(artifact, parserkit.ObjectMember(document.Get("sessionsByServer"), "sessionsByServer", 0, &problems),
 			artifact.Rel, put)
@@ -156,32 +140,22 @@ func (p *Parser) parseSettings(artifact *input.Artifact, emit parserkit.Emit) {
 	if stored := storedCredentials(artifact, document, &problems); stored != "" {
 		put("", "stored credentials: "+stored+" (from "+artifact.Rel+", file mtime)")
 	}
-	for _, found := range problems {
-		put("", parserkit.ProblemPrefix+found.Message)
-	}
 }
 
 // parseRouting emits one `session relayed:` row per route of a channel's
 // routing file, at its createdAt, else the file's modification time.
 func (p *Parser) parseRouting(artifact *input.Artifact, channel string, emit parserkit.Emit) {
-	document, _, read := p.readDocument(artifact, emit, "")
-	if !read {
-		return
-	}
+	var problems parserkit.Problems
+	defer func() { parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", "")) }()
+	document, _ := readSettings(artifact, artifact.DiskPath, &problems)
 	routes := document.Get("routes")
 	if !routes.IsArray() {
-		row := p.lineOne(artifact, "", "")
-		row.Text = "parser: " + artifact.Rel + " is not a JSON object with a routes list"
-		emit(row)
+		if !problems.Damaged() {
+			problems.Add(0, artifact.Rel+" is not a JSON object with a routes list")
+		}
 		return
 	}
 	mtime := parserkit.FileMtime(artifact)
-	var problems parserkit.Problems
-	defer func() {
-		for _, found := range problems {
-			emit(p.lineOne(artifact, mtime, parserkit.ProblemPrefix+found.Message))
-		}
-	}()
 	for _, route := range parserkit.EntriesOfKind(routes, "routes", jsonvalue.Object, 0, &problems) {
 		created := timeutil.FromValue(route.Get("createdAt"))
 		source := "createdAt"
@@ -211,7 +185,7 @@ func taskText(task jsonvalue.Value, conversation string, created bool, rel strin
 		field("status") + " cron=" + field("cron") + " timezone=" + field("timezone") +
 		" recurring=" + field("recurring") + " scheduled_for=" +
 		timeOrDash(task.Get("scheduled_for")) + " agent=" + field("agent_id") + " conversation=" +
-		parserkit.SettingOrDash(jsonvalue.NewString(conversation)) + " fire_count=" + field("fire_count") +
+		cmp.Or(conversation, "-") + " fire_count=" + field("fire_count") +
 		" last_fired=" + timeOrDash(task.Get("last_fired_at")) + " last_run=" +
 		timeOrDash(task.Get("last_run_at")) + " outcome=" + field("last_run_outcome") + " reason=" +
 		field("last_run_reason") + " error=" + field("last_run_error") + " cancel_reason=" +
@@ -220,21 +194,15 @@ func taskText(task jsonvalue.Value, conversation string, created bool, rel strin
 }
 
 // parseCrons emits one `scheduled task:` row per task of crons.json, at its
-// created_at, else the file's modification time. A tasks that is not an
-// array adds a problem row.
+// created_at, else the file's modification time, then its problem rows.
 func (p *Parser) parseCrons(artifact *input.Artifact, emit parserkit.Emit) {
-	document, isObject, read := p.readDocument(artifact, emit, "")
-	if !read {
-		return
-	}
+	var problems parserkit.Problems
+	defer func() { parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", "")) }()
+	document, isObject := readObject(artifact, &problems)
 	if !isObject {
-		row := p.lineOne(artifact, "", "")
-		row.Text = "parser: " + artifact.Rel + " is not a JSON object"
-		emit(row)
 		return
 	}
 	mtime := parserkit.FileMtime(artifact)
-	var problems parserkit.Problems
 	for _, task := range parserkit.EntriesOfKind(document.Get("tasks"), "tasks", jsonvalue.Object, 0, &problems) {
 		created := timeutil.FromValue(task.Get("created_at"))
 		conversation := parserkit.Text(task.Get("conversation_id"))
@@ -244,9 +212,6 @@ func (p *Parser) parseCrons(artifact *input.Artifact, emit parserkit.Emit) {
 			row.SessionID = conversation
 		}
 		emit(row)
-	}
-	for _, found := range problems {
-		emit(p.lineOne(artifact, mtime, parserkit.ProblemPrefix+found.Message))
 	}
 }
 
@@ -282,7 +247,7 @@ func interruptedDecision(result jsonvalue.Value, rel string) string {
 		" (from " + rel + ", interrupted turn, file mtime)"
 }
 
-// joinedIDs returns a list of ids joined by commas, each as its row text, or "-" for an empty list or a value that is not a list.
+// joinedIDs returns a list's ids as row text joined by commas, "-" for none.
 func joinedIDs(value jsonvalue.Value) string {
 	var items []string
 	for _, item := range value.Items() {
@@ -294,38 +259,31 @@ func joinedIDs(value jsonvalue.Value) string {
 	return "-"
 }
 
-// parseInterrupted emits the rows of an interrupted remote-listener turn,
-// at the file's modification time (the record holds no time): one
-// `interrupted turn:` row, then per results entry a `permission decision:`
-// row (an approval, with approve) or a tool_result row (a tool return, with
-// status), joined on tool_call_id. A results that is not an array adds a
-// problem row.
+// parseInterrupted emits the rows of an interrupted remote-listener turn at
+// the file's modification time, since the record holds none: its
+// `interrupted turn:` row, a `permission decision:` or tool_result row per
+// results entry, joined on tool_call_id, then its problem rows.
 func (p *Parser) parseInterrupted(artifact *input.Artifact, emit parserkit.Emit) {
-	document, isObject, read := p.readDocument(artifact, emit, "")
-	if !read {
+	var problems parserkit.Problems
+	document, isObject := readObject(artifact, &problems)
+	sessionID, cwd := parserkit.Text(document.Get("conversationId")), parserkit.Text(document.Get("workingDirectory"))
+	defer func() { parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, cwd)) }()
+	if !isObject {
 		return
 	}
 	timestamp := parserkit.FileMtime(artifact)
-	if !isObject {
-		row := p.lineOne(artifact, timestamp, "")
-		row.Text = "parser: " + artifact.Rel + " is not a JSON object"
-		emit(row)
-		return
-	}
-	sessionID, cwd := parserkit.Text(document.Get("conversationId")), parserkit.Text(document.Get("workingDirectory"))
 	put := func(turn, toolUseID, text string) {
 		row := p.lineOne(artifact, timestamp, text)
 		row.TurnType, row.ToolUseID = turn, toolUseID
 		row.SessionID, row.ProjectPath = sessionID, cwd
 		emit(row)
 	}
-	var problems parserkit.Problems
 	results := parserkit.ListOfKind(document.Get("results"), "results", jsonvalue.Object, 0, &problems)
 	put(timeline.TurnSystem, "", fmt.Sprintf("interrupted turn: agent %s conversation %s run %s "+
 		"tool_calls=%s unstarted=%s results=%d working_directory=%s acting_user=%s (from %s, file mtime)",
-		parserkit.SettingOrDash(document.Get("agentId")), parserkit.SettingOrDash(jsonvalue.NewString(sessionID)), parserkit.SettingOrDash(document.Get("runId")),
+		parserkit.SettingOrDash(document.Get("agentId")), cmp.Or(sessionID, "-"), parserkit.SettingOrDash(document.Get("runId")),
 		joinedIDs(document.Get("toolCallIds")), joinedIDs(document.Get("unstartedToolCallIds")),
-		len(results), parserkit.SettingOrDash(jsonvalue.NewString(cwd)), parserkit.SettingOrDash(document.Get("actingUserId")), artifact.Rel))
+		len(results), cmp.Or(cwd, "-"), parserkit.SettingOrDash(document.Get("actingUserId")), artifact.Rel))
 	for _, result := range results {
 		callID := parserkit.Text(result.Get("tool_call_id"))
 		if result.Has("approve") {
@@ -333,13 +291,10 @@ func (p *Parser) parseInterrupted(artifact *input.Artifact, emit parserkit.Emit)
 			continue
 		}
 		text := parserkit.TextOf(result.Get("tool_return"))
-		if status := result.Get("status"); status.IsString() && status.StringValue() == "error" {
+		if parserkit.IsText(result.Get("status"), "error") {
 			text = "[error] " + text
 		}
 		put(timeline.TurnToolResult, callID, text)
-	}
-	for _, found := range problems {
-		put(timeline.TurnSystem, "", parserkit.ProblemPrefix+found.Message)
 	}
 }
 

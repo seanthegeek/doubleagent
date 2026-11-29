@@ -9,7 +9,6 @@ import (
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
-	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeline"
@@ -215,15 +214,17 @@ func remoteCopyTexts(artifact *input.Artifact, chat, data jsonvalue.Value, probl
 		if declared, ok := agent.Lookup("number"); ok {
 			number = declared.Text()
 		}
-		texts = append(texts, "session synced: provider response "+key(state, "response_id")+
-			" previous "+key(state, "previous_response_id")+" model "+key(state, "provider_model_key")+
-			" ("+strconv.Itoa(count)+" response ids) agent="+number+
-			" (from chat.json agents[].data.responses_state, file mtime)")
+		texts = append(texts, "session synced: provider response "+
+			parserkit.SettingOrDash(state.Get("response_id"))+" previous "+
+			parserkit.SettingOrDash(state.Get("previous_response_id"))+" model "+
+			parserkit.SettingOrDash(state.Get("provider_model_key"))+" ("+strconv.Itoa(count)+
+			" response ids) agent="+number+" (from chat.json agents[].data.responses_state, file mtime)")
 	}
 	if slices.ContainsFunc(telegramKeys, func(name string) bool { return parserkit.Present(data.Get(name)) }) {
-		text := "session relayed: telegram bot " + key(data, "telegram_bot") + " chat " +
-			key(data, "telegram_chat_id") + " user " + key(data, "telegram_user_id") + " @" +
-			key(data, "telegram_username")
+		text := "session relayed: telegram bot " + parserkit.SettingOrDash(data.Get("telegram_bot")) +
+			" chat " + parserkit.SettingOrDash(data.Get("telegram_chat_id")) +
+			" user " + parserkit.SettingOrDash(data.Get("telegram_user_id")) +
+			" @" + parserkit.SettingOrDash(data.Get("telegram_username"))
 		parserkit.ObjectMember(data.Get("telegram_bot_cfg"), "telegram_bot_cfg", 0, problems)
 		for _, name := range []string{"token", "webhook_secret"} {
 			if secret := parserkit.Text(data.Get("telegram_bot_cfg").Get(name)); secret != "" {
@@ -233,13 +234,13 @@ func remoteCopyTexts(artifact *input.Artifact, chat, data jsonvalue.Value, probl
 		texts = append(texts, text+" (from chat.json data, file mtime)")
 	}
 	if parserkit.Present(data.Get("wa_chat_id")) {
-		texts = append(texts, "session relayed: whatsapp chat "+key(data, "wa_chat_id")+" number "+
-			key(data, "wa_sender_number")+" (from chat.json data, file mtime)")
+		texts = append(texts, "session relayed: whatsapp chat "+parserkit.SettingOrDash(data.Get("wa_chat_id"))+
+			" number "+parserkit.SettingOrDash(data.Get("wa_sender_number"))+" (from chat.json data, file mtime)")
 	}
 	if slices.ContainsFunc([]string{"email_thread_id", "email_sender"},
 		func(name string) bool { return parserkit.Present(data.Get(name)) }) {
-		texts = append(texts, "session relayed: email thread "+key(data, "email_thread_id")+" from "+
-			key(data, "email_sender")+" (from chat.json data, file mtime)")
+		texts = append(texts, "session relayed: email thread "+parserkit.SettingOrDash(data.Get("email_thread_id"))+
+			" from "+parserkit.SettingOrDash(data.Get("email_sender"))+" (from chat.json data, file mtime)")
 	}
 	return texts
 }
@@ -351,8 +352,7 @@ func (p *Parser) warningDecision(item jsonvalue.Value) (string, string) {
 }
 
 // chat is the state of one chat file's parse: the row every row of it starts
-// from, what the history holds, the models seen and the first failure that
-// stops the parse.
+// from, what the history holds and the models seen.
 type chat struct {
 	parser   *Parser
 	artifact *input.Artifact
@@ -392,7 +392,6 @@ type chat struct {
 	// Directory when there is none.
 	messages parserkit.Directory
 	problems parserkit.Problems
-	failure  error
 }
 
 // zeroAgent reports whether an agent number is the main agent's: null, zero,
@@ -430,6 +429,13 @@ func (c *chat) row(turn, text string, line int, timestamp string) timeline.Row {
 	return row
 }
 
+// problemRow emits a problem's row where the chat's rows have reached, not
+// after them as ErrorRows of the chat's problems are.
+func (c *chat) problemRow(message string) {
+	parserkit.EmitAll(c.emit, c.parser.ErrorRows(c.artifact, parserkit.Problems{{Message: message}},
+		c.base.SessionID, c.base.ProjectPath))
+}
+
 // messagesBeside returns the messages directory beside a chat file, the
 // zero Directory when there is none or it is a link.
 func messagesBeside(artifact *input.Artifact) parserkit.Directory {
@@ -444,15 +450,9 @@ func messagesBeside(artifact *input.Artifact) parserkit.Directory {
 // startRows emits the chat start row and the standing rows from the chat's
 // data.
 func (c *chat) startRows(document, data jsonvalue.Value) {
-	label := func(name string, value jsonvalue.Value) string {
-		if !value.IsEmpty() {
-			return name + "=" + value.Text()
-		}
-		return ""
-	}
 	text := parserkit.JoinNonEmpty(" | ", "chat start", parserkit.Text(document.Get("name")),
-		label("type", document.Get("type")), label("profile", document.Get("agent_profile")),
-		label("project", data.Get("project")))
+		parserkit.Labelled("type=", document.Get("type")), parserkit.Labelled("profile=", document.Get("agent_profile")),
+		parserkit.Labelled("project=", data.Get("project")))
 	start := c.row(timeline.TurnSystem, text, 0, "")
 	start.TimestampUTC = timeutil.FromValue(document.Get("created_at"))
 	c.emit(start)
@@ -493,14 +493,10 @@ func repeatsText(agent jsonvalue.Value, count int) string {
 }
 
 // agentHistories reads each agent's history, filling the chat's message
-// index and returning its items in order. An agents member that is not an
-// array adds a problem, and so do the agents that are not objects, one for
-// them all, and the entries of an agent's history that are not objects,
-// the history itself among them, one per agent, and so do the messages
-// whose id an earlier message has, one per agent: the first message of an
-// id is the one its log items join (newLogItem), and each later one is
-// kept for laterRows. An agent's number, which each of its rows starts
-// with, is cut by the kit (parserkit.Carried).
+// index and returning its items in order. The first message of an id is the
+// one its log items join (newLogItem), and each later one is kept for
+// laterRows. An agent's number, which each of its rows starts with, is cut
+// by the kit (parserkit.Carried).
 func (c *chat) agentHistories(document jsonvalue.Value, summaries bool) []historyItem {
 	var ordered []historyItem
 	carried := parserkit.NewCarried(c.artifact)
@@ -519,8 +515,8 @@ func (c *chat) agentHistories(document jsonvalue.Value, summaries bool) []histor
 			if text := agent.Get("history").StringValue(); text != "" {
 				decoded, err := parserkit.DecodeJSON(c.artifact, text)
 				if err != nil {
-					c.emit(c.row(timeline.TurnSystem, "parser: history of agent "+number.Text()+
-						" did not parse ("+err.Error()+")", 0, ""))
+					c.problemRow("history of agent " + number.Text() + " did not parse (" +
+						parserkit.ReaderErrorText(c.artifact, err) + ")")
 					continue
 				}
 				history = decoded
@@ -727,12 +723,10 @@ type logItem struct {
 }
 
 // laterRows emits the rows of each history message whose id an earlier
-// message has, as a history message's rows (laterMessageRows). When a log
-// item names the id, each row is a member of the group the id's items are
-// parents of (timeline.Member), at the time and source line of the item
-// the group goes with, else at those of the id's first log item. When none
-// does, every message of the id gives its rows without a time, as a
-// trimmed log's history does; in a trimmed log trimmedRows has given them.
+// message has (laterMessageRows): as members of the group of the id's log
+// items (timeline.Member), else at the id's first log item. When no log
+// item names the id, every message of it gives its rows without a time,
+// unless trimmedRows has given them.
 func (c *chat) laterRows() {
 	unnamed := map[string]bool{}
 	for _, entry := range c.later {
@@ -834,11 +828,11 @@ func (c *chat) chosenText(current *logItem, how joined, shown string, source gro
 	return chosen
 }
 
-// messageFileText returns the text of a message file, "" when it is absent
-// or not a regular file. A file is looked for once per chat, by the entry
-// it opens, so every spelling of its name that opens it gives the text of
-// that one read. A file that exists but cannot be read adds its unreadable
-// problem; a failure to look for it stops the parse.
+// messageFileText returns the text of a message file, "" when it is absent,
+// a link or not a regular file (parserkit.ReadText). A file is read once per
+// chat, by the entry it opens, so every spelling of its name that opens it
+// gives the text of that one read; a file that cannot be looked at or read
+// adds its unreadable problem.
 func (c *chat) messageFileText(ref fileRef) string {
 	if text, ok := c.fileTexts[ref.key]; ok {
 		return text
@@ -846,23 +840,10 @@ func (c *chat) messageFileText(ref fileRef) string {
 	if c.fileTexts == nil {
 		c.fileTexts = map[parserkit.EntryKey]string{}
 	}
-	c.fileTexts[ref.key] = ""
-	info, err := osfile.Lstat(ref.path)
-	if err != nil {
-		if !absentLookup(err) {
-			c.failure = err
-		}
-		return ""
+	text, ok := parserkit.ReadText(ref.path, &c.problems)
+	if ok {
+		c.work.Add("message files read", 1)
 	}
-	if !info.Mode().IsRegular() {
-		return ""
-	}
-	c.work.Add("message files read", 1)
-	data, ok := parserkit.FileBytes(ref.path, &c.problems)
-	if !ok {
-		return ""
-	}
-	text := textlines.ValidUTF8(data)
 	c.fileTexts[ref.key] = text
 	return text
 }
@@ -880,14 +861,11 @@ func (c *chat) historyFile(current *logItem) string {
 
 // joinedRow returns a log item's row, with its history message's text (or
 // its message file's) when the message gives one, else its own, and
-// whether that text is set. When more than one log item reaches the
-// text's group (groupKeys: one per message file, holding the items of
-// every id whose message names it, else one per id), the row is a parent
-// of it with both texts (Parent.Texts): the text is shown only in the
-// first such item the filters keep, the others showing their own content
-// but for the first item of each later id, which shows what its message
-// gives apart from the file. An optional row with no text of its own is
-// shown only when chosen (timeline.WhenChosen).
+// whether that text is set. When more than one log item reaches the text's
+// group (groupKeys), the row is a parent of the group with both texts
+// (Parent.Texts), so the text is shown once and the first item of each
+// later id shows what its message gives apart from the file. An optional
+// row with no text of its own is shown only when chosen.
 func (c *chat) joinedRow(current *logItem, how joined,
 	row func(turn, text string) timeline.Row) (timeline.Row, bool) {
 	shown, fromHistory := how.text(current.body)
@@ -899,7 +877,7 @@ func (c *chat) joinedRow(current *logItem, how joined,
 	}
 	hasText := full != "" || how.suffix != ""
 	key := c.keys[current.itemID]
-	if !shows || !c.grouped[key] || c.failure != nil {
+	if !shows || !c.grouped[key] {
 		return row(how.turn, full+how.suffix), hasText
 	}
 	group, later := c.groups[key]
@@ -1018,9 +996,6 @@ func (c *chat) toolLogRows(current *logItem, row func(turn, text string) timelin
 			}
 			return contentText(current.content), false
 		}}, row)
-	if c.failure != nil {
-		return
-	}
 	if hasResult || current.hasMessage {
 		made.ToolName, made.ToolUseID = name, toolID
 		c.emit(made)
@@ -1061,9 +1036,6 @@ func (c *chat) otherLogRows(current *logItem, row func(turn, text string) timeli
 func (c *chat) logRows(logs []jsonvalue.Value) {
 	c.groupKeys(logs)
 	for _, item := range logs {
-		if c.failure != nil {
-			return
-		}
 		current := c.newLogItem(item)
 		if _, seen := c.firstItems[current.itemID]; current.hasMessage && !seen {
 			c.firstItems[current.itemID] = logPlace{current.timestamp, current.line}
@@ -1084,9 +1056,7 @@ func (c *chat) logRows(logs []jsonvalue.Value) {
 			c.otherLogRows(current, row)
 		}
 	}
-	if c.failure == nil {
-		c.laterRows()
-	}
+	c.laterRows()
 }
 
 // chatRows emits the rows of a chat that decoded.
@@ -1109,16 +1079,12 @@ func (c *chat) chatRows(document jsonvalue.Value, fallbackID string) {
 		c.trimmedRows(logs, ordered)
 	}
 	c.logRows(logs)
-	if c.failure == nil {
-		parserkit.EmitAll(c.emit, c.parser.ErrorRows(c.artifact, c.problems, c.base.SessionID,
-			c.base.ProjectPath))
-	}
+	parserkit.EmitAll(c.emit, c.parser.ErrorRows(c.artifact, c.problems, c.base.SessionID,
+		c.base.ProjectPath))
 }
 
-// parseChat emits the rows of a chat file. A failure to look for a message
-// file, other than the file being absent, stops the parse and is returned:
-// the run reports it as a problem with the whole artifact.
-func (p *Parser) parseChat(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) error {
+// parseChat emits the rows of a chat file.
+func (p *Parser) parseChat(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
 	name := filepath.Base(artifact.DiskPath)
 	legacy := !p.chat.MatchString(artifact.Rel)
 	fallbackID := ""
@@ -1137,7 +1103,7 @@ func (p *Parser) parseChat(artifact *input.Artifact, options parserkit.Options, 
 	content, ok := parserkit.FileBytes(artifact.DiskPath, &state.problems)
 	if !ok {
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, state.problems, fallbackID, ""))
-		return nil
+		return
 	}
 	raw := textlines.ValidUTF8(content)
 	document, err := parserkit.DecodeJSON(artifact, raw)
@@ -1151,14 +1117,12 @@ func (p *Parser) parseChat(artifact *input.Artifact, options parserkit.Options, 
 		reason = "top level is not an object"
 	}
 	if reason != "" {
-		emit(state.row(timeline.TurnSystem, "parser: chat.json did not parse ("+reason+
-			"); log items recovered without history", 0, ""))
+		state.problemRow("chat.json did not parse (" + reason + "); log items recovered without history")
 		state.logRows(p.recoverLogs(artifact, raw))
-		return state.failure
+		return
 	}
 	if !legacy {
 		state.messages = messagesBeside(artifact)
 	}
 	state.chatRows(document, fallbackID)
-	return state.failure
 }

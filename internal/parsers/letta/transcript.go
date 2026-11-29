@@ -34,13 +34,6 @@ func sessionProject(sessions []projectTime, timestamp string, work parserkit.Wor
 	return sessions[min(next, len(sessions)-1)].project
 }
 
-// fileState names a side file as read: its path, modification time in
-// nanoseconds and size, the key of what is read from it once.
-type fileState struct {
-	path        string
-	mtime, size int64
-}
-
 // homeSideFile returns where the home holds rel, a file beside the one
 // parsed, when neither it nor .letta is a symbolic link and it is a regular
 // file.
@@ -64,20 +57,6 @@ func homeSideFile(artifact *input.Artifact, rel string) (string, bool) {
 		return "", false
 	}
 	return path, true
-}
-
-// sideFileState returns the state of the home's side file rel, false when
-// homeSideFile refuses it.
-func sideFileState(artifact *input.Artifact, rel string) (fileState, bool) {
-	path, ok := homeSideFile(artifact, rel)
-	if !ok {
-		return fileState{}, false
-	}
-	info, err := osfile.Lstat(path)
-	if err != nil {
-		return fileState{}, false
-	}
-	return fileState{path: path, mtime: info.ModTime().UnixNano(), size: info.Size()}, true
 }
 
 // readSessions returns the sessions.jsonl lines at path that name a
@@ -107,36 +86,29 @@ func readSessions(path string) map[string][]projectTime {
 }
 
 // agentSessions returns (time, project) of the agent's sessions.jsonl lines
-// that name a project and a time, sorted by time then project. The file is
-// read once per state for every agent, since each transcript looks itself
-// up in it; work counts the reads.
+// that name a project and a time, sorted by time then project; work counts
+// the reads of the file.
 func (p *Parser) agentSessions(artifact *input.Artifact, agentDirectory string) []projectTime {
-	state, ok := sideFileState(artifact, sessionsRel)
+	path, ok := homeSideFile(artifact, sessionsRel)
 	if !ok {
 		return nil
 	}
-	byAgent, held := p.sessions[state]
-	if !held {
+	held := p.sessions.For(artifact.Home)
+	byAgent, read := held[path]
+	if !read {
 		p.Work.Add("sessions.jsonl reads", 1)
-		byAgent = readSessions(state.path)
-		p.sessions[state] = byAgent
+		byAgent = readSessions(path)
+		held[path] = byAgent
 	}
 	return byAgent[agentDirectory]
 }
 
-// readSettings returns a Letta JSON file as an object, or false when it
-// cannot be read (its unreadable problem added) or is not an object (no
-// problem added).
+// readSettings returns a Letta JSON file read as parserkit.LoadJSON reads
+// it, and whether it is an object; only a file that cannot be read adds a
+// problem.
 func readSettings(artifact *input.Artifact, path string, problems *parserkit.Problems) (jsonvalue.Value, bool) {
-	content, ok := parserkit.FileBytes(path, problems)
-	if !ok {
-		return jsonvalue.NewNull(), false
-	}
-	document, err := parserkit.DecodeJSONBytes(artifact, content)
-	if err != nil || !document.IsObject() {
-		return jsonvalue.NewNull(), false
-	}
-	return document, true
+	document, ok := parserkit.LoadJSON(artifact, path, problems)
+	return document, ok && document.IsObject()
 }
 
 // readServers returns the server of each agent directory the settings file
@@ -163,22 +135,20 @@ func readServers(artifact *input.Artifact, path string) map[string]string {
 
 // server returns the server of a transcript's agent: the baseUrl of its
 // first agents[] entry in ~/.letta/settings.json, api.letta.com when the
-// entry has none, "-" when there is
-// no entry or no file. It is a pre-scan: the settings file reports its own
-// problems when it is parsed itself. The file is read once per state for
-// every agent; work counts the reads.
+// entry has none, "-" when there is no entry or no file. The settings file
+// reports its own problems and repeats when parsed itself; work counts the
+// reads.
 func (p *Parser) server(artifact *input.Artifact, agentDirectory string) string {
-	state, ok := sideFileState(artifact, settingsRel)
+	path, ok := homeSideFile(artifact, settingsRel)
 	if !ok {
 		return "-"
 	}
-	byAgent, held := p.servers[state]
-	if !held {
+	held := p.servers.For(artifact.Home)
+	byAgent, read := held[path]
+	if !read {
 		p.Work.Add("settings.json reads", 1)
-		// settings.json is parsed as its own artifact, whose parse reports
-		// its repeated member names.
-		byAgent = readServers(nil, state.path)
-		p.servers[state] = byAgent
+		byAgent = readServers(nil, path)
+		held[path] = byAgent
 	}
 	if found, ok := byAgent[agentDirectory]; ok {
 		return found
@@ -242,10 +212,9 @@ func (w *transcriptRows) record(record jsonvalue.Value, options parserkit.Option
 	}
 }
 
-// parseTranscript emits the rows of a transcript, preceded, for a server
-// agent, by its `session synced:` row at the first line. The server comes
-// from settings.json, one value every transcript of the agent repeats, so
-// it is cut as a carried value, with its problem at that line.
+// parseTranscript emits the rows of a transcript, a server agent's led by
+// its `session synced:` row. The server is a carried value: every
+// transcript of the agent repeats it.
 func (p *Parser) parseTranscript(artifact *input.Artifact, agentDirectory, conversation string,
 	options parserkit.Options, emit parserkit.Emit) {
 	sessions := p.agentSessions(artifact, agentDirectory)

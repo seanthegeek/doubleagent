@@ -67,11 +67,6 @@ func openhandsHistory(workingDirectory string) string {
 	return ".openhands/projects/" + hex.EncodeToString(sum[:]) + "/prompt_history.json"
 }
 
-// openhandsKeptDigest marks a project directory's digest for the case
-// test. The parser compares it with the digests of the working directories
-// the conversations hold, so it keeps the spelling the disk gave.
-const openhandsKeptDigest = `projects/([0-9a-f]{64})/`
-
 // openhandsEventCases returns the cases of the event files: a working
 // directory every event inherits, actions sharing one id, many
 // conversations, and damaged events.
@@ -195,7 +190,7 @@ func openhandsHistoryCases() []growthCase {
 		// A project directory is named by the digest of its working
 		// directory, looked up among the conversations' digests.
 		{kind: "prompt_history.json", shape: shapeCarried + " (the project's working directory)",
-			keptCase: openhandsKeptDigest, files: func(t *testing.T, n int) []growthFile {
+			files: func(t *testing.T, n int) []growthFile {
 				directory := "/" + long("w")
 				return []growthFile{openhandsState(openhandsConversation(1), directory),
 					{rel: openhandsHistory(directory), data: []byte("[" + joined(n, func(i int) string {
@@ -204,7 +199,7 @@ func openhandsHistoryCases() []growthCase {
 			}},
 		// A project directory's digest is looked up among the conversations'
 		// digests.
-		{kind: "prompt_history.json", shape: shapeManyFiles, n: 16, keptCase: openhandsKeptDigest,
+		{kind: "prompt_history.json", shape: shapeManyFiles, n: 16,
 			files: func(t *testing.T, n int) []growthFile {
 				var files []growthFile
 				for k := range n {

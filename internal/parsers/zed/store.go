@@ -163,13 +163,9 @@ func (p *Parser) createdWorktree(artifact *input.Artifact, row sqlitefile.Row,
 // archivedWorktree emits the row of one archived worktree and one thread
 // linked to it; the join copies the worktree's columns onto each linked
 // thread's row, so the store's carried cuts them. Of an id the table
-// repeats, each stored row's own row, unlinked, is a parent, shown unless
-// the group goes with it, and a link's row takes the stored row's text,
-// time (both are the file's mtime), project and source line, so it shows
-// that row in its place. A link of a thread key the sidebar repeats takes
-// the session of the sidebar row the key's group goes with, unless the
-// worktree's id is repeated too: a row joins one group, so that link keeps
-// the session of the key's first sidebar row.
+// repeats, a link's row is a member of the stored rows' group; a row joins
+// one group, so a link of a repeated id keeps the session of its thread
+// key's first sidebar row.
 func (p *Parser) archivedWorktree(artifact *input.Artifact, row archivedRow, store *sidebarStore,
 	emit parserkit.Emit) {
 	sessionID := ""

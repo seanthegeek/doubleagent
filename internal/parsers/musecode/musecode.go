@@ -17,12 +17,10 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
 )
 
-// The files outside the session logs, and how far into a parent log the
-// search for its workspace reads.
+// The files outside the session logs.
 const (
-	historyRel      = ".local/share/muse/tui-history.jsonl"
-	trustRel        = ".config/muse/trust.json"
-	parentScanLines = 2000
+	historyRel = ".local/share/muse/tui-history.jsonl"
+	trustRel   = ".config/muse/trust.json"
 )
 
 // argumentKeys are the arguments of a tool call that stand for the call, in
@@ -47,7 +45,8 @@ var subagentControl = []string{"subagent.control.spawn_accepted",
 	"subagent.control.start_attested"}
 
 // Parser reads Muse Code's files. It keeps the workspaces of the parent logs
-// it has read, by the log's path on disk.
+// it has read, by the log's path on disk, so a parent log is read whole once
+// a run however many subagent logs it has.
 type Parser struct {
 	parserkit.Base
 	session     *parserkit.RelPattern
@@ -122,10 +121,9 @@ func compareIndex(left, right jsonvalue.Value) int {
 }
 
 // frameChildren returns the envelopes held in a retained frame's children,
-// in child_index order. A child that does not decode or decodes to
-// something other than an object, or a children that is not an array,
-// adds a problem; a child whose record_json is the text null is passed
-// over without one.
+// in child_index order, adding a problem for a children that is not an
+// array and for each child that is not an envelope; a child whose
+// record_json is the text null is passed over without one.
 func frameChildren(artifact *input.Artifact, number int, frame jsonvalue.Value, problems *parserkit.Problems) []jsonvalue.Value {
 	children := parserkit.ListOfKind(frame.Get("children"), "children", jsonvalue.Object, number, problems)
 	slices.SortStableFunc(children, func(left, right jsonvalue.Value) int {
@@ -192,14 +190,6 @@ func fact(payload jsonvalue.Value) jsonvalue.Value {
 	return payload
 }
 
-// payloadType returns an envelope's payload_type when it is text, else "".
-func payloadType(record jsonvalue.Value) string {
-	if kind := record.Get("payload_type"); kind.IsString() {
-		return kind.StringValue()
-	}
-	return ""
-}
-
 // envelope is one record of a session log, with the number of its line.
 type envelope struct {
 	line   int
@@ -209,18 +199,25 @@ type envelope struct {
 // notMuse is the problem of a session log whose first record is not Muse.
 const notMuse = "not a Muse session log (the first record is neither an envelope nor a retained frame)"
 
+// branchOf returns the branch a session.workspace_branch.observed record's
+// facts give: the reference's name when its kind is "branch", else "", since
+// the head is then not on a branch.
+func branchOf(facts jsonvalue.Value) string {
+	if reference := facts.Get("reference"); parserkit.IsText(reference.Get("kind"), "branch") {
+		return parserkit.Text(reference.Get("name"))
+	}
+	return ""
+}
+
 // workspace returns the project path and branch from a session log's
 // records: the last metadata workspace_root (else the route facts' cwd) and
-// the last branch name. limit caps the lines read, 0 reads them all.
-func workspace(log iter.Seq2[int, jsonvalue.Value], limit int) (string, string) {
+// the branch the last branch record gives.
+func workspace(log iter.Seq2[int, jsonvalue.Value]) (string, string) {
 	var project, cwd, branch string
-	for number, record := range log {
-		if limit > 0 && number > limit {
-			break
-		}
+	for _, record := range log {
 		payload := record.Get("payload")
 		facts := fact(payload)
-		switch payloadType(record) {
+		switch parserkit.Text(record.Get("payload_type")) {
 		case "runtime.session.metadata":
 			if root := parserkit.FirstNonEmpty(facts.Get("workspace_root"), payload.Get("workspace_root")); !root.IsEmpty() {
 				project = root.Text()
@@ -230,10 +227,7 @@ func workspace(log iter.Seq2[int, jsonvalue.Value], limit int) (string, string) 
 				cwd = facts.Get("cwd").Text()
 			}
 		case "session.workspace_branch.observed":
-			if reference := facts.Get("reference"); parserkit.IsText(reference.Get("kind"), "branch") &&
-				!reference.Get("name").IsEmpty() {
-				branch = reference.Get("name").Text()
-			}
+			branch = branchOf(facts)
 		}
 	}
 	if project == "" {
@@ -262,7 +256,7 @@ func (p *Parser) parentWorkspace(artifact *input.Artifact) (string, string) {
 			var ignored parserkit.Problems
 			// The parent log is parsed as its own artifact, whose parse
 			// reports its repeated member names.
-			project, branch := workspace(records(nil, log, &ignored), parentScanLines)
+			project, branch := workspace(records(nil, log, &ignored))
 			found = [2]string{project, branch}
 			p.parentCache[log] = found
 		}
@@ -311,7 +305,7 @@ func (w *walk) prepass() {
 	for i, entry := range w.entries {
 		payload := entry.record.Get("payload")
 		facts := fact(payload)
-		switch kind := payloadType(entry.record); {
+		switch kind := parserkit.Text(entry.record.Get("payload_type")); {
 		case kind == "run.model.configured":
 			runKey := facts.Get("run_stream").Get("id")
 			if !runKey.IsEmpty() && !facts.Get("model_id").IsEmpty() {
@@ -326,11 +320,6 @@ func (w *walk) prepass() {
 	}
 }
 
-// isASCIIDigits reports whether text is one or more ASCII digits.
-func isASCIIDigits(text string) bool {
-	return text != "" && strings.Trim(text, "0123456789") == ""
-}
-
 // microsToUTC returns recorded_at, in microseconds, as UTC; a plain epoch
 // would read numbers of this size as milliseconds. A number beyond the
 // float64 range is no time.
@@ -342,7 +331,7 @@ func microsToUTC(value jsonvalue.Value) string {
 			return ""
 		}
 		return timeutil.FromEpoch(number / 1_000_000)
-	case value.IsString() && isASCIIDigits(value.StringValue()):
+	case value.IsString() && textlines.IsASCIIDigits(value.StringValue()):
 		number, err := strconv.ParseFloat(value.StringValue(), 64)
 		if err != nil && !errors.Is(err, strconv.ErrRange) {
 			return ""
@@ -739,17 +728,10 @@ func (w *walk) providerTool(step *recordStep, event jsonvalue.Value) {
 	w.emit(w.makeRow(step, timeline.TurnToolResult, body, name, callID))
 }
 
-// runEvent emits the rows of one run event of a session log: "started" is
-// the prompt (a "subagent task:" row in a subagent log), "inbox_item_queued"
-// a steer or an inbox row, committed messages, reasoning and tool calls and
-// results their rows, reasoning deltas only when no committed summary
-// exists, "terminal" a row unless "completed", and the logged events rows of
-// compact JSON.
+// runEvent emits the rows of one run event of a session log; a "started"
+// prompt is a "subagent task:" system row in a subagent log.
 func (w *walk) runEvent(step *recordStep, event jsonvalue.Value) {
-	kind := ""
-	if event.Get("kind").IsString() {
-		kind = event.Get("kind").StringValue()
-	}
+	kind := parserkit.Text(event.Get("kind"))
 	switch {
 	case kind == "started":
 		prompt := event.Get("prompt").Text()
@@ -809,7 +791,7 @@ func (w *walk) runtimeSession(step *recordStep) {
 func (w *walk) record(index int, entry envelope) {
 	payload := entry.record.Get("payload")
 	step := &recordStep{index: index, line: entry.line, record: entry.record, payload: payload,
-		facts: fact(payload), payloadType: payloadType(entry.record)}
+		facts: fact(payload), payloadType: parserkit.Text(entry.record.Get("payload_type"))}
 	if streamID := entry.record.Get("stream").Get("id"); !streamID.IsEmpty() && w.sessionID == "" {
 		w.sessionID = streamID.Text()
 	}
@@ -828,10 +810,7 @@ func (w *walk) record(index int, entry envelope) {
 	case step.payloadType == "session.opened.observed" && parserkit.Present(step.facts.Get("security_mode")):
 		w.securityMode(step)
 	case step.payloadType == "session.workspace_branch.observed":
-		w.branch = ""
-		if reference := step.facts.Get("reference"); parserkit.IsText(reference.Get("kind"), "branch") {
-			w.branch = parserkit.Text(reference.Get("name"))
-		}
+		w.branch = branchOf(step.facts)
 	case step.payloadType == "session.name.changed":
 		w.emit(w.makeRow(step, timeline.TurnSystem, "session name: "+step.facts.Get("new_name").Text(), "", ""))
 	case step.payloadType == "runtime.model_reconfigure.completed":
@@ -866,7 +845,7 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 		approvals: map[string][2]string{}, models: parserkit.Tracker{}, modes: parserkit.Tracker{},
 		carried: parserkit.NewCarried(artifact)}
 	pass.prepass()
-	pass.project, pass.branch = workspace(seqOf(entries), 0)
+	pass.project, _ = workspace(seqOf(entries))
 	if pass.isSubagent && pass.project == "" {
 		pass.project, pass.branch = p.parentWorkspace(artifact)
 	}
@@ -881,27 +860,26 @@ func (p *Parser) parseSession(artifact *input.Artifact, options parserkit.Option
 }
 
 // parseTrust emits one "permission setting:" row per trusted project's
-// decision; a projects that is not an object adds a problem row.
+// decision, at the file's modification time, then the file's problems.
 func (p *Parser) parseTrust(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
-	content, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
-	if !ok {
-		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
-		return
+	document := jsonvalue.NewNull()
+	if content, ok := parserkit.FileBytes(artifact.DiskPath, &problems); ok {
+		decoded, err := parserkit.DecodeJSON(artifact, textlines.ValidUTF8(content))
+		switch {
+		case err != nil:
+			problems.Add(0, "trust.json is not JSON ("+err.Error()+")")
+		case !decoded.IsObject():
+			problems.Add(0, "trust.json is not a JSON object")
+		default:
+			document = decoded
+		}
 	}
-	timestamp := parserkit.FileMtime(artifact)
 	row := p.SystemRow(artifact, "")
 	row.SourceLine = 1
-	row.TimestampUTC = timestamp
-	document, err := parserkit.DecodeJSON(artifact, textlines.ValidUTF8(content))
-	if err != nil || !document.IsObject() {
-		row.Text = "parser: trust.json is not a JSON object"
-		emit(row)
-		return
-	}
-	var wrong parserkit.Problems
-	for project, decision := range parserkit.MembersOfKind(document.Get("projects"), "projects", jsonvalue.Object, 1,
-		&wrong) {
+	row.TimestampUTC = parserkit.FileMtime(artifact)
+	for project, decision := range parserkit.MembersOfKind(document.Get("projects"), "projects", jsonvalue.Object, 0,
+		&problems) {
 		if !decision.Has("decision") {
 			continue
 		}
@@ -911,11 +889,7 @@ func (p *Parser) parseTrust(artifact *input.Artifact, emit parserkit.Emit) {
 			", file mtime)")
 		emit(row)
 	}
-	row.ProjectPath = ""
-	for _, found := range wrong {
-		row.Text = parserkit.ProblemPrefix + found.Message
-		emit(row)
-	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, "", ""))
 }
 
 // parseHistory emits one user row per prompt of the TUI history, with its

@@ -34,8 +34,8 @@ type thread struct {
 	branch    string
 }
 
-// row returns a row of the thread with the text compacted, at timestamp or
-// else the thread's updated_at.
+// threadRow returns a row of the thread with the text compacted, at
+// timestamp or else the thread's updated_at.
 func (p *Parser) threadRow(context *thread, turnType, text, timestamp string) timeline.Row {
 	row := p.BaseRow(context.artifact)
 	row.SourceLine = int(context.rowid)
@@ -86,7 +86,7 @@ func decodeThread(artifact *input.Artifact, record sqlitefile.Row, budget *zstdf
 	if data.Type != sqlitefile.Blob && data.Type != sqlitefile.Text {
 		stored = []byte(data.String())
 	}
-	isZstd := strings.ToLower(parserkit.NonEmptyColumn(record.Get("data_type"))) == "zstd"
+	isZstd := textlines.EqualFoldASCII(parserkit.NonEmptyColumn(record.Get("data_type")), "zstd")
 	raw := stored
 	var err error
 	if isZstd {
@@ -119,7 +119,7 @@ func (p *Parser) threadRows(artifact *input.Artifact, record sqlitefile.Row, bud
 	value, raw, err := decodeThread(artifact, record, budget)
 	if err != nil {
 		var problems parserkit.Problems
-		problems.AddRaw(int(record.Rowid), fmt.Sprintf("unparseable record %d (%v)", record.Rowid, err), raw)
+		problems.AddRaw(int(record.Rowid), parserkit.UnparseableRecord(int(record.Rowid), err), raw)
 		parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, context.sessionID, context.project))
 		return
 	}

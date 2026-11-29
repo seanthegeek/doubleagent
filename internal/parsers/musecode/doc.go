@@ -22,6 +22,6 @@
 //   - .config/muse/trust.json: projects.<path>.decision.
 //
 // A subagent log records no workspace: its project and branch come from the
-// parent log, read up to parentScanLines lines. Model and permission mode
+// parent log, read whole once a run. Model and permission mode
 // rows are tracked per log. See research/muse-code.md.
 package musecode

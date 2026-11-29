@@ -21,19 +21,6 @@ type runRecord struct {
 	status string
 }
 
-// isASCIIDigits reports whether text is one or more ASCII digits.
-func isASCIIDigits(text string) bool {
-	if text == "" {
-		return false
-	}
-	for i := 0; i < len(text); i++ {
-		if text[i] < '0' || text[i] > '9' {
-			return false
-		}
-	}
-	return true
-}
-
 // cronRun reads a cron run record. Its start is the epoch milliseconds in
 // run_id, which is <job id>:<epoch ms at the run's start>:<hex>, else end.
 func cronRun(record jsonvalue.Value, end string) runRecord {
@@ -44,7 +31,7 @@ func cronRun(record jsonvalue.Value, end string) runRecord {
 	}
 	runID := parserkit.Text(record.Get("run_id"))
 	start := end
-	if parts := strings.Split(runID, ":"); len(parts) >= 3 && isASCIIDigits(parts[len(parts)-2]) {
+	if parts := strings.Split(runID, ":"); len(parts) >= 3 && textlines.IsASCIIDigits(parts[len(parts)-2]) {
 		start = ""
 		if epoch, err := strconv.ParseInt(parts[len(parts)-2], 10, 64); err == nil {
 			start = timeutil.FromInt(epoch)
@@ -80,9 +67,9 @@ func triggerRun(record jsonvalue.Value, end string) runRecord {
 // directory above cron/ or triggers/ as its project.
 func (p *Parser) parseRun(artifact *input.Artifact, emit parserkit.Emit) {
 	match := p.files.run.FindStringSubmatch(artifact.Rel)
-	kind := group(p.files.run, match, "kind")
+	kind := p.files.run.Group(match, "kind")
 	project := ""
-	if group(p.files.run, match, "ws") != "" || parserkit.HomeProject(artifact) != "" {
+	if p.files.run.Group(match, "ws") != "" || parserkit.HomeProject(artifact) != "" {
 		if original := p.files.originalRun.FindStringSubmatch(artifact.Original); original != nil {
 			project = original[1]
 		}

@@ -2,21 +2,17 @@ package openhands
 
 import (
 	"cmp"
-	"errors"
 	"fmt"
 	"io/fs"
-	"math"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
-	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
@@ -82,39 +78,17 @@ type conversation struct {
 	scratch  string
 }
 
-// ignoredLookupError reports whether a failed look at a path is as good as
-// the path being absent: it does not exist, or a part of it is not a
-// directory or is a link loop.
-func ignoredLookupError(err error) bool {
-	return errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) ||
-		errors.Is(err, syscall.ELOOP)
-}
-
-// errFileNotObject is the problem of a JSON file that holds something other
-// than an object.
-var errFileNotObject = errors.New("is not a JSON object")
-
-// loadJSON returns the JSON in the regular file at path and whether it
-// decoded, or the error that says why it did not: "could not be decoded
-// (<reason>)". A file that exists but cannot be read adds its unreadable
-// problem to problems. A missing file, a link or a directory gives nothing
-// and no error, since the CLI writes no meta.json and that is not an error.
+// loadJSON returns the JSON in the file at path, read as parserkit.ReadText
+// reads it, and whether it decoded, or the error "could not be decoded
+// (<reason>)". The repeats go to the caller, since meta.json's and
+// base_state.json's belong to their own parses; a missing file is silent,
+// since the CLI writes no meta.json.
 func loadJSON(repeats *jsonvalue.Repeats, path string, problems *parserkit.Problems) (jsonvalue.Value, bool, error) {
-	info, err := osfile.Lstat(path)
-	if err != nil {
-		if !ignoredLookupError(err) {
-			problems.AddUnreadable(0, path, err)
-		}
-		return jsonvalue.NewNull(), false, nil
-	}
-	if !info.Mode().IsRegular() {
-		return jsonvalue.NewNull(), false, nil
-	}
-	data, ok := parserkit.FileBytes(path, problems)
+	text, ok := parserkit.ReadText(path, problems)
 	if !ok {
 		return jsonvalue.NewNull(), false, nil
 	}
-	document := jsonvalue.NewDocument(string(data))
+	document := jsonvalue.NewDocument(text)
 	value, err := document.Decode()
 	if err != nil {
 		return jsonvalue.NewNull(), false, fmt.Errorf("could not be decoded (%w)", err)
@@ -134,11 +108,11 @@ func loadObject(repeats *jsonvalue.Repeats, path string, problems *parserkit.Pro
 		*problems = append(*problems, unread...)
 		return jsonvalue.NewNull()
 	}
-	if err == nil && decoded && !value.IsObject() {
-		err = errFileNotObject
-	}
-	if err != nil {
-		problems.Add(1, filepath.Base(path)+" "+err.Error())
+	switch name := filepath.Base(path); {
+	case err != nil:
+		problems.Add(1, name+" "+err.Error())
+	case decoded && !value.IsObject():
+		problems.Add(1, parserkit.WrongKind(name, jsonvalue.Object))
 	}
 	if value.IsObject() {
 		return value
@@ -213,25 +187,17 @@ type eventFile struct {
 	index, name, path string
 }
 
-// floorDivide returns the floor of left over right, computed from the
-// remainder (math.Mod) rather than from left/right, whose rounding can
-// carry a quotient just below an integer up to it: 899.9999999999999 over
-// 900 is 0 quarters, not 1. Once the remainder is taken away the quotient
-// is a whole number up to rounding error, so it is rounded to the nearest.
-func floorDivide(left, right float64) float64 {
-	remainder := math.Mod(left, right)
-	quotient := (left - remainder) / right
-	if remainder != 0 && (right < 0) != (remainder < 0) {
-		quotient--
+// hostOffset returns the host's offset in seconds from the microseconds
+// between the first event's naive time and meta.json's created_at: skew
+// seconds added, then rounded down to a whole quarter hour.
+func hostOffset(micros int64) int {
+	const step = quarter * 1_000_000
+	shifted := micros + skew*1_000_000
+	quarters := shifted / step
+	if shifted%step < 0 {
+		quarters--
 	}
-	if quotient == 0 {
-		return math.Copysign(0, left/right)
-	}
-	floor := math.Floor(quotient)
-	if quotient-floor > 0.5 {
-		floor++
-	}
-	return floor
+	return int(quarters) * quarter
 }
 
 // aware returns the time of a text timeutil reads, else false.
@@ -287,8 +253,7 @@ func (c *conversation) anchor(meta, first jsonvalue.Value) {
 	created, hasCreated := aware(meta.Get("created_at"))
 	naiveFirst, hasNaive := naive(first.Get("timestamp"))
 	if hasCreated && hasNaive {
-		diff := float64(naiveFirst.Sub(created).Microseconds()) / 1e6
-		offset := int(floorDivide(diff+skew, quarter)) * quarter
+		offset := hostOffset(naiveFirst.Sub(created).Microseconds())
 		if offset >= -maxOffset && offset <= maxOffset {
 			c.offset, c.hasOffset = offset, true
 		}
@@ -319,20 +284,14 @@ func header(conv *conversation, meta, state jsonvalue.Value, events int, first j
 	} else if _, ok := naive(first.Get("timestamp")); ok {
 		basis = "event times are host local with no zone, emitted as if UTC"
 	}
-	labelled := func(label string, value jsonvalue.Value) string {
-		if !value.IsEmpty() {
-			return label + "=" + value.Text()
-		}
-		return ""
-	}
 	model := cmp.Or(conv.initialModel, conv.model)
 	if model != "" {
 		model = "model=" + model
 	}
-	return parserkit.JoinNonEmpty(" | ", "conversation start", parserkit.Text(meta.Get("title")), labelled("id", meta.Get("id")),
-		labelled("parent", meta.Get("parent_conversation_id")),
-		labelled("forked_from", meta.Get("forked_from_conversation_id")), model,
-		labelled("status", state.Get("execution_status")), strconv.Itoa(events)+" events", basis)
+	return parserkit.JoinNonEmpty(" | ", "conversation start", parserkit.Text(meta.Get("title")),
+		parserkit.Labelled("id=", meta.Get("id")), parserkit.Labelled("parent=", meta.Get("parent_conversation_id")),
+		parserkit.Labelled("forked_from=", meta.Get("forked_from_conversation_id")), model,
+		parserkit.Labelled("status=", state.Get("execution_status")), strconv.Itoa(events)+" events", basis)
 }
 
 // naiveShape is the shape of a time written with no zone: a date, or a
@@ -418,11 +377,9 @@ func switchOf(event jsonvalue.Value) (string, string) {
 }
 
 // trackModels fills the conversation's model rows and ActionEvent map from
-// its events in index order. Each response's model comes from the token
-// usages joined on the event's llm_response_id, the agent's own switches
-// from the switch observations' active_model, and a final row when
-// agent.llm.model differs from the last model the events show, since a
-// switch over REST leaves no event.
+// its events in index order, with a final row from agent.llm.model when it
+// differs from the last model the events show: a switch over REST leaves
+// no event.
 func (c *conversation) trackModels(artifact *input.Artifact, state jsonvalue.Value, loaded []loadedEvent) {
 	carried := parserkit.NewCarried(artifact)
 	byResponse := responseModels(state, carried, &c.problems)
@@ -464,11 +421,9 @@ func (c *conversation) trackModels(artifact *input.Artifact, state jsonvalue.Val
 	}
 }
 
-// settingRows returns each "permission setting:" row of base_state.json:
-// the confirmation policy, the security analyzer ("none" when the key is
-// absent, since the file is written without null fields) and one per
-// hook-blocked action, joined to its tool call when the events name it. A
-// blocked_actions that is not an object adds a problem.
+// settingRows returns each "permission setting:" row of base_state.json,
+// adding a problem for a member of the wrong kind. The security analyzer is
+// "none" when its key is absent, since the file is written without nulls.
 func settingRows(state jsonvalue.Value, actions map[string][2]string, problems *parserkit.Problems) []setting {
 	if state.IsEmpty() {
 		return nil
@@ -529,19 +484,17 @@ func (p *Parser) load(artifact *input.Artifact, paths conversationFiles) *conver
 	return conv
 }
 
-// conversation returns the conversation in a directory, loaded once for as
-// long as its files keep their times, by the parse of artifact that first
-// asks for it.
+// conversation returns the conversation in a directory, loaded once per
+// home by the parse of artifact that first asks for it.
 func (p *Parser) conversation(artifact *input.Artifact, files conversationFiles) *conversation {
-	key := cacheKey{directory: files.directory, meta: mtimeOf(files.meta), state: mtimeOf(files.state),
-		events: mtimeOf(files.events)}
-	if held, ok := p.cache[key]; ok {
+	cache := p.cache.For(artifact.Home)
+	if held, ok := cache[files.directory]; ok {
 		return held
 	}
 	loaded := p.load(artifact, files)
-	if len(p.cache) > cacheLimit {
-		clear(p.cache)
+	if len(cache) > cacheLimit {
+		clear(cache)
 	}
-	p.cache[key] = loaded
+	cache[files.directory] = loaded
 	return loaded
 }

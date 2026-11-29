@@ -217,6 +217,17 @@ func (p *RelPattern) SubexpIndex(name string) int {
 	return p.lowered.SubexpIndex(name)
 }
 
+// Group returns the text the named group holds in match, a result of
+// FindStringSubmatch; "" when match is nil, the pattern has no such group or
+// the group took no part.
+func (p *RelPattern) Group(match []string, name string) string {
+	index := p.lowered.SubexpIndex(name)
+	if match == nil || index < 0 {
+		return ""
+	}
+	return match[index]
+}
+
 // SubexpNames returns the names of the groups, "" for an unnamed one, the
 // first for the whole match.
 func (p *RelPattern) SubexpNames() []string {

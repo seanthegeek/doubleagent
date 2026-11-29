@@ -88,8 +88,8 @@ func TestAMessageFileThatIsNotAFileNameIsNotRead(t *testing.T) {
 			state := &chat{messages: messages}
 			content := jsonvalue.NewObject(jsonvalue.Member{Key: "file", Value: jsonvalue.NewString(name)})
 			got := namedFileText(state, content)
-			if got != "" || state.failure != nil || len(state.problems) > 0 {
-				t.Errorf("got %q, failure %v, problems %v", got, state.failure, state.problems)
+			if got != "" || len(state.problems) > 0 {
+				t.Errorf("got %q, problems %v", got, state.problems)
 			}
 		})
 	}

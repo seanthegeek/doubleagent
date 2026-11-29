@@ -44,3 +44,18 @@ func TestEveryProjectHistoryLooksItsDigestUpInOneReadOfTheConversations(t *testi
 		t.Errorf("%d histories read %d conversations, want each of the %d once", projects, reads, projects)
 	}
 }
+
+func TestAProjectDigestSpelledInEitherCaseFindsItsProject(t *testing.T) {
+	sum := sha256.Sum256([]byte("/srv/proj"))
+	for _, digest := range []string{hex.EncodeToString(sum[:]), fmt.Sprintf("%X", sum)} {
+		t.Run(digest[:8], func(t *testing.T) {
+			history := ".openhands/projects/" + digest + "/prompt_history.json"
+			home := writeTree(t, t.TempDir(), map[string]string{history: `[{"text": "hello"}]`,
+				".openhands/conversations/c1/base_state.json": `{"workspace": {"working_dir": "/srv/proj"}}`})
+			rows := parseRel(t, home, history)
+			if len(rows) != 1 || rows[0].ProjectPath != "/srv/proj" {
+				t.Errorf("rows %+v, want one in /srv/proj", rows)
+			}
+		})
+	}
+}

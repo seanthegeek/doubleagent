@@ -1,6 +1,7 @@
 package shellgpt
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -85,7 +86,7 @@ func readSettings(artifact *input.Artifact, raw string, problems *parserkit.Prob
 			continue
 		}
 		if !strings.Contains(line, "=") {
-			problems.Add(number, "unparseable line "+strconv.Itoa(number)+` (no "=" separator): `+
+			problems.AddRaw(number, "unparseable line "+strconv.Itoa(number)+` (no "=" separator)`,
 				parserkit.SecretText(artifact, line))
 			continue
 		}
@@ -154,31 +155,24 @@ func (p *Parser) parseCache(artifact *input.Artifact, emit parserkit.Emit) {
 // arguments as text, noting the arguments' repeated member names in the
 // parse of artifact.
 func callText(artifact *input.Artifact, arguments jsonvalue.Value) string {
-	switch {
-	case arguments.IsString():
-		parsed, err := parserkit.DecodeJSON(artifact, arguments.StringValue())
-		if err == nil && parsed.IsObject() && parsed.Get("shell_command").IsString() {
-			return parsed.Get("shell_command").StringValue()
+	decoded := arguments
+	if arguments.IsString() {
+		if parsed, err := parserkit.DecodeJSON(artifact, arguments.StringValue()); err == nil {
+			decoded = parsed
 		}
-		return arguments.StringValue()
-	case arguments.IsObject():
-		if command := arguments.Get("shell_command"); command.IsString() {
-			return command.StringValue()
-		}
-		return arguments.JSON()
-	case arguments.IsNull():
-		return ""
+	}
+	if command := decoded.Get("shell_command"); command.IsString() {
+		return command.StringValue()
 	}
 	return arguments.Text()
 }
 
 // chatState is what one chat file's walk remembers: the function name of each
 // tool call id, the synthetic id and name of an older function call
-// waiting for its result, and the problems met.
+// waiting for its result, and the tool_calls of the wrong kind.
 type chatState struct {
 	artifact *input.Artifact
 	names    map[string]string
-	problems parserkit.Problems
 	pending  [2]string
 	// tally counts the tool_calls of the wrong kind, reported once for
 	// the file, whose messages all take line 1.
@@ -233,17 +227,12 @@ func walkMessage(message jsonvalue.Value, index int, state *chatState, makeRow r
 		}
 		emit(makeRow(timeline.TurnToolResult, content, name, previous[0]))
 	default:
-		label := role
-		if label == "" {
-			label = "message"
-		}
-		emit(makeRow(timeline.TurnSystem, label+": "+content, "", ""))
+		emit(makeRow(timeline.TurnSystem, cmp.Or(role, "message")+": "+content, "", ""))
 	}
 }
 
 // objects returns the elements of values that are objects; each other
-// element adds "unparseable record <position> (not a JSON object)" with the
-// element as JSON.
+// element adds a problem at its position with the element as JSON.
 func objects(values []jsonvalue.Value, problems *parserkit.Problems) []jsonvalue.Value {
 	var found []jsonvalue.Value
 	for i, value := range values {
@@ -252,7 +241,7 @@ func objects(values []jsonvalue.Value, problems *parserkit.Problems) []jsonvalue
 			continue
 		}
 		position := i + 1
-		problems.AddRaw(position, parserkit.UnparseableRecord(position, errNotObject), parserkit.JSONText(value))
+		problems.AddRaw(position, parserkit.NotObjectRecord(position), parserkit.JSONText(value))
 	}
 	return found
 }
@@ -261,16 +250,10 @@ func objects(values []jsonvalue.Value, problems *parserkit.Problems) []jsonvalue
 // than an array is not read.
 var errNotArray = errors.New("not a JSON array")
 
-// errNotObject is the reason a chat file's element that is not an object is
-// not read.
-var errNotObject = errors.New("not a JSON object")
-
 // loadMessages decodes a chat file into its messages that are objects, and
-// the error that kept it from decoding whole (nil when it did). A whole
-// array decodes at once, an element that is not an object adding a problem;
-// a truncated one is decoded element by element so the messages before the
-// cut survive, and the error says how many did. Repeated member names are
-// noted in the parse of artifact.
+// the error that kept it from decoding whole (nil when it did). A truncated
+// array is decoded element by element so the messages before the cut
+// survive. Repeated member names are noted in the parse of artifact.
 func loadMessages(artifact *input.Artifact, raw string, problems *parserkit.Problems) ([]jsonvalue.Value, error) {
 	data, err := parserkit.DecodeJSON(artifact, raw)
 	if err == nil {
@@ -289,7 +272,7 @@ func loadMessages(artifact *input.Artifact, raw string, problems *parserkit.Prob
 
 // parseChat emits the rows of one chat file, then the problems of its
 // elements and members of the wrong kind, then the problem of a damaged
-// file.
+// file or of one that holds no message with a role.
 func (p *Parser) parseChat(artifact *input.Artifact, emit parserkit.Emit) {
 	sessionID := filepath.Base(artifact.DiskPath)
 	makeRow := func(turn, text, toolName, toolUseID string) timeline.Row {
@@ -308,23 +291,23 @@ func (p *Parser) parseChat(artifact *input.Artifact, emit parserkit.Emit) {
 		return
 	}
 	messages, failure := loadMessages(artifact, textlines.ValidUTF8(content), &problems)
-	if !slices.ContainsFunc(messages, func(message jsonvalue.Value) bool { return message.Has("role") }) {
-		text := "parser: not a ShellGPT chat file"
-		if failure != nil {
-			text += ": " + failure.Error()
+	var wholeFile []string
+	if slices.ContainsFunc(messages, func(message jsonvalue.Value) bool { return message.Has("role") }) {
+		state := chatState{artifact: artifact, names: map[string]string{}}
+		for index, message := range messages {
+			walkMessage(message, index, &state, makeRow, emit)
 		}
-		emit(makeRow(timeline.TurnSystem, text, "", ""))
-		return
+		state.tally.Report(1, &problems)
+	} else {
+		wholeFile = append(wholeFile, "not a ShellGPT chat file")
 	}
-	state := chatState{artifact: artifact, names: map[string]string{}}
-	for index, message := range messages {
-		walkMessage(message, index, &state, makeRow, emit)
-	}
-	state.tally.Report(1, &state.problems)
-	parserkit.EmitAll(emit, p.ErrorRows(artifact, append(problems, state.problems...), sessionID, ""))
 	if failure != nil {
-		emit(makeRow(timeline.TurnSystem, "parser: "+failure.Error(), "", ""))
+		wholeFile = append(wholeFile, failure.Error())
 	}
+	if len(wholeFile) > 0 {
+		problems.Add(1, strings.Join(wholeFile, ": "))
+	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, ""))
 }
 
 // Parse emits the rows of one ShellGPT file.

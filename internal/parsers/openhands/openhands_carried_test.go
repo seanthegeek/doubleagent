@@ -26,11 +26,12 @@ func TestATokenUsageModelIsCutOnceForEveryEventThatSwitchesToIt(t *testing.T) {
 	}
 	home := writeTree(t, t.TempDir(), files)
 	subject := New()
+	opened := &input.Home{DiskPath: home, Original: "/h"}
 	var rows []timeline.Row
 	for i := range events {
 		rel := conversation + fmt.Sprintf("events/event-%05d-0123abcd.json", i)
 		artifact := &input.Artifact{DiskPath: filepath.Join(home, filepath.FromSlash(rel)), Original: "/h/" + rel,
-			Rel: rel, Home: &input.Home{DiskPath: home, Original: "/h"}}
+			Rel: rel, Home: opened}
 		// The run's own cut of long fields comes after the parse: the
 		// models the rows carry are cut already, so it cuts none again.
 		if _, err := parserkit.Collect(subject, artifact, parserkit.Options{}, func(row timeline.Row) {

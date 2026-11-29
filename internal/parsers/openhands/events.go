@@ -98,22 +98,14 @@ func thinkingText(record jsonvalue.Value, problems *parserkit.Problems) string {
 	return parserkit.JoinNonEmpty(" | ", parts...)
 }
 
-// problemRows emits a system row per problem of the event.
-func problemRows(problems parserkit.Problems, row eventRowMaker) {
-	for _, problem := range problems {
-		row(timeline.TurnSystem, parserkit.ProblemPrefix+problem.Message, "", "")
-	}
-}
-
 // messageRows emits the rows of a MessageEvent: thinking, the message or the
-// tool result it carries, its tool calls, then the problem of a member of
-// the wrong kind.
-func messageRows(event jsonvalue.Value, options parserkit.Options, row eventRowMaker) {
+// tool result it carries and its tool calls. A member of the wrong kind adds
+// a problem.
+func messageRows(event jsonvalue.Value, options parserkit.Options, row eventRowMaker, problems *parserkit.Problems) {
 	message := event.Get("llm_message")
 	role := parserkit.Text(parserkit.FirstNonEmpty(message.Get("role"), event.Get("source")))
-	var problems parserkit.Problems
 	if options.IncludeThinking {
-		if thinking := thinkingText(message, &problems); thinking != "" {
+		if thinking := thinkingText(message, problems); thinking != "" {
 			row(timeline.TurnThinking, thinking, "", "")
 		}
 	}
@@ -129,14 +121,13 @@ func messageRows(event jsonvalue.Value, options parserkit.Options, row eventRowM
 		}
 		row(turn, text, "", "")
 	}
-	for _, call := range parserkit.ArrayMember(message.Get("tool_calls"), "tool_calls", 1, &problems) {
+	for _, call := range parserkit.ArrayMember(message.Get("tool_calls"), "tool_calls", 1, problems) {
 		function := call.Get("function")
 		row(timeline.TurnToolUse,
 			parserkit.Text(parserkit.FirstNonEmpty(call.Get("arguments"), function.Get("arguments"))),
 			parserkit.Text(parserkit.FirstNonEmpty(call.Get("name"), function.Get("name"))),
 			parserkit.Text(call.Get("id")))
 	}
-	problemRows(problems, row)
 }
 
 // actionText returns a terminal action's command, a file edit's "<command>
@@ -168,12 +159,11 @@ func actionText(event jsonvalue.Value) string {
 	return parserkit.Text(action.Get("kind"))
 }
 
-// actionRows emits the thinking and the tool call of an ActionEvent, then
-// the problem of a thinking_blocks of the wrong kind.
-func actionRows(event jsonvalue.Value, options parserkit.Options, row eventRowMaker) {
-	var problems parserkit.Problems
+// actionRows emits the thinking and the tool call of an ActionEvent. A
+// thinking_blocks of the wrong kind adds a problem.
+func actionRows(event jsonvalue.Value, options parserkit.Options, row eventRowMaker, problems *parserkit.Problems) {
 	if options.IncludeThinking {
-		if thinking := parserkit.JoinNonEmpty(" | ", parserkit.TextOf(event.Get("thought")), thinkingText(event, &problems)); thinking != "" {
+		if thinking := parserkit.JoinNonEmpty(" | ", parserkit.TextOf(event.Get("thought")), thinkingText(event, problems)); thinking != "" {
 			row(timeline.TurnThinking, thinking, "", "")
 		}
 	}
@@ -184,7 +174,6 @@ func actionRows(event jsonvalue.Value, options parserkit.Options, row eventRowMa
 	}
 	row(timeline.TurnToolUse, text, parserkit.Text(event.Get("tool_name")),
 		parserkit.Text(event.Get("tool_call_id")))
-	problemRows(problems, row)
 }
 
 // rejectionRows emits the result and the permission decision of a rejected
@@ -227,9 +216,10 @@ func acpRows(event jsonvalue.Value, row eventRowMaker) {
 }
 
 // securityRows emits one permission decision row per action the security
-// analyzer rated; the analyzer and policy each row repeats are cut by the
-// kit (parserkit.Carried).
-func securityRows(artifact *input.Artifact, event jsonvalue.Value, conv *conversation, row eventRowMaker) {
+// analyzer rated; the analyzer and policy each row repeats are carried
+// values, whose cut adds a problem.
+func securityRows(artifact *input.Artifact, event jsonvalue.Value, conv *conversation, row eventRowMaker,
+	problems *parserkit.Problems) {
 	details := event.Get("details")
 	carried := parserkit.NewCarried(artifact)
 	analyzer := carried.Cut("analyzer", parserkit.TextOr(event.Get("analyzer"), "-"))
@@ -247,16 +237,13 @@ func securityRows(artifact *input.Artifact, event jsonvalue.Value, conv *convers
 		row(timeline.TurnSystem, parserkit.JoinNonEmpty(" ", "permission decision: analyzed risk="+risk.Value.Text()+
 			" analyzer="+analyzer+" policy="+policy, missing, detailText), held[0], held[1])
 	}
-	var problems parserkit.Problems
-	carried.Report(0, &problems)
-	for _, problem := range problems {
-		row(timeline.TurnSystem, parserkit.ProblemPrefix+problem.Message, "", "")
-	}
+	carried.Report(1, problems)
 }
 
-// eventRows returns the rows of one event, by its kind.
+// eventRows returns the rows of one event, by its kind, adding the event's
+// problems to problems.
 func (p *Parser) eventRows(artifact *input.Artifact, conv *conversation, event jsonvalue.Value,
-	options parserkit.Options) []timeline.Row {
+	options parserkit.Options, problems *parserkit.Problems) []timeline.Row {
 	var rows []timeline.Row
 	row := func(turn, text, toolName, toolUseID string) timeline.Row {
 		made := p.row(artifact, conv, turn)
@@ -268,9 +255,9 @@ func (p *Parser) eventRows(artifact *input.Artifact, conv *conversation, event j
 	kind := parserkit.Text(event.Get("kind"))
 	switch kind {
 	case "MessageEvent":
-		messageRows(event, options, row)
+		messageRows(event, options, row, problems)
 	case "ActionEvent":
-		actionRows(event, options, row)
+		actionRows(event, options, row, problems)
 	case "ObservationEvent":
 		observation := event.Get("observation")
 		text := parserkit.TextOf(observation.Get("content"))
@@ -288,7 +275,7 @@ func (p *Parser) eventRows(artifact *input.Artifact, conv *conversation, event j
 		acpRows(event, row)
 	case "SecurityAnalysisEvent":
 		if event.Get("risks").IsObject() && event.Get("risks").Len() > 0 {
-			securityRows(artifact, event, conv, row)
+			securityRows(artifact, event, conv, row, problems)
 		} else {
 			otherRow(kind, event, row)
 		}

@@ -100,12 +100,13 @@ func TestTranscriptsReadTheSideFilesOnceAndSearchTheirSessions(t *testing.T) {
 		rels = append(rels, rel)
 	}
 	home := writeHome(t, files)
+	opened := &input.Home{DiskPath: home, Original: "/h"}
 	subject := New()
 	subject.Work = parserkit.CountingWork()
 	var projects []string
 	for _, rel := range rels {
 		artifact := &input.Artifact{DiskPath: filepath.Join(home, filepath.FromSlash(rel)), Original: "/h/" + rel,
-			Rel: rel, Agent: "letta", Home: &input.Home{DiskPath: home, Original: "/h"}, Manifest: jsonvalue.NewNull()}
+			Rel: rel, Agent: "letta", Home: opened, Manifest: jsonvalue.NewNull()}
 		if err := subject.Parse(artifact, parserkit.Options{}, func(row timeline.Row) {
 			if row.TurnType == timeline.TurnUser {
 				projects = append(projects, row.ProjectPath)
