@@ -377,11 +377,9 @@ func switchOf(event jsonvalue.Value) (string, string) {
 }
 
 // trackModels fills the conversation's model rows and ActionEvent map from
-// its events in index order. Each response's model comes from the token
-// usages joined on the event's llm_response_id, the agent's own switches
-// from the switch observations' active_model, and a final row when
-// agent.llm.model differs from the last model the events show, since a
-// switch over REST leaves no event.
+// its events in index order, with a final row from agent.llm.model when it
+// differs from the last model the events show: a switch over REST leaves
+// no event.
 func (c *conversation) trackModels(artifact *input.Artifact, state jsonvalue.Value, loaded []loadedEvent) {
 	carried := parserkit.NewCarried(artifact)
 	byResponse := responseModels(state, carried, &c.problems)
@@ -423,11 +421,9 @@ func (c *conversation) trackModels(artifact *input.Artifact, state jsonvalue.Val
 	}
 }
 
-// settingRows returns each "permission setting:" row of base_state.json:
-// the confirmation policy, the security analyzer ("none" when the key is
-// absent, since the file is written without null fields) and one per
-// hook-blocked action, joined to its tool call when the events name it. A
-// blocked_actions that is not an object adds a problem.
+// settingRows returns each "permission setting:" row of base_state.json,
+// adding a problem for a member of the wrong kind. The security analyzer is
+// "none" when its key is absent, since the file is written without nulls.
 func settingRows(state jsonvalue.Value, actions map[string][2]string, problems *parserkit.Problems) []setting {
 	if state.IsEmpty() {
 		return nil

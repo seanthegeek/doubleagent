@@ -212,10 +212,9 @@ func (w *transcriptRows) record(record jsonvalue.Value, options parserkit.Option
 	}
 }
 
-// parseTranscript emits the rows of a transcript, preceded, for a server
-// agent, by its `session synced:` row at the first line. The server comes
-// from settings.json, one value every transcript of the agent repeats, so
-// it is cut as a carried value, with its problem at that line.
+// parseTranscript emits the rows of a transcript, a server agent's led by
+// its `session synced:` row. The server is a carried value: every
+// transcript of the agent repeats it.
 func (p *Parser) parseTranscript(artifact *input.Artifact, agentDirectory, conversation string,
 	options parserkit.Options, emit parserkit.Emit) {
 	sessions := p.agentSessions(artifact, agentDirectory)
