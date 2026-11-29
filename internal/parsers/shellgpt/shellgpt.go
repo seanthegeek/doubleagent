@@ -174,11 +174,10 @@ func callText(artifact *input.Artifact, arguments jsonvalue.Value) string {
 
 // chatState is what one chat file's walk remembers: the function name of each
 // tool call id, the synthetic id and name of an older function call
-// waiting for its result, and the problems met.
+// waiting for its result, and the tool_calls of the wrong kind.
 type chatState struct {
 	artifact *input.Artifact
 	names    map[string]string
-	problems parserkit.Problems
 	pending  [2]string
 	// tally counts the tool_calls of the wrong kind, reported once for
 	// the file, whose messages all take line 1.
@@ -289,7 +288,7 @@ func loadMessages(artifact *input.Artifact, raw string, problems *parserkit.Prob
 
 // parseChat emits the rows of one chat file, then the problems of its
 // elements and members of the wrong kind, then the problem of a damaged
-// file.
+// file or of one that holds no message with a role.
 func (p *Parser) parseChat(artifact *input.Artifact, emit parserkit.Emit) {
 	sessionID := filepath.Base(artifact.DiskPath)
 	makeRow := func(turn, text, toolName, toolUseID string) timeline.Row {
@@ -308,23 +307,23 @@ func (p *Parser) parseChat(artifact *input.Artifact, emit parserkit.Emit) {
 		return
 	}
 	messages, failure := loadMessages(artifact, textlines.ValidUTF8(content), &problems)
-	if !slices.ContainsFunc(messages, func(message jsonvalue.Value) bool { return message.Has("role") }) {
-		text := "parser: not a ShellGPT chat file"
-		if failure != nil {
-			text += ": " + failure.Error()
+	var wholeFile []string
+	if slices.ContainsFunc(messages, func(message jsonvalue.Value) bool { return message.Has("role") }) {
+		state := chatState{artifact: artifact, names: map[string]string{}}
+		for index, message := range messages {
+			walkMessage(message, index, &state, makeRow, emit)
 		}
-		emit(makeRow(timeline.TurnSystem, text, "", ""))
-		return
+		state.tally.Report(1, &problems)
+	} else {
+		wholeFile = append(wholeFile, "not a ShellGPT chat file")
 	}
-	state := chatState{artifact: artifact, names: map[string]string{}}
-	for index, message := range messages {
-		walkMessage(message, index, &state, makeRow, emit)
-	}
-	state.tally.Report(1, &state.problems)
-	parserkit.EmitAll(emit, p.ErrorRows(artifact, append(problems, state.problems...), sessionID, ""))
 	if failure != nil {
-		emit(makeRow(timeline.TurnSystem, "parser: "+failure.Error(), "", ""))
+		wholeFile = append(wholeFile, failure.Error())
 	}
+	if len(wholeFile) > 0 {
+		problems.Add(1, strings.Join(wholeFile, ": "))
+	}
+	parserkit.EmitAll(emit, p.ErrorRows(artifact, problems, sessionID, ""))
 }
 
 // Parse emits the rows of one ShellGPT file.
