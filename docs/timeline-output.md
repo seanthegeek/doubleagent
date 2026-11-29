@@ -2705,6 +2705,105 @@ a session's `origin` is `remote`, its `synced` `yes`, and its turn
 counts 0. The update time is the conversation's as of sign-in: a reply
 from inside the app did not change it.
 
+### Copilot CLI
+
+The `copilot-cli` parser reads a session's log,
+`.copilot/session-state/<id>/events.jsonl`, with each row at its line's
+`timestamp`, the session directory's id as `session_id`, and as
+`project_path` and `git_branch` the working directory and branch as the
+session's `session.start`, `session.resume` and
+`session.context_changed` events last set them (else the `cwd` of its
+`workspace.yaml` or of the sidebar files). The Copilot Desktop app's
+sessions are written in this format and read by this parser
+([Copilot Desktop](#copilot-desktop)). Besides the prompts, replies,
+calls and results, the log gives these rows:
+
+| Row text | From | When |
+| --- | --- | --- |
+| `session start: copilot <copilotVersion> producer=<producer> cwd=<cwd>` | `session.start` | `-` for a missing value |
+| `session resumed` | `session.resume` | |
+| `system prompt: <content>`, or `developer message: <content>` | `system.message` | `developer message:` when its `role` is `developer` |
+| `auto-continuation: <content>`, `subagent task: <content>` or `<source>: <content>` | a `user.message` the user did not type | `auto-continuation` for `isAutopilotContinuation`, `subagent task` for a record with an `agentId`, else the message's `source` when it is not `user`; a typed prompt is a `user` row |
+| `user requested: <arguments>`, a `tool_use` row | `tool.user_requested`, a tool the user started | |
+| `[exit <code>] <result>`, a `tool_result` row | `tool.execution_complete` of a shell command | when `shellExecution.exitCode` is set and not 0; a result's text is the longer of `result.detailedContent` and `result.content`, with `error.message` on a new line when `success` is false |
+| `permission request: <kind> <target> intention=<intention>` | `permission.requested` | `<target>` the `fullCommandText`, `url`, `fileName` or `path`, else `<serverName>/<toolName>` for an MCP tool; ` intention=` only when recorded; with the call's `tool_name` and `tool_use_id` |
+| `permission mode: <permissionMode> agent=<agentMode>`, then `permission mode: <old> -> <new>` | the `permissionMode` and `agentMode` of a `permission.requested` event | after the request's row, the first time a mode is known and when it changes, with the call's `tool_use_id`; ` agent=` only when an agent mode is known |
+| `permission decision: <kind> source=<decisionSource>`, then ` location=`, ` approval=`, ` directories=`, ` feedback=`, ` rules=`, ` reason=`, ` path=` and ` message=` for each the result sets | `permission.completed` | `<kind>` the result's `kind`, `-` for a missing kind or source; with the call's `tool_name` and `tool_use_id` |
+| `permission decision: carried-forward source=<decisionSource>` | `permission.carriedForward` | with the call's `tool_name` and `tool_use_id` |
+| `permission mode: <previousMode> -> <mode>` | `session.permissions_changed` | `-` for a missing mode |
+| `permission mode: allow-all <previousAllowAllPermissionMode> -> <allowAllPermissionMode>` | `session.permissions_changed` in the form the Copilot Desktop app's bundled CLI writes, with the `allowAll` keys and no `mode` | `-` for a missing mode |
+| `agent mode: <previousMode> -> <newMode>` | `session.mode_changed` | `-` for a missing mode |
+| `model: <newModel>`, then `model: <old> -> <newModel>`, followed by ` cause=<cause>`, ` source=<source>` and ` effort=<reasoningEffort>` for each recorded | `session.model_change` | a change to the same model is kept, since the event is a decision; the `model` column is the new model |
+| `model: <old> -> <chosenModel> (auto, <routingMethod>)` | `session.auto_mode_resolved`, the model auto mode chose | `model: <chosenModel> (auto, <routingMethod>)` when no earlier model is known |
+| `utility model <model>: <content>` | `model.message` | with that model in the `model` column; the session's model stays as it was |
+| `session.info <infoType>: <message>`, then ` url=<url>` and ` tip=<tip>` for each recorded | `session.info` | |
+| `compaction summary: <summaryContent>` | `session.compaction_complete` | |
+| `abort: <text>`, `session.error: <text>` or `session.warning: <text>` | those events | `<text>` the `reason`, else the `message`, else the event's data as compact JSON |
+| `hook <hookType> start: <input>`, `hook <hookType> end: success=<success> output=<output>`, then ` error=<error>` when recorded | `hook.start`, `hook.end` | each payload compact JSON, `{}` when absent; `tool_use_id` the `parentToolCallId` |
+| `<type>: <text>` | `session.task_complete`, `system.notification`, `session.schedule_created`, `skill.invoked`, `session.handoff` and each `subagent.*` event | `<text>` the first set field of `summary`, `content`, `prompt`, `message`, `reason`, `name` and `agentName`, else the event's data as compact JSON |
+| `session end: <shutdownType> <errorReason> files modified: <files>` | `session.shutdown` | `<errorReason>` only when recorded; the files joined by `, `, `none` when there are none |
+
+Its other files give these rows; `session-store.db`, the rewind snapshot
+index and the command history are secondary sources
+([Secondary sources](#secondary-sources)):
+
+| Row text | From | When |
+| --- | --- | --- |
+| `session name: <name>` | a session's `workspace.yaml` | at its `created_at` |
+| `session metadata: user_named=<user_named> forks=<fork_count> compactions=<summary_count> client=<client_name>` | a session's `workspace.yaml` | at its `created_at`; `-` for a missing count, and `client=` empty when the key is absent |
+| `scratch directory: <cwd> (working directory of a session the app pre-created and never prompted: no events.jsonl)` | a `workspace.yaml` with a `cwd` and no `events.jsonl` beside it | `project_path` the `cwd`, so inventory.json lists it under `scratch_directories` |
+| `session synced: remote session <mc_session_id> task <mc_task_id> last event <mc_last_event_id> remote_steerable=<remote_steerable> (from workspace.yaml, file mtime)` | a `workspace.yaml` whose `mc_session_id` is set: a session synced to the account through Mission Control | file mtime, `-` for a missing value; the session's `synced` is `yes` |
+| a `user` row of the `userMessage` when set, then `rewind snapshot: <fileCount> files +<linesAdded> -<linesRemoved>: <path>, ...` | each snapshot of `session-state/<id>/rewind-file-snapshots/index.json`, its `userMessage` and the files it saved | at the snapshot's `timestamp`; `0` for a missing count, the paths only when the snapshot names files |
+| `session name: <summary>` | each `session-store.db` `sessions` row | at its `created_at`, with its `cwd` and `branch`; it pairs with the `workspace.yaml` row |
+| `user` and `assistant` rows | `session-store.db` `turns` | at the turn's `timestamp`, written when the turn ends |
+| `file changed: <file_path> tool=<tool_name>` | `session-store.db` `session_files` | at `first_seen_at`; `-` for a missing tool |
+| `reference: <ref_type> <ref_value>` | `session-store.db` `session_refs` | at `created_at` |
+| `checkpoint <checkpoint_number>: <title>`, then `<column>: <value>` on its own line for each set column of `overview`, `history`, `work_done`, `technical_details`, `important_files` and `next_steps` | `session-store.db` `checkpoints` | at `created_at` |
+| a `tool_use` row of the `command` and a `tool_result` row of the `output`, the latter starting `[exit <code>] ` when `exit_code` is set and not 0 | `session-store.db` `forge_trajectory_events` | at `created_at`, joined on `tool_call_id` |
+| one `user` row per entry | `command-history-state.json`, the prompts typed, newest first | no time, session or project |
+| `permission setting: locations.<path>.tool_approvals=<value> (from <file>, file mtime)` and `permission setting: locations.<path>.allowed_directories=<value> (from <file>, file mtime)` | each entry of `permissions-config.json` | `project_path` the location, file mtime, no session |
+| `permission setting: allowedUrls=<url> (from <file>, file mtime)` and `permission setting: deniedUrls=<url> (from <file>, file mtime)` | each entry of `settings.json` | file mtime, no session |
+| `signed in: <host> as <login>` | each `Signed in to <host> as <login>` line of a `logs/process-*.log` | at the line's time; `session_id` the session when the log names exactly one in a `Workspace initialized: <id>` line |
+
+Each file is also read under `.local/state/.copilot` and
+`.config/.copilot`, where builds from before the XDG move kept it.
+
+### Copilot Desktop
+
+The Copilot Desktop app runs its sessions through a bundled Copilot CLI
+that writes them in the CLI's own format under
+`.copilot/session-state/`, so their transcripts, model switches and
+`permission mode: allow-all` rows are `copilot-cli` rows
+([Copilot CLI](#copilot-cli)). The `copilot-desktop` parser reads the
+app's own database, `.copilot/data.db`, and the checkpoint refs it
+writes into its clones; every row is `system`, and none is a secondary
+source:
+
+| Row text | From | When |
+| --- | --- | --- |
+| `account: <login> host=<host> kind=<kind> default=<is_default> token=<access_token>` | `accounts` | at `created_at`; `token_present=false` in place of `token=` when no token is stored, and `--no-secrets` replaces a stored one |
+| `desktop settings: storage_location=<storage_location> instructions=<instructions> github_token=<github_access_token> github_token_type=<github_token_type> (from <file>, file mtime)` | `settings` | file mtime; `github_token_present=false` in place of `github_token=` when none is stored, and `--no-secrets` replaces a stored one |
+| `model provider: <name> type=<type>` | `model_providers` | at `created_at` |
+| `project added: <name> kind=<container_kind> path=<main_repo_path> github=<github_owner>/<github_repo> default_branch=<default_branch>` | `projects` | at `created_at`, `project_path` the `main_repo_path`; ` github=` only when the owner or the repository is not NULL |
+| `worktree: <path> branch=<branch> base=<base_branch>` | `worktrees` | at `created_at`, `project_path` its project's `main_repo_path` |
+| `workspace: <name> type=<workspace_type> branch=<branch>`, then ` source_pr=<repo>#<number>` and ` created_pr=<repo>#<number>` for each set | `workspaces` | at `created_at`, `project_path` its project's `main_repo_path` |
+| `desktop session: <title> type=<session_type> model=<model> auto_approve=<auto_approve> permission_mode=<permission_mode> remote_control=<remote_control_enabled> archived=<true\|false>` | `sessions` | at `created_at`, `session_id` the session's `id`, `model` its model, `project_path` the path of its project through `workspace_session_aliases` and `workspaces` (empty for a general chat); `archived=true` when `archived_at` is set |
+| `forked from session <id>` | `sessions` `forked_from_session_id` | after the session's row, with the same columns |
+| `activity <activity_type>: <preview>` | `activity_items` | at `created_at`, with its session |
+| `checkpoint commit <commit_sha>` | `session_checkpoints` | at `created_at`, with its session |
+| `scheduled task: <title> enabled=<enabled> mode=<execution_mode> agent=<background_agent_type> prompt: <prompt>` | `my_copilot_scheduled_tasks` | at `created_at` |
+| `scheduled task trigger: task=<task_id> kind=<kind> enabled=<enabled> next_run_at=<next_run_at> config: <config_json>` | `my_copilot_scheduled_task_triggers` | at `created_at` |
+| `scheduled task run: <task_title> status=<status> source=<source> scheduled_for=<scheduled_for> prompt: <prompt_snapshot>` | `my_copilot_scheduled_task_invocations` | at `claimed_at`, `session_id` the `parent_session_id` |
+| `session automation: <name> interval=<interval> every_minutes=<every_minutes> next_run_at=<next_run_at> prompt: <prompt>` | `session_automations` | at `updated_at`, with its session |
+| `session deletion requested` | `session_deletion_intents` | at `created_at`, with its session |
+| `checkpoint ref <n>: commit <hash> event <event id> (file mtime)` | each `.copilot/repos/<repo>/.git/refs/copilot/checkpoints/<session>/<n>/<event>` file, the git ref the app writes into its clone of a project per checkpoint | file mtime, `session_id` the session its path names; `<n>` without leading zeros, `<hash>` the file's content as read, stripped |
+
+A session title, model and permission mode, the settings' instructions
+and token type, a worktree's base branch, an automation's name and
+`every_minutes`, and the schedules' `next_run_at` and `scheduled_for`
+read `-` when the column is NULL or empty; any other such column is left
+empty in the text.
+
 ### Cursor
 
 The `cursor` parser writes `session origin: remote cursor cloud agent`
