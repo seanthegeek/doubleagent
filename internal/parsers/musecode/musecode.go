@@ -122,10 +122,9 @@ func compareIndex(left, right jsonvalue.Value) int {
 }
 
 // frameChildren returns the envelopes held in a retained frame's children,
-// in child_index order. A child that does not decode or decodes to
-// something other than an object, or a children that is not an array,
-// adds a problem; a child whose record_json is the text null is passed
-// over without one.
+// in child_index order, adding a problem for a children that is not an
+// array and for each child that is not an envelope; a child whose
+// record_json is the text null is passed over without one.
 func frameChildren(artifact *input.Artifact, number int, frame jsonvalue.Value, problems *parserkit.Problems) []jsonvalue.Value {
 	children := parserkit.ListOfKind(frame.Get("children"), "children", jsonvalue.Object, number, problems)
 	slices.SortStableFunc(children, func(left, right jsonvalue.Value) int {
@@ -192,14 +191,6 @@ func fact(payload jsonvalue.Value) jsonvalue.Value {
 	return payload
 }
 
-// payloadType returns an envelope's payload_type when it is text, else "".
-func payloadType(record jsonvalue.Value) string {
-	if kind := record.Get("payload_type"); kind.IsString() {
-		return kind.StringValue()
-	}
-	return ""
-}
-
 // envelope is one record of a session log, with the number of its line.
 type envelope struct {
 	line   int
@@ -231,7 +222,7 @@ func workspace(log iter.Seq2[int, jsonvalue.Value], limit int) (string, string) 
 		}
 		payload := record.Get("payload")
 		facts := fact(payload)
-		switch payloadType(record) {
+		switch parserkit.Text(record.Get("payload_type")) {
 		case "runtime.session.metadata":
 			if root := parserkit.FirstNonEmpty(facts.Get("workspace_root"), payload.Get("workspace_root")); !root.IsEmpty() {
 				project = root.Text()
@@ -319,7 +310,7 @@ func (w *walk) prepass() {
 	for i, entry := range w.entries {
 		payload := entry.record.Get("payload")
 		facts := fact(payload)
-		switch kind := payloadType(entry.record); {
+		switch kind := parserkit.Text(entry.record.Get("payload_type")); {
 		case kind == "run.model.configured":
 			runKey := facts.Get("run_stream").Get("id")
 			if !runKey.IsEmpty() && !facts.Get("model_id").IsEmpty() {
@@ -742,17 +733,10 @@ func (w *walk) providerTool(step *recordStep, event jsonvalue.Value) {
 	w.emit(w.makeRow(step, timeline.TurnToolResult, body, name, callID))
 }
 
-// runEvent emits the rows of one run event of a session log: "started" is
-// the prompt (a "subagent task:" row in a subagent log), "inbox_item_queued"
-// a steer or an inbox row, committed messages, reasoning and tool calls and
-// results their rows, reasoning deltas only when no committed summary
-// exists, "terminal" a row unless "completed", and the logged events rows of
-// compact JSON.
+// runEvent emits the rows of one run event of a session log; a "started"
+// prompt is a "subagent task:" system row in a subagent log.
 func (w *walk) runEvent(step *recordStep, event jsonvalue.Value) {
-	kind := ""
-	if event.Get("kind").IsString() {
-		kind = event.Get("kind").StringValue()
-	}
+	kind := parserkit.Text(event.Get("kind"))
 	switch {
 	case kind == "started":
 		prompt := event.Get("prompt").Text()
@@ -812,7 +796,7 @@ func (w *walk) runtimeSession(step *recordStep) {
 func (w *walk) record(index int, entry envelope) {
 	payload := entry.record.Get("payload")
 	step := &recordStep{index: index, line: entry.line, record: entry.record, payload: payload,
-		facts: fact(payload), payloadType: payloadType(entry.record)}
+		facts: fact(payload), payloadType: parserkit.Text(entry.record.Get("payload_type"))}
 	if streamID := entry.record.Get("stream").Get("id"); !streamID.IsEmpty() && w.sessionID == "" {
 		w.sessionID = streamID.Text()
 	}
