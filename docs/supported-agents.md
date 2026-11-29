@@ -1,21 +1,21 @@
 # Supported agents
 
-This page answers, for each AI agent DoubleAgent knows, what it does with
-the agent's files: whether `doubleagent timeline` turns them into timeline
-rows, which files it reads, and what evidence that rests on. Use it to
-know what a collection of a given agent can tell you, and which of its
-files you will have to read yourself.
-
-Every agent in the catalog is listed (the catalog is the table of agents
-and the paths under a home directory where each keeps its state, which
+This page lists every agent in the catalog (the table of agents and the
+paths under a home directory where each keeps its state, which
 `doubleagent collect` uses to decide what to take and the analysis
-commands use to say which agent a file belongs to). The table below is in
-alphabetical order of the catalog name, the name the manifest, `detect`
-and the timeline use; each name links to the agent's subsection, under
+commands use to say which agent a file belongs to): whether
+`doubleagent timeline` turns its files into rows, which files it reads,
+and what evidence that rests on. Use it to know what a collection of a
+given agent can tell you, and which of its files you will have to read
+yourself.
+
+The table is in alphabetical order of the catalog name, the name the
+manifest, `detect` and the timeline use, which
+`doubleagent catalog --agents` prints with `parser` or `detect only`; each
+name links to the agent's subsection, under
 [Parsed agents](#parsed-agents) or [Collected agents](#collected-agents).
-`doubleagent catalog --agents` prints the same names, each with `parser`
-or `detect only`. What a collection run takes for each agent, and what it
-leaves on the host, is on the [coverage page](coverage.md).
+What a collection run takes for each agent, and what it leaves on the
+host, is on the [coverage page](coverage.md).
 
 The status is one of three words:
 
@@ -28,8 +28,7 @@ The status is one of three words:
   records, and a parser is wanted; the row links the issue. `detect` lists
   the agent's files with `detect only` in its parser column, and
   `timeline` names the agent on its `agents:` line as detected but not
-  parsed. Windsurf is blocked on format research: its record format is
-  not known well enough to write a parser.
+  parsed.
 - `collected`: the files are collected and detected but hold nothing to
   parse: a token store, configuration only, or a surface (a CLI, a
   desktop app or an editor extension of the agent) that left no local
@@ -60,7 +59,7 @@ links the research document and the open issues.
 | [`cody`](#cody) | parsed | source; fixture only | [research](../research/cody.md) |
 | [`continue`](#continue) | parsed | source; fixture only | [research](../research/continue.md) |
 | [`copilot`](#copilot) | collected | Source (the vendored language server) | [research](../research/copilot.md); an OAuth token store with no transcripts; Copilot Chat is parsed as `vscode` |
-| [`copilot-cli`](#copilot-cli) | parsed | bundle and real installs: macOS, Linux, Windows (winget 1.0.98 and Copilot Desktop's bundled 1.0.99-2) (October 2026) | [research](../research/copilot-cli.md); [issue 132](https://github.com/seanthegeek/doubleagent/issues/132); the legacy flat `session-state/<id>.jsonl` transcript is not parsed yet |
+| [`copilot-cli`](#copilot-cli) | parsed | bundle and real installs: macOS, Linux, Windows (October 2026) | [research](../research/copilot-cli.md); [issue 132](https://github.com/seanthegeek/doubleagent/issues/132); the legacy flat `session-state/<id>.jsonl` transcript is not parsed yet |
 | [`copilot-desktop`](#copilot-desktop) | parsed | shipped app and real installs: Linux, Windows (October 2026) | [research](../research/copilot-desktop.md); [issue 147](https://github.com/seanthegeek/doubleagent/issues/147) |
 | [`crewai`](#crewai) | backlog | Source, appdirs source | [research](../research/crewai.md); [issue 140](https://github.com/seanthegeek/doubleagent/issues/140); `latest_kickoff_task_outputs.db` holds every task's output with its messages |
 | [`crush`](#crush) | parsed | source; fixture only | [research](../research/crush.md) |
@@ -76,7 +75,7 @@ links the research document and the open issues.
 | [`langflow`](#langflow) | backlog | Source, platformdirs source; Desktop from docs only | [research](../research/langflow.md); [issue 141](https://github.com/seanthegeek/doubleagent/issues/141); Desktop's `database.db`; the server's `langflow.db` is not collected |
 | [`letta`](#letta) | parsed | source; fixture only | [research](../research/letta.md) |
 | [`little-coder`](#little-coder) | parsed | source; fixture only | [research](../research/little-coder.md) |
-| [`local-deep-research`](#local-deep-research) | backlog | Source, platformdirs source | [research](../research/local-deep-research.md); [issue 56](https://github.com/seanthegeek/doubleagent/issues/56); history and chat in SQLCipher databases keyed from the login password |
+| [`local-deep-research`](#local-deep-research) | backlog | Source, platformdirs source | [research](../research/local-deep-research.md); [issue 56](https://github.com/seanthegeek/doubleagent/issues/56); history and chat in SQLCipher (encrypted SQLite) databases keyed from the login password |
 | [`metagpt`](#metagpt) | collected | Source | [research](../research/metagpt.md); configuration only; its workspace and `team.json` are under the working directory |
 | [`muse-code`](#muse-code) | parsed | binary strings and real install: Linux (October 2026) | [research](../research/muse-code.md) |
 | [`n8n`](#n8n) | backlog | Source | [research](../research/n8n.md); [issue 67](https://github.com/seanthegeek/doubleagent/issues/67); `database.sqlite` executions and chats, and the gateway's tool-call log |
@@ -106,23 +105,21 @@ timeline's `inventory.json`.
 
 ## Parsed agents
 
-For each of these agents `doubleagent timeline` reads the transcripts a
-collection run gathered (or that sit in any directory tree it is given)
-and writes their events to the timeline: every prompt the user
-typed and every reply, each tool call with its arguments and the result
-that came back, thinking blocks when `--include-thinking` is passed, and
-the records that say what the user authorised: permission decisions and
-standing grants, the model in use and every switch, which sessions
-were synced to the vendor's account, and which were relayed through a
-messaging platform. Each row carries the host, user,
-agent, session, project path and source file it came from, in the same
-fields for every agent, so one query works across them all; the fields are
-in [`timeline.jsonl` in `timeline-output.md`](timeline-output.md#timelinejsonl).
-Where an agent keeps a second record of its use beside the transcript, a
+For each of these agents `doubleagent timeline` writes the events of its
+transcripts to the timeline: every prompt and reply, each tool call with
+its arguments and result, thinking blocks with `--include-thinking`, the
+permission decisions and standing grants, the model in use and every
+switch, and which sessions were synced to the vendor's account or relayed
+through a messaging platform. Each row carries the host, user, agent,
+session, project path and source file in the same fields for every agent,
+so one query works across them all
+([`timeline.jsonl` in `timeline-output.md`](timeline-output.md#timelinejsonl)).
+Where an agent keeps a second record beside the transcript, such as a
 prompt history, a search index or a mirror, the parser reads that too and
 shows each event once, so a session the user deleted is still recovered
-from what remains. Each subsection names the files the parser reads and
-the installs on which they were seen.
+from what remains. A SQLite database is read with its write-ahead log
+(WAL, the `-wal` file) and rollback journal (`-journal`) when they lie
+beside it.
 
 ### `agent-zero`
 
@@ -136,8 +133,8 @@ Docker or Podman volume (`chats/<ctxid>/chat.json` and the legacy
 `chats/<ctxid>.json`); project path is the container path `/a0/usr/projects/<name>`.
 From the same file, each agent's `data.responses_state` (a turn chained
 on a provider-stored response marks the chat synced) and the chat's
-Telegram, WhatsApp and email `data` keys (a relayed chat, so the parser
-records relay state and `sessions.jsonl` `relayed` reads `yes` or `no`);
+Telegram, WhatsApp and email `data` keys (a relayed chat; see `relayed` in
+[`sessions.jsonl`](timeline-output.md#sessionsjsonl));
 the bot's token and webhook secret from `data.telegram_bot_cfg` are shown
 in the relay row. Also from the same file: permission decisions
 from `warning` log items (a tool blocked by a policy, a provider MCP
@@ -154,8 +151,8 @@ row), the `_tool_access` and `_orchestrator` `config.json` files and the
 `_orchestrator` at every plugin scope (standing permission settings);
 and, in the home, the A0 CLI connector's `.agent-zero/.env`: one
 `connector settings:` row of every key, and the last chat's host and id
-(a chat on a remote instance, so the parser records origin and
-`sessions.jsonl` `origin` reads `remote` or `local`).
+(a chat on a remote instance; see `origin` in
+[`sessions.jsonl`](timeline-output.md#sessionsjsonl)).
 
 Validated against: Source at [e3051fb](https://github.com/agent0ai/agent-zero/commit/e3051fb584b1a36be2b0a0c90606f1c2c2d356ec), synthetic fixture; the permission, model, editor-session, scheduler, Telegram map and plugin files from source at [ff2a5b9](https://github.com/agent0ai/agent-zero/commit/ff2a5b9c9c4e490ba38dd7c313e779510bb2071a) and the connector's `.env` from agent0ai/a0-connector at [3741c88](https://github.com/agent0ai/a0-connector/commit/3741c8809f1f99b4efee2ed1a24234a98bf896d4), synthetic fixture.
 
@@ -168,13 +165,12 @@ the chat history; times are host local time, emitted as if UTC. The
 chat history's announcement and confirmation lines also give the `model:`
 and `permission decision:` rows.
 
-Validated against: Source at [5dc9490](https://github.com/Aider-AI/aider/commit/5dc9490bb35f9729ef2c95d00a19ccd30c26339c), synthetic fixture; the `model:` and `permission decision:` rows from source at the same commit (reviewed 2026-10-21), synthetic fixture.
+Validated against: Source at [5dc9490](https://github.com/Aider-AI/aider/commit/5dc9490bb35f9729ef2c95d00a19ccd30c26339c), synthetic fixture; the `model:` and `permission decision:` rows from source at the same commit, synthetic fixture.
 
 ### `antigravity`
 
-Files read: `conversations/*.db` (SQLite of protobuf steps, with WAL
-sidecars when present) and `conversation_summaries.db` under each of the
-four data directories `.gemini/antigravity-cli` (the CLI),
+Files read: `conversations/*.db` (SQLite of protobuf steps) and
+`conversation_summaries.db` under each of the four data directories `.gemini/antigravity-cli` (the CLI),
 `.gemini/antigravity` (the desktop app 2.x), `.gemini/antigravity-ide`
 (the separately installed IDE) and `.gemini/antigravity-backup` (the app's
 migration backup); `.gemini/antigravity-cli/history.jsonl` (CLI only; a
@@ -218,9 +214,10 @@ format description embedded in `agy` 1.3.6 (macOS arm64), the
 
 ### `chatgpt-desktop`
 
-Files read: `.codex/sqlite/codex-dev.db` (SQLite with WAL sidecars), the
+Files read: `.codex/sqlite/codex-dev.db` (SQLite), the
 ChatGPT desktop app's own database, which the catalog attributes to
-`codex-cli` because it sits under `~/.codex`: the rows of its
+`codex-cli` because it sits under `~/.codex`
+([Routing files to parsers](inputs.md#routing-files-to-parsers)): the rows of its
 `local_thread_catalog` table whose `source_kind` is `chatgpt`. Each such
 row is one of the account's ChatGPT conversations (a chat on chatgpt.com
 or in the app's ChatGPT mode), which the app lists there at sign-in;
@@ -315,7 +312,7 @@ model changes, subagents, persisted output, compaction, the session
 daemon's handover (`continued-in`), Remote Control from the iPhone app
 (`bridge-session`, `promptSource` `queued`), `/loop`, the VS Code
 extension's session (`entrypoint` `claude-vscode`, `promptSource` `sdk`),
-`/clear` and a removed project; the rows new with this round (surface,
+`/clear` and a removed project; the rows this install first showed (surface,
 trigger, handover, bridge, scratch directory) rest on that install's key
 names and are checked against fixtures, and a cloud session was not
 offered to the account. Claude Code 2.1.310 linux-arm64 from the native
@@ -468,11 +465,13 @@ approvals, thread goals, memory summaries and database backups from source
 at [4e7b9e2](https://github.com/openai/codex/commit/4e7b9e285ba4ac6ce18ca452cf9e88d3d75ec857), synthetic fixture; the `state_5.sqlite` and `thread_history_1.sqlite`
 table and column names seen on the Windows 11 install, their row shapes
 from source at [3e23877](https://github.com/openai/codex/commit/3e238776e857eccd3bde6bff3026e2e9798f6524), synthetic fixture. User-role context (environment,
-AGENTS.md, skills) is `system` by its content kind; a subagent row links
-each spawned thread to its parent; each automation of the ChatGPT desktop
-app is a `scheduled task:` row; turn items that no response item carries
-become rows; each turn's trigger (the composer, a paired phone, a
-scheduled task, the guardian reviewer) is a `turn trigger:` row.
+AGENTS.md, skills) is `system`
+([Row order and system rows](timeline-output.md#row-order-and-system-rows));
+a subagent row links each spawned thread to its parent; each automation of
+the ChatGPT desktop app is a `scheduled task:` row; turn items that no
+response item carries become rows; each turn's trigger is a
+`turn trigger:` row
+([Codex CLI and Open Interpreter](timeline-output.md#codex-cli-and-open-interpreter)).
 
 ### `cody`
 
@@ -492,7 +491,7 @@ editor's `User/settings.json`), the model preferences
 the JetBrains plugin's pre-agent history `<project>/.idea/cody_history.xml`
 as a secondary source.
 
-Validated against: Source at [8e20ac6c](https://github.com/sourcegraph/cody-public-snapshot/commit/8e20ac6c1460c08b0db581c0204658112a246eda), synthetic fixture; the settings, model preferences and legacy JetBrains history from source at the same commit (2026-10-21 review), synthetic fixture.
+Validated against: Source at [8e20ac6c](https://github.com/sourcegraph/cody-public-snapshot/commit/8e20ac6c1460c08b0db581c0204658112a246eda), synthetic fixture; the settings, model preferences and legacy JetBrains history from source at the same commit, synthetic fixture.
 
 ### `continue`
 
@@ -506,7 +505,7 @@ permission rules are `agent metadata posted:`, `storage upload requested, skippe
 host-local time (fixture only); the CLI's `.continue/permissions.yaml` and
 `.continue/input_history.json` (secondary).
 
-Validated against: Source at [5522c6f](https://github.com/continuedev/continue/commit/5522c6f44ca0ac3528b37244818fbfa39b5af470), synthetic fixture; the standing grants, denial reasons, session mode, prompt history, edit and feedback events and `cn review` scratch directories from the same commit (2.0.0, reviewed 2026-10-21), synthetic fixture.
+Validated against: Source at [5522c6f](https://github.com/continuedev/continue/commit/5522c6f44ca0ac3528b37244818fbfa39b5af470), synthetic fixture; the standing grants, denial reasons, session mode, prompt history, edit and feedback events and `cn review` scratch directories from the same commit (2.0.0), synthetic fixture.
 
 ### `copilot-cli`
 
@@ -524,7 +523,7 @@ for the hook events),
 `deniedUrls`; one `permission setting: ... (from <file>, file mtime)` row
 per entry at the file's modification time), `logs/process-*.log` (the
 sign-in line), and `sidebar-sessions-state/*.json` (a project-path join,
-no rows but a problem row for a file that is not a JSON object). Secondary sources: `session-store.db` (SQLite with WAL sidecars;
+no rows but a problem row for a file that is not a JSON object). Secondary sources: `session-store.db` (SQLite;
 `sessions`, `turns`, `session_files`, `session_refs`, `checkpoints`,
 `forge_trajectory_events`; one-hour window, since a turn is stamped when
 it ends), `session-state/<id>/rewind-file-snapshots/index.json` (each
@@ -538,7 +537,7 @@ and runtime strings) and real installs of Copilot CLI 1.0.98 on macOS
 1.0.99-2 that GitHub Copilot Desktop 1.1.30 bundles, not an npm install,
 synthetic fixture; `forge_trajectory_events`, checkpoints, references,
 denials, resumes and subagents fixture only (the
-[Windows winget round](../research/copilot-cli.md#observed)
+[Windows winget install](../research/copilot-cli.md#observed)
 exercised a denial, a resume and subagents, but its session was deleted
 before collection, so only the shapes were seen). The GitHub
 Copilot Desktop app's sessions, which its bundled Copilot CLI writes into
@@ -547,14 +546,12 @@ Copilot Desktop app's sessions, which its bundled Copilot CLI writes into
 `workspace.yaml` keys `remote_steerable`, `mc_task_id`, `mc_session_id`
 and `mc_last_event_id` mark a session synced to the account (added at a
 resume on the Windows winget install, present in every Copilot Desktop
-session); the parser yields a `session synced: remote session <id> task <id> last event <id> remote_steerable=<value> (from workspace.yaml, file mtime)` row for them, [`sessions.jsonl`](timeline-output.md#sessionsjsonl) gives
-a `synced` field (`yes`, `no`, or empty when the agent's
-parser records no sync state) and `inventory.json` counts them in
-`synced_sessions`.
+session); the parser yields a `session synced: remote session <id> task <id> last event <id> remote_steerable=<value> (from workspace.yaml, file mtime)` row for them, so the session reads `synced` `yes` in
+[`sessions.jsonl`](timeline-output.md#sessionsjsonl).
 
 ### `copilot-desktop`
 
-Files read: `.copilot/data.db` (SQLite with WAL sidecars), one `system`
+Files read: `.copilot/data.db` (SQLite), one `system`
 row per record of `accounts` (`account:`, with its token, or that none
 is stored), `settings` (`desktop settings:`, at the file's
 modification time), `model_providers`, `projects` (`project added:`, with
@@ -591,7 +588,7 @@ survived, and quitting the app checkpointed the WAL into `data.db`.
 
 ### `crush`
 
-Files read: `<project>/.crush/crush.db` (SQLite with WAL sidecars; reached
+Files read: `<project>/.crush/crush.db` (SQLite; reached
 as a project artifact, or under a home when Crush ran in `~`),
 `.local/share/crush/projects.json`, `AppData/Local/crush/projects.json`;
 every `crush.json` scope (`.config/crush/crush.json`,
@@ -607,7 +604,7 @@ Validated against: Source at [ca6ae26](https://github.com/charmbracelet/crush/co
 
 Files read: `User/globalStorage/state.vscdb` under the editor's data
 directory (`Library/Application Support/Cursor`, `.config/Cursor` or
-`AppData/Roaming/Cursor`; SQLite with WAL sidecars): the
+`AppData/Roaming/Cursor`; SQLite): the
 `cursorDiskKV` composer rows (`composerData:<composerId>`, the header
 list inline or in `composerConvHeaders:<composerId>:<NNNNNN>` chunks,
 and one `bubbleId:<composerId>:<bubbleId>` row per user message,
@@ -738,12 +735,11 @@ clipboard image `tmp/<slug>/images/clipboard-<ms>.<ext>` as one
 `clipboard image:` row with its size, never its content. Not read: the
 conversation turns in the activity log's request and response bodies.
 
-Validated against: Linux, Gemini CLI 0.66.0 (2026-11-01 and 2026-11-02), the session files (a `--worktree` session among them), `logs.json`, the `/bug` export, the trust file and the settings files, with the error reports observed by name, size and mode only and a `/chat save` checkpoint by name, size and key names only; source at [6814e00](https://github.com/google-gemini/gemini-cli/commit/6814e00d6b148c3a1d57244d5d7040f7c541009d) (0.67.0-nightly.20261020) and the v0.66.0 release (reviewed 2026-11-01), synthetic fixture, for the stores no install has shown.
+Validated against: Linux, Gemini CLI 0.66.0 (2026-11-01 and 2026-11-02), the session files (a `--worktree` session among them), `logs.json`, the `/bug` export, the trust file and the settings files, with the error reports observed by name, size and mode only and a `/chat save` checkpoint by name, size and key names only; source at [6814e00](https://github.com/google-gemini/gemini-cli/commit/6814e00d6b148c3a1d57244d5d7040f7c541009d) (0.67.0-nightly.20261020) and the v0.66.0 release, synthetic fixture, for the stores no install has shown.
 
 ### `goose`
 
-Files read: `.local/share/goose/sessions/sessions.db` (SQLite with WAL
-sidecars), legacy `sessions/*.jsonl`,
+Files read: `.local/share/goose/sessions/sessions.db` (SQLite), legacy `sessions/*.jsonl`,
 `.local/state/goose/logs/llm_request.*.jsonl` (a secondary source: the
 last 10 provider calls, matched within 600 seconds), `history.txt` (a
 secondary source, no timestamp: matches on text alone),
@@ -752,15 +748,15 @@ secondary source, no timestamp: matches on text alone),
 `scheduled task:` row per job), and the `AppData/Roaming/Block/goose/data`
 and `AppData/Roaming/Block/goose/config` equivalents. A `sessions.db` session
 whose `session_type` is `gateway` was relayed through the gateway's
-Telegram bot, so the parser records relay state and `sessions.jsonl`
-`relayed` reads `yes` or `no`; `config.yaml` `gateway_pairings` is not
+Telegram bot (see `relayed` in
+[`sessions.jsonl`](timeline-output.md#sessionsjsonl)); `config.yaml` `gateway_pairings` is not
 read, nor the desktop app's prompt history in its local storage.
 
 Validated against: source at [b23d21c](https://github.com/aaif-goose/goose/commit/b23d21cabd9b4de0c045dcdd731821a3a15c2bfc) (1.57.0), synthetic fixture; the `sessions.db` fixture keeps the schema 16 columns of [591edd4](https://github.com/block/goose/commit/591edd47cf2cfea4957d720c607cf2a4def8673d). No real install.
 
 ### `hermes`
 
-Files read: `state.db` (SQLite with WAL sidecars; `sessions`, `messages`
+Files read: `state.db` (SQLite; `sessions`, `messages`
 and `session_model_usage`, rewound or compacted `active = 0` rows kept
 with a `[rewound]` prefix; also the `state_meta` deletion fences,
 `conversation_generations` and the Bot Mode room log) and these secondary
@@ -834,8 +830,8 @@ server-side agent's transcript also gives a `session synced:` row),
 `.letta/sessions.jsonl` (one line per session ended with `/exit` or
 `/logout`), and the `sessionsByServer` entries of `.letta/settings.json`
 and a project's `.letta/settings.local.json` (one `session synced:` row
-per server; `agents[]` `baseUrl` names a transcript's server). Since the
-2026-10-21 review, source-derived: the `permissions` object of
+per server; `agents[]` `baseUrl` names a transcript's server). From source:
+the `permissions` object of
 `.letta/settings.json`, `.config/letta/settings.json` and a project's
 `.letta/settings.json` and `.letta/settings.local.json` (one
 `permission setting:` row per entry, and a `stored credentials:` row of a
@@ -919,7 +915,7 @@ synthetic fixture.
 ### `ollama`
 
 Files read: The desktop app's `Library/Application Support/Ollama/db.sqlite` (macOS) and `AppData/Local/Ollama/db.sqlite`
-(Windows), SQLite with WAL sidecars, schema versions 16 to 19: `messages`
+(Windows), SQLite, schema versions 16 to 19: `messages`
 with their `tool_calls` (no call id: the n-th `tool` message after an
 assistant message pairs with its n-th call, `tool_use_id` is `<chat id>:<tool_calls.id>`) and attachment names and sizes, never their bytes;
 the `users` and `settings` tables are not read. `.ollama/history` (the
@@ -956,8 +952,8 @@ Validated against: Source at [2767e5f](https://github.com/openinterpreter/openin
 
 ### `openclaw`
 
-Files read: `agents/<id>/agent/openclaw-agent.sqlite` (SQLite with WAL
-sidecars: `transcript_events`, with the zstd-compressed `event_zstd` rows;
+Files read: `agents/<id>/agent/openclaw-agent.sqlite` (SQLite:
+`transcript_events`, with the zstd-compressed `event_zstd` rows;
 every reset/deleted archive blob, published or not, and SQLite cold
 archives, whole or in `session_transcript_cold_archive_chunks`), legacy
 `agents/<id>/sessions/<id>.jsonl` and `sessions/*.jsonl`,
@@ -993,7 +989,7 @@ backup writers, since removed, at [6814525](https://github.com/openclaw/openclaw
 ### `opencode`
 
 Files read: `.local/share/opencode/opencode*.db` (SQLite with JSON
-columns, WAL sidecars; in a 1.x database V1 `message`/`part`, V2
+columns; in a 1.x database V1 `message`/`part`, V2
 `session_message` for sessions without V1 rows; in a 2.x database
 `session_v2` and `session_message`, with an assistant message's
 `session_part` items, and the 1.x tables for sessions that
@@ -1081,8 +1077,8 @@ the file's modification time with `project_path` the folder;
 `awaiting_approval` is followed by `permission decision: <status>`;
 `.qwen/channels/sessions.json` and `.qwen/channels/daemon/<hash>/routes.json`,
 one `session relayed:` row per session driven from a messaging platform
-(fixture only), so the parser records relay state and `sessions.jsonl`
-`relayed` reads `yes` or `no`. A record's `executionContext` as `model:`
+(fixture only; see `relayed` in
+[`sessions.jsonl`](timeline-output.md#sessionsjsonl)). A record's `executionContext` as `model:`
 and `permission mode:` rows on change, a `session_approval_mode` record
 as `permission mode:`, and a `ui_telemetry` tool call the user answered
 as `permission decision: <decision> (tool_call ui_telemetry)`;
@@ -1155,8 +1151,8 @@ Validated against: Source at [a082bd5](https://github.com/TheR1D/shell_gpt/commi
 
 ### `tabby`
 
-Files read: Server-side: `.tabby/ee/db.sqlite` or `dev-db.sqlite` (SQLite
-with WAL sidecars; `threads`, `thread_messages`, `user_events`, the
+Files read: Server-side: `.tabby/ee/db.sqlite` or `dev-db.sqlite` (SQLite;
+`threads`, `thread_messages`, `user_events`, the
 AI-written `pages` and `page_sections`, the source-host `integrations` and
 their cached `provided_repositories`, thread owner from `users.email`;
 of the secret columns only a user's `auth_token` and an integration's
@@ -1174,9 +1170,8 @@ or fork `User/globalStorage/state.vscdb` (both secondary, no times).
 Project is the attached repository URL; no local path is recorded.
 
 Validated against: Source at [21b2904](https://github.com/TabbyML/tabby/commit/21b29048d7bcf6b94f9f482f2d0fd05efadfd19f), synthetic fixture; the
-pages, source-host, model, command-history and volume rows were added from
-the same commit on 2026-10-21, source-derived and not observed on any real
-install.
+pages, source-host, model, command-history and volume rows from the same
+commit, not observed on any real install.
 
 ### `twinny`
 
@@ -1214,8 +1209,8 @@ strings. Copilot Chat's session sync record
 `github.copilot.cloudAgent.ownedTasks` key of the `GitHub.copilot-chat`
 row in `User/globalStorage/state.vscdb` (one `session synced:` row and
 one `session origin: remote GitHub cloud agent` row per cloud agent
-task, which began on GitHub's servers, so the parser records origin and
-`sessions.jsonl` `origin` reads `remote` or `local`). The standing tool
+task, which began on GitHub's servers; see `origin` in
+[`sessions.jsonl`](timeline-output.md#sessionsjsonl)). The standing tool
 approvals in each `state.vscdb` (`User/globalStorage/`,
 `User/profiles/<id>/globalStorage/` and
 `User/workspaceStorage/<hash>/`), the auto-approve, default permission
@@ -1246,12 +1241,10 @@ Validated against: Source at [a846890](https://github.com/zed-industries/zed/com
 ## Collected agents
 
 `doubleagent collect` gathers these agents' files, but no parser reads
-them, so nothing from them enters the timeline. `doubleagent detect` still
-shows them, with `detect only` in its parser column, and `timeline` names
-them on its `agents:` line as detected but not parsed (a `backlog` agent,
-whose records await a parser) or as collected only (a `collected` agent,
-whose files hold nothing to parse). Each subsection lists what a
-collection run gathers and the evidence the research rests on.
+them, so nothing from them enters the timeline; `detect` and `timeline`
+still name them, as the `backlog` and `collected` statuses above say. Each
+subsection lists what a collection run gathers and the evidence the
+research rests on.
 
 ### `amp`
 
@@ -1263,9 +1256,6 @@ and `cli.log`, the terminal tool's shell history
 and `secrets.json`; full threads are stored server-side by ampcode.com.
 
 Validated against: Shipped binary strings, docs.
-
-Notes in full: prompt history, per-thread logs and the terminal tool's
-shell history; full threads are server-side.
 
 ### `atlarix`
 
@@ -1313,12 +1303,11 @@ Validated against: Source.
 ### `camel-ai`
 
 Files collected: `.camel/gmail_token.json` (the Gmail toolkit's Google
-OAuth token), `.camel/skills` and `.config/camel`.
+OAuth token), `.camel/skills` and `.config/camel`. Its
+`chat_history.json` is relative to the working directory, not under the
+home.
 
 Validated against: Source.
-
-Notes in full: no transcripts under the home; its `chat_history.json` is
-relative to the working directory.
 
 ### `copilot`
 
@@ -1354,9 +1343,6 @@ Files collected: The `difyctl` CLI client's `config.yml`, `login.yml`,
 
 Validated against: Source.
 
-Notes in full: the sandbox volume's `shellctl.db` and job logs hold the
-shell jobs the agent ran; chats are in PostgreSQL.
-
 ### `factory-droid`
 
 Files collected: `.factory/sessions/<projectKey>/<sessionId>.jsonl`
@@ -1389,23 +1375,18 @@ not collected.
 
 Validated against: Source, platformdirs source; Desktop from docs only.
 
-Notes in full: Langflow Desktop's `database.db`; the server's
-`langflow.db` sits in the installed package and is not collected.
-
 ### `local-deep-research`
 
 Files collected: The data directory (`.local/share/local-deep-research`,
 `Library/Application Support/local-deep-research`,
 `AppData/Local/local-deep-research`): `ldr_auth.db` (the account list),
-`encrypted_databases/ldr_user_*.db` (research history and chat), its
+`encrypted_databases/ldr_user_*.db` (research history and chat, in
+per-user SQLCipher databases keyed from the login password), its
 backups, the opt-in `research_outputs/` reports and logs, and the pre-1.0
 unencrypted `ldr.db`; `Documents/LocalDeepResearch`; the Docker volume
 `*ldr_data`.
 
 Validated against: Source, platformdirs source.
-
-Notes in full: research history and chat in per-user SQLCipher (encrypted
-SQLite) databases keyed from the login password.
 
 ### `metagpt`
 
@@ -1425,9 +1406,6 @@ its Assistant), `.n8n-gateway/settings.json`, and the Docker volumes
 `*n8n_data` and `*n8n-data`.
 
 Validated against: Source.
-
-Notes in full: `database.sqlite` executions and chat messages, and the
-computer-use gateway's log of every tool call.
 
 ### `pydantic-clai`
 
@@ -1476,6 +1454,3 @@ reaches, but for its caches, its cookies flagged `secret: true`),
 and `credentials.toml` in `AppData/Roaming/devin`.
 
 Validated against: Official docs, community write-ups.
-
-Notes in full: Cascade history as protobuf and hook transcripts; blocked
-on format research, the `.pb` files have no published schema.
