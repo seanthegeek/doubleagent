@@ -252,28 +252,22 @@ func (d *database) emitProblems(problems parserkit.Problems, sessionID, projectP
 	}
 }
 
-// inferredModel returns the model a message's inference metadata names,
-// the resolved one else the requested one, after its provider.
+// resolvedModel returns the model a message's inference metadata names:
+// the resolved one, else the requested one.
+func resolvedModel(inference jsonvalue.Value) string {
+	return cmp.Or(parserkit.Text(inference.Get("resolvedModel")), parserkit.Text(inference.Get("requestedModel")))
+}
+
+// inferredModel returns resolvedModel after the inference's provider.
 func inferredModel(inference jsonvalue.Value) string {
-	resolved := parserkit.Text(inference.Get("resolvedModel"))
-	if resolved == "" {
-		resolved = parserkit.Text(inference.Get("requestedModel"))
-	}
-	return modelName(parserkit.Text(inference.Get("provider")), resolved)
+	return modelName(parserkit.Text(inference.Get("provider")), resolvedModel(inference))
 }
 
 // messageModel returns the model of a message from its inference
 // metadata, else its session's, and emits the model row of a change.
 func (d *database) messageModel(base timeline.Row, inference jsonvalue.Value) string {
-	resolved := parserkit.Text(inference.Get("resolvedModel"))
-	if resolved == "" {
-		resolved = parserkit.Text(inference.Get("requestedModel"))
-	}
-	provider := parserkit.Text(inference.Get("provider"))
-	base.Model = modelName(provider, resolved)
-	if base.Model == "" {
-		base.Model = d.byModel[base.SessionID]
-	}
+	resolved, provider := resolvedModel(inference), parserkit.Text(inference.Get("provider"))
+	base.Model = cmp.Or(modelName(provider, resolved), d.byModel[base.SessionID])
 	suffix := ""
 	if provider != "" {
 		suffix = " provider=" + provider
