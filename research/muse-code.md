@@ -857,8 +857,8 @@ each line:
 3. Envelope: dispatch on `payload_type`, then `payload.kind`, then
    `payload.event.kind`, per the table. Ignore unknown types silently.
 
-Timestamp: `recorded_at / 1_000_000`, read as epoch seconds, since a plain
-epoch reads numbers above 1e11 as milliseconds, so the raw microsecond value
+Timestamp: `recorded_at / 1_000_000`, read as epoch seconds, since the epoch
+reader takes numbers above 1e11 as milliseconds, so the raw microsecond value
 must be divided first.
 
 Coverage:

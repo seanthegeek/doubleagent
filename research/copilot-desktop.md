@@ -774,8 +774,8 @@ After the quit the six `run/` files, the seven pool session directories, the 18
 `.session-operation-locks` files, the app log (193,758 bytes) and `repo-metadata-cache.db-wal`
 (98,912 bytes) stayed on disk.
 
-The `copilot-cli` parser reads the surviving `session-store.db` rows, and this
-one `data.db` and the checkpoint refs
+The `copilot-cli` parser reads the surviving `session-store.db` rows, and the
+`copilot-desktop` parser `data.db` and the checkpoint refs
 ([Deletion rows](#deletion-rows)); how secondary rows with no primary left are kept is in
 [Secondary sources](../docs/timeline-output.md#secondary-sources).
 

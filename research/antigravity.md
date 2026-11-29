@@ -1020,8 +1020,8 @@ in favour of `cache/projects.json`). No per-project database.
 - `antigravity-cli/cache/last_conversations.json`: an object whose keys
   are absolute workspace paths (observed). Project discovery does not read it.
 - On Windows `trustedWorkspaces`, the `history.jsonl` `workspace` and the
-  `last_conversations.json` keys are Windows paths (`C:\...`), which project
-  discovery uses on a Windows host and in image mode (see
+  `last_conversations.json` keys are Windows paths (`C:\...`); project
+  discovery uses the first two on a Windows host and in image mode (see
   [which paths are used in `docs/coverage.md`](../docs/coverage.md#which-paths-are-used)).
 - The Windows install (observed, CLI 1.3.5 and app 2.23.1, 2026-10-14)
   recorded its two project folders in three spellings:

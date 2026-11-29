@@ -1435,7 +1435,7 @@ the scope it could add would be missing in the usual collection. Copies of the s
 are matched among themselves as one event: a quoted message at its `clear`'s time, a waiting one
 at its own time. A message whose text or sender name
 the sanitiser changed otherwise (a `"`, `[`, `]` or control character, a name over 64 characters)
-is quoted in another form and keeps both rows, as the match never blanks characters a member
+is quoted in another form and keeps both rows, as deduplication never blanks characters a member
 typed to make two texts match. What only the history file holds, a message still waiting, a
 drained one whose session was deleted, the `clear` rows, is kept.
 
