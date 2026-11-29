@@ -219,9 +219,10 @@ says, a source file at its cited commit rather than the default branch, and
 note any drift in the package comment. Rechecking a citation is not redoing
 the research.
 
-[Real-install rounds](../../lab/AGENTS.md#real-install-rounds) says when a
-parser may be written from source and when a per-step round (an install in
-a clean VM with a listing after every user action) comes first. A round's
+[Real-install rounds](../../lab/AGENTS.md#real-install-rounds) says which
+parser changes may be written from public source and which wait for a
+per-step round (an install in a clean VM with a listing after every user
+action). A round's
 line types and key sets go into the Record schema and Parser plan, and the
 parser is written from them.
 

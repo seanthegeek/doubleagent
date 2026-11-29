@@ -113,8 +113,8 @@ below; the others are the reviewer's.
 
 ## Adding an agent to the catalog
 
-Prefer reading a surface's public source over installing it; a surface
-without one gets its round first
+Prefer reading a surface's public source over installing it; a line or a
+document resting on anything else waits for a round of its cell
 ([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)). Decide
 what counts as one agent first, by the rule under
 [Research document structure](../../research/AGENTS.md#research-document-structure);
@@ -124,8 +124,8 @@ parser's agent name are the same string.
 1. Shallow-clone the repository into the scratchpad, grep for the terms
    under
    [Validating catalog entries from source](../../research/AGENTS.md#validating-catalog-entries-from-source),
-   read the paths module, and cite file and line in the issue. For a
-   surface without public source, follow the evidence order there and say
+   read the paths module, and cite file and line in the issue. For what the
+   public source does not show, follow the evidence order there and say
    which level each claim came from.
 2. Identify transcripts, history, config, credentials and anything large
    (binaries, model weights, caches, indexes, shadow git checkpoints,
@@ -221,8 +221,7 @@ parser's agent name are the same string.
    reading the `skipped_excluded` and `secret: true` rows.
 
 A per-step real-install round on every platform and surface the agent
-ships completes the addition. For a surface with public source, source
-validation gets the lines into the tables and the round may follow as an
-issue; a surface without public source has its round before its lines and
-its documents
+ships completes the addition. Lines that rest on a surface's public source
+go into the tables from it, and the round of their cell is filed as an
+issue; lines and documents that rest on anything else wait for the round
 ([Real-install rounds](../../lab/AGENTS.md#real-install-rounds)).

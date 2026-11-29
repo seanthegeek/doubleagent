@@ -21,25 +21,21 @@ direct download), and a cell is one surface on one platform.
 A round covers every surface the agent ships on every platform it ships it
 for; each cell is its own round, and has one Observed bullet, kept current
 ([Research document structure](../research/AGENTS.md#research-document-structure)).
-Every agent gets a round; closed-source agents are queued first, by
-popularity. Extending a surface's coverage means a cell without an
-Observed bullet, a feature the documents do not mention or a platform not
-yet exercised. What may be written from source is what the source covers,
-so each surface of an agent is decided on its own:
+Every cell gets a round; cells of a surface without public source are
+queued first, by the agent's popularity. What may be written from source is
+what the public source shows:
 
-- A surface whose source is public may be added to the catalog, given a
-  parser and have its coverage extended from that source, with its round
-  filed as an issue.
-- A surface without public source gets its round before any table,
-  document or parser change that adds it or extends its coverage.
-- For any surface, a round of a cell comes before a research document's
-  Observed bullet, or the evidence cell of the index table in
-  [`research/README.md`](../research/README.md), names a real install for
-  that cell. When a build newer than the cell's Observed bullet is
-  installed on a real system, or an installed build differs from what the
-  bullet records, a round of that cell comes before any table, document or
-  parser change made from that installed build; a change written from the
-  public source at a newer commit falls under the first bullet.
+- A change to a table, a document or a parser that rests on a surface's
+  public source, cited at a commit, may be made from that source, with the
+  round of its cell filed as an issue.
+- A change that rests on anything else (a shipped bundle or binary, vendor
+  documentation, a write-up, an install) waits for a round of its cell.
+  That covers a surface without public source, a build or a feature the
+  public source does not show, and every statement that names a real
+  install: an Observed bullet, and the evidence cell of the index table in
+  [`research/README.md`](../research/README.md). Reading a bundle or the
+  vendor's documentation to prepare the round is research and comes before
+  it; only the change waits.
 
 A newer build is a new round of its cell, never a confirmation of the old
 one: it rewrites the bullet for that build, moves the older build into the
