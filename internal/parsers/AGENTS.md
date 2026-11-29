@@ -36,23 +36,23 @@ The analysis commands run on the analyst's workstation, never on the host.
   `textlines.EqualFoldASCII`, `HasSuffixFoldASCII` or `CutSuffixFoldASCII`,
   never `==`, a `strings` prefix or suffix test, `regexp` with `(?i)` or
   `strings.EqualFold`; a value cut from the path keeps the disk's spelling.
-  `TestEveryParserReadsAHomeSpelledInAnotherCase` in `internal/growthtests`
-  holds every growth case to it, and a new growth case declares in `keptCase`
-  only a name joined in memory with a name the evidence holds, with the
-  reason; a name the parser asks the kit for is found in any case. A file or
+- **Names are matched in any case.** A name the parser asks the kit for is
+  found in any case. `TestEveryParserReadsAHomeSpelledInAnotherCase` in
+  `internal/growthtests` holds every growth case to this rule and the one
+  above, and a new growth case declares in `keptCase` only a name joined in
+  memory with a name the evidence holds, with the reason. A file or
   directory name that a parser looks up in an index or store of ids the
   evidence holds (a task index's entries, a database's keys) is resolved
   through `parserkit.EvidenceIDs`, and the row takes the evidence's
   spelling; a session id cut from a file name and looked up in no such store
-  keeps the disk's. Every
-  new input shape `detect`
-  tells apart (a collection layout, an archive, a loose home or agent
-  directory) gets a case in `allInputCases` in
-  `internal/input/input_cases_test.go`, which `TestOpenReadsEachInput` runs.
+  keeps the disk's.
 - **Inputs are read, never followed.** The analysis commands follow no link
   when they read an input and create none when they extract an archive:
   `internal/input` makes only directories and regular files, each file new
-  ([`docs/inputs.md`](../../docs/inputs.md)).
+  ([`docs/inputs.md`](../../docs/inputs.md)). Every new input shape `detect`
+  tells apart (a collection layout, an archive, a loose home or agent
+  directory) gets a case in `allInputCases` in
+  `internal/input/input_cases_test.go`, which `TestOpenReadsEachInput` runs.
 - **Joins are one predicate.** A one-to-one join of a secondary source
   against its primary store is one predicate: scope, text form, window and
   direction. Whatever reserves a record for one claimant (a bound, a
@@ -242,13 +242,12 @@ parser is written from them.
      `parserkit.ToleranceSetter` for a wider window, `parserkit.HooksDeclarer` for
      another match form, window or anchor, `parserkit.Marker` for the session
      marks, and `parserkit.AgentReader` for a file the catalog attributes to
-     another agent; nothing else routes files across agents. A wrapper over
-     another agent's format, or a parser of a shape another parser package
-     already reads, reuses that package's reader rather than writing a
-     second one.
-   - A helper two parsers need lives in the kit or its own package, never in
-     a parser package. A parser package imports another parser package only
-     to reuse its reader, one way.
+     another agent; nothing else routes files across agents.
+   - A wrapper over another agent's format, or a parser of a shape another
+     parser package already reads, imports that package to reuse its
+     reader, one way, and writes no second one; parser packages import each
+     other for nothing else. A helper two parsers need lives in the kit or
+     its own package, never in a parser package.
 2. Register its constructor in `constructors` in
    `internal/parsers/parsers.go`, at its place; no existing line moves,
    since the order decides ties in the output. Nothing else discovers
