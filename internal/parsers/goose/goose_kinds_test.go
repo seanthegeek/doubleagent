@@ -2,6 +2,7 @@ package goose
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/seanthegeek/doubleagent/internal/input"
@@ -11,9 +12,9 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
-// parseFile writes text at rel under a new home and returns the texts of
-// the rows the parser gives it.
-func parseFile(t *testing.T, rel, text string) []string {
+// parseFileRows writes text at rel under a new home and returns the rows
+// the parser gives it.
+func parseFileRows(t *testing.T, rel, text string) []timeline.Row {
 	t.Helper()
 	home := t.TempDir()
 	path := filepath.Join(home, filepath.FromSlash(rel))
@@ -25,9 +26,19 @@ func parseFile(t *testing.T, rel, text string) []string {
 	}
 	artifact := &input.Artifact{DiskPath: path, Original: "/h/" + rel, Rel: rel, Agent: "goose",
 		Home: &input.Home{DiskPath: home}, Manifest: jsonvalue.NewNull()}
-	var texts []string
-	if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) { texts = append(texts, row.Text) }); err != nil {
+	var rows []timeline.Row
+	if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) { rows = append(rows, row) }); err != nil {
 		t.Fatal(err)
+	}
+	return rows
+}
+
+// parseFile returns the texts of the rows parseFileRows gives.
+func parseFile(t *testing.T, rel, text string) []string {
+	t.Helper()
+	var texts []string
+	for _, row := range parseFileRows(t, rel, text) {
+		texts = append(texts, row.Text)
 	}
 	return texts
 }
@@ -170,4 +181,23 @@ func TestContentBlocksThatAreNotObjectsAreReportedOncePerMessage(t *testing.T) {
 			t.Errorf("rows %q, want %q once", rows, want)
 		}
 	})
+}
+
+func TestAStandingFileProblemHasNoTimeOrLine(t *testing.T) {
+	const trust, schedule = ".config/goose/roaming_trust.json", ".local/share/goose/schedule.json"
+	tests := []struct{ name, rel, text, want string }{
+		{"a trust file that is not an object", trust, `[]`, "parser: " + trust + " is not a JSON object"},
+		{"a trust list that is not an array", trust, `{"allowed": 1}`, "parser: allowed is not a JSON array"},
+		{"a schedule that is not an array", schedule, `{}`, "parser: " + schedule + " is not a JSON array"},
+		{"a schedule that is not JSON", schedule, `[`, "parser: " + schedule + " is not JSON ("},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			rows := parseFileRows(t, test.rel, test.text)
+			if len(rows) != 1 || !strings.HasPrefix(rows[0].Text, test.want) || rows[0].TimestampUTC != "" ||
+				rows[0].SourceLine != 0 {
+				t.Errorf("rows %+v, want one %q with no time at line 0", rows, test.want)
+			}
+		})
+	}
 }
