@@ -2547,9 +2547,9 @@ A workspace's settings rows carry the workspace's folder as `project_path`.
 ### Rows of a repeated id, by agent
 
 Which rows go with the stored row chosen for a repeated id
-([Rows of a repeated id](#rows-of-a-repeated-id)), and the order in
-which an item's stored rows are read: without a filter, the rows go with
-the first of them.
+([Rows of a repeated id](#rows-of-a-repeated-id)), and, where an item
+gives it, the order in which its stored rows are read: without a filter,
+the rows go with the first of them.
 
 - **Agent Zero**, whose log items share an id in ordinary use, each
   naming the history message of its turn: the message's text (the user's
