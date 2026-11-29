@@ -204,11 +204,9 @@ func (p *Parser) parseDatabase(artifact *input.Artifact, options parserkit.Optio
 		return
 	}
 	heads := sessionHeads(store)
-	// A key is the sessions table's key, so only damage repeats one: its
-	// messages are shown once, after its first row, as members of the key's
-	// group (timeline.Group), whose parents are the key's rows; each later
-	// row gives its own rows, counted for the problem row only when the key
-	// has messages to leave out.
+	// Only damage repeats a key: its messages are shown once, as members of
+	// the key's group (timeline.Group) whose parents are the key's rows, and
+	// a repeat that leaves messages out is counted for the problem row.
 	counts := map[string]int{}
 	for _, each := range heads {
 		counts[each.key]++

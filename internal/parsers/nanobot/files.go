@@ -13,9 +13,8 @@ import (
 
 // loadObject returns the JSON object of a whole-file artifact, or false
 // and the `parser:` row that says why there is none; what names the file
-// in that row. For config.json, which holds API keys, the reason goes
-// through parserkit.ReaderErrorText, which returns it as written and records
-// the reader's detail for the output to replace under --no-secrets.
+// in that row. For config.json, which holds API keys, the decoder's reason
+// goes through parserkit.ReaderErrorText.
 func (p *Parser) loadObject(artifact *input.Artifact, what string) (jsonvalue.Value, timeline.Row, bool) {
 	var problems parserkit.Problems
 	content, ok := parserkit.FileBytes(artifact.DiskPath, &problems)

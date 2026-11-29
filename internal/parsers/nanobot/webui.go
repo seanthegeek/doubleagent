@@ -56,12 +56,9 @@ func listNamespaces(artifact *input.Artifact, sessions string, work parserkit.Wo
 	return parserkit.ListChildren(listed, names, nil, work, "namespace listings")
 }
 
-// sessionNamespaces returns the session namespaces of the sessions
-// directory beside the transcript, those that are plain directories and
-// not hidden, each listed on the run's first use of that directory (none
-// when there is no such directory). A namespace that could not be read
-// holds no session file for any chat, and the transcript that listed it
-// gets its one problem.
+// sessionNamespaces returns listNamespaces of the sessions directory beside
+// the transcript, listed once a run; the transcript that lists it gets the
+// problem of each namespace that could not be read.
 func (w *webui) sessionNamespaces() *parserkit.ChildListings {
 	levels := 1
 	if w.segmented {
@@ -86,10 +83,9 @@ func (w *webui) sessionNamespaces() *parserkit.ChildListings {
 }
 
 // workspace returns the .workspace of the session file for sessionID when
-// exactly one session namespace that has the file gives one. A marker that
-// cannot be read adds its unreadable problem. The file is looked up by its
-// exact name in the namespaces' listings, since the agent names it by the
-// same encoding of the session id.
+// exactly one namespace holding the file gives one. The file is looked up
+// by its exact name, since the agent names it by the same encoding of the
+// session id.
 func (w *webui) workspace(sessionID string) string {
 	name, named := parserkit.Component(base64.RawURLEncoding.EncodeToString([]byte(sessionID)) + ".jsonl")
 	if !named {
@@ -212,14 +208,9 @@ func fileEdits(record jsonvalue.Value, line int, problems *parserkit.Problems) [
 	return events
 }
 
-// webuiEvents returns the rows of one WebUI record by its event: a user
-// prompt, a message (tool events joined on call_id, a breadcrumb only
-// without them, reasoning, else assistant text), the end of a stream unless
-// it merges into the next, the end of reasoning, finished file edits, a fork
-// marker and a context compaction. The silent events give nothing and any
-// other a `webui event:` row. A tool_events or edits that is not an array
-// adds a problem at line. The calls' arguments note their repeated member
-// names in the parse of artifact.
+// webuiEvents returns the rows of one WebUI record by its event, nothing
+// for a silent event and a `webui event:` row for one it does not know. A
+// tool_events or edits that is not an array adds a problem at line.
 func webuiEvents(artifact *input.Artifact, record jsonvalue.Value, line int, options parserkit.Options,
 	problems *parserkit.Problems) []event {
 	name := record.Get("event")
