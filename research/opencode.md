@@ -16,9 +16,9 @@ can drive OpenCode as an external coding agent, starting `opencode serve` in its
 ([src/agent/subagents/index.ts:123-159](https://github.com/letta-ai/letta-code/blob/2a46615d16babb06cf5450b8e57ecb9bdbf2f436/src/agent/subagents/index.ts#L123-L159),
 [src/tools/impl/opencode-server.ts:51-66](https://github.com/letta-ai/letta-code/blob/2a46615d16babb06cf5450b8e57ecb9bdbf2f436/src/tools/impl/opencode-server.ts#L51-L66)),
 so a session Letta Code started lands in this store like any other OpenCode session
-([Source and evidence in `letta.md`](letta.md#source-and-evidence)). The analyzer parses the 1.x
-and 2.x database layouts and the TUI's prompt history, stash and pinned sessions, from source and
-fixtures only.
+([Source and evidence in `letta.md`](letta.md#source-and-evidence)). The `opencode` parser parses
+the 1.x and 2.x database layouts and the TUI's prompt history, stash and pinned sessions, from
+source and fixtures only.
 
 ## Source and evidence
 
@@ -469,7 +469,7 @@ upgraded from 1.x, which nothing deletes; the session in `opencode-next.db`, whi
 in `prompt-stash.jsonl`; a pinned session id in `session.json`; full tool outputs under
 `tool-output/` and command output under `shell/`, each for seven days; the desktop app's prompt
 history in `drafts.sqlite`; and log lines naming the session in `log/opencode.log`. An archived
-session keeps every row. The analyzer reads the legacy tables (for a session `session_message`
+session keeps every row. The parser reads the legacy tables (for a session `session_message`
 does not hold), `opencode-next.db`, `prompt-history.jsonl` and `session.json` as secondary sources
 and `prompt-stash.jsonl` as a primary record of unsent prompts; it does not read the log,
 `shell/` or `drafts.sqlite`, and `tool-output/` is excluded from collection
@@ -974,7 +974,7 @@ The past-use reading of these files is under
 | Source | Holds | Survives | Joins on | Plan |
 | --- | --- | --- | --- | --- |
 | Legacy `session`, `message`, `part` tables of a database upgraded from 1.x ([Format versions](#format-versions)) | the 1.x transcript, copied into `session_message` once | a 2.x delete, which removes only the `session_v2` row and what cascades from it | session id, message id (the copy keeps the 1.x message ids, [`v1-migration.bun.ts:352-364`](https://github.com/anomalyco/opencode/blob/bf544cd419c5f17535c0d5af929f7ecd41188320/packages/core/src/database/v1-migration.bun.ts#L352-L364)) | secondary: read only for a session `session_message` does not hold, its event rows marked `recovered` |
-| `opencode-next.db` | a pre-release 2.0 database (`project`, `session`, `session_message`), imported read-only | everything after the import | session id | secondary (`secondary()`), so a session it shares with `opencode.db` is shown once |
+| `opencode-next.db` | a pre-release 2.0 database (`project`, `session`, `session_message`), imported read-only | everything after the import | session id | secondary, so a session it shares with `opencode.db` is shown once |
 | `tool-output/tool_<id>` | full text of a tool result the transcript cut | a delete, for seven days | the path in the transcript marker `[showing lines 1-<n> of <m>; full output saved to <file>]` | not collected (catalog exclusion) |
 | `shell/<project id>/sh_<id>.out` | combined output of each shell command | a delete, for seven days | the `shellID` of a `shell` record or the job of a background command | not read |
 | desktop app `drafts.sqlite` | prompt drafts and history, `document(key, value)`, kept 30 days or the 100 most recent ([`legacy.ts:5-7`](https://github.com/anomalyco/opencode/blob/bf544cd419c5f17535c0d5af929f7ecd41188320/packages/desktop/src/main/storage/legacy.ts#L5-L7)) | a delete | not stated | not read |
@@ -1413,16 +1413,16 @@ a resolved id exists.
 
 The secondary sources of [Other records of use](#other-records-of-use) and
 [TUI state files](#tui-state-files): the legacy 1.x tables of an upgraded database (secondary to
-`session_message`, a session they alone hold read with its event rows marked `recovered`, since
-both stores are one file), `opencode-next.db` (`secondary()`, deduplicated against the database it
-was imported into), `prompt-history.jsonl` and `session.json`; `has_secondary` is set.
-`prompt-history.jsonl` is returned by `secondary()`: each line is a `user` row with an empty
-`timestamp_utc`, `session_id` and `project_path`, or for `mode` `shell` a `tool_use` row with tool
-`shell` and no id, which pairs on text with the transcript's command; the prompt is `text`, or
-`input` in a 1.x line. `prompt-stash.jsonl`, a primary record of unsent prompts, gives one `system`
-row per line at its `timestamp`, from `prompt.text` or the 1.x `input`. `session.json`, returned by
-`secondary()`, gives one `system` row per pinned id with that `session_id` at the file's
-modification time, so a pinned session with no other row is a trace of a deleted one:
+`session_message`, a session they alone hold read with its event rows marked `recovered`, since both
+stores are one file), `opencode-next.db` (read as a secondary source, deduplicated against the
+database it was imported into), `prompt-history.jsonl` and `session.json`. `prompt-history.jsonl` is
+read as a secondary source: each line is a `user` row with an empty `timestamp_utc`, `session_id`
+and `project_path`, or for `mode` `shell` a `tool_use` row with tool `shell` and no id, which pairs
+on text with the transcript's command; the prompt is `text`, or `input` in a 1.x line.
+`prompt-stash.jsonl`, a primary record of unsent prompts, gives one `system` row per line at its
+`timestamp`, from `prompt.text` or the 1.x `input`. `session.json`, read as a secondary source,
+gives one `system` row per pinned id with that `session_id` at the file's modification time, so a
+pinned session with no other row is a trace of a deleted one:
 
 ```text
 prompt stashed (unsent): <text> (from .local/state/opencode/prompt-stash.jsonl, timestamp)

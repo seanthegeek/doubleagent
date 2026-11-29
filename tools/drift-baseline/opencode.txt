@@ -12,6 +12,3 @@ check_parser_research|pattern-undocumented|^\.local/share/opencode/storage/sessi
 check_parser_research|pattern-undocumented|^\.local/state/opencode/prompt-history\.jsonl$
 check_parser_research|pattern-undocumented|^\.local/state/opencode/prompt-stash\.jsonl$
 check_parser_research|pattern-undocumented|^\.local/state/opencode/session\.json$
-check_research_structure|earlier-program-name|has_secondary
-check_research_structure|earlier-program-name|secondary()
-check_research_structure|earlier-program-name|the analyzer
