@@ -696,9 +696,9 @@ Before a value becomes a path, its escapes are read. A `file://` URL has every p
 escape decoded (`%20` to a space, `%C3%A9` to `é`) on every platform; a malformed escape
 (`%zz`) stays as written, and so does a URL whose decoded path would hold a newline. A
 path read from a quoted string or key of a JSON or JSON5 file has each `\uXXXX` escape
-read as the character it names (`café` is `café`) and a surrogate pair
-(`😀`) as one character, before any other rule; a lone half of a pair and an
-escape naming a backslash (`\`) stay as written, and so does a whole value whose
+read as the character it names (`caf\u00e9` is `café`) and a surrogate pair
+(`\ud83d\ude00`) as one character, before any other rule; a lone half of a pair and an
+escape naming a backslash (`\u005c`) stay as written, and so does a whole value whose
 escape would give a newline or a NUL. Run on Linux or macOS in image mode, a drive value's
 spelling is found by listing each directory: a part takes the entry with the same bytes,
 else the one entry equal to it whatever the case of its letters (`JOSÉ` finds `josé`); a
