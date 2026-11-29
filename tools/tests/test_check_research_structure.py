@@ -584,6 +584,21 @@ def test_not_observed_marker_beside_note_bullets_with_no_cell_label(tmp_path, ca
     assert details(tmp_path, "not-observed-without-install") == [NOT_OBSERVED]
 
 
+def test_not_observed_marker_reads_every_observed_entry(tmp_path, capsys):
+    """The no-install entry and a cell label count wherever they stand among the entries."""
+    reported = (
+        "- The scheduler layout is a note.\n- No real install: source at one commit.",
+        "- No real install: source.\n- **macOS CLI** 1.2.3, 2026-10-01: no colon.",
+        "- No real install: source.\n- **macOS, CLI**: 1.2.3, 2026-10-01.",
+    )
+    for observed in reported:
+        write_document(tmp_path, document(observed=observed, schema="Rows. " + NOT_OBSERVED))
+        assert details(tmp_path, "not-observed-without-install") == [NOT_OBSERVED], observed
+    observed = "- No real install: Windows.\n" + GOOD_OBSERVED
+    write_document(tmp_path, document(observed=observed, schema="Rows. " + NOT_OBSERVED))
+    assert details(tmp_path, "not-observed-without-install") == []
+
+
 def test_not_observed_marker_matches_any_case_and_keeps_code_spans(tmp_path, capsys):
     schema = "Rows of `a.json`: Not Observed on any real install."
     write_document(tmp_path, document(observed="No real install.", schema=schema))
