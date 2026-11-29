@@ -48,6 +48,9 @@ Notes for Claude Code on this workstation:
 - Reach the VMs with an ssh config file of host aliases kept in the
   scratchpad (`ssh -F`), since under fish a string of ssh flags in a
   variable is not word-split.
+- Entering plan mode pauses every running subagent, and a read-only agent
+  started under it makes no runs. Wait for the running units to report
+  before entering plan mode, or tell the user which units it will pause.
 
 ## Orchestration
 
@@ -105,7 +108,10 @@ Work is split by model to keep Fable for the parts that need it.
   [Proof before an issue](AGENTS.md#issues) says) and that a round with no
   must-fix ends the loop. Once a loop runs, a finding outside that
   definition becomes an issue only when it passes that proof, never a new
-  unit, and no new class of work starts without the user's word.
+  unit, and no new class of work starts without the user's word. The
+  must-fix definition lists kinds of defect a run can show; it never
+  includes an open class such as "a condition no test holds", since a class
+  with no last member has no last round.
 
 The brief is one file in the scratchpad that every subagent of a round
 reads, the cold reader excepted, so the rules are identical and each
