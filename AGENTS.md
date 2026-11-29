@@ -512,7 +512,8 @@ The `make` targets pass the build tags; a `go` command run directly needs
   in [`docs/internals.md`](docs/internals.md); a page for the responder or
   analyst says what they see and what to do about it.
 - A fact has one owning page, which states it in full; every other page
-  gives it at most a clause and a link to that page.
+  gives it at most a clause and a link to that page. The `AGENTS.md` files
+  still state each rule they hold in full, even where a page explains it.
 - The `AGENTS.md` and `CLAUDE.md` files state rules, not history. A new rule
   is one or two enforceable sentences in the section that owns it, in the
   file of the area it governs, written as the lesson taught, not the
