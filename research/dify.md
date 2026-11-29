@@ -28,7 +28,8 @@ and the agent runs shell jobs in `local_sandbox` through shellctl
 
 ### Observed
 
-- No real install: nothing was installed or run.
+- No real install: nothing was installed or run; the evidence is under
+  [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 

@@ -34,7 +34,8 @@ All claims are from source or the in-repo docs, read only, not run.
 
 ### Observed
 
-- No real install: nothing was installed or run.
+- No real install: nothing was installed or run; the evidence is under
+  [Source and evidence](#source-and-evidence).
 - The Docker volume layout of chats (`chats/<ctxid>/chat.json` at the volume base,
   [Transcript stores](#transcript-stores)) is not observed on any real install, source-derived.
 - The `session synced:` and `session relayed:` rows are fixture only

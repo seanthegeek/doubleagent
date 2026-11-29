@@ -18,7 +18,8 @@ uses `subprocess.Popen`
 
 ### Observed
 
-- No real install: nothing was installed or run.
+- No real install: nothing was installed or run; the evidence is under
+  [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 

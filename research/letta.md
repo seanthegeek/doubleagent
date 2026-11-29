@@ -45,8 +45,9 @@ from source.
 
 ### Observed
 
-- No real install. No real install has shown the files behind the `session synced:` rows, so
-  those rows are fixture only ([Sync, relay and origin](#sync-relay-and-origin-rows)).
+- No real install: the evidence is under [Source and evidence](#source-and-evidence). No real
+  install has shown the files behind the `session synced:` rows, so those rows are fixture only
+  ([Sync, relay and origin](#sync-relay-and-origin-rows)).
 
 ### Source reviews
 
