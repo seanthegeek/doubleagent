@@ -107,7 +107,7 @@ func (b *recordRows) problemRows(problems parserkit.Problems) {
 func (b *recordRows) tool(item jsonvalue.Value, tally *parserkit.EntryTally) {
 	state, times := parserkit.ObjectOrEmpty(item.Get("state")), parserkit.ObjectOrEmpty(item.Get("time"))
 	name, callID := parserkit.Text(item.Get("name")), parserkit.Text(item.Get("id"))
-	b.add(timeline.TurnToolUse, ToolSummary(state.Get("input")),
+	b.add(timeline.TurnToolUse, toolSummary(state.Get("input")),
 		timeutil.FromValue(times.Get("created")), name, callID)
 	status := state.Get("status").StringValue()
 	if status != "completed" && status != "error" {

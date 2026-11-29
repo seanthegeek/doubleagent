@@ -26,12 +26,12 @@ func toolKeys() []string {
 		"description", "prompt"}
 }
 
-// ToolSummary returns the most identifying argument of a tool input: the
+// toolSummary returns the most identifying argument of a tool input: the
 // first non-empty string among command, filePath, file_path, pattern
 // (joined as "<pattern> | <path>" when a path is given too), path, url,
 // query, description and prompt. A string input is itself; null, "" and
 // an empty object give ""; any other input is its compact JSON.
-func ToolSummary(toolInput jsonvalue.Value) string {
+func toolSummary(toolInput jsonvalue.Value) string {
 	if toolInput.IsString() {
 		return toolInput.StringValue()
 	}

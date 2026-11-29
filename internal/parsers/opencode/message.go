@@ -140,7 +140,7 @@ func (b *partRows) tool(where origin, data jsonvalue.Value, timestamp string) {
 	state := parserkit.ObjectOrEmpty(data.Get("state"))
 	times := parserkit.ObjectOrEmpty(state.Get("time"))
 	name, callID := parserkit.Text(data.Get("tool")), parserkit.Text(data.Get("callID"))
-	summary := ToolSummary(state.Get("input"))
+	summary := toolSummary(state.Get("input"))
 	if summary == "" {
 		summary = parserkit.Text(state.Get("title"))
 	}
