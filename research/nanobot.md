@@ -148,7 +148,7 @@ The default workspace (`~/.nanobot/workspace`, or `<home>/workspace` under `--ho
 [`config/home.py:24-28`](https://github.com/HKUDS/nanobot/blob/909b277e7a5a7ecd2aebdba9611e5febe86988d9/nanobot/config/home.py#L24-L28)),
 the compose file's `api-workspace` ([Docker](#docker)), the MCP preset directories `mcp/<name>/` and
 `cli-apps/` are the agent's own working directories, not user projects. All are under
-`.nanobot*`, so the catalog collects them and the analyzer's catalog rule classes them as
+`.nanobot*`, so the catalog collects them and the analysis commands' catalog rule classes them as
 scratch directories. No temp root
 outside the home holds session state: the only `tempfile` directories are transient staging for
 skill deletes and marketplace installs and an SSH control-socket directory (`nb-ssh-*`,
@@ -239,7 +239,7 @@ so the home entry collects both and no `DOCKER_VOLUMES` line is needed.
   key) and `exchange` (a raw X25519 private key), the material of the
   remote WebUI pairing link; secret globs
   `.nanobot*/webui/remote-pairing/*/identity` and
-  `.nanobot*/webui/remote-pairing/*/exchange` from collector 1.14.0. The
+  `.nanobot*/webui/remote-pairing/*/exchange`. The
   `request`, `receipt` and `ssh_route` files beside them and
   `webui/remote-instances.json` stay unflagged.
   Evidence in
@@ -255,8 +255,7 @@ so the home entry collects both and no `DOCKER_VOLUMES` line is needed.
   section places them, and every file under the two `auth` directories is flagged by the secret
   globs `.local/share/nanobot/auth/*`, `Library/Application Support/nanobot/auth/*`,
   `AppData/Local/nanobot/auth/*`, `.local/share/oauth-cli-kit/auth/*`,
-  `Library/Application Support/oauth-cli-kit/auth/*` and `AppData/Local/oauth-cli-kit/auth/*` from
-  collector 1.22.0.
+  `Library/Application Support/oauth-cli-kit/auth/*` and `AppData/Local/oauth-cli-kit/auth/*`.
 - `pairing.json`, the approved chat senders, is at [`909b277`](https://github.com/HKUDS/nanobot/commit/909b277e7a5a7ecd2aebdba9611e5febe86988d9)
   `{"approved": {<channel>: [<sender_id>...]}, "pending": {<code>: {channel, sender_id, created_at, expires_at, delivery_status}}}`,
   the code an `ABCD-EFGH` value that lives ten minutes and only lets an operator approve that sender
@@ -296,7 +295,7 @@ No per-project database.
   Each WebUI message copies its scope into the session metadata, so the key holds the last one
   ([`security/workspace_access.py:145-154`](https://github.com/HKUDS/nanobot/blob/909b277e7a5a7ecd2aebdba9611e5febe86988d9/nanobot/security/workspace_access.py#L145-L154)).
   Since [`909b277`](https://github.com/HKUDS/nanobot/commit/909b277e7a5a7ecd2aebdba9611e5febe86988d9) it sits in the `metadata` column of `sessions.sqlite3`, so
-  `discover_projects` cannot read it; the analyzer can.
+  project discovery cannot read it; the parser can.
 
 ## Parsing
 
@@ -337,8 +336,7 @@ Home-relative; `.nanobot` may be `.nanobot-<instance>` when `--config` points el
   always under `~/.nanobot` whatever instance runs unless `--home` moves it with the instance root
   ([Per-user storage](#per-user-storage)), so an instance run as `--home ~/.nanobot-work` writes
   `.nanobot-work/history/cli_history`. Read as a secondary source; the parser selects
-  `history/cli_history` under any `.nanobot*` state directory
-  ([issue 179](https://github.com/seanthegeek/doubleagent/issues/179)).
+  `history/cli_history` under any `.nanobot*` state directory.
 
 #### What survives a delete
 
@@ -377,7 +375,7 @@ namespace JSONL and `jsonl-backup/` copy from the database import; the WebUI sid
 session key); and the run records of scheduled and triggered runs, `cron/runs/<run id>.json` and
 `triggers/runs/<delivery id>.json`, each with the prompt and the reply
 ([`triggers/local_store.py:45-50`](https://github.com/HKUDS/nanobot/blob/909b277e7a5a7ecd2aebdba9611e5febe86988d9/nanobot/triggers/local_store.py#L45-L50)).
-No deletion marker is written. The analyzer reads the frozen and backup JSONL copies, the WebUI
+No deletion marker is written. The parser reads the frozen and backup JSONL copies, the WebUI
 transcript, the CLI history, the sidebar cache and the cron and trigger run records as secondary
 sources and the memory journal as a primary source of summaries
 ([Past use and secondary sources](#past-use-rows-and-secondary-sources)), and does not read
@@ -387,7 +385,7 @@ run records of a workspace outside `.nanobot*` are collected through the project
 #### SQLite session store
 
 Since [`909b277`](https://github.com/HKUDS/nanobot/commit/909b277e7a5a7ecd2aebdba9611e5febe86988d9),
-parsed ([issue 178](https://github.com/seanthegeek/doubleagent/issues/178)):
+parsed:
 
 - `.nanobot/sessions/<workspace-id>/sessions.sqlite3`, with its `-wal` and `-shm` sidecars: the
   session store of record, mode 0600
@@ -755,23 +753,20 @@ Globs (home-relative): `.nanobot*/sessions/*/sessions.sqlite3`,
 | text | `content` text; for tool_use the `command`/`path`/`url` key of the parsed `arguments`, else the arguments string |
 | source_line | line number |
 
-Timestamps are host local time ([Joins and timestamps](#joins-and-timestamps)). The collector does
+Timestamps are host local time ([Joins and timestamps](#joins-and-timestamps)). `collect` does
 not record the host zone, so the parser follows the aider parser's documented convention (local time
 emitted as if UTC, stated in its
 [subsection of the agents page](../docs/supported-agents.md#aider)) and lets the analyst correct it; `llm_usage.sqlite3` gives true UTC for the same calls to derive the
 offset.
 
-The primary store and the CLI history location are in the parser
-([issue 178](https://github.com/seanthegeek/doubleagent/issues/178) and
-[issue 179](https://github.com/seanthegeek/doubleagent/issues/179)), and so are the relay,
-permission, model switch, run record and sidebar cache rows of the subsections below
-([issue 207](https://github.com/seanthegeek/doubleagent/issues/207)).
+The primary store and the CLI history location are in the parser, and so are the relay,
+permission, model switch, run record and sidebar cache rows of the subsections below.
 
 #### Permission rows
 
-Source-derived; not observed on any real install. From
-[`909b277`](https://github.com/HKUDS/nanobot/commit/909b277e7a5a7ecd2aebdba9611e5febe86988d9)
-([issue 207](https://github.com/seanthegeek/doubleagent/issues/207)), the parser yields one `system`
+From
+[`909b277`](https://github.com/HKUDS/nanobot/commit/909b277e7a5a7ecd2aebdba9611e5febe86988d9),
+the parser yields one `system`
 row per standing setting of `config.json` at the file's modification time, `permission setting:
 <key>=<value> (from <path>, file mtime)`, `<path>` relative to the home (`.nanobot/config.json`),
 for `tools.restrictToWorkspace`, `tools.exec.enable`, `tools.exec.sandbox`, each
@@ -818,8 +813,7 @@ in-memory goal permission of `agent/goal_permission.py`).
 
 #### Model rows
 
-When the metadata line has ([issue 96](https://github.com/seanthegeek/doubleagent/issues/96) and
-[issue 97](https://github.com/seanthegeek/doubleagent/issues/97)) `metadata._nanobot_model_preset`,
+When the metadata line has `metadata._nanobot_model_preset`,
 a `system` row `model: <preset> (preset)` follows the session start row at its time; the value
 names a model preset of nanobot's configuration, not a model id, and the row says
 so. A session has one metadata line, so it names one preset; changes come only from the switch
@@ -828,8 +822,7 @@ read.
 
 A `/model <preset>` switch is kept in the transcript as a user and assistant message pair
 flagged `_command` (shapes in [Record schema](#record-schema)); the parser keeps both as plain rows
-and, source-derived and not observed on any real install
-([issue 207](https://github.com/seanthegeek/doubleagent/issues/207)), writes after each reply that
+and writes after each reply that
 starts ``Switched model preset to `<preset>` `` a `system` row
 `model: <old> -> <new> (preset) requested=<name> resolved=<model id>`, `<name>` from the preceding
 `_command` user message `/model <name>` and `<model id>` from the reply's ``- Model: `<id>` ``
@@ -842,12 +835,12 @@ the `model` column is empty until it. A failed switch (`Could not switch model p
 
 #### Past-use rows and secondary sources
 
-Sources, primary or secondary ([issue 122](https://github.com/seanthegeek/doubleagent/issues/122);
+Sources, primary or secondary ([Secondary sources](../docs/timeline-output.md#secondary-sources);
 every one read on every run):
 
 | File | Role | Rows |
 | --- | --- | --- |
-| `sessions/<workspace-id>/sessions.sqlite3` | primary ([issue 178](https://github.com/seanthegeek/doubleagent/issues/178)) | as above, one session per `sessions` row in `created_at` order, its `messages.record` values in `position` order, `source_line` the row's `rowid`; a value that is not a JSON object is a `parser: unparseable record <position> (<reason>): <record>` or `parser: unparseable session metadata (<reason>): <metadata>` row |
+| `sessions/<workspace-id>/sessions.sqlite3` | primary | as above, one session per `sessions` row in `created_at` order, its `messages.record` values in `position` order, `source_line` the row's `rowid`; a value that is not a JSON object is a `parser: unparseable record <position> (<reason>): <record>` or `parser: unparseable session metadata (<reason>): <metadata>` row |
 | `sessions/<workspace-id>/<stem>.jsonl` and `jsonl-backup/<name>.jsonl` beside a `sessions.sqlite3` | secondary, tolerance 2 seconds (the same `timestamp` strings) | as above |
 | `sessions/<workspace-id>/<stem>.jsonl` with no database beside it, legacy and `.migration-conflicts/` copies | primary | as above |
 | `<workspace>/memory/history.jsonl` | primary: summaries, not copies of events | one `system` row per entry, `memory history #<cursor>: <content>` |
@@ -872,14 +865,14 @@ longer than that hour, a forked chat's transcript (every record stamped at
 the fork), and a user message whose session copy carries appended runtime
 context. A kept WebUI row keeps its true-UTC time.
 
-Primary store (done): read `sessions/<workspace-id>/sessions.sqlite3` through
-`sqlite_util.py` ([Session database](#session-database)): one session
+Primary store (done): read `sessions/<workspace-id>/sessions.sqlite3` read as
+SQLite, with its `-wal` and `-journal` files ([Session database](#session-database)): one session
 per `sessions` row, `metadata` as the old metadata line, `messages`
 ordered by `position` with `record` mapped as the JSONL message lines
 are now, and each `record` that does not decode its own
 `parser: unparseable record <position> (<reason>): <record>` row. The
 namespace's `*.jsonl` files and `jsonl-backup/*.jsonl` then become
-secondary (`secondary()` true, default 2-second window: the same
+secondary sources (matched within 2 seconds: the same
 `timestamp` strings), since the import copied every one of them; the
 parser makes them secondary only when the database is beside them,
 since without it the JSONL is still the store of record. Messages
@@ -889,8 +882,7 @@ follow-up prompts) are not read.
 
 CLI history (done): select `.nanobot*/history/cli_history`, since `--home` moves it.
 
-Run records and sidebar cache (done, source-derived; not observed on any real install;
-[issue 207](https://github.com/seanthegeek/doubleagent/issues/207)): the rows in the table above,
+Run records and sidebar cache (done): the rows in the table above,
 from the shapes in [Other stores](#other-stores). The run records are selected under any
 `.nanobot*` directory (the default workspace, and the state directory for the legacy cron
 location) and, in a project base the project catalog collected, at its root. The prompt row
@@ -950,13 +942,12 @@ libraries (none). The paths found and read, none of which carries session conten
   [`session/manager.py:1634-1642`](https://github.com/HKUDS/nanobot/blob/acdae3d0ae2714b6dde672428e921dbf705c096f/nanobot/session/manager.py#L1634-L1642)),
   so such a chat leaves no transcript on disk at all.
 
-Relay: source-derived; not observed on any real install
-([issue 207](https://github.com/seanthegeek/doubleagent/issues/207)). The parser puts the session
+Relay: the parser puts the session
 key and `metadata.last_channel` in its session start row and, after it at its time, writes
 `session relayed: <channel> chat <chat_id> (from session key)` for a key whose channel is a
 messaging platform, and `session relayed: <channel> chat <chat_id> (from metadata.last_channel)`
 when the last route is a messaging platform and differs from the key, as the `agent-zero` and
-`goose` parsers do; `records_relay` is set. The channel prefixes at `909b277` are
+`goose` parsers do, and records relay. The channel prefixes at `909b277` are
 `dingtalk`, `discord`, `email`, `feishu`, `linear`, `matrix`, `mattermost`, `mochat`, `msteams`,
 `napcat`, `qq`, `signal`, `slack`, `telegram`, `wecom`, `weixin`, `whatsapp` and `whatsapp_agent`
 (each channel's `name`, for example
@@ -984,13 +975,13 @@ sources above; the full list, with its citations, is under
 
 #### Bad-line rows
 
-Every JSONL file and the CLI history report each bad line (`iter_jsonl` and
-`read_input_history`); in the database, each `messages.record` that does not decode is its own
-`parser: unparseable record <position> (<reason>): <record>` row and session metadata that does
-not decode a `parser: unparseable session metadata (<reason>): <metadata>` row (the sources
-table under [Past use and secondary sources](#past-use-rows-and-secondary-sources)).
+Every JSONL file and the CLI history report each bad line; in the database, each
+`messages.record` that does not decode is its own `parser: unparseable record <position> (<reason>):
+<record>` row and session metadata that does not decode a `parser: unparseable session metadata
+(<reason>): <metadata>` row (the sources table under [Past use and secondary
+sources](#past-use-rows-and-secondary-sources)).
 
-A `sessions.sqlite3` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is
+A `sessions.sqlite3` that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is
 one row `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed;
 one that is not a SQLite database is `parser: not a SQLite database`, each with the workspace's
 project path. A `sessions` table holding rows that repeat an earlier row's key, which nanobot
@@ -1014,8 +1005,8 @@ not an object is its own row, `parser: unparseable record <N> (not a JSON object
 its 1-based position, at `source_line` 0 after the other entries' rows.
 
 A JSONL file, the CLI history, `config.json`, `pairing.json`, the WebUI index or a run record that
-cannot be read is one whole-file row `parser: <file> could not be read (<reason>)` through
-`error_rows`, `<file>` its name. A `config.json` that does not decode is
+cannot be read is one whole-file row `parser: <file> could not be read (<reason>)`,
+`<file>` its name. A `config.json` that does not decode is
 `parser: config.json did not parse: <reason>`, the reader's error in full, or where it stopped
 (`invalid JSON at line <n>, column <n>: REDACTED`) when the run withholds secrets, since the file
 holds API keys. A `.workspace` marker that exists but cannot be read gives the same
@@ -1086,7 +1077,7 @@ The agent records a source-host token but no connected account, so the parser yi
   `tools.mcpServers.github.env.GITHUB_PERSONAL_ACCESS_TOKEN`
   ([`webui/mcp_presets.json:331-367`](https://github.com/HKUDS/nanobot/blob/909b277e7a5a7ecd2aebdba9611e5febe86988d9/nanobot/webui/mcp_presets.json#L331-L367);
   [`webui/mcp_presets_api.py:1086-1088`](https://github.com/HKUDS/nanobot/blob/909b277e7a5a7ecd2aebdba9611e5febe86988d9/nanobot/webui/mcp_presets_api.py#L1086-L1088));
-  the collector flags the whole file ([Credentials](#credentials)), and the parser shows the
+  `collect` flags the whole file ([Credentials](#credentials)), and the parser shows the
   token in the file's `stored credentials:` row
   (`tools.mcpServers.github.env.GITHUB_PERSONAL_ACCESS_TOKEN=<value>`,
   [Permission rows](#permission-rows)) but gives no `source host:` row for it. The token's account

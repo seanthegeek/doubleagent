@@ -3,11 +3,10 @@
 Dify is a self-hosted LLM app platform (Flask API, Celery worker, Next.js web) deployed with
 Docker Compose, with a `dify-agent` backend that runs shell jobs through `shellctl`, a Go sandbox
 runtime, and `difyctl`, a CLI client. It came
-into the catalog from the agent framework sweep for
-[issue #64](https://github.com/seanthegeek/doubleagent/issues/64); see
+into the catalog from the agent framework sweep; see
 [`research/frameworks.md`](frameworks.md) for the frameworks that got no catalog line. Its
 parser is in the backlog ([issue 142](https://github.com/seanthegeek/doubleagent/issues/142));
-the chat and run history is in PostgreSQL, which the analyzer cannot read.
+the chat and run history is in PostgreSQL, which the analysis commands cannot read.
 
 ## Source and evidence
 
@@ -29,7 +28,8 @@ and the agent runs shell jobs in `local_sandbox` through shellctl
 
 ### Observed
 
-- No real install: nothing was installed or run.
+- No real install: nothing was installed or run; the evidence is under
+  [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 
@@ -58,7 +58,7 @@ The agent's shell jobs run in the
 which is the agent's own working directory, not a user project. The
 `DOCKER_VOLUMES` line collects it whole, and each job's working directory
 is the `cwd` column of `shellctl.db`. It is outside every home, so the
-analyzer's home-catalog rule for scratch directories does not apply to it.
+analysis commands' home-catalog rule for scratch directories does not apply to it.
 
 #### Relocation variables
 
@@ -107,7 +107,7 @@ Workflow Human Input nodes, the platform's only approval record, leave `human_in
 [94](https://github.com/langgenius/dify/blob/ac1791279d43b9d78edc66b2fccc8949e2a2a082/api/models/human_input.py#L94),
 [human_input_adapter.py:27-29](https://github.com/langgenius/dify/blob/ac1791279d43b9d78edc66b2fccc8949e2a2a082/api/core/workflow/human_input_adapter.py#L27-L29));
 a form delivered by email is a relay of the run through a messaging platform. These are raw
-PostgreSQL data files, which the analyzer cannot read without a PostgreSQL server.
+PostgreSQL data files, which the analysis commands cannot read without a PostgreSQL server.
 
 The clone location is not fixed. The README's `cd dify` suggests a clone
 named `dify`, often in a home directory, but that is an inference, so the
@@ -218,7 +218,8 @@ job's `jobs/<id>/script` and `output.log`, read whole since the log is terminal 
 ([shellctl jobs](#shellctl-jobs)). Those hold only the jobs of the last few minutes before the
 collection, carry no model, conversation or user, and join a Dify conversation only by time. The
 conversations, messages, agent tool calls, models and Human Input forms are in PostgreSQL, which
-the analyzer cannot read without a PostgreSQL server ([Compose bind mounts](#compose-bind-mounts)).
+the analysis commands cannot read without a PostgreSQL server
+([Compose bind mounts](#compose-bind-mounts)).
 
 ## Confidence
 

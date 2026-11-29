@@ -678,7 +678,7 @@ the Linux install the reports in `/tmp` were gone after a reboot (0.66.0, 2026-1
 Ubuntu clears `/tmp` at boot). The agent writes no deletion marker, and the requests already
 sent to Code Assist and Clearcut under the session's `sessionId` are server-side records held
 by Google, which a responder can only ask Google for
-([Sync, relay and origin rows](#sync-relay-and-origin-rows)). The analyzer reads `logs.json`,
+([Sync, relay and origin rows](#sync-relay-and-origin-rows)). The parser reads `logs.json`,
 `shell_history`, the `/chat save` checkpoints, the `/bug` history exports, the tool checkpoints
 and a copied error report as secondary sources
 ([Secondary sources](../docs/timeline-output.md#secondary-sources)), and the activity log's
@@ -1470,7 +1470,7 @@ or, for `generateContent-api`, an object of `requestContents` (that history) and
 The report carries no session id and no project; it repeats the turns sent with the request, so
 it joins the session on text, its tool items on the call id. No catalog line reaches the system
 temporary directory, so a collection holds a report only when the responder copied it by hand
-([`docs/coverage.md`](../docs/coverage.md)); the analyzer reads one placed
+([`docs/coverage.md`](../docs/coverage.md)); the parser reads one placed
 directly in a home's runtime directory (`.gemini` or `.cache/.gemini`) or in its `tmp/<slug>/`,
 which gives the report that directory's project.
 

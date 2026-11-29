@@ -34,7 +34,7 @@ All claims are from source.
 
 ### Observed
 
-- No real install.
+- No real install: the evidence is under [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 
@@ -115,8 +115,8 @@ OpenHands has three, all chosen by the agent rather than the user:
   ([Where the project path is recorded](#where-the-project-path-is-recorded)), and Canvas records
   the choice in its browser storage ([Other stores](#other-stores)).
 
-The first two are under the `.openhands` catalog entry, so the analyzer's catalog rule classes them
-as scratch directories; the third is not.
+The first two are under the `.openhands` catalog entry, so the analysis commands'
+catalog rule classes them as scratch directories; the third is not.
 
 #### Relocation variables
 
@@ -393,7 +393,7 @@ Also read: `.agents/skills/`
   Under Canvas-in-Docker these are container paths (`/projects/<name>`), not host paths.
 - CLI `projects/<sha256>/` names are hashes of the path
   ([`locations.py:34-42`](https://github.com/OpenHands/OpenHands-CLI/blob/954f2ba646e8d749261a8f2b2b7e3031fa39be9f/openhands_cli/locations.py#L34-L42));
-  not reversible, but checkable against a candidate path; the analyzer checks each
+  not reversible, but checkable against a candidate path; the parser checks each
   conversation's `workspace.working_dir`
   ([Past-use rows and secondary sources](#past-use-rows-and-secondary-sources)).
 - Agent Canvas `localStorage` (Electron `Local Storage`)
@@ -401,7 +401,7 @@ Also read: `.agents/skills/`
   folder the user attached), `selected_repository`, `selected_branch` and `workspace_mode`
   (`local_repo` or `new_worktree`)
   ([`src/api/conversation-metadata-store.ts:4-56`](https://github.com/OpenHands/OpenHands/blob/8d39305538c1d17a30cbe477e57a0e18fcee7d95/src/api/conversation-metadata-store.ts#L4-L56)).
-  LevelDB, so not grep-able by `discover_projects`.
+  LevelDB, so not grep-able by project discovery.
 - A worktree conversation's `workspace.working_dir` is under `/tmp/conversation-worktrees/` by
   default, a scratch directory ([Scratch directories](#scratch-directories)), not the user's
   project. Whether the conversation files also name the repository the worktree was made
@@ -464,7 +464,7 @@ deep copy of its source's events and state
 and joins on `meta.json` `forked_from_conversation_id`;
 the global `agent-canvas/bash_events/` record of terminal commands; and Canvas browser-storage keys
 with no message text, such as `openhands-last-conversation-by-backend`
-([Other stores](#other-stores)). Nothing local records a deleted conversation. The analyzer reads a
+([Other stores](#other-stores)). Nothing local records a deleted conversation. The parser reads a
 fork as its own conversation and the prompt history as a secondary source (see
 [Secondary sources](../docs/timeline-output.md#secondary-sources)), so a deleted CLI
 conversation's prompts are still in the timeline; it does not read the global terminal record or
@@ -553,7 +553,7 @@ At SDK
 
 - `SecurityAnalysisEvent` (new since
   [`b347047`](https://github.com/OpenHands/software-agent-sdk/commit/b347047e2dcdd8f4b2be810aa8bc6632bc756d41);
-  `source` `environment`): `analyzer` (the analyzer's class name, for example
+  `source` `environment`): `analyzer` (the security analyzer's class name, for example
   `LLMSecurityAnalyzer`), `policy` (the confirmation policy's class name: `AlwaysConfirm`,
   `NeverConfirm` or `ConfirmRisky`), `risks` (a map from `ActionEvent` id to `UNKNOWN`, `LOW`,
   `MEDIUM` or `HIGH`) and `details` (analyzer-specific detail per action id)
@@ -668,7 +668,7 @@ At Canvas
 the front end keeps its own records in browser `localStorage`: in the Electron app that is the
 Chromium `Local Storage/leveldb` directory (LevelDB, the key-value file format Chromium stores it
 in) under the app's user data directory, which the catalog collects; in a browser it is the browser
-profile, outside the catalog. The analyzer has no LevelDB reader for these keys. Each value is JSON:
+profile, outside the catalog. The parser has no LevelDB reader for these keys. Each value is JSON:
 
 | Key | Holds | Survives |
 | --- | --- | --- |
@@ -749,8 +749,7 @@ Detect and report legacy `sessions/*/events/*.json` without parsing.
 
 #### Permission rows
 
-Written ([issue 96](https://github.com/seanthegeek/doubleagent/issues/96) and
-[issue 97](https://github.com/seanthegeek/doubleagent/issues/97)):
+Written:
 
 - `permission decision: rejected rejection_source=<rejection_source> <rejection_reason>`: a `system`
   row immediately after the `UserRejectObservation`'s `tool_result` row, with its `tool_name` and
@@ -759,7 +758,7 @@ Written ([issue 96](https://github.com/seanthegeek/doubleagent/issues/96) and
 - ` security_risk=<value>` at the end of an `ActionEvent`'s `tool_use` text, from `security_risk`.
 
 An approval writes nothing, so none can be shown. Also written, from the records of
-[Permission records](#permission-records), source-derived; not observed on any real install:
+[Permission records](#permission-records):
 
 - `permission decision: analyzed risk=<risk> analyzer=<analyzer> policy=<policy>[
   details=<JSON>]`: one `system` row per entry of a `SecurityAnalysisEvent`'s `risks`, at the
@@ -778,12 +777,10 @@ An approval writes nothing, so none can be shown. Also written, from the records
 
 #### Model rows
 
-Written ([issue 96](https://github.com/seanthegeek/doubleagent/issues/96) and
-[issue 97](https://github.com/seanthegeek/doubleagent/issues/97)): `model: <id>`, a `system` row
+Written: `model: <id>`, a `system` row
 after the conversation's header row, at the header's time, once per conversation.
 
-From the records of [Model records](#model-records), source-derived; not observed on any real
-install:
+From the records of [Model records](#model-records):
 
 - The `<id>` of that first row is the model of the conversation's first response, from
   `stats.usage_to_metrics.*.token_usages[]` joined on the event's `llm_response_id`, when one is
@@ -807,7 +804,7 @@ install:
 #### Past-use rows and secondary sources
 
 - `.openhands/projects/<sha256 of cwd>/prompt_history.json` (CLI; secondary,
-  [CLI prompt history](#cli-prompt-history)), source-derived; not observed on any real install:
+  [CLI prompt history](#cli-prompt-history)):
   one `user` row per entry, `text` as the row text, `timestamp` emitted as if UTC (as the CLI's
   conversations are, since the CLI writes no `meta.json` to anchor the zone), an empty
   `session_id`, and as `project_path` the `workspace.working_dir` of a conversation under the same
@@ -932,7 +929,7 @@ feature flag).
 
 #### Scratch directory rows
 
-The analyzer's catalog rule already classes `.openhands/agent-canvas/workspaces/<hex>` and
+The analysis commands' catalog rule already classes `.openhands/agent-canvas/workspaces/<hex>` and
 `.openhands/workspaces/<run>` (both under the `.openhands` entry). A worktree conversation's
 `workspace.working_dir` under `/tmp/conversation-worktrees/<dir>`
 ([Scratch directories](#scratch-directories);
@@ -941,7 +938,7 @@ is outside every home, so the parser writes
 `scratch directory: <working_dir> (conversation worktree under the Agent Server's default
 conversation_worktree_root /tmp/conversation-worktrees)` after the conversation's model row, at the
 header's time, with the `working_dir` as `project_path`; `/private/tmp/conversation-worktrees/`,
-the same root as macOS resolves it, counts too. Source-derived; not observed on any real install.
+the same root as macOS resolves it, counts too.
 The root is configurable, so a non-default root cannot be recognised from the conversation's files.
 
 #### Deletion rows
@@ -956,7 +953,7 @@ No file is read line by line, and an event file that does not decode gives one
 other than an object one `parser: event file is not a JSON object` row, with `source_line` 1, an
 empty timestamp, no model and the conversation's session id and `project_path`. An event file that
 cannot be read is one
-row `parser: <file name> could not be read (<reason>)` through `error_rows`, with `source_line` 0
+row `parser: <file name> could not be read (<reason>)`, with `source_line` 0
 and the conversation's session id and `project_path`. A `meta.json` or `base_state.json` that
 exists but cannot be read, does not decode or is not a JSON object is read as empty and gives one
 whole-file `system` row on the conversation's first event file, after the header and model rows:
@@ -976,12 +973,11 @@ event, `parser: tool_calls is not a JSON array` or `parser: thinking_blocks is n
 `analyzer` or `policy`, after the event's rows, with `source_line` 1, an empty timestamp, no model
 and the conversation's session id and `project_path`. An absent, null or
 empty member gives no row. A `prompt_history.json` that cannot be
-read is one whole-file row `parser: <file name> could not be read (<reason>)` through
-`error_rows`. A legacy 0.x `events/<n>.json` that cannot be read gives the session's one row with
+read is one whole-file row `parser: <file name> could not be read (<reason>)`.
+A legacy 0.x `events/<n>.json` that cannot be read gives the session's one row with
 an empty timestamp, followed by one row `parser: <file name> could not be read (<reason>)` with
-the session id. The cut-file shape is
-not observed on any real install, source-derived (OpenHands/software-agent-sdk at
-[`33d8aa2`](https://github.com/OpenHands/software-agent-sdk/commit/33d8aa29c3078d074799e2fbf5e847aeb2d71360)).
+the session id. The cut-file shape rests on OpenHands/software-agent-sdk at
+[`33d8aa2`](https://github.com/OpenHands/software-agent-sdk/commit/33d8aa29c3078d074799e2fbf5e847aeb2d71360).
 
 `prompt_history.json` is read as a JSON array element by element: a record that does not decode
 (a file cut inside a record) is one `parser: unparseable record <N> (<reason>): <the text from that
@@ -1058,7 +1054,7 @@ repositories the user picked, with `git_provider` and `full_name`, under the `lo
 [`src/types/git.d.ts:58-67`](https://github.com/OpenHands/OpenHands/blob/8d39305538c1d17a30cbe477e57a0e18fcee7d95/src/types/git.d.ts#L58-L67)),
 and the repository bound to each conversation under
 `openhands-agent-server-conversation-metadata` ([Agent Canvas browser
-storage](#agent-canvas-browser-storage)); both are LevelDB in the Electron app, which the analyzer
+storage](#agent-canvas-browser-storage)); both are LevelDB in the Electron app, which the parser
 does not read. An OpenHands Cloud conversation started on a repository (`openhands cloud`, a
 Canvas cloud backend) is stored server-side only
 ([Sync, relay and origin rows](#sync-relay-and-origin-rows)). Grepped for `github`, `gitlab`,

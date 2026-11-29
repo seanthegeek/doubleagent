@@ -673,7 +673,7 @@ replays a divert into a new database was not determined; the session-row heal of
 [`agent/session_persistence.py:428-449`](https://github.com/NousResearch/hermes-agent/blob/6bb377a51d5c8e279a7a5e34d717d653d421d064/agent/session_persistence.py#L428-L449) replays the
 in-memory transcript only when a session row was deleted, a different failure.
 
-The analyzer reads the snapshots, the `sessions/<id>.jsonl` diverts, `.hermes_history`,
+The parser reads the snapshots, the `sessions/<id>.jsonl` diverts, `.hermes_history`,
 `cron/output/`, `response_store.db` and the trajectory files as secondary sources (see
 [Secondary sources](../docs/timeline-output.md#secondary-sources)), the imported sessions as
 Hermes sessions, and the tombstones and the `conversation_generations` rows as `system` rows
@@ -1450,7 +1450,7 @@ deduplication (see
 
 | Source | Kind | Why |
 | --- | --- | --- |
-| `state.db` (via `sqlite_util`, so the WAL is read) | primary | the store of record for every front end |
+| `state.db` (read as SQLite with its `-wal` and `-journal` files) | primary | the store of record for every front end |
 | `state-snapshots/<id>/state.db` | secondary | an older copy of `state.db`; read with the same reader after one `system` row `state snapshot <id>: older copy of state.db`, timestamped from the id's UTC time when the id starts with one, else empty; rows pair with the live rows exactly, and the copies several snapshots keep of a pruned session collapse to the first |
 | `sessions/<id>.jsonl` | secondary | a divert of messages `state.db` did not take; `session_id` from the file name, no project path (the match is by session id), each line's own `timestamp` or none |
 | `.hermes_history` | secondary | the prompt history ([Prompt history](#prompt-history)); one `user` row per entry at its time, a `system` row `slash command: <entry>` for an entry starting `/`, no session or project |
@@ -1489,7 +1489,7 @@ of rewound or compacted turns.
 | text | `content` (strip `\x00json:`, join text parts, an image part as `[image]`); for tool_use the first of the `command`, `path`, `file_path`, `url` and `query` keys of `arguments`, else the arguments |
 | source_line | `messages.id` |
 
-`-` stands for an absent value in every row text below. `wants()` accepts the files of a Hermes
+`-` stands for an absent value in every row text below. The parser accepts the files of a Hermes
 home at the root of a volume's `_data` as it accepts the home forms, and those rows carry the
 manifest's `docker` user ([Docker and Podman volumes](#docker-and-podman-volumes)).
 
@@ -1654,7 +1654,8 @@ Content also leaves the host on these opt-in paths, none of which marks a sessio
   [`hermes_cli/observability/shared_metrics_consent.py:33-40`](https://github.com/NousResearch/hermes-agent/blob/6bb377a51d5c8e279a7a5e34d717d653d421d064/hermes_cli/observability/shared_metrics_consent.py#L33-L40),
   [`hermes_cli/observability/shared_metrics.py:212-214`](https://github.com/NousResearch/hermes-agent/blob/6bb377a51d5c8e279a7a5e34d717d653d421d064/hermes_cli/observability/shared_metrics.py#L212-L214)).
 
-The parser yields no `session synced:` row and leaves `records_sync` off. It reads
+The parser yields no `session synced:` row and records no sync, so a session's
+`synced` is empty. It reads
 `pastes/pending.json` and yields one `system` row per entry, `debug report uploaded: <url> (from
 pastes/pending.json, expire_at minus 6 hours)`, timestamped `expire_at` minus 21600 seconds with
 an empty `session_id`, which shows that logs left the host in the last day and marks no session;
@@ -1668,8 +1669,8 @@ messaging platform (every gateway platform but `local` and `api_server`), or tha
 and another `source` than those two (a plugin platform), gets `session relayed: <source> chat
 <chat_id> type <chat_type> thread <thread_id> user <user_id> name <user_name> display
 <display_name> (from state.db sessions, started_at)` after its model rows, `user_name` from
-`origin_json` and `display_name`, else `origin_json` `chat_name`; the parser sets
-`records_relay`.
+`origin_json` and `display_name`, else `origin_json` `chat_name`; the parser
+records relay.
 
 Origin: the desktop app's `connections.json` registry lists `local`, `remote` (a `hermes serve`
 the user runs), `ssh` and `cloud` (Hermes Cloud, Nous Research's hosted Hermes) connections; a
@@ -1701,8 +1702,8 @@ changes the URL or any other part of the row. Numbers and booleans are not repla
 The output withholds a URL's credentials wherever the URL is
 written, so a `host` that is itself a URL with a user name and password has them replaced in the
 `[user@]host[:port]` form too, while a plain `alice@box` stays as written, a user name alone being
-no credential. It sets no
-`records_origin`. The
+no credential. It records no
+origin. The
 single-connection `connection.json` is not read.
 
 #### Scratch directory rows
@@ -1710,13 +1711,13 @@ single-connection `connection.json` is not read.
 The scratch directories are `cache/scratch/` and `sandboxes/` under the Hermes home and the git
 worktrees under `<repo>/.worktrees/` ([Scratch directories](#scratch-directories)).
 
-`cache/scratch` and `sandboxes` are under the catalog's Hermes home, so the analyzer's catalog
-rule classes any path under it as a scratch directory. A `.worktrees/<name>` path is not under a
-home entry: a session whose `cwd` is `<repo>/.worktrees/<name>` and whose `git_branch` starts with
-`hermes/` or `hermes-subagent/` gets `scratch directory: <cwd> (git worktree the agent created in
-<repo>, branch <git_branch>)` after its model rows, at `started_at`. A classic `-w` session, whose
-row holds the repository root, and a kanban child's worktree, whose branch the source does not
-fix, get none.
+`cache/scratch` and `sandboxes` are under the catalog's Hermes home, so the analysis commands'
+catalog rule classes any path under it as a scratch directory. A `.worktrees/<name>` path is not
+under a home entry: a session whose `cwd` is `<repo>/.worktrees/<name>` and whose `git_branch`
+starts with `hermes/` or `hermes-subagent/` gets `scratch directory: <cwd> (git worktree the agent
+created in <repo>, branch <git_branch>)` after its model rows, at `started_at`. A classic `-w`
+session, whose row holds the repository root, and a kanban child's worktree, whose branch the source
+does not fix, get none.
 
 #### Deletion rows
 
@@ -1728,14 +1729,15 @@ fences are not read.
 
 #### Bad-line rows
 
-A `state.db`, a snapshot or a `response_store.db` that cannot be read, or whose `-wal`, `-shm` or
+A `state.db`, a snapshot or a `response_store.db` that cannot be read, or whose `-wal` or
 `-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`, `<file>` the
 name of the file that failed; one that is not a SQLite database is `parser: not a SQLite database`,
 one SQLite cannot read is `parser: SQLite error: <message>`, and a `response_store.db` with no
 `responses` table is `parser: no responses table`; a `state.db` with no `messages` table gives no
 rows.
 
-`sessions/<id>.jsonl` goes through `iter_jsonl` and `error_rows`. A `sessions/<id>.jsonl`,
+`sessions/<id>.jsonl` is read line by line, a bad line reported as a `parser:` row.
+A `sessions/<id>.jsonl`,
 `pastes/pending.json`, `config.yaml`, pairing file, `connections.json`, cron run file,
 `trajectory_samples.jsonl` or `failed_trajectories.jsonl` that cannot be read is one whole-file row
 `parser: <file> could not be read (<reason>)`, `<file>` its name, with `source_line` 0 and no time;
@@ -1764,7 +1766,7 @@ present but not an array is `parser: conversation_history is not a JSON array` (
 row's rowid), and a `connections.json` `quarantined` that is present but not an array is
 `parser: quarantined is not a JSON array` (`source_line` 0); an absent, null or empty one gives no
 row. `.hermes_history` goes through
-the Aider parser's `read_input_history`, whose bad line is `parser: unparseable line (not a
+the Aider parser's history reader, whose bad line is `parser: unparseable line (not a
 FileHistory line): <line>`; a trajectory file's line that does not decode or is not an object is
 `parser: unparseable line (<reason>): <line>`, and one with no `conversations` list
 `parser: unparseable line (conversations is not a list): <line>`. A pairing file or
@@ -1776,7 +1778,7 @@ file can hold a token, and an entry that is not an object is its own
 [Permission rows](#permission-rows).
 
 Malformed `tool_calls`: a value that is not valid JSON, is not a list (a lone object is read as a
-one-call list) or holds an entry that is not an object gives one row through `error_rows`, after
+one-call list) or holds an entry that is not an object gives one `parser:` row, after
 the message's other rows, `parser: unparseable record <messages.id> (tool_calls is not valid JSON:
 <reason>)`, `(tool_calls is not a list)` or `(tool_calls entry is not an object)`, followed by
 `: ` and the value as stored, with the message's `session_id` and project path and an empty

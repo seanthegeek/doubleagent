@@ -13,9 +13,9 @@ composer, has a mode dropdown with two entries (build 26.1013.40934 on macOS, 20
 conversations on chatgpt.com, OpenAI's web chat service. A ChatGPT-mode conversation keeps its text
 on OpenAI's servers: on the Windows and macOS installs checked the app keeps no local chat
 transcript, and a reply to a ChatGPT conversation from inside the app (build 26.1013.40934 on
-macOS, 2026-10-18) left none either ([Transcript stores](#transcript-stores)). The agent is parsed
-([Issue 49](https://github.com/seanthegeek/doubleagent/issues/49) tracks the parser): the one local
-trace of the account's ChatGPT conversations, the `chatgpt` rows of the app's own database
+macOS, 2026-10-18) left none either ([Transcript stores](#transcript-stores)).
+The agent is parsed: the one
+local trace of the account's ChatGPT conversations, the `chatgpt` rows of the app's own database
 `~/.codex/sqlite/codex-dev.db` `local_thread_catalog`, is what the `chatgpt-desktop` parser turns
 into timeline rows.
 
@@ -75,9 +75,7 @@ file names; nothing more about it was determined.
 
 ### Observed
 
-- macOS, 2026-10-18 ([issue 49](https://github.com/seanthegeek/doubleagent/issues/49),
-  [issue 149](https://github.com/seanthegeek/doubleagent/issues/149) and
-  [issue 160](https://github.com/seanthegeek/doubleagent/issues/160)): ChatGPT `26.1013.40934`
+- **macOS desktop app**: 2026-10-18, ChatGPT `26.1013.40934`
   (bundle id `com.openai.codex`, `Codex Framework` `155.0.8059.80`) with the bundled Codex
   `0.163.0-alpha.10.2` (`originator` `Codex Desktop`), from 2026-10-18 18:15Z to 2026-10-19 00:43Z
   in the author's macOS lab VM of the 2026-10-15 round (macOS 26.6.2 build 25G83, arm64, 64-bit
@@ -123,10 +121,7 @@ file names; nothing more about it was determined.
   `codex-cli.md`](codex-cli.md#macos-differences)). No launchd agent or daemon, no `~/Applications`
   entry and no login-keychain item with an OpenAI, Codex or ChatGPT identifier appeared
   ([Credentials](#credentials)).
-- Windows, 2026-10-15 ([issue 113](https://github.com/seanthegeek/doubleagent/issues/113),
-  [issue 114](https://github.com/seanthegeek/doubleagent/issues/114),
-  [issue 115](https://github.com/seanthegeek/doubleagent/issues/115) and
-  [issue 116](https://github.com/seanthegeek/doubleagent/issues/116)): ChatGPT `26.1007.9446.0`, the
+- **Windows desktop app**: 2026-10-15, ChatGPT `26.1007.9446.0`, the
   `OpenAI.Codex`
   package above, observed 2026-10-15 in the author's Parallels lab VM, Windows 11 ARM64 (ARM64 is
   the 64-bit Arm architecture; `ver` reports `10.0.26300.9550`), one user, no WSL (Windows
@@ -604,17 +599,16 @@ every column as possibly absent or NULL, so an older table without a column stil
 `host_id` carries the ChatGPT workspace id and the user id, and
 `display_title` the conversation's title, which is user content. No
 token is stored in the table. The app's credentials are in
-`~/.codex/auth.json`, flagged `secret: true` by the collector; see
+`~/.codex/auth.json`, flagged `secret: true`; see
 [Credentials](#credentials).
 
 ### Parser plan
 
-`wants()` by `artifact.rel == ".codex/sqlite/codex-dev.db"`; the
-analyzer offers the file, which the catalog attributes to `codex-cli`,
-to this parser through `reads_agents = ("codex-cli",)`, the routing
-Cody and Twinny use for an editor's `state.vscdb`. The `codex-cli`
-parser does not want the file. The database is opened through
-`sqlite_util.py`, which reads the WAL sidecar from a scratch copy. Rows
+The parser wants the file at the home-relative path `.codex/sqlite/codex-dev.db`; the
+catalog attributes it to `codex-cli`, so the parser is also offered `codex-cli`'s files, the
+routing Cody and Twinny use for an editor's `state.vscdb`. The `codex-cli`
+parser does not want the file. The database is read as SQLite, with its `-wal` and `-journal`
+files. Rows
 come only from `local_thread_catalog` rows whose `source_kind` is
 `chatgpt`, in rowid order; the `vscode` rows are the Codex threads the
 rollouts already give.
@@ -659,7 +653,7 @@ threads were not uploaded to the account on the macOS install
 ([Sync, relay and origin rows in `codex-cli.md`](codex-cli.md#sync-relay-and-origin-rows)),
 and nothing in this table marks one as uploaded.
 
-The parser sets `records_origin` and `records_sync`, so `sessions.jsonl`
+The parser records origin and sync, so `sessions.jsonl`
 reads `origin` `remote` and `synced` `yes` for these sessions, and
 `relayed` `""`. Their `user_turns`, `assistant_turns` and `tool_calls`
 are 0, since the text is not on disk. Relay: none.
@@ -677,7 +671,7 @@ None: the table records no deletion. What a delete leaves of the row is in
 
 #### Bad-line rows
 
-A database that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is one row
+A database that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is one row
 `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed; one that
 is not a SQLite database is `parser: not a SQLite database`, a SQLite error one
 `parser: SQLite error: <message>` row, and a database without the table one
@@ -687,8 +681,8 @@ the `session origin:` and `session synced:` rows, and after the conversation row
 
 #### Fixtures
 
-The fixture home, `internal/input/testdata/fixtures/loose.tar.gz` (`chatgpt_desktop_records()`),
-holds `.codex/sqlite/codex-dev.db` with the `local_thread_catalog` columns of
+The fixture home, `internal/input/testdata/fixtures/loose.tar.gz` holds
+`.codex/sqlite/codex-dev.db` with the `local_thread_catalog` columns of
 [Record schema](#record-schema) and a `local_thread_catalog_hosts` table, its rows only in the WAL
 sidecar as on a running app: one `vscode` row (a Codex thread, which the parser skips), a `chatgpt`
 row with a title, an empty `conversation_origin` and REAL times with a fraction, and a `chatgpt`

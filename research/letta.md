@@ -45,8 +45,9 @@ from source.
 
 ### Observed
 
-- No real install. No real install has shown the files behind the `session synced:` rows, so
-  those rows are fixture only ([Sync, relay and origin](#sync-relay-and-origin-rows)).
+- No real install: the evidence is under [Source and evidence](#source-and-evidence). No real
+  install has shown the files behind the `session synced:` rows, so those rows are fixture only
+  ([Sync, relay and origin](#sync-relay-and-origin-rows)).
 
 ### Source reviews
 
@@ -161,7 +162,7 @@ server); the local evidence is `transcripts/`, `sessions.jsonl`, the logs and th
 
 Letta Code works in the user's cwd. Its own working copies are the memory clones
 `agents/<agent id>/memory/` and their `memory-worktrees/`, inside `~/.letta`, so the catalog
-collects them and the analyzer classes a path there as a scratch directory, as it does
+collects them and the analysis commands class a path there as a scratch directory, as it does
 `projects/<sanitised cwd>/agent-tools/`. Its external coding agents (Claude Code, Codex and, since
 [`77faf36`](https://github.com/letta-ai/letta-code/commit/77faf36e34378946c8e69c0bfaa5595a7be4c326), OpenCode, started as `opencode serve` in the working directory;
 [src/agent/subagents/index.ts:123-159](https://github.com/letta-ai/letta-code/blob/2a46615d16babb06cf5450b8e57ecb9bdbf2f436/src/agent/subagents/index.ts#L123-L159),
@@ -395,7 +396,7 @@ The only callers of `deleteConversation` remove internal fork and ephemeral conv
 Letta Code keeps no per-prompt history file. Since a server-agent delete touches no local file, the
 chunk logs (the last 5 per agent and session, content cut to 200 characters), the interrupted-turn
 records under `listener-state/`, the input ledger under `state/` and the scheduled-task run logs
-also remain after it; what a local-backend delete does to them is not stated. The analyzer reads
+also remain after it; what a local-backend delete does to them is not stated. The parser reads
 `transcript.jsonl` as a secondary source (see
 [Secondary sources](../docs/timeline-output.md#secondary-sources)), so a transcript whose
 `messages.jsonl` was deleted keeps all its rows, and reads `sessions.jsonl`, `crons.json`, the run
@@ -674,8 +675,7 @@ credential. V1 `sqlite.db` table `providers` column `api_key`
 
 ### Parser plan
 
-Parse `transcript.jsonl` and `messages.jsonl` always
-([issue 122](https://github.com/seanthegeek/doubleagent/issues/122)), and `sessions.jsonl`, the
+Parse `transcript.jsonl` and `messages.jsonl` always, and `sessions.jsonl`, the
 settings files, `channels/*/routing.json`, `crons.json`, `runs/*.jsonl` and the
 `listener-state/*/*.json` records.
 
@@ -703,7 +703,7 @@ None of the transcript shapes in [Record schema](#record-schema) records a permi
 denied call in `messages.jsonl` is an error `toolResult`
 ([Local-backend transcript](#local-backend-transcript)), shown as a plain `tool_result`.
 
-The parser reads the standing rules, source-derived; not observed on any real install: the
+The parser reads the standing rules: the
 `permissions` object ([Permission settings](#permission-settings)) of `~/.letta/settings.json`, the
 legacy `~/.config/letta/settings.json` and a project's `.letta/settings.json` and
 `.letta/settings.local.json`, one `system` row per entry, `permission setting:
@@ -716,7 +716,7 @@ modification time, with an empty `session_id` and, for a project file, the proje
 The interrupted-turn records ([Interrupted turns](#interrupted-turns)) carry the decisions of a
 turn the listener did not finish: each `ApprovalReturn` in `results` is a `system` row
 `permission decision: <approve|deny> reason=<reason> (from <file>, interrupted turn, file
-mtime)` with the `tool_call_id` as `tool_use_id`, source-derived; not observed on any real install
+mtime)` with the `tool_call_id` as `tool_use_id`
 (see [Past-use rows and secondary sources](#past-use-rows-and-secondary-sources)).
 
 #### Model rows
@@ -747,8 +747,8 @@ and in the default server-backend mode the transcript is the only local copy of 
 primary, one `system` row per line, and gives the transcript's project attribution
 ([Joins and timestamps](#joins-and-timestamps)).
 
-The scheduled tasks, their runs and the interrupted turns are read as primary sources,
-source-derived; not observed on any real install. None repeats a transcript event: a scheduled
+The scheduled tasks, their runs and the interrupted turns are read as primary sources.
+None repeats a transcript event: a scheduled
 turn's message wraps the prompt in a header ([Scheduled tasks](#scheduled-tasks)), and an
 interrupted turn is never appended to a transcript. `-` stands for an absent value.
 
@@ -844,8 +844,8 @@ transcript
 ([cli/app/use-feedback-handler.ts:78-94](https://github.com/letta-ai/letta-code/blob/77faf36e34378946c8e69c0bfaa5595a7be4c326/src/cli/app/use-feedback-handler.ts#L78-L94)).
 
 Relay is recorded in `channels/<channel>/routing.json`, or a leftover legacy `routing.yaml` holding
-the same JSON ([Channel routing](#channel-routing)). The parser reads both, source-derived; not
-observed on any real install, sets `records_relay`, and yields per route one `system` row
+the same JSON ([Channel routing](#channel-routing)). The parser reads both,
+records relay, and yields per route one `system` row
 `session relayed: <channel> chat <chatId> type <chatType> thread <threadId> account <accountId>
 agent <agentId> enabled=<enabled> outbound=<outboundEnabled> detached=<detached>
 updated=<updatedAt> (from <file>, createdAt)`, at `createdAt` (the file's modification time,
@@ -876,7 +876,7 @@ empty time and `source_line` 0, carrying the file's project path (a settings fil
 
 A `transcript.jsonl`, `messages.jsonl`, `sessions.jsonl` or `runs/*.jsonl` file, a settings file,
 `routing.json`, `crons.json` or an interrupted-turn file that cannot be read is one whole-file row
-`parser: <file> could not be read (<reason>)` through `error_rows`, `<file>` its name, a settings
+`parser: <file> could not be read (<reason>)`, `<file>` its name, a settings
 file's row carrying its project path. `~/.letta/settings.json` read for a transcript's sync row
 gives no row there when it cannot be read (the server is `-`); its own rows report it.
 

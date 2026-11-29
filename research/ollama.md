@@ -434,7 +434,7 @@ slash commands included, with no time, session or working directory. A
 REPL session saved with `/save <model>` lives on as a model layer under
 the server's `models/blobs`, and an `ollama push` of it leaves only a
 `[GIN]` line in the server log. A deletion marker is not stated. The
-analyzer reads `.ollama/history` as `user` rows with no timestamp
+parser reads `.ollama/history` as `user` rows with no timestamp
 ([Past use and secondary sources](#past-use-rows-and-secondary-sources)); the saved session
 layer stays a manual step (above), and the server logs are not read.
 
@@ -853,13 +853,13 @@ That is account state, not sync state; the parser does not read it (above).
 ### Parser plan
 
 Globs (relative to the home): `Library/Application Support/Ollama/db.sqlite`,
-`AppData/Local/Ollama/db.sqlite` (with their `-wal`; open through
-`sqlite_util.py`), `.ollama/history`, `.ollama/config.json`, and
+`AppData/Local/Ollama/db.sqlite` (read as SQLite with their `-wal` and `-journal` files),
+`.ollama/history`, `.ollama/config.json`, and
 `configLibrary/00000000-0000-4000-8000-000000000114.json` under
-`Library/Application Support/Claude-3p` and `AppData/Local/Claude-3p`, the Claude Desktop
-profile, which the catalog attributes to `claude-desktop` and the parser reads through
-`reads_agents` ([Permission rows](#permission-rows)). Do not read `.ollama/logs/*`,
-`.ollama/backup/**`, `.ollama/launch/**`,
+`Library/Application Support/Claude-3p` and `AppData/Local/Claude-3p`, the Claude Desktop profile,
+which the catalog attributes to `claude-desktop` and the parser is also offered
+([Permission rows](#permission-rows)). Do not read `.ollama/logs/*`, `.ollama/backup/**`,
+`.ollama/launch/**`,
 `.ollama/chatgpt-ollama/**` or `.ollama/onboarding-v*.completed` for rows.
 
 `db.sqlite`: join `messages` to `chats` on `chat_id`, order by `chat_id`,
@@ -928,7 +928,7 @@ read for rows.
 
 #### Model rows
 
-Model rows ([issue 96](https://github.com/seanthegeek/doubleagent/issues/96)), `system`:
+Model rows, `system`:
 `model: <model_name>` before the rows of a chat's first assistant message that names a model, and
 `model: <old> -> <new>` before the rows of each later assistant message
 whose `model_name` differs, with the message's time and `source_line`.
@@ -941,7 +941,7 @@ whose `model_name` differs, with the message's time and `source_line`.
 `session_id` empty, `source_line` the line number, text the line. Lines
 starting with `/` become `system` rows labelled `slash command:`. The
 rows carry no time, so they sort last and drop out of any time-window
-filter; the parser docstring must say that the file keeps only the last
+filter. The file keeps only the last
 100 entries and splits pasted multi-line prompts across lines.
 The saved REPL session layer stays a manual step ([Transcript stores](#transcript-stores)).
 
@@ -1011,14 +1011,11 @@ No row: a chat deleted in the desktop app is deleted only locally and leaves no 
 
 In `.ollama/history`, a line that is not valid UTF-8 becomes, after the file's other rows, one
 `system` row `parser: unparseable line (<decode error>): <line>` carrying
-the line as read less its terminator, with the same empty fields and its line number, reported
-through `error_rows` ([issue 174](https://github.com/seanthegeek/doubleagent/issues/174);
-[issue 136](https://github.com/seanthegeek/doubleagent/issues/136) sets the rule). Until that change
-the parser decoded the file with `errors="replace"`, so such a line became a `user` row with
-replacement characters and no `parser:` row. Such a line has not been seen on any real install:
-`Save` writes each entry with `fmt.Fprintln` and checks no encoding
+the line as read less its terminator, with the same empty fields and its line number. Such a line
+has not been seen on any real install: `Save` writes each entry with `fmt.Fprintln` and checks no
+encoding
 ([`history.go:125-150`](https://github.com/ollama/ollama/blob/b0c1ca4f7549d7acdfa52a7dcffc934bc63a43ce/readline/history.go#L125-L150)).
-A `db.sqlite` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is one row
+A `db.sqlite` that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is one row
 `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed; one that
 is not a SQLite database is `parser: not a SQLite database` ([Fixtures](#fixtures)). A
 `.ollama/history` that cannot be read, or fails while being read, is one row

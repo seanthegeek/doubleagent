@@ -10,9 +10,10 @@ of Cline, and still reads the Roo-style task directories that pre-fork installs 
 "Kilo Cloud" below is Kilo's web service at `app.kilo.ai`. This document rests on Kilo Code 7.8.25
 at commit
 [`0a9faef`](https://github.com/Kilo-Org/kilocode/commit/0a9faeff69fff8712da184ee5188bb7985c6f057).
-The analyzer parses its `kilo.db` sessions, the cloud session marker, the TUI's prompt history,
-stash and pinned sessions, the standing settings, the retention state, the project memory digests,
-the remote control log lines and the pre-fork extension's tasks, from source and fixtures only.
+The `kilo-code` parser parses its `kilo.db` sessions, the cloud session marker, the TUI's prompt
+history, stash and pinned sessions, the standing settings, the retention state, the project memory
+digests, the remote control log lines and the pre-fork extension's tasks, from source and fixtures
+only.
 
 ## Source and evidence
 
@@ -409,8 +410,8 @@ and `agent-manager.json`, the extension's agent manager state
 
 `kilo.db` holds the project paths in its `project` and `project_directory` tables
 ([`packages/core/src/project/sql.ts:6-35`](https://github.com/Kilo-Org/kilocode/blob/0a9faeff69fff8712da184ee5188bb7985c6f057/packages/core/src/project/sql.ts#L6-L35); columns
-in [`project` and `project_directory`](#project-and-project_directory)), which discovery leaves to
-the analyzer. The legacy JSON store names each project's root in the `worktree` key of
+in [`project` and `project_directory`](#project-and-project_directory)), which project discovery
+leaves to the parser. The legacy JSON store names each project's root in the `worktree` key of
 `storage/project/<id>.json`, which Kilo's migration copies into the `project` table
 ([`packages/opencode/src/kilocode/storage/json-migration.ts:264-268`](https://github.com/Kilo-Org/kilocode/blob/0a9faeff69fff8712da184ee5188bb7985c6f057/packages/opencode/src/kilocode/storage/json-migration.ts#L264-L268)),
 and the pre-fork extension's task index `tasks/_index.json` names each task's project in the
@@ -479,7 +480,7 @@ What remains after a delete:
   their `creating session`, `removing share` and `remote session started` lines; whether a delete
   touches them is not stated.
 
-The analyzer reads the `kilo.db` sessions, the marker files, the prompt history and the pinned
+The parser reads the `kilo.db` sessions, the marker files, the prompt history and the pinned
 sessions of `session.json` as secondary sources, the project memory session digests, the remote
 control lines of the logs and `retention/state.json`
 ([Parser plan](#parser-plan),
@@ -1122,8 +1123,7 @@ Every record shape the earlier reviews cited is the same at 7.8.25. What changed
 - `daemon.json`: `password` and `token`.
 - `kilo.db`: `credential.value`, `account.access_token` and `account.refresh_token`, the same in
   `control_account`, and `session.share_url`, a public link to the session; the database is
-  collected as evidence and these columns are the redaction targets
-  ([issue 23](https://github.com/seanthegeek/doubleagent/issues/23)).
+  collected as evidence and these columns are the redaction targets.
 - Project memory files hold text the agent redacted for secret patterns, best effort.
 
 The `storage/session_share/*.json` files hold no credential: the ingest service authenticates with
@@ -1282,11 +1282,11 @@ when V1 is missing.
 #### Past-use rows and secondary sources
 
 The OpenCode reader takes `~/.local/state/kilo/prompt-history.jsonl`
-([TUI prompt history](#tui-prompt-history)) as a secondary source (`secondary()`, `has_secondary`
-set): its lines carry no time, session or directory, so each is a `user` row with an empty
-`timestamp_utc` that pairs with a transcript prompt on text alone, and a shell command (`mode`
-`shell`) is a `tool_use` row with tool `shell` and no id; what it survives is in
-[What survives a delete](#what-survives-a-delete). `prompt-stash.jsonl` is a primary record of
+([TUI prompt history](#tui-prompt-history)) as a secondary source: its lines carry no time, session
+or directory, so each is a `user` row with an empty `timestamp_utc` that pairs with a transcript
+prompt on text alone, and a shell command (`mode` `shell`) is a `tool_use` row with tool `shell` and
+no id; what it survives is in [What survives a delete](#what-survives-a-delete).
+`prompt-stash.jsonl` is a primary record of
 unsent prompts, one `system` row per line at its `timestamp`,
 `prompt stashed (unsent): <text> (from .local/state/kilo/prompt-stash.jsonl, timestamp)`. The TUI's
 `session.json` is a secondary source as in OpenCode: one `system` row per pinned id,
@@ -1381,8 +1381,8 @@ nor origin rows: remote control is a live control channel through which Kilo Clo
 and receives the session's events for display
 ([`packages/opencode/src/kilo-sessions/remote-sender.ts:590-660`](https://github.com/Kilo-Org/kilocode/blob/0a9faeff69fff8712da184ee5188bb7985c6f057/packages/opencode/src/kilo-sessions/remote-sender.ts#L590-L660)),
 the session it creates runs on the host and is stored in `kilo.db` like any other, and the copy
-Kilo keeps is the ingest upload the marker above records, so `records_relay` and `records_origin`
-stay unset, as for Codex's remote control. A session cloned from a cloud session records nothing
+Kilo keeps is the ingest upload the marker above records, so the parser records neither relay
+nor origin, as for Codex's remote control. A session cloned from a cloud session records nothing
 of its origin ([Cloud session import](#cloud-session-import)), and a hosted session has no local
 record ([Hosted sessions](#hosted-sessions)).
 
@@ -1446,7 +1446,7 @@ entries that are not objects give one row for them all,
 record's rows kept, and a file that is not an array, an array cut off after a record or data after
 the array is one `parser: not a JSON array`,
 `parser: array cut off after record <n>` or `parser: unexpected data after the array` row.
-Through the OpenCode reader a database file that cannot be read, or whose `-wal`, `-shm` or
+Through the OpenCode reader a database file that cannot be read, or whose `-wal` or
 `-journal` sidecar cannot, is `parser: <file> could not be read (<reason>)`, `<file>` the name of
 the file that failed, one that is not a SQLite database `parser: not a SQLite database` and one
 SQLite cannot read `parser: database could not be read: <reason>`, a legacy session or message file
@@ -1458,11 +1458,9 @@ record or part file is its own `parser: unparseable record <rowid> (<table>.data
 or `parser: unparseable part <partID> (<reason>): <text>` row carrying it in full, and a legacy
 message, session, part or project file that cannot be read is
 `parser: <file> could not be read (<reason>)`, `<file>` its name
-([Bad-line rows of `opencode.md`](opencode.md#bad-line-rows);
-[issue 139](https://github.com/seanthegeek/doubleagent/issues/139)). A database with `session_v2`
+([Bad-line rows of `opencode.md`](opencode.md#bad-line-rows)). A database with `session_v2`
 ([Format versions](#format-versions)) is read from it, its `session_message` transcript and the 1.x
-tables only for a session that `session_message` lacks
-([issue 165](https://github.com/seanthegeek/doubleagent/issues/165)).
+tables only for a session that `session_message` lacks.
 
 #### Fixtures
 

@@ -59,13 +59,13 @@ Evidence is the **shipped bundle**; each claim names its evidence level:
 
 - Windows, winget, standalone CLI 1.0.98, 2026-10-17: installed with `winget install GitHub.Copilot`
   (winget is the Windows Package Manager; `GitHub.Copilot` is the package id) on a Windows 11 ARM64
-  Parallels VM (build 10.0.26300.9550, user `sean`, home `C:\Users\sean`) reverted to a clean
+  Parallels VM (build 10.0.26300.9550, user `<user>`, home `C:\Users\<user>`) reverted to a clean
   snapshot that had never run Copilot Desktop; all times UTC; names, sizes, key names and types
   only, with a names-only listing diff after every step. The install (listing 21:44Z) wrote the
   winget package directory, a user `PATH` entry, the HKCU uninstall key (HKCU is
   `HKEY_CURRENT_USER`, the registry hive of the signed-in user) and the installer download ([Outside
   the catalog](#outside-the-catalog)); no `.copilot`, no `AppData\Local\copilot`, no credential file
-  and no `DeveloperTools` registry key yet. The first start, `copilot` in `C:\Users\sean\demo` at
+  and no `DeveloperTools` registry key yet. The first start, `copilot` in `C:\Users\<user>\demo` at
   21:46:48 (listing 21:48Z), wrote the extracted package
   `AppData\Local\copilot\pkg\win32-arm64\1.0.98\` (181,983,762 bytes),
   `AppData\Local\copilot\marketplaces\.auto-update.lock` and `.copilot\` with the Linux layout
@@ -121,13 +121,14 @@ Evidence is the **shipped bundle**; each claim names its evidence level:
   "1.0.99-2"`, `COPILOT_CLI_USE_NPM_PACKAGE = false`), downloaded by the app to
   `AppData\Local\github-copilot-sdk\cli\1.0.99-2\copilot.exe` (158,577,952 bytes, sha256
   `b7bc340acf1c82228de2e3504444847f8e18beec1f07f72f260f1bbeb4c3a9b2`), on a Windows 11 ARM64
-  Parallels VM (build 10.0.26300.9550, home `C:\Users\sean`); names, sizes, key names and types
+  Parallels VM (build 10.0.26300.9550, home `C:\Users\<user>`); names, sizes, key names and types
   only; the round is in [Source and evidence in
   `copilot-desktop.md`](copilot-desktop.md#source-and-evidence). The CLI wrote the Linux layout
-  under `C:\Users\sean\.copilot` ([Per-user storage](#per-user-storage)): `config.json` (131 bytes,
-  one key; [Credentials](#credentials)), `session-store.db` (4096 bytes, `-wal` 609,792 then 704,552
-  bytes, `-shm`), `logs/.copilot-log.lock` and 17 `logs/process-<epoch ms>-<pid>.log` (1.7 KB to 47
-  KB), `session-state/`, empty `extensions/` and empty `installed-plugins/`. Adding three MCP
+  under `C:\Users\<user>\.copilot` ([Per-user storage](#per-user-storage)): `config.json`
+  (131 bytes, one key; [Credentials](#credentials)), `session-store.db` (4096 bytes, `-wal`
+  609,792 then 704,552 bytes, `-shm`), `logs/.copilot-log.lock` and 17
+  `logs/process-<epoch ms>-<pid>.log` (1.7 KB to 47 KB), `session-state/`, empty `extensions/` and
+  empty `installed-plugins/`. Adding three MCP
   servers (Model Context Protocol servers, programs that offer the agent extra tools) from the app
   wrote `mcp-config.json` (725 bytes), `.mcp-writer.binding` (157 bytes) and `.mcp-writer.lock` (0
   bytes) ([Transcript stores](#transcript-stores); one server's `env` held a token,
@@ -154,8 +155,8 @@ Evidence is the **shipped bundle**; each claim names its evidence level:
   app also created seven sessions that were never prompted
   ([Transcript stores](#transcript-stores)).
 - Linux, npm, 1.0.98, 2026-10-16: installed with `sudo npm install -g @github/copilot` on an Ubuntu
-  26.04.1 arm64 Parallels VM (kernel 7.0.0-38-generic, home `/home/sean`); names, sizes, key names
-  and types only, read with `lab/round/tools/shape.py`. Exercised: `copilot login`, then two
+  26.04.1 arm64 Parallels VM (kernel 7.0.0-38-generic, home `/home/<user>`); names, sizes, key names
+  and types only, read with `lab/tools/shape.py`. Exercised: `copilot login`, then two
   interactive sessions, the first in `~/demo` (created 21:01:19.518Z, prompts at 21:02:40Z and
   21:05:34.923Z, shut down 21:16:01Z, all UTC; 194 lines) and the second in `~/secret` (created
   21:16:26.715Z, one prompt at 21:17:18Z, shut down 21:19:27Z; 35 lines), after which the user
@@ -180,7 +181,7 @@ Evidence is the **shipped bundle**; each claim names its evidence level:
   resume, a rewind, a session deleted with the CLI's own command, a subagent, a compaction, plan or
   autopilot mode, a scheduled task.
 - macOS, Homebrew npm, 1.0.98, 2026-10-15: the author's workstation; names, sizes, key names and
-  types only, read with `lab/round/tools/shape.py` and a schema dump. Three interactive sessions in
+  types only, read with `lab/tools/shape.py` and a schema dump. Three interactive sessions in
   `manual` permission mode (52, 168 and 64 lines, none bad), with `bash`, `view`, `apply_patch`,
   `web_fetch`, `web_search` (an MCP tool), `ask_user` and `fetch_copilot_cli_documentation` calls;
   17 permission prompts approved once (`approved`) or for the project (`approved-for-location`, a
@@ -243,7 +244,7 @@ and records it in `session-state/<id>/vscode.metadata.json`
 [`4d22f4f`](https://github.com/microsoft/vscode/commit/4d22f4f922eb012217ac65672ccce02f59d63706);
 not seen on a real install. Such a worktree is a scratch directory of the agent, not the user's
 project. It sits beside the user's repository, outside every catalog line, so it is not
-collected, and `discover_projects` and `Find-Projects` do not read `vscode.metadata.json`; see
+collected, and project discovery does not read `vscode.metadata.json`; see
 [`vscode.md`](vscode.md).
 
 #### Relocation variables
@@ -371,8 +372,7 @@ The bundle
   Windows (CLI 1.0.99-2, bundled with Copilot Desktop) the same directory held `freshness.json`
   (98 bytes), `github-awesome-copilot.lock` (0 bytes) and `github-awesome-copilot/`, a shallow git
   clone of the awesome-copilot plugin marketplace (4,533 files and 160 MB outside its `.git`),
-  263 MB in all; it is excluded from collector 1.13.0 ([Exclusions](#exclusions), [issue
-  131](https://github.com/seanthegeek/doubleagent/issues/131)).
+  263 MB in all; it is excluded ([Exclusions](#exclusions)).
 - Also on Windows (bundled 1.0.99-2): `tgrep-serve.lock`, and `mcp-tools/<sha256>.json`, one file
   per MCP server that connected in a session (two files of 20,383 and 20,384 bytes, written at
   19:59:20Z and 20:04:57Z by the two sessions that connected, both naming `playwright`), shape
@@ -389,7 +389,7 @@ The bundle
   `HKCU\SOFTWARE\Microsoft\DeveloperTools\deviceid` instead (a string value, type `REG_SZ`, of 36
   characters), as Copilot Desktop's did, and no file; neither wrote
   `AppData\Local\Microsoft\DeveloperTools` or `~/.cache` on Windows. The registry is outside the
-  collector's scope.
+  scope of `collect`.
 - The winget install puts the executable in
   `AppData/Local/Microsoft/WinGet/Packages/GitHub.Copilot_Microsoft.Winget.Source_8wekyb3d8bbwe/`
   (`copilot.exe`, 154,351,392 bytes, file date 2026-10-14, version 1.0.98, and winget's own 16 KB
@@ -454,10 +454,9 @@ The bundle
 `.copilot/installed-plugins` (marketplace copies; keep manifests if desired). Keep `logs/`,
 `session-state/`, `session-store.db`.
 
-From collector 1.13.0 also `.cache/copilot/marketplaces`, `Library/Caches/copilot/marketplaces` and
+Also `.cache/copilot/marketplaces`, `Library/Caches/copilot/marketplaces` and
 `AppData/Local/copilot/marketplaces`: the git clone of each plugin marketplace the CLI reads (263 MB
-and 4,560 files on the Windows install;
-[issue 131](https://github.com/seanthegeek/doubleagent/issues/131)). The `skipped_excluded` row
+and 4,560 files on the Windows install). The `skipped_excluded` row
 keeps the directory's size, but which marketplaces were cloned, and when, is inside it and is lost;
 `--full` collects it.
 
@@ -574,7 +573,7 @@ The store's rows that outlived a delete on the real installs:
   and the store kept only 3 turns, the last three (stamped 22:03:42, 22:04:58 and 22:05:54); why
   the first three are missing is not determined.
 
-The analyzer reads `session-store.db`, `command-history-state.json` and
+The parser reads `session-store.db`, `command-history-state.json` and
 `rewind-file-snapshots/index.json` as secondary sources (see
 [Secondary sources](../docs/timeline-output.md#secondary-sources)), so a session whose directory
 was deleted still yields its store rows; of the process logs it reads the sign-in line only, and
@@ -858,7 +857,7 @@ backupFiles, files{<hex>: {path, linesAdded, linesRemoved, preimage,
 postimage}}}]}`, with `preimage{kind}` and `postimage{kind,
 contentHash (sha256 hex), encodedPath{data, encoding}, resolvedPath}`
 (real installs; the removed `~/secret` project's snapshot still names
-its file under `/home/sean/secret`; `runtime.node@82575983`
+its file under `/home/<user>/secret`; `runtime.node@82575983`
 `rewind-file-snapshotstracking.json`). A rewind prunes the discarded
 turns' snapshots (`runtime.node@82545128` `Failed to prune a
 withdrawn turn's file snapshot`).
@@ -985,8 +984,8 @@ reads neither `config.json` nor `mcp-config.json`.
 
 ### Parser plan
 
-`wants()` by `artifact.rel`, with `(?:\.copilot|\.local/state/\.copilot|\.config/\.copilot)`
-written `<home>`:
+The parser wants files by their path relative to the home, with
+`(?:\.copilot|\.local/state/\.copilot|\.config/\.copilot)` written `<home>`:
 
 ```text
 ^<home>/session-state/[0-9a-f-]{36}/events\.jsonl$
@@ -1010,8 +1009,8 @@ Rows follow the log order, timestamped by the line's `timestamp`.
 | `system.message` | `system`, `system prompt: <content>` (`role` `developer`: `developer message:`), never shortened |
 | `user.message`, no `agentId`, `source` absent or `user`, not `isAutopilotContinuation` | `user`, `content` |
 | `user.message`, other | `system`, `<label>: <content>`: `auto-continuation` for `isAutopilotContinuation`, `subagent task` with `agentId`, otherwise the `source` value |
-| `assistant.message` | `assistant` with `content` when non-empty; then `thinking` with `reasoningText` (only with `include_thinking`; else the summaries joined from `reasoningBlocks.blocks[].summary[].text`); then one `tool_use` per `toolRequests[]` |
-| `assistant.reasoning` | `thinking`, `content` (only with `include_thinking`) |
+| `assistant.message` | `assistant` with `content` when non-empty; then `thinking` with `reasoningText` (only with `--include-thinking`; else the summaries joined from `reasoningBlocks.blocks[].summary[].text`); then one `tool_use` per `toolRequests[]` |
+| `assistant.reasoning` | `thinking`, `content` (only with `--include-thinking`) |
 | `tool.execution_start` | no row when an earlier `toolRequests[]` had the `toolCallId`; otherwise `tool_use` (a user-requested or subagent call) |
 | `tool.user_requested` | `tool_use`, prefixed `user requested: ` |
 | `tool.execution_complete` | `tool_result`: the longer of `result.detailedContent` and `result.content`, `detailedContent` on a tie (it is the complete text, but a successful skill invocation puts the concise text there: one observed record had 25 characters in `detailedContent` beside 8091 in `content`); prefixed `[exit N] ` when `shellExecution.exitCode` is non-zero; `error.message` appended on a new line when `success` is false |
@@ -1043,7 +1042,7 @@ Other files:
 | `search_index`, `assistant_usage_events`, `forge_skill_proposals`, `dynamic_context_items` | none: concatenated copies, accounting, or no session |
 | `command-history-state.json` | `user` per entry, empty `timestamp_utc`, `session_id` and `project_path`; `source_line` the 1-based index (newest first) |
 | `rewind-file-snapshots/index.json` | `user` from `userMessage` at `timestamp`; and `system`, `rewind snapshot: <fileCount> files +<linesAdded> -<linesRemoved>: <path>, ...` |
-| `workspace.yaml` | `system`, `session name: <name>` and `session metadata: user_named=<user_named> forks=<fork_count> compactions=<summary_count> client=<client_name>` at `created_at` (`client=` empty when the key is absent; `github/cli` for the CLI, `github/autopilot` for the Copilot Desktop app); `cwd` is the session's project fallback; when the session directory holds no `events.jsonl` and `cwd` is set (a session the Copilot Desktop app pre-created and never prompted, its pool and probe sessions), one more `system` row after the metadata row with the same columns, `scratch directory: <cwd> (working directory of a session the app pre-created and never prompted: no events.jsonl)`, so inventory.json lists the `cwd` under `scratch_directories`, the working directories that belong to the agent rather than to the user, not under `projects` ([issue 149](https://github.com/seanthegeek/doubleagent/issues/149)) |
+| `workspace.yaml` | `system`, `session name: <name>` and `session metadata: user_named=<user_named> forks=<fork_count> compactions=<summary_count> client=<client_name>` at `created_at` (`client=` empty when the key is absent; `github/cli` for the CLI, `github/autopilot` for the Copilot Desktop app); `cwd` is the session's project fallback; when the session directory holds no `events.jsonl` and `cwd` is set (a session the Copilot Desktop app pre-created and never prompted, its pool and probe sessions), one more `system` row after the metadata row with the same columns, `scratch directory: <cwd> (working directory of a session the app pre-created and never prompted: no events.jsonl)`, so inventory.json lists the `cwd` under `scratch_directories`, the working directories that belong to the agent rather than to the user, not under `projects` |
 | `permissions-config.json` | one `system` row per `tool_approvals` and `allowed_directories` entry: `permission setting: locations.<path>.tool_approvals=<compact JSON> (from .copilot/permissions-config.json, file mtime)`, `project_path` the location, timestamp the file's mtime, empty `session_id` |
 | `settings.json` | one `system` row per `allowedUrls` and `deniedUrls` entry, `permission setting: allowedUrls=<url> (from .copilot/settings.json, file mtime)`, the URL's credentials replaced with the placeholder under `timeline --no-secrets` and `detect --no-secrets`; strip comments before parsing |
 | `sidebar-sessions-state/*.json` | none; `cwd` per `sessionIds[]` fills `project_path` of database and snapshot rows that lack one |
@@ -1088,8 +1087,8 @@ row (Linux install).
 
 #### Past-use rows and secondary sources
 
-`secondary()` is true for `session-store.db`, `command-history-state.json`
-and `rewind-file-snapshots/index.json`. `secondary_tolerance()` is 3600
+The parser reads `session-store.db`, `command-history-state.json`
+and `rewind-file-snapshots/index.json` as secondary sources, matched within 3600
 seconds for the first and the last: `turns.timestamp` is written at the end
 of the turn (4 to 293 seconds after the prompt observed, and a turn with
 many tools can run longer), and the snapshot time was not measured against
@@ -1114,8 +1113,8 @@ metadata:` row, `session synced: remote session <mc_session_id> task
 remote_steerable=<remote_steerable or -> (from workspace.yaml, file
 mtime)`, timestamped by the file's modification time, a key absent or
 empty printed `-`; the keys can be present as `null` on a session that
-is not synced, and then no row is yielded. The parser sets
-`records_sync`, so the session's `sessions.jsonl` record says `synced`
+is not synced, and then no row is yielded. The parser records
+sync, so the session's `sessions.jsonl` record says `synced`
 `yes` when it has that row and `no` when it has none (Copilot Desktop
 sessions included, since they are `copilot-cli` rows), and
 `inventory.json` counts the synced sessions in `synced_sessions`, at the
@@ -1132,20 +1131,20 @@ Relay and origin: not stated.
 
 A session the Copilot Desktop app pre-created and never prompted gives a `scratch directory:` row
 from its `workspace.yaml` (the `workspace.yaml` row of the table above). The VS Code worktree of
-[Scratch directories](#scratch-directories) sits outside every catalog line, so the analyzer's
-catalog rule does not class it as a scratch directory; the parser does not read
+[Scratch directories](#scratch-directories) sits outside every catalog line, so the analysis
+commands' catalog rule does not class it as a scratch directory; the parser does not read
 `vscode.metadata.json`.
 
 #### Deletion rows
 
 The process logs record nothing about a delete, so no row marks one; what a delete leaves and what
-the analyzer rebuilds from it is in [What survives a delete](#what-survives-a-delete).
+the parser rebuilds from it is in [What survives a delete](#what-survives-a-delete).
 
 #### Bad-line rows
 
-`events.jsonl` is read with `iter_jsonl`; each bad line is its own
+`events.jsonl` is read line by line; each bad line is its own
 `system` row, `parser: unparseable line (<reason>): <line>` with the line
-in full ([issue 136](https://github.com/seanthegeek/doubleagent/issues/136)), and reading continues.
+in full, and reading continues.
 
 The `sessions` table's key is `id`, so a second row of one session id is damage or an edit. Each
 stored row of the id gives its own `session name:` row and a `parser:` row saying so, with its own
@@ -1155,13 +1154,13 @@ its rows: the first, in `created_at` order, that the analysis filters keep, else
 ([Rows of a repeated id](../docs/timeline-output.md#timelinejsonl)). The session's
 `events.jsonl`, which repeats its turns, is another store and keeps its own project.
 
-A `session-store.db` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is
+A `session-store.db` that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is
 one row `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed;
 one that is not a SQLite database is `parser: not a SQLite database`, and one whose header or
 schema is damaged `parser: SQLite error: <reason>`, each at `source_line` 0 with no time.
 
 An `events.jsonl` that cannot be read is one whole-file row
-`parser: events.jsonl could not be read (<reason>)` through `error_rows`. So is a
+`parser: events.jsonl could not be read (<reason>)`. So is a
 `workspace.yaml`, `rewind-file-snapshots/index.json`, `command-history-state.json`,
 `permissions-config.json`, `settings.json`, `logs/process-*.log` or `sidebar-sessions-state/*.json`
 file that cannot be read, `parser: <file> could not be read (<reason>)` with `source_line` 0 and no
@@ -1178,7 +1177,7 @@ A member the format gives a kind that is present with another is a problem row; 
 empty one gives no row. In `events.jsonl`, an event's `data` that is not an object is
 `parser: data is not a JSON object`, and an `assistant.message`'s `toolRequests` that is not an
 array `parser: toolRequests is not a JSON array`, at the event's line after the file's rows; with
-`include_thinking` and no `reasoningText`, a `reasoningBlocks` that is not an object, or a
+`--include-thinking` and no `reasoningText`, a `reasoningBlocks` that is not an object, or a
 `reasoningBlocks.blocks` or a block's `summary` that is not an array, is
 `parser: reasoningBlocks is not a JSON object`, `parser: reasoningBlocks.blocks is not a JSON array`
 or `parser: summary is not a JSON array` the same way, a `summary` wrong in more than one block of
@@ -1330,7 +1329,7 @@ Expected rows from `events.jsonl`: `system` session start (line 1, with
 gpt-6.1-sol cause=initial_resolution source=automatic effort=medium`
 (line 2); `system` system prompt (line 3); `user` `fix the failing test`
 (line 4); `system` `utility model gpt-4o-mini: Fix failing test` (line
-10); `thinking` `Run the tests first.` with `include_thinking` (line 14);
+10); `thinking` `Run the tests first.` with `--include-thinking` (line 14);
 `tool_use` `bash` `call_01` text `npm test` (line 14); `system`
 `permission request: shell npm test intention=Run the test suite` and
 `permission mode: manual agent=interactive` (line 15); `system`

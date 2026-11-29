@@ -22,8 +22,9 @@ names the bundle.
 
 ### Observed
 
-- No real install. Confirmed names-only that `~/.config/github-copilot` is absent on this host
-  (no editor Copilot installed), so no local confirmation.
+- No real install: the evidence is under [Source and evidence](#source-and-evidence). Confirmed
+  names-only that `~/.config/github-copilot` is absent on this host (no editor Copilot installed),
+  so no local confirmation.
 
 ### Source reviews
 

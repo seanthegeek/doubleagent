@@ -92,7 +92,7 @@ startup files listed below, so a value found for one of them names more files to
 
 Shells, desktop sessions and developer tools read these files to set the environment of every
 program a user starts, so a relocation variable set in one moves an agent's store for that user.
-The collector only searches them for the variable names; it never runs or evaluates them.
+`collect` only searches them for the variable names; it never runs or evaluates them.
 
 Shells of the sh family (bash, zsh, the POSIX sh implementations and the Korn shells):
 
@@ -287,8 +287,7 @@ A value's name can hold a NUL when it is written with `NtSetValueKey`, the nativ
 the Win32 calls and `reg.exe` cannot write one. The Win32 listing cuts a name at its first NUL, so
 a key holding `NAME` and `NAME`, a NUL and `x` lists `NAME` twice, and reading by that name returns
 the plainly named value. Measured on 2026-11-25 on Windows 11 (arm64), in `HKCU\Environment`, with
-each value's data saying where it was listed and what it is
-([issue 659](https://github.com/seanthegeek/doubleagent/issues/659)):
+each value's data saying where it was listed and what it is:
 
 | Listed first | Listed second | `CreateEnvironmentBlock` | A new ssh logon |
 | --- | --- | --- | --- |
@@ -308,7 +307,7 @@ its session's environment another way: the later listed value wins whatever its 
 
 A later measurement on Windows 11 (arm64) wrote these values to `HKCU\Environment`, in this
 order, and read the block `CreateEnvironmentBlock` returned; a new ssh logon gave the same five
-variables ([issue 659](https://github.com/seanthegeek/doubleagent/issues/659)):
+variables:
 
 | Value, in key order | Block |
 | --- | --- |
@@ -332,7 +331,7 @@ and a value referring to either name, in the same key or a key read after it, ke
 
 None. The home-level and project-level `.env` files that Aider, Gemini
 CLI, Qwen Code and Continue read for API keys are general-purpose
-environment files and are not collected (collector 1.7.0); they are left to
+environment files and are not collected; they are left to
 the EDR. Agent-specific `.env` files inside an agent's own directory, such
 as `.gemini/.env` and `.qwen/.env`, are collected under that agent.
 

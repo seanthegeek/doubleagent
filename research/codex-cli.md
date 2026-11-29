@@ -308,11 +308,10 @@ Inside `$CODEX_HOME`:
   ([settings.rs:62-70](https://github.com/openai/codex/blob/4e7b9e285ba4ac6ce18ca452cf9e88d3d75ec857/codex-rs/worktree/src/settings.rs#L62-L70)).
   The default location is under the `.codex/worktrees` exclusion, so its files are not collected.
   Project discovery drops a rollout `cwd` under `<home>/.codex/worktrees` as it drops one under
-  `Documents/Codex` (`find_cli_session_projects`, collector 1.18.0,
-  [issue 222](https://github.com/seanthegeek/doubleagent/issues/222)); a thread that ran under a
-  configured root outside the home still has that worktree discovered as a project and its project
-  files collected. The analyzer classes a worktree under `.codex` as a scratch directory and one
-  under a configured root as a project. The thread that owns a worktree is in `codex-thread.json`
+  `Documents/Codex`; a thread that ran under a configured root outside the home still has that
+  worktree discovered as a project and its project files collected. The analysis commands class a
+  worktree under `.codex` as a scratch directory and one under a configured root as a project.
+  The thread that owns a worktree is in `codex-thread.json`
   (`version`, `ownerThreadId`) inside the source repository's per-worktree git directory
   ([worktree/src/metadata.rs:19-27](https://github.com/openai/codex/blob/4e7b9e285ba4ac6ce18ca452cf9e88d3d75ec857/codex-rs/worktree/src/metadata.rs#L19-L27),
   [88-91](https://github.com/openai/codex/blob/4e7b9e285ba4ac6ce18ca452cf9e88d3d75ec857/codex-rs/worktree/src/metadata.rs#L88-L91)),
@@ -718,16 +717,14 @@ No per-project database.
 - First line of every rollout: `SessionMeta` with `cwd: PathBuf`, `timestamp`, `id`, `originator`,
   `cli_version`, `source`, `runtime_workspace_roots`
   ([protocol/src/protocol.rs:3123-3153](https://github.com/openai/codex/blob/3e238776e857eccd3bde6bff3026e2e9798f6524/codex-rs/protocol/src/protocol.rs#L3123-L3153)).
-  Compressed rollouts need zstd before grep. Project discovery reads it in `sessions/` and, from
-  collector 1.18.0, in `archived_sessions/`, where an archived thread's rollout moves
+  Compressed rollouts need zstd before grep. Project discovery reads it in `sessions/` and in
+  `archived_sessions/`, where an archived thread's rollout moves
   ([What survives a delete](#what-survives-a-delete)). It drops a `cwd` that is
   `<home>/Documents/Codex` or lies under it, the desktop app's projectless output directories,
-  which the `codex-cli|Documents/Codex` catalog line collects instead, and, from 1.18.0, a `cwd`
+  which the `codex-cli|Documents/Codex` catalog line collects instead, and a `cwd`
   under `<home>/.codex/worktrees`, the thread worktrees
-  ([Scratch directories](#scratch-directories);
-  [issue 149](https://github.com/seanthegeek/doubleagent/issues/149),
-  [issue 222](https://github.com/seanthegeek/doubleagent/issues/222)).
-- `state_5.sqlite` `threads` `cwd`, which the analyzer reads
+  ([Scratch directories](#scratch-directories)).
+- `state_5.sqlite` `threads` `cwd`, which the parser reads
   ([`state_5.sqlite` threads](#state_5sqlite-threads)). `session_index.jsonl` holds titles only,
   no path ([`session_index.jsonl`](#session_indexjsonl)).
 - `config.toml` `[projects."<path>"]` tables, each with `trust_level` `trusted` or `untrusted`
@@ -768,7 +765,7 @@ Paths relative to the home; `$CODEX_HOME` replaces `.codex` when set.
   and off by default
   ([features/src/lib.rs:1212-1217](https://github.com/openai/codex/blob/3e238776e857eccd3bde6bff3026e2e9798f6524/codex-rs/features/src/lib.rs#L1212-L1217),
   [core/src/thread_manager.rs:461-503](https://github.com/openai/codex/blob/3e238776e857eccd3bde6bff3026e2e9798f6524/codex-rs/core/src/thread_manager.rs#L461-L503)).
-  **Parser reads** (needs `zstandard`).
+  **Parser reads.**
 - `.codex/history.jsonl`: one line per submitted prompt, all threads
   ([Other stores](#other-stores)). **Parser reads.**
 - `.codex/session_index.jsonl`: thread renames ([Other stores](#other-stores)). Not read.
@@ -879,7 +876,7 @@ column matches, so which rows survived (rows with the id only in their message t
 after the delete, or a build that did not yet delete log rows) was not determined.
 
 Hermes Agent, Cline's SDK and Pydantic AI's CLAI hold copies that outlive the original rollout
-([Transcript stores](#transcript-stores)). The analyzer reads the archived rollouts as primary,
+([Transcript stores](#transcript-stores)). The parser reads the archived rollouts as primary,
 `history.jsonl`, the global state and the `db-backups/` copies of `state_5.sqlite` as secondary
 sources (the marker as a `session deleted:` row), and the memory rollout summaries as a source of
 their own, since they repeat no event (see
@@ -1366,7 +1363,7 @@ Not read: `sandbox_policy` and `approval_mode` (the latest
 already carry), `preview` (the first prompt again, or a thread goal's
 objective), the token and recency bookkeeping. What it survives: a
 rollout deleted, moved or truncated outside Codex, or excluded by the
-collector's size limit. Codex's own thread delete removes the rollout
+size limit of `collect`. Codex's own thread delete removes the rollout
 and the database rows together
 ([thread-store/src/local/delete_thread.rs:66-92](https://github.com/openai/codex/blob/3e238776e857eccd3bde6bff3026e2e9798f6524/codex-rs/thread-store/src/local/delete_thread.rs#L66-L92)),
 so it survives no delete made in Codex. Whether a rollback or a revert
@@ -1611,7 +1608,7 @@ pairing also wrote two top-level keys of `.codex-global-state.json`
 26.1007.9446.0, 2026-10-15, and on macOS, 26.1007.71326 and 26.1013.40934; not in the Codex source
 this document cites, and the app's code is not in the repository, see
 [Sync, relay and origin rows](#sync-relay-and-origin-rows)). It is the app's own thread catalog
-and automation store. The collector gathers it through the `codex-cli|.codex` catalog line, under
+and automation store. `collect` gathers it through the `codex-cli|.codex` catalog line, under
 `codex-cli`.
 
 - The thread catalog: `local_thread_catalog`, one row per thread the app lists, with
@@ -1624,7 +1621,7 @@ and automation store. The collector gathers it through the `codex-cli|.codex` ca
   [Record schema in `chatgpt-desktop.md`](chatgpt-desktop.md#record-schema) and
   [Other stores in `chatgpt-desktop.md`](chatgpt-desktop.md#other-stores). Each Codex-mode thread
   added a `vscode` row, and the app's delete removed the deleted thread's row. The
-  `chatgpt-desktop` parser reads the `chatgpt` rows (since analyzer 0.17.0). The `codex-cli`
+  `chatgpt-desktop` parser reads the `chatgpt` rows. The `codex-cli`
   parser does not read the file: the automation is read from `automation.toml`, and a run would be
   in `automation_runs`, which no real install has shown filled.
 - `automations` (`id`, `name`, `prompt`, `status`, `next_run_at`, `last_run_at`, `cwds`, `rrule`,
@@ -1768,8 +1765,8 @@ keys that record use of a thread:
 The ChatGPT account's user id appears inside key names: the resume tokens' keys,
 `chatgpt-work-models-v1/<user id>/<workspace uuid>` and the keys of
 `new-task-execution-by-account-project` (`{kind: "cloud"}`). The file outlives a deleted thread
-with its prompts ([What survives a delete](#what-survives-a-delete)). The collector flags it
-`secret: true` and collects it by default. **Parser reads**, as a secondary source
+with its prompts ([What survives a delete](#what-survives-a-delete)). It is flagged
+`secret: true` and collected by default. **Parser reads**, as a secondary source
 ([Parser plan](#parser-plan)).
 
 #### Thread locks and shell snapshots
@@ -1789,7 +1786,7 @@ older ones are removed: the two most recent per thread remained at the end of th
 quit removed every snapshot of threads not reopened. The exported names on the clean lab VM
 included `BROWSER_USE_ACCESS_VERIFYING_IDENTITY`, `CODEX_TASK_WORKSPACE_VERIFYING_IDENTITY`,
 `CODEX_APP_TOOLS_PIPE_PATH`, `SSH_AUTH_SOCK`, `HOME`, `USER` and `TMPDIR`, and no key-like name; on
-a workstation an API key the login shell exports is copied here, and the collector flags the files
+a workstation an API key the login shell exports is copied here, and the files are flagged
 `secret: true` ([Credentials](#credentials)). The parser reads neither.
 
 #### Standing grants and approval records
@@ -2055,7 +2052,7 @@ the stores this document describes:
 
 ### Parser plan
 
-`CodexParser` wants
+The `codex-cli` parser wants
 `^\.codex/(?:archived_)?sessions/(?:.*/)?rollout-[^/]*\.jsonl(?:\.zst)?$`,
 `.codex/history.jsonl`, the stores of [Other stores](#other-stores) the table below names, and,
 source-derived, `.codex/config.toml`, `^\.codex/rules/[^/]+\.rules$`,
@@ -2162,7 +2159,7 @@ give the same rows with that project as `project_path`. Each `PatchApproval` log
 `permission decision: ... patch <item id>` row joined to the `apply_patch` call on the item id,
 like `ExecApproval`. Each `guardian_review_feedback` record is a `permission decision:` row at its
 capture time, joined to the governed call on `target_item_id`: a denied verdict reads exactly as
-the guardian review thread's row, so `dedup.deduplicate` keeps one of the two when both exist, and
+the guardian review thread's row, so deduplication keeps one of the two when both exist, and
 a review that failed, timed out or gave no readable verdict, which the review thread does not
 record as a verdict, is its own row naming the status and the reviewed action.
 `RequestPermissionsResponse` lines are not read: their `scope` is a debug print whose shape the
@@ -2201,16 +2198,16 @@ fixture pairs all of them within the default 2 seconds. A tool call
 made through a function call has a rollout `tool_use` text of the
 model's arguments (`{"cmd": ...}` for `exec_command`, the patch for
 `apply_patch`) and a projection text of the parsed command or the
-changed paths, so the two never pair on text; `dedup.deduplicate` pairs
+changed paths, so the two never pair on text; deduplication pairs
 `tool_use` and `tool_result` rows that both carry a `tool_use_id` on
-that id instead (analyzer 0.13.0). Known misses, each shown twice: a web
+that id instead. Known misses, each shown twice: a web
 search longer than 2 seconds whose rollout also holds the
 `web_search_call` response item, stamped at the end; on Open
 Interpreter, an `agentMessage`, stamped at its start because the fork
 has no migration 0007. A thread's first prompt is in three secondary
 sources (`history.jsonl`, `first_user_message`, the projection's
 `userMessage`); one pairs with the rollout's prompt, and
-`dedup.deduplicate` collapses the other two onto that copy, the undated
+deduplication collapses the other two onto that copy, the undated
 `first_user_message` included, so only the rollout's row is kept.
 
 The stores of [Other past-use stores](#other-past-use-stores), source-derived; not observed on
@@ -2277,7 +2274,7 @@ beyond the model API call:
   `session synced: feedback report uploaded to Sentry, attachments <uploaded_attachments> failed <attachments_failed> (from logs_2.sqlite logs, ts)`,
   `-` for a field the body lacks, at `ts` plus `ts_nanos`, with `session_id` the body's `thread_id`
   (empty for a `no-active-thread-` id) and the project and branch of that thread's `threads` row;
-  the parser sets `records_sync`, so a thread without the row is `synced` `no` in `sessions.jsonl`.
+  the parser records sync, so a thread without the row is `synced` `no` in `sessions.jsonl`.
   A report with 0 attachments sent no rollout. Fixture only: no real install has shown the row. The
   row survives the rollout's loss outside Codex for up to 10 days; Codex's own thread delete removes
   it with the thread, Codex offers no delete of the Sentry copy, and nothing local records one.
@@ -2405,7 +2402,7 @@ row per record with the value in full, as the table above gives (fixture only, n
 shown a corrupt row).
 
 A `state_5.sqlite` (or its copy under `db-backups/`), `thread_history_1.sqlite` or `logs_<N>.sqlite`
-that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is one row
+that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is one row
 `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed; one that
 is not a SQLite database is `parser: not a SQLite database`. The rollout parse, which reads
 `state_5.sqlite` and the log databases beside it for thread records and guardian review calls, gives
@@ -2414,7 +2411,7 @@ no row of its own for such a database: the database's own parse reports it.
 A `rollout-*.jsonl` or `rollout-*.jsonl.zst` rollout, a `history.jsonl`, an `automation.toml`, a
 `config.toml`, a `rules/*.rules` file, a `memories/rollout_summaries/*.md` file or the
 `.codex-global-state.json` that cannot be read is one whole-file row
-`parser: <file> could not be read (<reason>)` through `error_rows`, `<file>` its name, with
+`parser: <file> could not be read (<reason>)`, `<file>` its name, with
 `source_line` 0 and an empty `timestamp_utc`; a rollout carries the session id its file name gives,
 and a project's `config.toml` or rules file carries the project as `project_path`. A rollout that
 fails while being read gives that row at the last line read, after the rows of the lines before it.
@@ -2511,7 +2508,7 @@ in the fork's file under the fork's session id.
 
 #### Source host rows
 
-The agent records no source-host integration in a file the collector gathers (source at
+The agent records no source-host integration in a file `collect` gathers (source at
 [`4e7b9e2`](https://github.com/openai/codex/commit/4e7b9e285ba4ac6ce18ca452cf9e88d3d75ec857),
 grepped for `github`, `gitlab`, `bitbucket`, `oauth`, `installation`, `repositor`, `pull request`,
 `clone` and `cloud`). A Codex Cloud task runs in a server-side environment bound to a GitHub

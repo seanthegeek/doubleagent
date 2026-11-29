@@ -3,8 +3,8 @@
 Roo Code (catalog agent `roo-code`) is an open-source coding agent shipped as a VS Code extension
 and a CLI (`roo`). It is a fork of Cline and keeps Cline's legacy task layout, so the record shapes
 in [`cline.md`](cline.md) apply with the differences listed here; PearAI bundles an older fork of
-it ([`pearai.md`](pearai.md)). The analyzer parses its tasks and CLI history, from source and
-fixtures only.
+it ([`pearai.md`](pearai.md)). The `roo-code` parser parses its tasks and CLI history, from source
+and fixtures only.
 
 ## Source and evidence
 
@@ -20,7 +20,7 @@ the last release that shipped it.
 
 ### Observed
 
-No real install.
+No real install: the evidence is under [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 
@@ -53,7 +53,7 @@ The worktree dialog's suggested root, `~/.roo/worktrees/<project>-<suffix>`
 ([`src/core/webview/worktree/handlers.ts:224-236`](https://github.com/RooCodeInc/Roo-Code/blob/b867ec9145750d0ae1ff7f02d35406e9bf2a0b16/src/core/webview/worktree/handlers.ts#L224-L236)),
 is the only directory Roo Code chooses for itself as a working directory. It is under the catalog
 line `roo-code|.roo` and in `EXCLUDES` (`.roo/worktrees`), so its contents are not collected and the
-analyzer classes it as a scratch directory by its catalog rule.
+analysis commands class it as a scratch directory by the catalog rule.
 
 #### Relocation variables
 
@@ -231,9 +231,9 @@ task is removed with its temporary directory when the CLI exits and survives onl
 before its cleanup ran. In releases up to 3.53.0 the messages of a task synced to Roo Code Cloud
 are held by the service, and a message whose upload failed stays in the workspace state's retry
 queue, which nothing in `src/` touches, so a task delete leaves it
-([Roo Code Cloud state](#roo-code-cloud-state-releases-up-to-3530)); the analyzer writes one row
+([Roo Code Cloud state](#roo-code-cloud-state-releases-up-to-3530)); the parser writes one row
 per queued request, naming the task, but not the message. Other second copies, project-local
-traces and deletion markers are not stated. The analyzer reads `cli-history.json` as a secondary
+traces and deletion markers are not stated. The parser reads `cli-history.json` as a secondary
 source whose lines are kept only when no task has the same text (see
 [Secondary sources](../docs/timeline-output.md#secondary-sources)).
 
@@ -507,8 +507,7 @@ and `model` always empty.
 
 #### Permission rows
 
-The parser reads all of the permission state below; source-derived; not observed on any real
-install.
+The parser reads all of the permission state below.
 
 - Per call, from [Permission records](#permission-records): a `tool` ask with `isAnswered: true`
   in `ui_messages.json` yields `permission decision: approved isAnswered=true (user or
@@ -581,7 +580,7 @@ Neither is a per-task record; the parser yields no model row from them.
 #### Past-use rows and secondary sources
 
 The task files are the primary store. `cli-history.json` ([CLI input history](#cli-input-history))
-is a secondary source ([issue 122](https://github.com/seanthegeek/doubleagent/issues/122)): one
+is a secondary source ([Secondary sources](../docs/timeline-output.md#secondary-sources)): one
 `user` row per entry, with empty `timestamp_utc`, `session_id` and `project_path` because the file
 records none, so the timeline's deduplication pairs it with a task's `user` row of the same text and
 keeps it only when no task has the text (a prompt whose task directory was deleted, or a CLI command
@@ -622,8 +621,8 @@ but no telemetry code is in the tree.
 The releases that shipped Roo Code Cloud end with the tag v3.53.0, which still has
 `packages/cloud`; its task sync and sharing are described in
 [Roo Code Cloud state](#roo-code-cloud-state-releases-up-to-3530). No file records which tasks
-were uploaded or shared, so the parser writes no `session synced:` row and does not set
-`records_sync`. It writes what the client kept (source-derived; not observed on any real install):
+were uploaded or shared, so the parser writes no `session synced:` row and records no sync. It
+writes what the client kept:
 
 - From the extension's global state (the `state.vscdb` row or the CLI's `global-state.json`):
   `sync setting: user-settings.settings.taskSyncEnabled=<value>`, `unset (defaults to true)` when
@@ -648,8 +647,9 @@ Relay and origin: the agent records none.
 #### Scratch directory rows
 
 A task run in the suggested worktree root ([Scratch directories](#scratch-directories)) has its
-`workspace` classed by the analyzer's catalog rule; a user-chosen path elsewhere is a project. No
-default directory for a task without a workspace was found (grepped `homedir`, `tmpdir` and
+`workspace` classed by the analysis commands' catalog rule; a user-chosen path elsewhere is a
+project. No default directory for a task without a workspace was found (grepped `homedir`, `tmpdir`
+and
 `worktrees` in `src/` and `apps/cli/src`).
 
 #### Deletion rows
@@ -660,12 +660,12 @@ yields no deletion row.
 #### Bad-line rows
 
 Every file the parser reads is a JSON document or array. A `cli-history.json` cut mid-write yields
-the entries before the cut and one `system` row for the cut, `parser: unparseable record <N>
-(<reason>): <raw>` or `parser: array cut off after record N`, as the `roo-code` parser's docstring
-states. The API history read beside `ui_messages.json` for decisions reports its own bad records the
-same way. A `global-state.json`, `workspace-state.json`, `cli-settings.json`, `mcp_settings.json` or
+the entries before the cut and one `system` row for the cut,
+`parser: unparseable record <N> (<reason>): <raw>` or `parser: array cut off after record N`. The
+API history read beside `ui_messages.json` for decisions reports its own bad records the same way. A
+`global-state.json`, `workspace-state.json`, `cli-settings.json`, `mcp_settings.json` or
 `mcp.json` that is not a JSON object is one `parser: <name> is not a JSON object` row; a
-`state.vscdb` that cannot be read, or whose `-wal`, `-shm` or `-journal` sidecar cannot, is one row
+`state.vscdb` that cannot be read, or whose `-wal` or `-journal` sidecar cannot, is one row
 `parser: <file> could not be read (<reason>)`, `<file>` the name of the file that failed, one that
 is not a SQLite database `parser: state.vscdb is not a SQLite database`, a damaged one
 `parser: state.vscdb unreadable: <message>`, and one whose extension row is not JSON one row
@@ -674,7 +674,7 @@ reader's reason, whose detail after the position is withheld with the secrets si
 the value, each of these a whole-file row with no time. A task
 file, `history_item.json`, `_index.json`, `cli-history.json` or one of the JSON object files above
 that cannot be read is one whole-file row
-`parser: <file> could not be read (<reason>)` through `error_rows`, `<file>` its name, with no file
+`parser: <file> could not be read (<reason>)`, `<file>` its name, with no file
 time and the task id for a task file or `history_item.json`.
 
 A `task_metadata.json` whose `files_in_context` is present but not an array is

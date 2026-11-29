@@ -1,10 +1,9 @@
 # autogen-studio
 
 AutoGen Studio is Microsoft AutoGen's web UI (`autogenstudio ui`) for building and running
-multi-agent teams. It came into the catalog from the agent framework sweep for
-[issue #64](https://github.com/seanthegeek/doubleagent/issues/64); the AutoGen libraries and
-Microsoft Agent Framework, which write nothing under the home by default, are covered in
-[`research/frameworks.md`](frameworks.md). Its parser is in the backlog
+multi-agent teams. It came into the catalog from the agent framework sweep; the AutoGen
+libraries and Microsoft Agent Framework, which write nothing under the home by default, are covered
+in [`research/frameworks.md`](frameworks.md). Its parser is in the backlog
 ([issue 69](https://github.com/seanthegeek/doubleagent/issues/69)).
 
 ## Source and evidence
@@ -29,7 +28,8 @@ and an MCP filesystem workbench rooted at the home directory
 
 ### Observed
 
-- No real install: nothing was installed or run.
+- No real install: nothing was installed or run; the evidence is under
+  [Source and evidence](#source-and-evidence).
 
 ### Source reviews
 
@@ -71,7 +71,7 @@ The gallery's Python code execution tool runs in
 It is the agent's own working directory, not a user project. Started from
 the home, it is `~/.coding`, which no catalog line collects; started
 elsewhere, it is outside the home. Nothing in the database records it, so
-neither project discovery nor the analyzer can name it.
+neither project discovery nor the analysis commands can name it.
 
 #### Relocation variables
 

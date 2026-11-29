@@ -76,9 +76,7 @@ Extraction:
 
 ### Observed
 
-- **Windows, CLI** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83),
-  [issue 89](https://github.com/seanthegeek/doubleagent/issues/89) and
-  [issue 90](https://github.com/seanthegeek/doubleagent/issues/90)): `agy` 1.3.5 (`agy --version`)
+- **Windows CLI**: `agy` 1.3.5 (`agy --version`)
   at `%LOCALAPPDATA%\agy\bin\agy.exe`, on `PATH`, 184,062,616 B, sha256
   `223953a7d64ad199bbeaae3cf84d634b0ec3917979c7a60feac6ade05d50888b`, installed 2026-10-14T23:56:21Z
   in the author's Parallels lab VM, Windows 11 ARM64 build 26300 (`ver` reports `10.0.26300.9550`;
@@ -103,15 +101,13 @@ Extraction:
   [Credentials](#credentials) and its project-path spellings in
   [Where the project path is recorded](#where-the-project-path-is-recorded).
 
-- **Windows, desktop app** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83),
-  [issue 84](https://github.com/seanthegeek/doubleagent/issues/84) and
-  [issue 91](https://github.com/seanthegeek/doubleagent/issues/91)): version 2.23.1 (`main.log`:
+- **Windows desktop app**: version 2.23.1 (`main.log`:
   `Starting app (v2.23.1) with dynamic port…`; the version resource of `Antigravity.exe` has
   `ProductVersion` `2.23.1.0` and `FileVersion` `2.23.1`), in the same VM, installed per user and
   first launched 2026-10-14T23:56:11Z (program files in
   [Program files and install metadata](#program-files-and-install-metadata)). The user ran, in the
   app: a question with no file writes; a coding task in a project folder `<home>\demo`
-  (`C:\Users\sean\demo`), which wrote six files there (a hello world in C, Go, JavaScript, Python
+  (`C:\Users\<user>\demo`), which wrote six files there (a hello world in C, Go, JavaScript, Python
   and Rust, and a `README.md`, 00:01:44Z to 00:03:20Z); a research task that wrote a
   Markdown document to the app's `scratch/` directory (00:10:29Z) and
   started a background task; and a task that set up a scheduled automation
@@ -122,7 +118,7 @@ Extraction:
   `~/.gemini/antigravity/conversations/` are 00:03:54Z (622,592 B),
   00:06:55Z (589,824 B), 00:13:30Z (1,441,792 B) and 00:20:53Z
   (6,258,688 B), of 20, 10, 46 and 46 steps (the step counts are in the
-  analyzer's session order, which was not matched to the file sizes), all
+  order of the sessions in the analysis output, which was not matched to the file sizes), all
   `trajectory_meta.source` 1, each with a `brain/<uuid>/` directory, an
   `annotations/<uuid>.pbtxt` and a summaries row; the project file
   `~/.gemini/config/projects/<uuid>.json` is 23:59:53Z. The listings were
@@ -136,15 +132,13 @@ Extraction:
   `~/.antigravity`, `~/.config`, `~/.cache` or `~/.antigravity-server` under
   the profile, and no `%APPDATA%\Antigravity IDE`.
 
-- **Linux, CLI** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83),
-  [issue 89](https://github.com/seanthegeek/doubleagent/issues/89) and
-  [issue 90](https://github.com/seanthegeek/doubleagent/issues/90)): `agy` 1.3.4 (`agy --version`)
+- **Linux CLI**: `agy` 1.3.4 (`agy --version`)
   at `~/.local/bin/agy`, which is not on the non-interactive `PATH`, ELF aarch64, 204,492,984 bytes,
   sha256 `08d619ae3969c33b9cba5eac2a54f4566cbca1b5de68968167cb908ced5b4824`, in the author's Ubuntu
   lab VM (Ubuntu 26.04.1 LTS, aarch64, Linux 7.0.0-38-generic), installed 2026-10-13 21:37 local
   time (EDT, US Eastern daylight time) and observed the same day, read for file names, sizes, key
   names, value types, SQLite schemas and enum values only, with `find`,
-  `ls`, `lab/round/tools/shape.py` and a read-only schema script, all Python
+  `ls`, `lab/tools/shape.py` and a read-only schema script, all Python
   run with `python3 -I`. The embedded changelog's newest heading is
   `## 1.3.3`. A few turns left one conversation
   (`~/.gemini/antigravity-cli/conversations/<uuid>.db`, 622,592 B, modified
@@ -156,8 +150,7 @@ Extraction:
   [CLI data directory](#cli-data-directory), and the file secret store its
   log names in [Credentials](#credentials).
 
-- **Linux, desktop app** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83) and
-  [issue 91](https://github.com/seanthegeek/doubleagent/issues/91)): version 2.23.1 (`main.log`:
+- **Linux desktop app**: version 2.23.1 (`main.log`:
   `Starting app (v2.23.1) with dynamic port…`), in the same VM, first run 2026-10-13 21:29 local
   time, unpacked by hand from a tarball
   ([Program files and install metadata](#program-files-and-install-metadata)). The user ran a few
@@ -179,7 +172,7 @@ Extraction:
   (lower case), `~/.antigravity`, `~/.antigravity-server`,
   `~/.gemini/antigravity-ide` or `~/.gemini/antigravity-backup`.
 
-- **macOS, CLI** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83)): two builds on
+- **macOS CLI**: two builds on
   the author's Mac (macOS 26.4, Darwin 25.4.0, Apple silicon, arm64). `agy` 1.2.16 (`agy --version`;
   the embedded changelog's newest heading is still `## 1.2.15`) at
   `~/.local/bin/agy`, Mach-O 64-bit arm64 (the macOS executable format),
@@ -187,14 +180,14 @@ Extraction:
   `7dca095cfc1df2c057a385ed88a76c7ba98dc103258a80be87a8f42e484cb3aa`,
   installed 2026-10-04, observed 2026-10-13 and read for file names, sizes,
   key names, value types and SQLite schemas only, with
-  `lab/round/tools/shape.py`: two conversations were on disk in
+  `lab/tools/shape.py`: two conversations were on disk in
   `~/.gemini/antigravity-cli/conversations/`, each a
   `conversations/<uuid>.db` with `trajectory_meta.source` 17 (`cli`,
   `CORTEX_TRAJECTORY_SOURCE_CLI` in the descriptor
   `exa.cortex_pb.CortexTrajectorySource`) and `trajectory_type` 4, of 12 and
   8 steps, each with its `brain/<uuid>/` logs
   ([Transcript stores](#transcript-stores)). `agy` 1.3.6
-  (`/Users/sean/.local/bin/agy`, 183,407,440 bytes, sha256
+  (`/Users/<user>/.local/bin/agy`, 183,407,440 bytes, sha256
   `827ba22b4aa33557614a57aac2cc13f386e17db6b802febd3932226906ac05ab`),
   observed 2026-10-15: one conversation of 17 steps in a project directory
   the agent was then told to delete. What the delete left is in
@@ -203,9 +196,9 @@ Extraction:
   `history.jsonl` lines carry `conversationId` in
   [Joins and timestamps](#joins-and-timestamps).
 
-- **macOS, desktop app** ([issue 83](https://github.com/seanthegeek/doubleagent/issues/83)):
-  `/Applications/Antigravity.app`, `CFBundleShortVersionString` and `CFBundleVersion` both `2.23.0`,
-  on the same Mac, first launched 2026-10-13 18:28 local time and observed the same
+- **macOS desktop app**: `/Applications/Antigravity.app`, `CFBundleShortVersionString` and
+  `CFBundleVersion` both `2.23.0`, on the same Mac, first launched 2026-10-13 18:28 local time and
+  observed the same
   day (its `app.asar` is the **bundle** source above, its other program
   files in
   [Program files and install metadata](#program-files-and-install-metadata)).
@@ -870,10 +863,9 @@ The variables that move a store are in [Relocation variables](#relocation-variab
   and 1,126 B on Linux, both mode 0600, and 1,122 B on Windows, app
   2.23.1), its
   keys in [Secrets](#secrets). `*.gemini/antigravity*/plugin_data/*/token.json`
-  flags it in every `.gemini/antigravity*` directory
-  ([issue 84](https://github.com/seanthegeek/doubleagent/issues/84)).
+  flags it in every `.gemini/antigravity*` directory.
 - `plugin-secrets.json`, the CLI's file store for plugin secrets when no
-  OS keychain is usable ([issue 90](https://github.com/seanthegeek/doubleagent/issues/90)). Each CLI
+  OS keychain is usable. Each CLI
   1.3.4 log on Linux has two lines (observed, home redacted)
 
   ```text
@@ -1018,20 +1010,19 @@ in favour of `cache/projects.json`). No per-project database.
 - `history.jsonl` also carries `conversationId` on some lines from CLI
   1.3.x (observed), which joins a prompt to its conversation
   ([Joins and timestamps](#joins-and-timestamps)).
-  The collectors read only `workspace`.
+  Project discovery reads only `workspace`.
 - `config/projects/<uuid>.json`: `projectResources.resources[].folderUri`,
   a `file://` URL of the project folder (observed on macOS, Linux and
   Windows, written by the app; the folder-less shape in
   [Shared configuration directory](#shared-configuration-directory) has
-  none). `Find-Projects` in the PowerShell collector and `discover_projects`
-  in the sh collector read these URLs. JSON tags present in the binary:
+  none). Project discovery reads these URLs. JSON tags present in the binary:
   `workspace_uris`, `workspace_paths`, `workspace_uri`, `project_id`,
   `display_name`, `cwd`.
 - `antigravity-cli/cache/last_conversations.json`: an object whose keys
-  are absolute workspace paths (observed). Not read by the collectors.
+  are absolute workspace paths (observed). Project discovery does not read it.
 - On Windows `trustedWorkspaces`, the `history.jsonl` `workspace` and the
-  `last_conversations.json` keys are Windows paths (`C:\...`), which the
-  sh collector does not use for discovery (see
+  `last_conversations.json` keys are Windows paths (`C:\...`); project
+  discovery uses the first two on a Windows host and in image mode (see
   [which paths are used in `docs/coverage.md`](../docs/coverage.md#which-paths-are-used)).
 - The Windows install (observed, CLI 1.3.5 and app 2.23.1, 2026-10-14)
   recorded its two project folders in three spellings:
@@ -1044,7 +1035,7 @@ in favour of `cache/projects.json`). No per-project database.
   the parser turns them into paths is in
   [Joins and timestamps](#joins-and-timestamps).
 - `conversation_summaries.db` (`workspace_uris` column) and the
-  per-conversation `*.db`: SQLite only, read by the analyzer.
+  per-conversation `*.db`: SQLite only, read by the parser.
 
 ## Parsing
 
@@ -1070,7 +1061,7 @@ Stores in each data directory (`<dir>` is one of the four above):
 | `.gemini/antigravity-cli/jetbox_summaries_proto.pb` | `jetbox_summaries_pb.SummariesState`, same summaries as the database; the app's counterpart is `.gemini/antigravity/agyhub_summaries_proto.pb` (1,436 B, **observed**; 1,417 B on Windows) |
 | `<dir>/annotations/<uuid>.pbtxt` | seen in the app's directory (**observed**, 94-99 B each on macOS, 93-101 B on Linux, 93-96 B on Windows) and, from CLI 1.3.x, in the CLI's (**observed**, Linux, 37 B; Windows, 46 B): pbtxt ([Desktop app data directory](#desktop-app-data-directory)), `field: value` lines, with a single `title:` field, the conversation title |
 | `<dir>/brain/<uuid>/` | per-conversation artifacts and logs, in the next table |
-| `.gemini/antigravity-cli/antigravity-oauth-token` | credential, flagged secret by the collector; absent on the Windows install, where the CLI kept its token in the OS keyring ([Credentials](#credentials)) |
+| `.gemini/antigravity-cli/antigravity-oauth-token` | credential, flagged secret; absent on the Windows install, where the CLI kept its token in the OS keyring ([Credentials](#credentials)) |
 | `.gemini/antigravity/plugin_data/<plugin>/token.json` | a plugin's OAuth credential ([Secrets](#secrets)) |
 | `<dir>/bin/` | binaries, excluded |
 | `.gemini/antigravity/sidecar_data/<name>/logs/sidecar.log`, `sidecar_data/<name>/data/` | the scheduler log of the sidecar `<name>` and an empty `data/` directory (**observed**, Linux; absent on Windows; [Sidecar logs](#sidecar-logs)) |
@@ -1113,7 +1104,7 @@ the app's full-text search table; the protobuf summaries files; the title in
 rows and `cache/conversation_metadata.json` entries for the app's
 conversations ([Summaries database](#summaries-database)). Whether a compaction or a
 rewind rewrites the mirror is not observed, and no deletion marker is
-stated. The analyzer reads `history.jsonl` and the brain mirror as secondary
+stated. The parser reads `history.jsonl` and the brain mirror as secondary
 sources and each summaries row as its own `conversation summary` row, and
 does not read the annotations, the protobuf summaries, the full-text search
 table or the CLI's cache (see
@@ -1122,7 +1113,7 @@ table or the CLI's cache (see
 The mirror sits under `brain/<uuid>/`, beside `conversations/<uuid>.db` in
 the same data directory. It is a second copy when the database alone is
 lost, damaged or excluded: a database whose steps no longer decode, a
-`-wal` sidecar the collection missed, a database file the collector skipped
+`-wal` sidecar the collection missed, a database file `collect` skipped
 for size, or a conversation the user deleted if the app removes the
 database before the brain directory (not observed). The chunked copies
 keep the transcript when `transcript_full.jsonl` itself was skipped for
@@ -1158,7 +1149,7 @@ file name. `source` is a `CortexTrajectorySource` ([Joins and timestamps](#joins
 | 1 | `type` | `exa.cortex_pb.CortexStepType` (14 USER_INPUT, 15 PLANNER_RESPONSE, 132 GENERIC, 2 FINISH, 23 CHECKPOINT, 28 COMMAND_STATUS, 17 ERROR_MESSAGE, 101 SYSTEM_MESSAGE, ...) |
 | 4 | `status` | `CortexStepStatus` (1 PENDING, 2 RUNNING, 3 DONE, 6 CANCELED, 7 ERROR, 9 WAITING, 12 INTERRUPTED) |
 | 5 | `metadata` | `CortexStepMetadata` |
-| 7..159 | oneof `step` | one message per step kind, field numbers in the parser's `SCHEMA["Step"]`; a protobuf oneof is a group of fields of which at most one is set, so the field present names the step kind |
+| 7..159 | oneof `step` | one message per step kind, field numbers in the parser's `Step` schema; a protobuf oneof is a group of fields of which at most one is set, so the field present names the step kind |
 | 133 | `permissions` | `exa.cortex_pb.TrajectoryPermissions`, also stored in the `steps.permissions` column |
 | 148 | `task_details` | `gemini_coder.TaskDetails`, also stored in the `steps.task_details` column |
 
@@ -1262,7 +1253,7 @@ The paths inside `action_spec` sit at different field numbers per action:
 `ActionSpecDeleteFile` 1 `path` and `ActionSpecSed` 3 `path`, each a
 `PathScopeItem` (descriptors of `agy` 1.2.16 and `language_server` 2.23.0,
 macOS arm64), so `delete_file` does not share the `create_file` layout:
-its `path` is field 1, not 2 ([issue 88](https://github.com/seanthegeek/doubleagent/issues/88)). No
+its `path` is field 1, not 2. No
 `code_action` step has been seen in real data.
 
 `gen_metadata.data` is `CortexStepGeneratorMetadata`: 1 `chat_model`
@@ -1274,8 +1265,7 @@ The app's databases have one `gen_metadata` row per planner step
 `battle_mode_infos` none, and `trajectory_metadata_blob` one row of 618-698
 B.
 
-Three tool-payload fields carry permission evidence
-([issue 97](https://github.com/seanthegeek/doubleagent/issues/97)), all bool and identical in the
+Three tool-payload fields carry permission evidence, all bool and identical in the
 `agy` 1.2.16 and `language_server` 2.23.0 descriptors (macOS arm64): `CortexStepRunCommand` 14
 `user_rejected` and 34 `ran_in_sandbox`, and `CortexStepMcpTool` 7 `user_rejected`. None of the
 three has been seen set in real data, since every observed tool step was a
@@ -1372,7 +1362,7 @@ empty. Up to CLI 1.2.x `history.jsonl` has no conversation id, so its rows
 carry only the workspace. From CLI 1.3.x a line can carry `conversationId`
 (**observed**, CLI 1.3.4 Linux, one of two lines), which is the
 conversation id above; the parser puts it in the history row's
-`session_id` ([issue 89](https://github.com/seanthegeek/doubleagent/issues/89)), so the prompt joins
+`session_id`, so the prompt joins
 to its conversation's rows, and a line without it keeps `session_id` empty. A macOS session with CLI
 1.3.6 (**observed**, 2026-10-15) shows which lines get it: of four lines
 for one conversation, the first prompt, written before the conversation
@@ -1387,10 +1377,9 @@ workspace only, and its conversation is the database whose first
 On Windows one folder can reach the parser under several spellings
 ([Where the project path is recorded](#where-the-project-path-is-recorded)), since the parser
 passes a plain path through unchanged and turns a `file:` URI into a path
-with `uri_to_path`, which keeps the drive letter's case and uses forward
-slashes: on the Windows install (**observed**, CLI 1.3.5 and app 2.23.1,
-2026-10-14) its rows carried `c:/Users/sean/demo`, `C:/users/sean/demo2`
-and `C:\users\sean\demo2`. The timeline writes every Windows
+that keeps the drive letter's case and uses forward slashes: on the Windows install
+(**observed**, CLI 1.3.5 and app 2.23.1, 2026-10-14) its rows carried `c:/Users/<user>/demo`,
+`C:/users/<user>/demo2` and `C:\users\<user>\demo2`. The timeline writes every Windows
 `project_path` in one canonical form
 ([`project_path` in `docs/timeline-output.md`](../docs/timeline-output.md#timelinejsonl));
 the parser itself does not change them. A workspace URI that is not a `file:` URI, such as a
@@ -1433,7 +1422,7 @@ database's `cascade_id`, and the parser puts it in `session_id` for both.
 A mirror line repeats one database step, and the timeline pairs the two
 rows on `session_id`, `turn_type` and `text` within 600 seconds (see
 [Secondary sources in `docs/timeline-output.md`](../docs/timeline-output.md#secondary-sources),
-the analyzer's rule for second copies). The mirror records no workspace,
+the rule for second copies). The mirror records no workspace,
 so its rows have no `project_path`; they need none to pair, since the
 session id scopes the match. The text joins because the parser renders a
 mirror line as the database reader renders the step of the same kind. The
@@ -1447,15 +1436,15 @@ not pair, and so appear twice when both stores survive: a
 `task_notification: <message>`, and the line records no event type), a
 queued prompt (the database row starts `[queued] `), a field shortened in
 `transcript.jsonl` on a row with no `tool_use_id` (a shortened tool call
-or result pairs on the id the parser infers for it, since analyzer
-0.13.0 pairs tool rows on their ids), a step that ran longer than ten
+or result pairs on the id the parser infers for it, since deduplication
+pairs tool rows on their ids), a step that ran longer than ten
 minutes, and a `GENERIC` line whose `content` differs from the database
 step's `generic.result.result` and that has no inferred id, which no
 install has compared. A conversation's opening prompt is in
 `history.jsonl` without `conversationId`, in the mirror and in the
 database; the history line, matched by workspace, can take the database
 row first, and the mirror's row, matched by session, then finds the
-history row under the broader scope `dedup.deduplicate` tries among
+history row under the broader scope deduplication tries among
 secondary rows, so the prompt is shown once.
 
 ### Other stores
@@ -1615,13 +1604,12 @@ extracted.
   directory the desktop app 2.x now uses; the separately installed IDE's
   directory is `.gemini/antigravity-ide/` ([Transcript stores](#transcript-stores)).
 
-The descriptor comparison: `tools/proto_descriptors.py extract` (after the
-fix for [issue 86](https://github.com/seanthegeek/doubleagent/issues/86)) found 271 descriptor files
+The descriptor comparison: `tools/proto_descriptors.py extract` found 271 descriptor files
 in `agy` 1.2.16 and 484 in `language_server` 2.23.0; the difference from the Linux count in
 [Source and evidence](#source-and-evidence) was not investigated.
 `exa.cortex_pb.CortexStepType` (118 values), `CortexStepStatus`,
 `CortexTrajectorySource`, `gemini_coder.Step`, `gemini_coder.Trajectory` and
-every message in the parser's `SCHEMA` were diffed against the parser's
+every message in the parser's schema were diffed against the parser's
 tables, which were built from the Linux descriptors: field numbers, names
 and types match in both macOS binaries, and the two define
 `CortexTrajectorySource` identically ([Joins and timestamps](#joins-and-timestamps)).
@@ -1630,15 +1618,14 @@ themselves, the `delete_file` layout ([Conversation database](#conversation-data
 
 ### Secrets
 
-`antigravity-oauth-token` (collector secret glob).
+`antigravity-oauth-token` (secret glob).
 `plugin_data/<plugin>/token.json` under the desktop app's data directory
 ([Credentials](#credentials)) is the Google Docs plugin's OAuth credential
 (**observed**): keys `client_id`, `client_secret`, `email`, `scopes` (an
 array of 8 URLs), `token` {`access_token`, `expiry` (ISO date),
 `refresh_token`, `token_type`} and `updated_at`. `client_secret` and the
 `token` values are the credential and `email` names the account. The
-collector flags the file `secret: true`
-([issue 84](https://github.com/seanthegeek/doubleagent/issues/84)); the parser never reads it.
+file is flagged `secret: true`; the parser never reads it.
 `ChatModelMetadata.system_prompt` and `message_prompts` in `gen_metadata` hold the full prompt
 including file contents; the parser does not read them. Tool outputs in `generic.result`
 and `run_command`, the brain directory's `steps/<idx>/output.txt` and
@@ -1711,18 +1698,17 @@ manifest), since none of the entries records when it was granted; their
 workspace's row carry the folder as `project_path`. A `deny[]` list beside
 each `allow[]` is read the same way; none was seen, so it is fixture only.
 On Windows (**observed**, CLI 1.3.5) the one `trustedWorkspaces[]` entry was
-an absolute Windows path, not a `file://` URI; the parser accepts both
-([issue 92](https://github.com/seanthegeek/doubleagent/issues/92)).
+an absolute Windows path, not a `file://` URI; the parser accepts both.
 
 #### Model rows
 
-The parser yields the model as a `system` row
-([issue 96](https://github.com/seanthegeek/doubleagent/issues/96)): `model: <id>` before the rows of
+The parser yields the model as a `system` row:
+`model: <id>` before the rows of
 the conversation's first step that a `gen_metadata` row lists in `step_indices`, and
 `model: <old> -> <new>` before the rows of each later step whose model differs, at the step's
 `metadata.created_at`, with the new id in the `model` column. The id is
 `chat_model.response_model`, else `model_display_name`. No step kind in
-the parser's `SCHEMA` records a model switch. The macOS and Linux rounds
+the parser's schema records a model switch. The macOS and Linux rounds
 did not record the `response_model` values per conversation; on Windows
 (**observed**, CLI 1.3.5 and app 2.23.1) each of the five conversations
 yielded one `model` row and no change, with `gemini-3.8-flash-n` in every
@@ -1759,7 +1745,7 @@ Not stated.
 
 A `steps.permissions` blob that does not decode is one `system` row,
 `parser: the permissions of step <idx> could not be decoded`, and the
-step's other rows stand ([issue 92](https://github.com/seanthegeek/doubleagent/issues/92)). A
+step's other rows stand. A
 `trajectory_metadata_blob` that does not decode is one row
 `parser: the trajectory metadata could not be decoded`, and `gen_metadata` rows that do not are
 one row `parser: the generator metadata of <n> row(s) could not be decoded`; the conversation's
@@ -1767,8 +1753,8 @@ steps are still read. Each `history.jsonl` and brain mirror line that does not d
 not a JSON object, is its own `system` row carrying the line, and the lines around it are still
 read; a brain chunk can cut a line at a chunk boundary ([Transcript stores](#transcript-stores)).
 
-A `conversation_summaries.db` or `conversations/<id>.db` that cannot be read, or whose `-wal`,
-`-shm` or `-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`,
+A `conversation_summaries.db` or `conversations/<id>.db` that cannot be read, or whose `-wal`
+or `-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`,
 `<file>` the name of the file that failed; one that is not a SQLite database is
 `parser: not a SQLite database`, a conversation database's row carrying the id its file name gives.
 One that is a database but cannot be read (a truncated copy, a damaged page, a journal or log that
@@ -1777,7 +1763,7 @@ the same id, and the
 other files are still parsed.
 
 A `history.jsonl` that cannot be read is one whole-file row
-`parser: history.jsonl could not be read (<reason>)` through `error_rows`. A brain transcript copy
+`parser: history.jsonl could not be read (<reason>)`. A brain transcript copy
 or one of its chunks that cannot be read is one row `parser: <file> could not be read (<reason>)`
 at the file the copy is read through (its first chunk for a chunked copy), with the conversation id
 its directory names; the chunks that can be read are still joined and parsed. A standing permission
@@ -1798,13 +1784,10 @@ member gives no row.
 #### Fixtures
 
 The fixture home, `internal/input/testdata/fixtures/loose.tar.gz`, holds the
-CLI data directory (`build_antigravity`, with the step shapes of
-`antigravity_steps`), the app's (`build_antigravity_app`, `antigravity_app_steps`, source 1 and
-`app_data_dir` `antigravity`), the brain mirror (`build_antigravity_brain`:
-a conversation with its database, and one whose database is gone, its line
-cut across two chunks) and the permission configuration files
-(`build_antigravity_config`). Fixture only, never seen on a real install:
-the keys of a mirror line's `tool_calls` elements
+CLI data directory, the app's (source 1 and `app_data_dir` `antigravity`), the brain mirror
+(a conversation with its database, and one whose database is gone, its line
+cut across two chunks) and the permission configuration files. Fixture only, never seen on a
+real install: the keys of a mirror line's `tool_calls` elements
 ([Brain mirror lines](#brain-mirror-lines)) and a `deny[]` permission list
 ([Permission rows](#permission-rows)).
 
