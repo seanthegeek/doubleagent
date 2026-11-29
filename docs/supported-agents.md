@@ -90,7 +90,7 @@ links the research document and the open issues.
 | [`pi`](#pi) | parsed | source; fixture only | [research](../research/pi.md) |
 | [`pydantic-clai`](#pydantic-clai) | backlog | Source, PyPI wheel | [research](../research/pydantic-clai.md); [issue 66](https://github.com/seanthegeek/doubleagent/issues/66); CLAI 2.0 `sessions.db` conversations and the prompt histories |
 | [`qwen-code`](#qwen-code) | parsed | source; fixture only | [research](../research/qwen-code.md); the managed local mode's H2 database is not parsed ([issue 411](https://github.com/seanthegeek/doubleagent/issues/411)) |
-| [`qwen-live`](#qwen-live) | backlog | source; fixture only | [research](../research/qwen-live.md); [issue 412](https://github.com/seanthegeek/doubleagent/issues/412); a JSONL call log per daemon run and SQLite memory libraries holding the dialogue |
+| [`qwen-live`](#qwen-live) | backlog | Source | [research](../research/qwen-live.md); [issue 412](https://github.com/seanthegeek/doubleagent/issues/412); a JSONL call log per daemon run and SQLite memory libraries holding the dialogue |
 | [`roo-code`](#roo-code) | parsed | source; fixture only | [research](../research/roo-code.md) |
 | [`shared`](#shared) | collected | Derived from the per-agent documents | [research](../research/shared.md); cross-agent instruction and skill directories with no transcripts |
 | [`shellgpt`](#shellgpt) | parsed | source; fixture only | [research](../research/shellgpt.md) |
