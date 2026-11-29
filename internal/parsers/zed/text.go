@@ -3,6 +3,7 @@ package zed
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
@@ -80,11 +81,7 @@ func mentionText(mention jsonvalue.Value) string {
 // onlyKeys reports whether every key of the object is one of keys.
 func onlyKeys(object jsonvalue.Value, keys ...string) bool {
 	for _, key := range object.Keys() {
-		found := false
-		for _, allowed := range keys {
-			found = found || key == allowed
-		}
-		if !found {
+		if !slices.Contains(keys, key) {
 			return false
 		}
 	}

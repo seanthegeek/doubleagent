@@ -26,8 +26,6 @@ func (p *Parser) agentPart(out *transcript, k int, part, results jsonvalue.Value
 	switch {
 	case part.IsString():
 		out.add(timeline.TurnAssistant, part.StringValue())
-	case !part.IsObject():
-		out.bad(fmt.Sprintf("unknown Agent content variant, content[%d]", k), part)
 	case part.Get("Text").IsString():
 		out.add(timeline.TurnAssistant, part.Get("Text").StringValue())
 	case part.Has("Thinking"):
