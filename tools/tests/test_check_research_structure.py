@@ -599,6 +599,12 @@ def test_not_observed_marker_reads_every_observed_entry(tmp_path, capsys):
     assert details(tmp_path, "not-observed-without-install") == []
 
 
+def test_not_observed_marker_needs_the_no_install_words_at_an_entry_start(tmp_path, capsys):
+    observed = "- The rounds were never run, so No real install: stands in the plan."
+    write_document(tmp_path, document(observed=observed, schema="Rows. " + NOT_OBSERVED))
+    assert details(tmp_path, "not-observed-without-install") == []
+
+
 def test_not_observed_marker_matches_any_case_and_keeps_code_spans(tmp_path, capsys):
     schema = "Rows of `a.json`: Not Observed on any real install."
     write_document(tmp_path, document(observed="No real install.", schema=schema))
