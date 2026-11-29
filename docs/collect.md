@@ -84,9 +84,10 @@ administrator** so that every profile can be read:
 .\doubleagent-windows-amd64.exe collect -r E:\ -o C:\cases\host01
 ```
 
-Progress lines go to standard error as the run reaches each user, agent and
-project (`-q` turns them off; they always go to the log file), and when the
-run ends it prints a summary on standard output:
+The options are the same on every platform. Progress lines go to standard
+error as the run reaches each user, agent and project (`-q` turns them
+off; they always go to the log file), and when the run ends it prints a
+summary on standard output:
 
 ```text
 archive:    /cases/host01/ir-ws01_20261122T050937Z_agent-artifacts.tar.gz
