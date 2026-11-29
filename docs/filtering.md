@@ -38,7 +38,8 @@ Select those afterwards, for example with
    such as a `permission decision:` row.
 6. Each long text that several rows name is written in full in the first
    row kept that names it, so a filtered timeline holds every text its
-   pointers name ([timeline.jsonl](timeline-output.md#timelinejsonl)).
+   pointers name
+   ([A long text that many rows name](timeline-output.md#a-long-text-that-many-rows-name)).
 7. `sessions.jsonl` is summarised from the rows kept.
 
 So `sessions.jsonl` describes the filtered timeline, not the whole of each
@@ -50,8 +51,7 @@ The rows of an id a store repeats, which only damage or an edit writes,
 are shown once, with the attributes of the first stored row of the id that
 the window and the patterns keep, so a row of the id outside the window
 does not take the other rows of the id with it
-([timeline.jsonl](timeline-output.md#timelinejsonl), under "Rows of a
-repeated id").
+([Rows of a repeated id](timeline-output.md#rows-of-a-repeated-id)).
 
 A value of `--since` or `--until` that is not one of the forms below, a
 `--since` later than the `--until`, a `--match` that is not a valid
@@ -121,8 +121,7 @@ shows as the placeholder.
 A pattern is searched in each row's full text, including a long text that
 several rows share, such as a paste that several prompt-history lines name,
 although the output writes that text once and a pointer in the later rows
-([timeline.jsonl](timeline-output.md#timelinejsonl), under "A long text
-that many rows name"). Many rows naming one long text therefore cost that
+([A long text that many rows name](timeline-output.md#a-long-text-that-many-rows-name)). Many rows naming one long text therefore cost that
 text once per row. This is a deliberate choice: a pattern can then match
 across the boundary between a row's own words and the shared text, and
 whether a row is kept does not depend on which row holds the text. The
