@@ -2,20 +2,19 @@
 
 @AGENTS.md
 
-Each area directory (`internal/`, `internal/catalog/`, `internal/parsers/`,
-`research/`, `lab/`) has a `CLAUDE.md` that imports its `AGENTS.md`, and
-those of `internal/parserkit/` and `internal/growthtests/` import the
-parser rules in `internal/parsers/AGENTS.md`; Claude Code loads a
-directory's `CLAUDE.md` when it reads a file there. A subagent's brief names
-the area `AGENTS.md` files its work needs, since a subagent that never reads
-a file in an area never loads that area's rules.
+Each area directory of
+[Where the rules are](AGENTS.md#where-the-rules-are) has a `CLAUDE.md` that
+imports its `AGENTS.md` (those of `internal/parserkit/` and
+`internal/growthtests/` import the parser rules); Claude Code loads a
+directory's `CLAUDE.md` when it reads a file there, so a subagent's brief
+names the area files its work needs.
 
 Notes for Claude Code on this workstation:
 
 - Go is installed under `/usr/local/go/bin`, which a tool call's shell does
   not have on its `PATH`: run `export PATH=/usr/local/go/bin:$PATH
   GOFLAGS=-tags=noasm,nounsafe` first, or a `make` target, which passes the
-  tags itself. After editing the program, run the tests of the changed
+  tags itself and needs only the `PATH`. After editing the program, run the tests of the changed
   packages, then `make check` or the Go rows of
   [Quality gates](AGENTS.md#quality-gates). This Mac runs its own
   platform's tests; the Windows and Linux code is only vetted here
@@ -40,10 +39,10 @@ Notes for Claude Code on this workstation:
   together and beside local test runs.
 - A Bash call with `run_in_background` and a subagent each re-invoke the
   session when they end, with the exit code and the output file: wait for
-  that notification and read the file. Never write a loop that sleeps and
-  polls for the run (`until ! pgrep -f 'go test'`, `while ps | grep`), in
-  this session or in a brief: `pgrep -f` matches the waiting shell itself,
-  so the loop never ends. Bound a foreground command with
+  that notification and read the file, never a sleep-and-poll loop, in
+  this session or in a brief
+  ([Waiting for long-running checks](AGENTS.md#waiting-for-long-running-checks)).
+  Bound a foreground command with
   `perl -e 'alarm N; exec @ARGV' -- <command>`, since macOS has no
   `timeout`.
 - Under fish, a string of ssh flags in a variable is not word-split: keep an
@@ -120,8 +119,8 @@ each commit's count of the program's own code, as
 counts it.
 
 In a [real-install round](lab/AGENTS.md#real-install-rounds) of a CLI
-agent, Fable runs the lab pipeline, `lab/lab.sh`, which drives the agent in
-the VM; the user does only the browser, phone and GUI steps.
+agent, the main session that runs the lab pipeline is Fable: it runs
+`lab/lab.sh` in the background and reads its output file when it ends.
 
 When Fable becomes unavailable (a usage-limit or rate-limit error), say so
 to the user in plain words, save the state of the work, stop the running
