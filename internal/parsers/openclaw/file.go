@@ -8,7 +8,6 @@ import (
 
 	"github.com/seanthegeek/doubleagent/internal/input"
 	"github.com/seanthegeek/doubleagent/internal/jsonvalue"
-	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/parserkit"
 	"github.com/seanthegeek/doubleagent/internal/timeutil"
 	"github.com/seanthegeek/doubleagent/internal/zstdframe"
@@ -105,17 +104,20 @@ func (w *writer) records(current *session, records []numbered, fixedLine int) {
 	}
 }
 
-// readLegacyIndex reads and indexes the sessions.json at path, once for
-// the parser's life, noting its repeated member names in the parse of
-// artifact, the first to read it.
+// readLegacyIndex reads and indexes the sessions.json at path as a side
+// file (parserkit.ReadText), noting its repeated member names in the parse
+// of artifact, the first to read it. An absent file is an empty index.
 func (p *Parser) readLegacyIndex(artifact *input.Artifact, path string) *legacyIndex {
-	p.Work.Add("sessions.json reads", 1)
 	var problems parserkit.Problems
-	content, ok := parserkit.FileBytes(path, &problems)
-	if !ok {
+	content, ok := parserkit.ReadText(path, &problems)
+	switch {
+	case problems.Damaged():
 		return &legacyIndex{err: errors.New(problems[0].Message)}
+	case !ok:
+		return &legacyIndex{}
 	}
-	data, err := parserkit.DecodeJSONBytes(artifact, content)
+	p.Work.Add("sessions.json reads", 1)
+	data, err := parserkit.DecodeJSON(artifact, content)
 	switch {
 	case err != nil:
 		return &legacyIndex{err: fmt.Errorf("sessions.json unparseable (%w)", err)}
@@ -138,37 +140,22 @@ func (p *Parser) readLegacyIndex(artifact *input.Artifact, path string) *legacyI
 // and its session key, or an error whose text is the message of the
 // `parser:` row of a sessions.json that cannot be read, does not decode or
 // is not a JSON object. A missing file is no error. The file is read once
-// per state of it for the parser's life, since every transcript beside it
-// asks.
+// per home, since every transcript beside it asks.
 func (p *Parser) legacyKey(artifact *input.Artifact, sessionID string) (string, string, error) {
 	store, found := parserkit.Beside(artifact, "sessions.json")
-	if !found || !parserkit.RegularFile(store) {
+	if !found {
 		return sessionID, "", nil
 	}
-	info, err := osfile.Lstat(store)
-	if err != nil {
-		return sessionID, "", nil
-	}
-	key := fileState{path: store, mtime: info.ModTime().UnixNano(), size: info.Size()}
-	index, ok := p.legacyIndexes[key]
+	indexes := p.legacyIndexes.For(artifact.Home)
+	index, ok := indexes[store]
 	if !ok {
 		index = p.readLegacyIndex(artifact, store)
-		if p.legacyIndexes == nil {
-			p.legacyIndexes = map[fileState]*legacyIndex{}
-		}
-		p.legacyIndexes[key] = index
+		indexes[store] = index
 	}
 	if spelling, held := index.ids.Spelling(sessionID); held {
 		return spelling, index.keys[spelling], index.err
 	}
 	return sessionID, "", index.err
-}
-
-// fileState names a file as read: its path, modification time in
-// nanoseconds and size, the key of what is read from it once.
-type fileState struct {
-	path        string
-	mtime, size int64
 }
 
 // legacyIndex is a legacy sessions.json read once: the first member key of

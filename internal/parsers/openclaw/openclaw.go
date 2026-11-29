@@ -70,14 +70,15 @@ type Parser struct {
 	// decoder decodes the zstd blobs of every database and file the parser
 	// reads, so the window a frame announces is reserved once for the run.
 	decoder zstdframe.SharedDecoder
-	// legacyIndexes holds each legacy sessions.json read, by its state.
-	legacyIndexes map[fileState]*legacyIndex
+	// legacyIndexes holds each legacy sessions.json read, by home and path.
+	legacyIndexes *parserkit.PerHome[map[string]*legacyIndex]
 }
 
 // New returns the parser.
 func New() *Parser {
 	return &Parser{Base: parserkit.NewBase("openclaw", "openclaw"), files: newPatterns(),
-		budgetFloor: zstdframe.BudgetFloor}
+		budgetFloor:   zstdframe.BudgetFloor,
+		legacyIndexes: parserkit.NewPerHome(func() map[string]*legacyIndex { return map[string]*legacyIndex{} })}
 }
 
 // Marks says the parser records synced and relayed sessions.
