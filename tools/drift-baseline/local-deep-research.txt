@@ -1,3 +1,5 @@
+check_research_structure|earlier-program-name|collector 1.5.0
+check_research_structure|earlier-program-name|the analyzer
 check_tables_research|credential-wording|may embed `config/config.toml`
 check_tables_research|line-unnamed|exclude AppData/Local/local-deep-research/local-deep-research/cache
 check_tables_research|line-unnamed|exclude AppData/Local/local-deep-research/local-deep-research/journal_data

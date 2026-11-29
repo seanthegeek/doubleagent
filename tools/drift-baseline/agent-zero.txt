@@ -8,6 +8,14 @@ check_parser_research|pattern-undocumented|^(?:(?:Desktop/)?agent-zero/(?:[^/]+/
 check_parser_research|row-text-undocumented|[agent
 check_parser_research|row-text-undocumented|[attachments:
 check_research_structure|bare-doc-reference|tmp/ is beside usr/ only in a native run or a whole-/a0 mount; the installer, the launcher and the README volume mount usr alone, so tmp/ stays inside the container.
+check_research_structure|earlier-program-name|both collectors
+check_research_structure|earlier-program-name|collector 1.14.0
+check_research_structure|earlier-program-name|collector 1.22.0
+check_research_structure|earlier-program-name|collector 1.5.0
+check_research_structure|earlier-program-name|records_origin
+check_research_structure|earlier-program-name|records_sync
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|earlier-program-name|the collector
 check_research_structure|latest-version-missing|The Docker volume layout of chats (`chats/<ctxid>/chat.json` at
 check_research_structure|latest-version-missing|The `session synced:` and `session relayed:` rows are
 check_research_structure|observed-label-missing|The Docker volume layout of chats (`chats/<ctxid>/chat.json` at

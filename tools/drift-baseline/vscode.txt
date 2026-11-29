@@ -4,6 +4,12 @@ check_parser_research|pattern-undocumented|^(?:(?:\.config|Library/Application S
 check_parser_research|pattern-undocumented|^(?:(?:\.config|Library/Application Support|AppData/Roaming)/(?:Code[^/]*|VSCodium[^/]*|Positron|Trae[^/]*)|\.vscode-server[^/]*/data|\.vscodium-server[^/]*/data|\.positron-server/data)/User/(globalStorage|profiles/(?:builtin/)?[^/]+/globalStorage|workspaceStorage/[^/]+)/state\.vscdb$
 check_parser_research|pattern-undocumented|^(?:(?:\.config|Library/Application Support|AppData/Roaming)/(?:Code[^/]*|VSCodium[^/]*|Positron|Trae[^/]*)|\.vscode-server[^/]*/data|\.vscodium-server[^/]*/data|\.positron-server/data)/User/globalStorage/github\.copilot-chat/cloudSessions\.json$
 check_parser_research|pattern-undocumented|^(?:(?:\.config|Library/Application Support|AppData/Roaming)/(?:Code[^/]*|VSCodium[^/]*|Positron|Trae[^/]*)|\.vscode-server[^/]*/data|\.vscodium-server[^/]*/data|\.positron-server/data)/User/workspaceStorage/[^/]+/chatEditingSessions/([^/]+)/state\.json$
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|has_secondary
+check_research_structure|earlier-program-name|iter_jsonl
+check_research_structure|earlier-program-name|records_origin
+check_research_structure|earlier-program-name|secondary()
+check_research_structure|earlier-program-name|the analyzer
 check_research_structure|latest-version-missing|No real-install round. The L5 evidence is a
 check_research_structure|observed-label-missing|No real-install round. The L5 evidence is a
 check_tables_research|credential-wording|can embed `token-<namespace>.json`

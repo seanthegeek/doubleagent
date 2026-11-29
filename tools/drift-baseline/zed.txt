@@ -5,6 +5,14 @@ check_parser_research|pattern-undocumented|^(?:\.config/zed|AppData/Roaming/Zed|
 check_parser_research|pattern-undocumented|^(?:\.local/share/zed|Library/Application Support/Zed|AppData/Local/Zed|\.var/app/dev\.zed\.Zed[A-Za-z]*/data/zed)/db/0-[^/]+/db\.sqlite$
 check_parser_research|pattern-undocumented|^(?:\.local/share/zed|Library/Application Support/Zed|AppData/Local/Zed|\.var/app/dev\.zed\.Zed[A-Za-z]*/data/zed)/threads/threads\.db$
 check_research_structure|bare-doc-reference|Flatpak sandbox paths are Flatpak documentation level.
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|earlier-program-name|the collector
+check_research_structure|earlier-program-name|zstandard
+check_research_structure|not-observed-without-install|Every store of Other db.sqlite tables is read as a primary source, all system rows, source-derived; not observed on any real install:
+check_research_structure|not-observed-without-install|Per call, from Tool results of denied calls, source-derived; not observed on any real install: a failed tool_result (is_error true) whose whole text is Permission to run tool denied by user is followed by permission decision: denied, and one whose text is an automatic denial by permission decision: auto_denied reason=<text>, each with the call's tool_name and tool_use_id.
+check_research_structure|not-observed-without-install|Source-derived; not observed on any real install.
+check_research_structure|not-observed-without-install|Standing rules, from Permission settings and project trust, source-derived; not observed on any real install.
+check_research_structure|not-observed-without-install|These are source-derived; not observed on any real install.
 check_tables_research|credential-wording|can embed `global_settings.json`
 check_tables_research|line-unnamed|home .local/share/zed
 check_tables_research|line-unnamed|home .var/app/dev.zed.Zed/config/zed

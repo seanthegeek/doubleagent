@@ -7,20 +7,20 @@ paragraph; the H2s are `SECTIONS` in order, Collection holds `COLLECTION_H3` and
 `PARSING_H3` or prose alone; the `FIXED` subsections sit under their heading in order, Parser plan's
 eight first; no paragraph opens with a bold label; no line assumes two documents per agent
 (`SPLIT_PHRASE`); no confidence statement stands outside `## Confidence`; no prose line passes
-`--width` (100) unless it holds a URL or is one code span. Baseline findings follow; an Observed
-bullet or paragraph opening "No real install." or "No real install:" is exempt from the first three:
+`--width` (100) unless it holds a URL or is one code span. Baseline findings, each function's
+docstring giving its rule (the first bullet's exempt a "No real install." entry):
 
-- `observed-label-missing`: an Observed bullet not opening with a cell label (`observed_label`).
-- `observed-cell-duplicate`: two Observed bullets of one document with the same label.
-- `latest-version-missing`: an Observed bullet with no version token (`version_tokens`).
-- `earlier-builds-malformed`: an Observed bullet saying "Earlier builds observed" without a
-  sentence `earlier_builds` accepts at its end.
+- `observed-label-missing`, `observed-cell-duplicate`, `latest-version-missing`: an Observed
+  bullet without a cell label (`observed_label`), with another's label, or with no version.
+- `earlier-builds-malformed`: an "Earlier builds observed" sentence `earlier_builds` refuses.
 - `version-without-change`: a version phrase (`version_phrases`) in Collection or Parsing outside
   Format versions, whose version Format versions does not name, no inline link near (`link_near`).
-- `duplicate-fact`: one sentence key (`sentence_key`) holding the same code span in two `###`
-  sections of one part.
+- `duplicate-fact`: one sentence key (`sentence_key`) and code span in two `###` sections.
 - `bare-doc-reference`: a sentence naming documentation (`documentation_reference`), unlinked.
-The last three rules' detail is the sentence (`phrase_sentence`), code spans kept as text.
+- `earlier-program-name`: a name of the earlier programs (`earlier_name_findings`).
+- `not-observed-without-install`: a Parsing sentence marked unobserved in a document with no
+  real install (`not_observed_findings`).
+Where a detail is a sentence, its code spans are kept as text.
 
 `--before DIR` prints each URL, code span, fenced line, number, bold label, Observed label and
 key-table row (`key_table_rows`) of the earlier copy (`DIR/<name>`, else `DIR/collectors/<name>`
@@ -95,6 +95,67 @@ SPLIT_PHRASE = re.compile(
     r"|\bcollector (?:concern|class)\b",
     re.I,
 )
+# Names of the earlier collector scripts and Python analyzer, which none of the Go code holds:
+# their functions, modules, attributes, classes and test builders. Each is matched as a whole
+# word inside a code span; agent keys of the same shape (`file_mtime`, `session_dir`) are left out.
+EARLIER_IDENTIFIERS = (
+    "discover_projects",
+    "Find-Projects",
+    "find_cli_session_projects",
+    "error_rows",
+    "iter_jsonl",
+    "sqlite_util",
+    "sqlite_util.py",
+    "text_of",
+    "write_bad_line",
+    "read_index",
+    "read_input_history",
+    "records_sync",
+    "records_relay",
+    "records_origin",
+    "has_secondary",
+    "secondary()",
+    "secondary_tolerance",
+    "wants()",
+    "artifact.rel",
+    "include_thinking",
+    "to_utc",
+    "reads_agents",
+    "uri_to_path",
+    "dedup.deduplicate",
+    "zstandard",
+    "continue_dev.py",
+    "parsers/base.py",
+    "CodexParser",
+    "RolloutParser",
+    "OpenInterpreterParser",
+    "PearAIParser",
+    "ContinueParser",
+    "SCHEMA",
+    "build_antigravity",
+    "build_antigravity_app",
+    "build_antigravity_brain",
+    "build_antigravity_config",
+    "antigravity_steps",
+    "antigravity_app_steps",
+    "chatgpt_desktop_records",
+)
+EARLIER_IDENTIFIER = re.compile(
+    r"(?<![\w.-])(?:%s)(?![\w-])"
+    % "|".join(re.escape(name) for name in sorted(EARLIER_IDENTIFIERS, key=len, reverse=True))
+)
+# The earlier programs named in prose: "the analyzer", "the sh collector", "both collectors",
+# "collector 1.18.0". "the collector document" and its kin are `SPLIT_PHRASE` failures already.
+EARLIER_WORDS = re.compile(
+    r"\b(?:the\s+)?(?:collector|analyzer)\s+v?\d+\.\d+(?:\.\d+)*"
+    r"|\b(?:the\s+(?:python\s+|sh\s+|powershell\s+)?(?:analy[sz]er|collectors?)|both\s+collectors)\b"
+    r"(?!\s+(?:document|review|research\s+document|concern|class)s?\b)",
+    re.I,
+)
+# A double-quoted string on one line, which may quote an agent's own words.
+QUOTED = re.compile(r'"[^"\n]*"')
+# The marker a layout no real install showed carries (lab/AGENTS.md, step 5).
+NOT_OBSERVED = re.compile(r"\bnot\s+observed\s+on\s+any\s+real\s+install\b", re.I)
 # A confidence paragraph or bullet; it belongs in `## Confidence` only.
 CONFIDENCE_LEAD = re.compile(r"^\s*(?:[-*]\s+)?(?:\*\*)?Confidence(?:\*\*)?\s*[.:]")
 
@@ -679,6 +740,54 @@ def reference_findings(lines: list[str]) -> list[tuple[str, str, int, str]]:
     return found
 
 
+def earlier_name_findings(lines: list[str]) -> list[tuple[str, str, int, str]]:
+    """Return (kind, detail, line, message) of each name of the earlier programs.
+
+    A name is an `EARLIER_IDENTIFIERS` entry as a whole word inside a code span, detail as listed,
+    or `EARLIER_WORDS` in prose outside code spans, links' targets, URLs and one-line quotes,
+    detail in lower case with its white space collapsed; the line is where the name starts.
+    """
+    text = "\n".join(lines)
+    found: list[tuple[str, str, int, str]] = []
+    for span in CODE_SPAN.finditer(text):
+        for match in EARLIER_IDENTIFIER.finditer(span.group(2)):
+            number = text.count("\n", 0, span.start(2) + match.start()) + 1
+            message = "a name of the earlier programs; describe what doubleagent does"
+            found.append(("earlier-program-name", match.group(0), number, message))
+    prose = text
+    for pattern in (CODE_SPAN, LINK_TARGET, URL, QUOTED):
+        prose = pattern.sub(lambda match: re.sub(r"[^\n]", " ", match.group(0)), prose)
+    for match in EARLIER_WORDS.finditer(prose):
+        number = prose.count("\n", 0, match.start()) + 1
+        message = 'say "collect", "the parser" or "project discovery"'
+        found.append(
+            ("earlier-program-name", " ".join(match.group(0).lower().split()), number, message)
+        )
+    return found
+
+
+def not_observed_findings(lines: list[str], spans: list[Span]) -> list[tuple[str, str, int, str]]:
+    """Return (kind, detail, line, message) of each `NOT_OBSERVED` sentence with no install.
+
+    A document whose Observed entries are all `NO_INSTALL` ones rests every layout on that
+    evidence, so a Parsing sentence marking one as unobserved repeats it; the detail is the
+    sentence, code spans kept.
+    """
+    observed = span_of(spans, "Source and evidence", "Observed")
+    bullets = observed_bullets(lines, observed) if observed else []
+    parsing = span_of(spans, "Parsing")
+    if not bullets or parsing is None or not all(NO_INSTALL.match(text) for _, text in bullets):
+        return []
+    found: list[tuple[str, str, int, str]] = []
+    for number, paragraph in paragraphs(lines, parsing.start + 1, parsing.end):
+        for sentence in sentences(paragraph):
+            if NOT_OBSERVED.search(sentence):
+                message = "the Observed entry says no real install; drop the marker"
+                detail = sentence_key(sentence, keep_code=True)
+                found.append(("not-observed-without-install", detail, number, message))
+    return found
+
+
 def convention_findings(path: pathlib.Path, text: str, link_check, root: pathlib.Path) -> list:
     """Return the `drift_common.Finding`s of the convention rules for one research document."""
     import drift_common  # imported here: drift_common imports this module
@@ -689,6 +798,7 @@ def convention_findings(path: pathlib.Path, text: str, link_check, root: pathlib
     spans = heading_spans(headings("\n".join(lines)), len(lines))
     found = observed_findings(lines, spans) + version_findings(lines, spans)
     found += duplicate_findings(lines, spans) + reference_findings(lines)
+    found += earlier_name_findings(lines) + not_observed_findings(lines, spans)
     agent = path.stem if drift_common.AGENT_NAME.match(path.stem) else "-"
     rel = relative(path, root).as_posix()
     return [

@@ -1,2 +1,8 @@
 check_parser_research|key-undocumented|size
 check_parser_research|parser-message-undocumented|projects.json did not parse: {}
+check_research_structure|earlier-program-name|records_relay
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|not-observed-without-install|Evidence of other kinds: files (each version of every file the agent wrote, per session) and read_files (each file read, per session, with read_at), both deleted with their session, are parsed, as file version: <path> version=<n> bytes=<length> (from crush.db files) at the snapshot's created_at (the content stays in the database; <length> is its size in bytes) and file read: <path> (from crush.db read_files, read_at) at read_at, source-derived; not observed on any real install.
+check_research_structure|not-observed-without-install|Parsed; source-derived; not observed on any real install.
+check_research_structure|not-observed-without-install|Relay (primary, parsed; source-derived; not observed on any real install).
+check_research_structure|not-observed-without-install|The Prism layout is not observed on any real install, source-derived.

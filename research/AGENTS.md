@@ -165,9 +165,9 @@ document nor merged in to save a catalog line.
 
 `tools/check_research_structure.py` enforces the outline, the split phrases
 and the placement of confidence paragraphs, and reports breaches of the
-Observed bullet rules (label, build and earlier-builds sentence) and the
-version, duplication and documentation-link rules below against its
-baseline ([Quality gates](../AGENTS.md#quality-gates)); with `--before <dir>`
+Observed bullet rules (label, build and earlier-builds sentence), the
+unobserved-marker rule, and the version, duplication, documentation-link and
+earlier-programs rules below against its baseline ([Quality gates](../AGENTS.md#quality-gates)); with `--before <dir>`
 holding the previous copies it lists every citation, code span, fenced line,
 number, label, Observed label and key-table row a rewrite dropped.
 
@@ -195,6 +195,12 @@ the page has one.
      `**Linux lab container**:`); a document with no install has the one
      bullet or paragraph opening `No real install.` or `No real install:`,
      followed by the evidence that stands in.
+   - A document whose only Observed entry is `No real install.` rests every
+     row and shape on the evidence that entry names, so its Parsing part
+     never marks one "not observed on any real install"; a document with an
+     Observed cell marks only the layouts no install showed, with the
+     evidence each rests on
+     ([Real-install rounds](../lab/AGENTS.md#real-install-rounds), step 5).
    - Each cell has one bullet, which describes the latest round of its cell,
      names that build, and, when earlier builds were observed, ends with
      `Earlier builds observed: <build> (<YYYY-MM-DD>), <build> (<YYYY-MM-DD>).`;
@@ -301,7 +307,11 @@ version is named only where the shape changed. The document speaks as one:
 it never refers to "the collector document", "the analyzer review", "the
 two documents" or a "collector concern"; a dated subsection ("Found in the
 review of ...") is folded into its topic; a section link points at the
-topic it names.
+topic it names. It describes what `doubleagent` does in plain words, saying
+`collect`, the parser or project discovery for the program's parts, and
+names no function, module, option spelling or version of the earlier
+collector scripts or Python analyzer ("the analyzer", "collector 1.18.0",
+`iter_jsonl`).
 
 `research/README.md` is the index (evidence level and parse status per
 agent, and the survival table); `research/frameworks.md` (one section per

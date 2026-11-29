@@ -13,3 +13,12 @@ check_parser_research|pattern-undocumented|^(?:\.config|Library/Application Supp
 check_parser_research|secondary-unlisted|^(?:(?:\.hermes[^/]*|AppData/Local/hermes[^/]*)/)?(?:profiles/[^/]+/)?cron/output/([^/]+)/([^/]+)\.md$
 check_parser_research|secondary-unlisted|^(?:(?:\.hermes[^/]*|AppData/Local/hermes[^/]*)/)?(?:profiles/[^/]+/)?state-snapshots/([^/]+)/state\.db$
 check_parser_research|secondary-unlisted|^(?:trajectory_samples|failed_trajectories)\.jsonl$
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|iter_jsonl
+check_research_structure|earlier-program-name|read_input_history
+check_research_structure|earlier-program-name|records_origin
+check_research_structure|earlier-program-name|records_relay
+check_research_structure|earlier-program-name|records_sync
+check_research_structure|earlier-program-name|sqlite_util
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|earlier-program-name|wants()

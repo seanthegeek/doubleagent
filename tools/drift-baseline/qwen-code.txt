@@ -5,3 +5,12 @@ check_parser_research|key-undocumented|pattern
 check_parser_research|key-undocumented|prompt
 check_parser_research|key-undocumented|query
 check_parser_research|pattern-undocumented|^\.qwen/usage/token-usage-[0-9]{4}-[0-9]{2}\.jsonl$
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|records_relay
+check_research_structure|earlier-program-name|records_sync
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|not-observed-without-install|Rows (parsed, primary; source-derived, not observed on any real install):
+check_research_structure|not-observed-without-install|Shapes in Permission records and Permission lists and trusted folders; source-derived, not observed on any real install:
+check_research_structure|not-observed-without-install|Source-derived; not observed on any real install.
+check_research_structure|not-observed-without-install|The channels' group history (Channel state files) is parsed as a secondary source, source-derived; not observed on any real install.
+check_research_structure|not-observed-without-install|usage_record.jsonl is parsed as a secondary source, source-derived; not observed on any real install.

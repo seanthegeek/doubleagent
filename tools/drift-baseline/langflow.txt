@@ -1,4 +1,5 @@
 check_research_structure|bare-doc-reference|Medium for the Desktop paths, which rest on the documentation only.
+check_research_structure|earlier-program-name|the analyzer
 check_tables_research|credential-unflagged|Library/Application Support/com.LangflowDesktop/data/.env
 check_tables_research|credential-wording|may embed `<user_id>/_mcp_servers_*.json`
 check_tables_research|volume-glob-unnamed|secret [0-9a-f]*-*-*-*-*/_mcp_servers_*.json

@@ -15,6 +15,14 @@ check_parser_research|parser-message-undocumented|task_metadata.json is not a JS
 check_parser_research|pattern-undocumented|^(?:(?:.*/)?User/globalStorage/saoudrizwan\.claude-dev|\.cline/data)/settings/cline_mcp_settings\.json$
 check_parser_research|pattern-undocumented|^(?:(?:.*/)?User/globalStorage/saoudrizwan\.claude-dev|\.cline/data)/state/taskHistory\.json$
 check_parser_research|pattern-undocumented|^(?:.*/)?User/globalStorage/saoudrizwan\.claude-dev/cache/sync-queue\.json$
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|records_origin
+check_research_structure|earlier-program-name|records_sync
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|not-observed-without-install|All of it is source-derived; not observed on any real install.
+check_research_structure|not-observed-without-install|An imported session is read as any SDK session, and its start row names the source, source-derived; not observed on any real install: metadata.importedFrom adds imported_from=<tool> imported_session=<sourceSessionId> imported_path=<sourcePath> imported_at=<importedAt> imported_provider=<sourceProvider> imported_model=<sourceModel>, so the copy of another agent's transcript is not read as Cline's own work.
+check_research_structure|not-observed-without-install|Secondary: logs/hooks.jsonl (Hook audit log), source-derived; not observed on any real install.
+check_research_structure|not-observed-without-install|The rest is read from 41e75ef, source-derived; not observed on any real install:
 check_tables_research|credential-wording|can embed `settings/composio/*.json`
 check_tables_research|line-unnamed|home .*-server*/data/User/globalStorage/saoudrizwan.claude-dev
 check_tables_research|line-unnamed|home .config/*/User/globalStorage/saoudrizwan.claude-dev

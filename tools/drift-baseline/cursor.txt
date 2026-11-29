@@ -1,6 +1,20 @@
 check_parser_research|parser-message-undocumented|1 conversation names a full-text row an earlier conversation names
 check_parser_research|parser-message-undocumented|unparseable record {} ({}: {})
 check_parser_research|pattern-undocumented|^(?:Library/Application Support|\.config|AppData/Roaming)/Cursor/User/globalStorage/mcp-oauth-attempts/([^/]+\.json)$
+check_research_structure|earlier-program-name|analyzer 0.20.0
+check_research_structure|earlier-program-name|analyzer 0.20.1
+check_research_structure|earlier-program-name|artifact.rel
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|include_thinking
+check_research_structure|earlier-program-name|iter_jsonl
+check_research_structure|earlier-program-name|records_origin
+check_research_structure|earlier-program-name|records_sync
+check_research_structure|earlier-program-name|secondary()
+check_research_structure|earlier-program-name|secondary_tolerance
+check_research_structure|earlier-program-name|sqlite_util.py
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|earlier-program-name|wants()
+check_research_structure|earlier-program-name|write_bad_line
 check_research_structure|latest-version-missing|Cursor Agent CLI features the macOS round did
 check_research_structure|latest-version-missing|The Agent CLI on Windows and on Linux:
 check_research_structure|observed-label-missing|Cursor Agent CLI features the macOS round did

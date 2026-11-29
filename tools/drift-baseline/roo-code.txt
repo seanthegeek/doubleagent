@@ -6,6 +6,11 @@ check_parser_research|parser-message-undocumented|global-state.json is not a JSO
 check_parser_research|parser-message-undocumented|rooveterinaryinc.roo-cline value is not a JSON object
 check_parser_research|parser-message-undocumented|workspace-state.json is not a JSON object
 check_parser_research|pattern-undocumented|^(?:(?:.*/)?User/globalStorage/rooveterinaryinc\.roo-cline|\.vscode-mock/global-storage)/settings/mcp_settings\.json$
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|records_sync
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|not-observed-without-install|It writes what the client kept (source-derived; not observed on any real install):
+check_research_structure|not-observed-without-install|The parser reads all of the permission state below; source-derived; not observed on any real install.
 check_tables_research|credential-wording|can embed `.roo/mcp.json`
 check_tables_research|line-unnamed|exclude */User/globalStorage/rooveterinaryinc.roo-cline/cache
 check_tables_research|line-unnamed|exclude */User/globalStorage/rooveterinaryinc.roo-cline/checkpoints

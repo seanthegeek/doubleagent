@@ -1,3 +1,4 @@
+check_research_structure|earlier-program-name|discover_projects
 check_tables_research|line-unnamed|home .local/share/*/.crewai_user.json
 check_tables_research|line-unnamed|home .local/share/*/flow_states.db*
 check_tables_research|line-unnamed|home .local/share/*/latest_kickoff_task_outputs.db*

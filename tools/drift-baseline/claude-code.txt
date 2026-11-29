@@ -1,4 +1,16 @@
 check_research_structure|bare-doc-reference|Medium (vendor documentation only, not exercised): what claude purge deletes and leaves, and the sweep's rules for file-history/ checkpoints, auto memory and Claude Desktop transcripts.
+check_research_structure|earlier-program-name|Find-Projects
+check_research_structure|earlier-program-name|discover_projects
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|include_thinking
+check_research_structure|earlier-program-name|iter_jsonl
+check_research_structure|earlier-program-name|records_origin
+check_research_structure|earlier-program-name|records_relay
+check_research_structure|earlier-program-name|records_sync
+check_research_structure|earlier-program-name|text_of
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|earlier-program-name|the collector
+check_research_structure|earlier-program-name|the python analyzer
 check_research_structure|observed-label-missing|Linux (WSL2), the author's host, October 2026, versions
 check_research_structure|observed-label-missing|Linux, the Ubuntu lab install of 2026-10-11, CLI
 check_research_structure|observed-label-missing|Ubuntu 26.04.1 LTS arm64, CLI 2.1.310 linux-arm64 from

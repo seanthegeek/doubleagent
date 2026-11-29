@@ -1,2 +1,3 @@
 check_research_structure|bare-doc-reference|Not determined: whether older Studio releases used another database name (the README mentions database.sqlite).
+check_research_structure|earlier-program-name|the analyzer
 check_tables_research|credential-wording|collected unflagged `api_key`

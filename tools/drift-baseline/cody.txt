@@ -1,5 +1,10 @@
 check_parser_research|pattern-undocumented|/User/globalStorage/state.vscdb
 check_parser_research|pattern-undocumented|User/globalStorage/state.vscdb
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|reads_agents
+check_research_structure|earlier-program-name|secondary()
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|not-observed-without-install|These rows are source-derived; not observed on any real install.
 check_tables_research|line-unnamed|exclude */Cody-nodejs/Config/dist
 check_tables_research|line-unnamed|exclude */Cody-nodejs/Data/symf/symf-*
 check_tables_research|line-unnamed|exclude */Cody-nodejs/dist

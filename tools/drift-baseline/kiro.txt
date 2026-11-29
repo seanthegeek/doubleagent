@@ -1,2 +1,4 @@
 check_parser_research|pattern-undocumented|^\.kiro/sessions/
 check_research_structure|bare-doc-reference|Nothing in the repository mentions .kiro, kiro-cli, sessions/ or workspace-roots; those catalog paths come from the closed binary's strings and the kiro.dev documentation, not from source, and their record shapes remain unverified.
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|not-observed-without-install|Source-derived; not observed on any real install.

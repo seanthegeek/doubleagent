@@ -1,5 +1,14 @@
 check_parser_research|key-undocumented|type
 check_parser_research|pattern-undocumented|^\.local/share/muse/sessions/[0-9]{4}/[0-9]{2}/[0-9]{2}/[^/]+/(?:subagent/[^/]+/)*session\.jsonl$
+check_research_structure|earlier-program-name|artifact.rel
+check_research_structure|earlier-program-name|discover_projects
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|include_thinking
+check_research_structure|earlier-program-name|iter_jsonl
+check_research_structure|earlier-program-name|secondary()
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|earlier-program-name|to_utc
+check_research_structure|earlier-program-name|wants()
 check_research_structure|latest-version-missing|Windows: no real install; the Windows claims rest
 check_research_structure|latest-version-missing|macOS: no real install; the Mac claims rest
 check_research_structure|observed-label-missing|Linux (WSL2), Muse Code 1.4.2-R4684.1 (`muse-bin-1.4.2-R4684.1`, the binary

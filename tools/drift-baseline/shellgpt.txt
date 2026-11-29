@@ -1,2 +1,4 @@
 check_parser_research|pattern-undocumented|(^|/)\.config/shell_gpt/\.sgptrc$
 check_parser_research|pattern-undocumented|(^|/)\.config/shell_gpt/functions/[^/]+\.py$
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|not-observed-without-install|Source-derived; not observed on any real install.

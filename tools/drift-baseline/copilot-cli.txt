@@ -1,4 +1,17 @@
 check_research_structure|bare-doc-reference|Closed source: github/copilot-cli holds issues and a changelog only, so there are no commit links.
+check_research_structure|earlier-program-name|Find-Projects
+check_research_structure|earlier-program-name|artifact.rel
+check_research_structure|earlier-program-name|collector 1.13.0
+check_research_structure|earlier-program-name|discover_projects
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|include_thinking
+check_research_structure|earlier-program-name|iter_jsonl
+check_research_structure|earlier-program-name|records_sync
+check_research_structure|earlier-program-name|secondary()
+check_research_structure|earlier-program-name|secondary_tolerance
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|earlier-program-name|the collector
+check_research_structure|earlier-program-name|wants()
 check_research_structure|observed-label-missing|Linux, npm, 1.0.98, 2026-10-16: installed with `sudo npm
 check_research_structure|observed-label-missing|Windows, through Copilot Desktop, bundled CLI 1.0.99-2, 2026-10-17:
 check_research_structure|observed-label-missing|Windows, winget, standalone CLI 1.0.98, 2026-10-17: installed with

@@ -1,1 +1,4 @@
 check_parser_research|secondary-unlisted|^pi-bug-report-[^/]+\.zip$
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|earlier-program-name|the collector

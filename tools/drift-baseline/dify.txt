@@ -1,2 +1,3 @@
 check_research_structure|bare-doc-reference|The README's cd dify suggests a clone named dify, often in a home directory, but that is an inference, so the bind mounts have no catalog line.
+check_research_structure|earlier-program-name|the analyzer
 check_tables_research|line-unnamed|home AppData/Local/difyctl

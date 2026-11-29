@@ -7,6 +7,15 @@ check_parser_research|pattern-undocumented|^\.openinterpreter/db-backups/[^/]+/s
 check_parser_research|pattern-undocumented|^\.openinterpreter/logs_[0-9]+\.sqlite$
 check_parser_research|pattern-undocumented|^\.openinterpreter/memories/rollout_summaries/[^/]+\.md$
 check_parser_research|pattern-undocumented|^\.openinterpreter/rules/[^/]+\.rules$
+check_research_structure|earlier-program-name|CodexParser
+check_research_structure|earlier-program-name|OpenInterpreterParser
+check_research_structure|earlier-program-name|RolloutParser
+check_research_structure|earlier-program-name|collector 1.10.0
+check_research_structure|earlier-program-name|collector 1.18.0
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|earlier-program-name|the collector
+check_research_structure|not-observed-without-install|The memory rollout summaries, the db-backups/ copies of state_5.sqlite (Memories and database backups) and the thread_goal_updated events, which the fork persists in the rollout as Codex does (codex-rs/rollout/src/policy.rs:114), are read by the shared reader with Codex's roles and rows (Past-use rows in codex-cli.md); source-derived; not observed on any real install.
+check_research_structure|not-observed-without-install|The standing grants of rules/*.rules and config.toml (Standing grants) give one permission setting: row per rule statement and per standing key, from the shared reader, as in Codex (Permission rows in codex-cli.md); source-derived; not observed on any real install.
 check_tables_research|credential-wording|can embed `config.toml`
 check_tables_research|line-unnamed|exclude AppData/Local/open-interpreter/open-interpreter/models
 check_tables_research|line-unnamed|home AppData/Local/Open Interpreter*

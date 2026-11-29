@@ -1,4 +1,18 @@
 check_parser_research|pattern-undocumented|^\.continue/logs/cn[0-9]*\.log$
+check_research_structure|earlier-program-name|continue_dev.py
+check_research_structure|earlier-program-name|discover_projects
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|iter_jsonl
+check_research_structure|earlier-program-name|read_index
+check_research_structure|earlier-program-name|records_sync
+check_research_structure|earlier-program-name|secondary()
+check_research_structure|earlier-program-name|secondary_tolerance
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|earlier-program-name|the collector
+check_research_structure|not-observed-without-install|All of these are source-derived; not observed on any real install.
+check_research_structure|not-observed-without-install|Source-derived; not observed on any real install.
+check_research_structure|not-observed-without-install|These are source-derived; not observed on any real install.
+check_research_structure|not-observed-without-install|These damaged-index layouts are not observed on any real install, source-derived (continuedev/continue at 5522c6f); the index can be cut because the extension rewrites it whole on every save (Transcript stores).
 check_tables_research|credential-wording|can embed `index/`
 check_tables_research|credential-wording|can embed `mcpServers/*.yaml|json`
 check_tables_research|line-unnamed|home .*-server*/data/User/globalStorage/continue.continue

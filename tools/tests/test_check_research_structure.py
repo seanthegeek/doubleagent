@@ -321,7 +321,6 @@ def test_version_with_format_entry_link_or_range_passes(tmp_path, capsys):
         {"schema": "The `id` key is written since 2.1.309.", "formats": "- 2.1.309 adds `id`."},
         {"schema": "The `id` key is written since 2.1.309\n([notes](https://example.com))."},
         {"schema": "The `id` key changed between 2.1.296 and 2.1.309."},
-        {"schema": "Collected since collector 1.5.0."},
     )
     for case in cases:
         write_document(tmp_path, document(**case))
@@ -388,6 +387,152 @@ def test_linked_doc_reference_passes(tmp_path, capsys):
     write_document(tmp_path, document(storage=storage))
     status, output = run(tmp_path, capsys)
     assert (status, kinds(output)) == (0, []), output
+
+
+def details(root: pathlib.Path, kind: str) -> list[str]:
+    """Return the details of the findings of `kind` for `root/research/alpha.md`, in order."""
+    path = root / "research" / "alpha.md"
+    findings = checker.convention_findings(
+        path, path.read_text(encoding="utf-8"), checker.load_link_check(), root
+    )
+    return [finding.detail for finding in findings if finding.kind == kind]
+
+
+def test_earlier_program_words_in_prose(tmp_path, capsys):
+    words = {
+        "The analyzer reads `a.json`.": "the analyzer",
+        "The Python analyzer reads it.": "the python analyzer",
+        "the analyser reads it.": "the analyser",
+        "The collector flags `auth.json`.": "the collector",
+        "the collector's size limit.": "the collector",
+        "The collectors read only `workspace`.": "the collectors",
+        "Both collectors take it.": "both collectors",
+        "The sh collector takes it.": "the sh collector",
+        "The PowerShell collector takes it.": "the powershell collector",
+        "Taken since collector 1.18.0.": "collector 1.18.0",
+        "Read since analyzer 0.20.1.": "analyzer 0.20.1",
+        "Read by the\nanalyzer.": "the analyzer",
+    }
+    for storage, detail in words.items():
+        write_document(tmp_path, document(storage=storage))
+        status, output = run(tmp_path, capsys)
+        assert (status, kinds(output)) == (1, ["earlier-program-name"]), storage
+        assert details(tmp_path, "earlier-program-name") == [detail], storage
+
+
+def test_earlier_program_words_report_the_line_they_start_on(tmp_path, capsys):
+    write_document(tmp_path, document(storage="Read by the\nanalyzer."))
+    _, output = run(tmp_path, capsys)
+    number = document(storage="Read by the\nanalyzer.").split("\n").index("Read by the") + 1
+    assert "research/alpha.md:%d: earlier-program-name [alpha]: the analyzer - " % number in output
+
+
+def test_earlier_program_words_leave_other_collectors_and_code_alone(tmp_path, capsys):
+    clean = (
+        "A garbage collector runs every minute.",
+        "Logs go to the telemetry collector and an OpenTelemetry collector.",
+        "Logs go to a collector the user configures.",
+        "Its `security_analyzer` key names an analyzer.",
+        "The file `the analyzer.txt` holds `collector 1.2`.",
+        'The agent logs "the collector stopped" on exit.',
+        "The [vendor page](https://example.com/the-collector-1.2) names `.alpha`.",
+        "Collection reads the analysis output.",
+    )
+    for storage in clean:
+        write_document(tmp_path, document(storage=storage))
+        status, output = run(tmp_path, capsys)
+        assert (status, kinds(output)) == (0, []), storage
+
+
+def test_the_collector_document_stays_a_split_phrase_failure_alone(tmp_path, capsys):
+    write_document(tmp_path, document(storage="See the collector document."))
+    status, output = run(tmp_path, capsys)
+    assert status == 1
+    assert '"the collector document" assumes two documents' in output
+    assert kinds(output) == []
+
+
+def test_earlier_program_identifiers_in_code_spans(tmp_path, capsys):
+    spans = {
+        "Lines go through `iter_jsonl`.": "iter_jsonl",
+        "Bad lines go through `error_rows(path)`.": "error_rows",
+        "Opened through `sqlite_util.py`.": "sqlite_util.py",
+        "Opened through `sqlite_util`.": "sqlite_util",
+        "Selected by `wants()`.": "wants()",
+        "The parser's `secondary()` gives it.": "secondary()",
+        "`secondary_tolerance()` is 600 seconds.": "secondary_tolerance",
+        'Selected by `artifact.rel == ".alpha/a.db"`.': "artifact.rel",
+        'Its `SCHEMA["Step"]` names the field.': "SCHEMA",
+        "Read by `Find-Projects`.": "Find-Projects",
+        "See `parsers/base.py`.": "parsers/base.py",
+        "Like `CodexParser`.": "CodexParser",
+        "Built by `build_antigravity_app`.": "build_antigravity_app",
+        "Decoded with `zstandard.ZstdDecompressor()`.": "zstandard",
+    }
+    for schema, detail in spans.items():
+        write_document(tmp_path, document(schema=schema))
+        status, output = run(tmp_path, capsys)
+        assert (status, kinds(output)) == (1, ["earlier-program-name"]), schema
+        assert details(tmp_path, "earlier-program-name") == [detail], schema
+
+
+def test_earlier_program_identifiers_need_a_whole_word_in_a_code_span(tmp_path, capsys):
+    clean = (
+        "Lines go through iter_jsonl in prose.",
+        "The `error_rows_total` key counts them.",
+        "The `CURRENT_SCHEMA_VERSION` constant and `schema_version` key.",
+        "The agent's `wants` key and `has_secondary_index` flag.",
+        "Its `my_error_rows` and `x.iter_jsonl` fields.",
+        "The `file_mtime` and `session_dir` keys.",
+        "The `sqlite_utils` package.",
+    )
+    for schema in clean:
+        write_document(tmp_path, document(schema=schema))
+        status, output = run(tmp_path, capsys)
+        assert (status, kinds(output)) == (0, []), schema
+
+
+def test_earlier_program_identifier_detail_is_each_name(tmp_path, capsys):
+    write_document(tmp_path, document(schema="Both `iter_jsonl` and `error_rows` (`iter_jsonl`)."))
+    assert details(tmp_path, "earlier-program-name") == ["iter_jsonl", "error_rows", "iter_jsonl"]
+
+
+def test_since_collector_version_is_an_earlier_program_name_not_a_version_phrase(tmp_path, capsys):
+    write_document(tmp_path, document(schema="Collected since collector 1.5.0."))
+    status, output = run(tmp_path, capsys)
+    assert (status, kinds(output)) == (1, ["earlier-program-name"])
+
+
+NOT_OBSERVED = "Source-derived; not observed on any real install."
+
+
+def test_not_observed_marker_in_a_document_with_no_install(tmp_path, capsys):
+    for observed in ("No real install.", "- No real install: source at one commit."):
+        write_document(tmp_path, document(observed=observed, schema="Rows. " + NOT_OBSERVED))
+        status, output = run(tmp_path, capsys)
+        assert (status, kinds(output)) == (1, ["not-observed-without-install"]), observed
+        assert details(tmp_path, "not-observed-without-install") == [NOT_OBSERVED], observed
+
+
+def test_not_observed_marker_wrapped_across_lines_is_found(tmp_path, capsys):
+    schema = "Rows are source-derived; not observed on\nany real install."
+    write_document(tmp_path, document(observed="No real install.", schema=schema))
+    assert details(tmp_path, "not-observed-without-install") == [
+        "Rows are source-derived; not observed on any real install."
+    ]
+
+
+def test_not_observed_marker_passes_beside_an_observed_cell(tmp_path, capsys):
+    cases = (
+        {"observed": GOOD_OBSERVED, "schema": NOT_OBSERVED},
+        {"observed": GOOD_OBSERVED + "\n- No real install: Windows.", "schema": NOT_OBSERVED},
+        {"observed": "No real install.", "schema": "Rows rest on source."},
+        {"observed": "No real install.", "storage": NOT_OBSERVED},
+    )
+    for case in cases:
+        write_document(tmp_path, document(**case))
+        status, output = run(tmp_path, capsys)
+        assert (status, kinds(output)) == (0, []), case
 
 
 # --- The baseline ------------------------------------------------------------------------------

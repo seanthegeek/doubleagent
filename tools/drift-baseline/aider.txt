@@ -1,2 +1,6 @@
 check_parser_research|parser-message-undocumented|unparseable line (text before the first TO LLM / LLM RESPONSE marker)
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|the analyzer
+check_research_structure|earlier-program-name|the collector
+check_research_structure|not-observed-without-install|Source-derived; not observed on any real install.
 check_tables_research|parsing-fact-under-collection|FileHistory

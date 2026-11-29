@@ -1,6 +1,13 @@
 check_parser_research|parser-message-undocumented|unparseable record {} (messages.content_json: {})
 check_parser_research|parser-message-undocumented|unparseable record {} (messages.metadata_json: {})
 check_parser_research|parser-message-undocumented|unparseable record {} (sessions.model_config_json: {})
+check_research_structure|earlier-program-name|dedup.deduplicate
+check_research_structure|earlier-program-name|error_rows
+check_research_structure|earlier-program-name|iter_jsonl
+check_research_structure|earlier-program-name|records_sync
+check_research_structure|earlier-program-name|secondary()
+check_research_structure|earlier-program-name|secondary_tolerance
+check_research_structure|earlier-program-name|the analyzer
 check_tables_research|credential-unflagged|Library/Application Support/Block/goose/chatgpt_codex/tokens.json
 check_tables_research|credential-unflagged|Library/Application Support/Block/goose/claude-code/mcp-config-.json
 check_tables_research|credential-unflagged|Library/Application Support/Block/goose/config.yaml
