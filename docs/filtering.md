@@ -2,7 +2,7 @@
 
 `doubleagent timeline` can write only part of the timeline, which keeps the
 output of a busy host to the incident window or to the events that mention
-what you are looking for. These options choose the rows:
+what you are looking for.
 
 | Option | Keeps |
 | --- | --- |
@@ -47,18 +47,15 @@ session: its counts and its first and last timestamps are those of the
 rows kept, and a session none of whose rows was kept is not listed. The
 row counts the summary prints count the rows written.
 
-The rows of an id a store repeats, which only damage or an edit writes,
-are shown once, with the attributes of the first stored row of the id that
-the window and the patterns keep, so a row of the id outside the window
-does not take the other rows of the id with it
+When a store repeats an id, which only damage or an edit does, the id's
+rows are shown once, with the attributes of the first stored row of the id
+that the window and the patterns keep
 ([Rows of a repeated id](timeline-output.md#rows-of-a-repeated-id)).
 
-A value of `--since` or `--until` that is not one of the forms below, a
-`--since` later than the `--until`, a `--match` that is not a valid
-pattern, and an `--agent` that no parser reads stop the command with exit
-code `2` before the input is opened or extracted. A filter that keeps no
-row is not an error: the three files are written, and the command exits
-`1`.
+A refused filter value stops the command with exit code `2` before the
+input is opened or extracted ([Exit codes](analyze-options.md#exit-codes)
+lists the cases). A filter that keeps no row is not an error: the three
+files are written, and the command exits `1`.
 
 The summary on stdout records what was applied, with the window resolved
 to UTC, so a relative value such as `3d` can be checked and written in the
@@ -87,9 +84,7 @@ some state records, and secondary sources that keep no time of their own,
 whose rows are never given the session's time. A store that records no time
 per message gives its rows the session's time instead, so those rows are
 kept or dropped by when the session started; the agent's research page
-says which stores do. Once `--since` or `--until` is given, undated rows
-are dropped and counted as `without a timestamp`, unless `--keep-undated`
-is passed.
+says which stores do.
 
 ## Matching text
 
@@ -121,9 +116,8 @@ shows as the placeholder.
 A pattern is searched in each row's full text, including a long text that
 several rows share, such as a paste that several prompt-history lines name,
 although the output writes that text once and a pointer in the later rows
-([A long text that many rows name](timeline-output.md#a-long-text-that-many-rows-name)). Many rows naming one long text therefore cost that
-text once per row. This is a deliberate choice: a pattern can then match
-across the boundary between a row's own words and the shared text, and
+([A long text that many rows name](timeline-output.md#a-long-text-that-many-rows-name)).
+Many rows naming one long text therefore cost that text once per row, and
 whether a row is kept does not depend on which row holds the text. The
 time to match is linear in the length of the text searched, so no pattern
 can make a search take longer than that.

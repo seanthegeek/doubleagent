@@ -1124,6 +1124,13 @@ rows as attributed, so a row kept in that first reading only beside a partner wi
 same `tool_use_id` can be dropped once its session changes. `sessions.jsonl` is summarised
 from the rows kept, so it describes only the rows shown.
 
+**`--match` reads each row in full.** A pattern is matched against the row's text with
+every shared text it names in full (`Row.Pieces`), not against the pointer the output
+writes, so a pattern can match across the boundary between a row's own words and the
+shared text, and whether a row is kept does not depend on which row holds the text. The
+cost is that text once per row that names it; Go's regular expressions run in time linear
+in the text they search.
+
 ## Stand-ins for the standard library
 
 Where a package does something the standard library or a well-known module also offers,
