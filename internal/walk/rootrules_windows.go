@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/seanthegeek/doubleagent/internal/evidencepath"
 	"github.com/seanthegeek/doubleagent/internal/fsmeta"
 	"github.com/seanthegeek/doubleagent/internal/syspath"
 	"golang.org/x/sys/windows"
@@ -45,7 +46,7 @@ func (walker rootWalk) walkPath(rest string) rootScope {
 // volumeOf returns the drive (`C:`) or UNC share (`//server/share`) a
 // canonical Windows path starts with, or "" when it starts with neither.
 func volumeOf(path string) string {
-	if len(path) >= 2 && path[1] == ':' && isASCIILetter(path[0]) {
+	if len(path) >= 2 && path[1] == ':' && evidencepath.IsASCIILetter(path[0]) {
 		return path[:2]
 	}
 	server, rest, found := strings.Cut(strings.TrimPrefix(path, "//"), "/")

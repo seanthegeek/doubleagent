@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/seanthegeek/doubleagent/internal/evidencepath"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 )
 
@@ -43,7 +44,7 @@ func HasDotComponent(path string) bool {
 // hasFoldedPrefix reports whether text starts with prefix ignoring ASCII
 // case, on every platform.
 func hasFoldedPrefix(text, prefix string) bool {
-	return len(text) >= len(prefix) && textlines.LowerASCII(text[:len(prefix)]) == textlines.LowerASCII(prefix)
+	return len(text) >= len(prefix) && textlines.EqualFoldASCII(text[:len(prefix)], prefix)
 }
 
 // fromWindows turns a native Windows path into the canonical form: the
@@ -64,17 +65,12 @@ func fromWindows(path string) string {
 	return path
 }
 
-// isDriveLetter reports whether character is an ASCII letter.
-func isDriveLetter(character byte) bool {
-	return ('A' <= character && character <= 'Z') || ('a' <= character && character <= 'z')
-}
-
 // toWindows turns a canonical path into the native Windows form: forward
 // slashes made backslashes, and a bare drive gets its root separator back,
 // since C: alone means the current directory of drive C.
 func toWindows(path string) string {
 	path = strings.ReplaceAll(path, "/", `\`)
-	if len(path) == 2 && isDriveLetter(path[0]) && path[1] == ':' {
+	if len(path) == 2 && evidencepath.IsASCIILetter(path[0]) && path[1] == ':' {
 		path += `\`
 	}
 	return path
@@ -88,9 +84,9 @@ func toWindows(path string) string {
 func extendedParts(path string) (prefix, body string, keep int, ok bool) {
 	backslashed := strings.ReplaceAll(path, "/", `\`)
 	switch {
-	case len(backslashed) == 2 && isDriveLetter(backslashed[0]) && backslashed[1] == ':':
+	case len(backslashed) == 2 && evidencepath.IsASCIILetter(backslashed[0]) && backslashed[1] == ':':
 		return `\\?\`, backslashed + `\`, 1, true
-	case len(backslashed) >= 3 && isDriveLetter(backslashed[0]) && backslashed[1] == ':' &&
+	case len(backslashed) >= 3 && evidencepath.IsASCIILetter(backslashed[0]) && backslashed[1] == ':' &&
 		backslashed[2] == '\\':
 		return `\\?\`, backslashed, 1, true
 	case len(backslashed) > 2 && strings.HasPrefix(backslashed, `\\`) &&
@@ -155,7 +151,7 @@ func openedWindows(path string) string {
 // path below an image root) is unchanged.
 func archiveRelWindows(path string) string {
 	switch {
-	case len(path) >= 2 && isDriveLetter(path[0]) && path[1] == ':' &&
+	case len(path) >= 2 && evidencepath.IsASCIILetter(path[0]) && path[1] == ':' &&
 		(len(path) == 2 || path[2] == '/'):
 		return "/" + strings.ToUpper(path[:1]) + path[2:]
 	case strings.HasPrefix(path, "//"):
@@ -175,7 +171,7 @@ func isSeparator(character byte) bool {
 // current drive, so it is not absolute.
 func isAbsWindows(path string) bool {
 	switch {
-	case len(path) >= 2 && isDriveLetter(path[0]) && path[1] == ':':
+	case len(path) >= 2 && evidencepath.IsASCIILetter(path[0]) && path[1] == ':':
 		return len(path) == 2 || isSeparator(path[2])
 	case len(path) > 2:
 		return isSeparator(path[0]) && isSeparator(path[1]) && !isSeparator(path[2])

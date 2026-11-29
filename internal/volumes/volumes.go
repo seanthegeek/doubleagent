@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"path"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -14,6 +13,7 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/glob"
 	"github.com/seanthegeek/doubleagent/internal/manifest"
 	"github.com/seanthegeek/doubleagent/internal/syspath"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/users"
 	"github.com/seanthegeek/doubleagent/internal/walk"
 )
@@ -71,11 +71,6 @@ func (run *collection) addNote(note string) error {
 	return run.collector.Log.Line("NOTE: " + note)
 }
 
-// splitComponents splits a relative path into its non-empty components.
-func splitComponents(rel string) []string {
-	return slices.DeleteFunc(strings.Split(rel, "/"), func(part string) bool { return part == "" })
-}
-
 // isDirectory reports whether target is, or links to, a directory; never for
 // a target out of the image root, which is not followed.
 func (run *collection) isDirectory(target string) bool {
@@ -106,7 +101,7 @@ func (run *collection) canEnter(target string) bool {
 // collected.
 func (run *collection) volumeRoot(base, rel string) (string, bool, error) {
 	dir := base
-	parts := splitComponents(rel)
+	parts := textlines.SplitNonEmpty(rel, "/")
 	for index, part := range parts {
 		dir = dir + "/" + part
 		meta, err := fsmeta.Lstat(dir)

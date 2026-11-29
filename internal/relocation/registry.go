@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/seanthegeek/doubleagent/internal/evidencepath"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 	"github.com/seanthegeek/doubleagent/internal/users"
 )
@@ -367,7 +368,7 @@ func systemNames(registry Registry) map[string]string {
 	names := map[string]string{}
 	if root := registry.SystemRoot(); root != "" {
 		names["SystemRoot"] = root
-		if len(root) >= 2 && isLetter(root[0]) && root[1] == ':' {
+		if len(root) >= 2 && evidencepath.IsASCIILetter(root[0]) && root[1] == ':' {
 			names["SystemDrive"] = root[:2]
 		}
 	}
@@ -453,7 +454,7 @@ func lookupFold(table map[string]string, name string) (string, bool) {
 // isDrivePath reports whether text starts with an ASCII drive letter, a colon
 // and one of separators.
 func isDrivePath(text, separators string) bool {
-	return len(text) >= 3 && isLetter(text[0]) && text[1] == ':' &&
+	return len(text) >= 3 && evidencepath.IsASCIILetter(text[0]) && text[1] == ':' &&
 		strings.IndexByte(separators, text[2]) >= 0
 }
 

@@ -325,3 +325,72 @@ func TestIsASCIIDigits(t *testing.T) {
 		}
 	}
 }
+
+func TestIsASCIIDigitTakesOnlyZeroToNine(t *testing.T) {
+	for char := 0; char < 256; char++ {
+		want := char >= '0' && char <= '9'
+		if got := IsASCIIDigit(byte(char)); got != want {
+			t.Errorf("IsASCIIDigit(%#x) = %v, want %v", char, got, want)
+		}
+	}
+}
+
+func TestHexValueReadsEitherCaseAndRefusesTheRest(t *testing.T) {
+	tests := []struct {
+		text     string
+		position int
+		want     byte
+		wantOK   bool
+	}{
+		{"0", 0, 0, true},
+		{"9", 0, 9, true},
+		{"a", 0, 10, true},
+		{"F", 0, 15, true},
+		{"g", 0, 0, false},
+		{"1", 1, 0, false},
+		{"1", -1, 0, false},
+		{"", 0, 0, false},
+	}
+	for _, test := range tests {
+		got, ok := HexValue(test.text, test.position)
+		if got != test.want || ok != test.wantOK {
+			t.Errorf("HexValue(%q, %d) = %d, %v", test.text, test.position, got, ok)
+		}
+	}
+}
+
+func TestPercentDecodeKeepsAMalformedEscape(t *testing.T) {
+	tests := []struct{ text, want string }{
+		{"plain", "plain"},
+		{"a%20b", "a b"},
+		{"%41%4a%4A", "AJJ"},
+		{"%", "%"},
+		{"%4", "%4"},
+		{"%zz", "%zz"},
+		{"%%41", "%A"},
+		{"%2541", "%41"},
+	}
+	for _, test := range tests {
+		if got := PercentDecode(test.text); got != test.want {
+			t.Errorf("PercentDecode(%q) = %q, want %q", test.text, got, test.want)
+		}
+	}
+}
+
+func TestSplitNonEmptyDropsEmptyPartsAndGivesNilForNone(t *testing.T) {
+	tests := []struct {
+		text, separator string
+		want            []string
+	}{
+		{"a/b", "/", []string{"a", "b"}},
+		{"/a//b/", "/", []string{"a", "b"}},
+		{"", "/", nil},
+		{"///", "/", nil},
+	}
+	for _, test := range tests {
+		got := SplitNonEmpty(test.text, test.separator)
+		if !slices.Equal(got, test.want) || (got == nil) != (test.want == nil) {
+			t.Errorf("SplitNonEmpty(%q, %q) = %#v, want %#v", test.text, test.separator, got, test.want)
+		}
+	}
+}

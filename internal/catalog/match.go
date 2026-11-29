@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/glob"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 )
 
 // Pattern is one `agent|glob` line split for matching a path against it:
@@ -28,20 +29,9 @@ type Matcher struct {
 	firstSegments []string
 }
 
-// splitNonEmpty splits text at separator, dropping empty parts.
-func splitNonEmpty(text, separator string) []string {
-	var parts []string
-	for _, part := range strings.Split(text, separator) {
-		if part != "" {
-			parts = append(parts, part)
-		}
-	}
-	return parts
-}
-
 // splitPattern splits the glob of one entry into its segments.
 func splitPattern(entry Entry) (Pattern, error) {
-	pattern := Pattern{Agent: entry.Agent, Glob: entry.Glob, Segments: splitNonEmpty(entry.Glob, "/")}
+	pattern := Pattern{Agent: entry.Agent, Glob: entry.Glob, Segments: textlines.SplitNonEmpty(entry.Glob, "/")}
 	if len(pattern.Segments) == 0 {
 		return Pattern{}, fmt.Errorf("catalog glob %q has no path segment", entry.Glob)
 	}
@@ -126,14 +116,14 @@ func bestClaim(patterns []Pattern, parts []string) string {
 // The entry with the most segments wins, and among equals the first in table
 // order (by agent, then glob), as collect attributes a file.
 func (m *Matcher) ProjectAgentFor(rel string) string {
-	return bestClaim(m.Project, splitNonEmpty(strings.ReplaceAll(rel, `\`, "/"), "/"))
+	return bestClaim(m.Project, textlines.SplitNonEmpty(strings.ReplaceAll(rel, `\`, "/"), "/"))
 }
 
 // ClaimsHomePath returns the agent of the home entry that claims rel, a
 // path relative to a home whose parts separator divides, or "", as
 // ProjectAgentFor picks among the project entries.
 func (m *Matcher) ClaimsHomePath(rel, separator string) string {
-	return bestClaim(m.Home, splitNonEmpty(rel, separator))
+	return bestClaim(m.Home, textlines.SplitNonEmpty(rel, separator))
 }
 
 // Agents returns the agent names of the home entries in table order, each

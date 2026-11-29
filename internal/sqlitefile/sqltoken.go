@@ -59,16 +59,11 @@ func isSpace(octet byte) bool {
 	return octet == ' ' || (octet >= '\t' && octet <= '\r')
 }
 
-// isDigit reports whether octet is an ASCII digit.
-func isDigit(octet byte) bool {
-	return octet >= '0' && octet <= '9'
-}
-
 // isIdentifierByte reports whether octet may continue a bare identifier:
 // ASCII letters, digits, underscore, dollar sign and any byte of a
 // multi-byte UTF-8 character.
 func isIdentifierByte(octet byte) bool {
-	return octet >= 0x80 || octet == '_' || octet == '$' || isDigit(octet) ||
+	return octet >= 0x80 || octet == '_' || octet == '$' || textlines.IsASCIIDigit(octet) ||
 		(octet|0x20 >= 'a' && octet|0x20 <= 'z')
 }
 
@@ -107,7 +102,7 @@ func scanBlob(text string) (token, int, error) {
 // digitRun returns the offset after the run of digits and underscores that
 // starts at offset start.
 func digitRun(text string, start int) int {
-	for start < len(text) && (isDigit(text[start]) || text[start] == '_') {
+	for start < len(text) && (textlines.IsASCIIDigit(text[start]) || text[start] == '_') {
 		start++
 	}
 	return start
@@ -133,7 +128,7 @@ func scanNumber(text string) int {
 		if exponent < len(text) && (text[exponent] == '+' || text[exponent] == '-') {
 			exponent++
 		}
-		if exponent < len(text) && isDigit(text[exponent]) {
+		if exponent < len(text) && textlines.IsASCIIDigit(text[exponent]) {
 			length = digitRun(text, exponent)
 		}
 	}
@@ -157,7 +152,7 @@ func scanToken(text string) (token, int, error) {
 		return token{kind: quoted, text: text[:end+1], value: text[1:end]}, end + 1, nil
 	case (octet == 'x' || octet == 'X') && len(text) > 1 && text[1] == '\'':
 		return scanBlob(text)
-	case isDigit(octet) || (octet == '.' && len(text) > 1 && isDigit(text[1])):
+	case textlines.IsASCIIDigit(octet) || (octet == '.' && len(text) > 1 && textlines.IsASCIIDigit(text[1])):
 		length := scanNumber(text)
 		if text[length-1]|0x20 == 'x' || length < len(text) && isIdentifierByte(text[length]) {
 			return token{}, 0, fmt.Errorf("malformed number %q", text[:min(length+1, len(text))])

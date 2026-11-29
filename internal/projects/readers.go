@@ -7,6 +7,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/seanthegeek/doubleagent/internal/evidencepath"
+	"github.com/seanthegeek/doubleagent/internal/textlines"
 )
 
 // The readers below match one line at a time, so a value never spans a
@@ -35,7 +36,7 @@ func unicodeEscape(text string, position int) (rune, bool) {
 	}
 	var code rune
 	for offset := 2; offset < 6; offset++ {
-		digit, ok := hexDigit(text, position+offset)
+		digit, ok := textlines.HexValue(text, position+offset)
 		if !ok {
 			return 0, false
 		}
@@ -123,10 +124,10 @@ func drivePathText(value string) string {
 }
 
 // decodeURLPath returns the path of a URL with every %XX escape decoded
-// (percentDecode), or as written when the decoded path holds a newline,
+// (textlines.PercentDecode), or as written when the decoded path holds a newline,
 // which the one-value-a-line stream would split into two paths.
 func decodeURLPath(path string) string {
-	if decoded := percentDecode(path); !strings.Contains(decoded, "\n") {
+	if decoded := textlines.PercentDecode(path); !strings.Contains(decoded, "\n") {
 		return decoded
 	}
 	return path
