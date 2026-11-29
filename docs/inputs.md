@@ -3,13 +3,12 @@
 `doubleagent detect` and `doubleagent timeline` read whatever a responder
 has: the archive a collection run wrote, that archive already extracted,
 or a loose tree such as a copied home directory or a mounted disk image.
-In a collection the host comes from `collection.json`, unless `--host`
-names one, and each file's user, home and agent from its manifest row; in
-a loose tree the commands find homes and agents with the catalog (the
-table of agents and the paths under a home directory where each keeps its
-state) and infer the user from the path, and the output says that they
-did. A file or directory that cannot be read is reported, never skipped in
-silence.
+In a collection each file's host, user, home and agent are taken as
+[With a manifest](#with-a-manifest) lists; in a loose tree the commands
+find homes and agents with the catalog (the table of agents and the paths
+under a home directory where each keeps its state) and infer the user from
+the path, and the output says that they did. A file or directory that
+cannot be read is reported, never skipped in silence.
 
 ## Inputs
 
