@@ -103,11 +103,8 @@ func (p *Parser) parseProjects(artifact *input.Artifact, emit parserkit.Emit) {
 		row := p.system(artifact, "", position+1)
 		row.TimestampUTC = timeutil.FromValue(project.Get("last_accessed"))
 		row.ProjectPath = parserkit.Text(project.Get("path"))
-		dataDir := ""
-		if value := project.Get("data_dir"); !value.IsEmpty() {
-			dataDir = "data_dir=" + value.Text()
-		}
-		row.Text = timeline.Compact(parserkit.JoinNonEmpty(" | ", "crush project last accessed", dataDir))
+		row.Text = timeline.Compact(parserkit.JoinNonEmpty(" | ", "crush project last accessed",
+			parserkit.Labelled("data_dir=", project.Get("data_dir"))))
 		emit(row)
 	}
 }
@@ -224,9 +221,8 @@ func (p *Parser) parseCrushrc(artifact *input.Artifact, emit parserkit.Emit) {
 	}
 	timestamp := parserkit.FileMtime(artifact)
 	keys := map[string]string{"allow": "permissions.allowed_tools", "deny": "options.disabled_tools"}
-	for i, line := range strings.Split(textlines.ValidUTF8(content), "\n") {
+	for i, line := range textlines.Split(textlines.ValidUTF8(content)) {
 		number := i + 1
-		line = strings.TrimSuffix(line, "\r")
 		if !strings.HasPrefix(strings.TrimLeftFunc(line, unicode.IsSpace), "permissions") {
 			continue
 		}
