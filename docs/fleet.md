@@ -83,17 +83,17 @@ the end, and existing ones keep their names, order and meaning.
 
 The CSV is refused, before any input is read, when it is a symbolic link,
 one of the input files or inside an input directory, or when that cannot
-be told (as through a link whose target is missing). The check follows where the system puts the
-file, through every link and, on Windows, junction: on Linux and macOS a
-`..` after a link leads up from the link's target, and on Windows a `..`
-cancels the name written before it.
+be told (as through a link whose target is missing). The check follows
+where the system puts the file, through every link and, on Windows,
+junction: on Linux and macOS a `..` after a link leads up from the link's
+target, and on Windows a `..` cancels the name written before it.
 
 The CSV is written to a new `doubleagent-fleet-<random>.partial` file
 beside it and then moved into place, so an existing CSV is replaced whole,
 never written into, and its directory must be writable. A `.partial` file
-left by a run killed while writing can be deleted. When the CSV cannot be written, the
-directories made for it are removed again while empty, unless the
-directory part of the name holds a `.` or `..` element.
+left by a run killed while writing can be deleted. When the CSV cannot be
+written, the directories made for it are removed again while empty, unless
+the directory part of the name holds a `.` or `..` element.
 
 ## Stdout
 

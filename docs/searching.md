@@ -1,11 +1,12 @@
 # Reading and searching the output
 
 A timeline from a busy host can run to gigabytes, because `text` holds
-full tool output and `doubleagent timeline` never shortens it. Each line of `timeline.jsonl`
-and `sessions.jsonl` is one complete JSON record, so jq, grep, ripgrep,
-DuckDB and PowerShell stream the file line by line and use little memory
-however large it is. The fields are described in [timeline.jsonl](timeline-output.md#timelinejsonl)
-and [sessions.jsonl](timeline-output.md#sessionsjsonl).
+full tool output and `doubleagent timeline` never shortens it. Each line
+of `timeline.jsonl` and `sessions.jsonl` is one complete JSON record, so
+jq, grep, ripgrep, DuckDB and PowerShell stream the file line by line and
+use little memory however large it is. The fields are described in
+[timeline.jsonl](timeline-output.md#timelinejsonl) and
+[sessions.jsonl](timeline-output.md#sessionsjsonl).
 
 The examples run in the output directory of `timeline`, here over the
 example collection ([The example collection](timeline-output.md#the-example-collection)).

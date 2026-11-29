@@ -115,10 +115,11 @@ stays short; the other examples are those of the unfiltered run.
 
 `doubleagent detect` prints, one per line: `input:`, the input as given;
 `kind:`, how it was read (for a loose input,
-`loose (no manifest; user and home inferred from paths)`); `host:`, the host name (`(unknown)` when neither
-`--host` nor the collection names one); one `note:` line per note; and one
-`problem:` line for each directory or file inside the input that could not
-be read and each manifest row whose file is missing from the collection
+`loose (no manifest; user and home inferred from paths)`); `host:`, the
+host name (`(unknown)` when neither `--host` nor the collection names
+one); one `note:` line per note; and one `problem:` line for each
+directory or file inside the input that could not be read and each
+manifest row whose file is missing from the collection
 ([Unreadable inputs](inputs.md#unreadable-inputs)). Then come up to two
 tables, each after a blank line. `--files` adds, after them, one
 `user<TAB>agent<TAB>path` line per attributed file, in manifest order.
@@ -1115,13 +1116,12 @@ scratch directory when any of these holds:
    entry of the bundled catalog names, in one of the input's homes. The
    path relative to the home is matched segment by segment against each
    entry's glob, so `/home/alice/.copilot/chats/<id>` is under the entry
-   `.copilot` and `/home/alice/.config/Cursor/x` under
-   `.config/cursor`, while `/home/alice/.config/myproject` is under no
-   entry. ASCII case is ignored, as a collection run ignores it. The rule needs the
-   home's path on the source host, which a collection's manifest gives;
-   in a loose input it applies only where DoubleAgent could infer the
-   home's path from the tree, and not at all when the input is a home
-   itself.
+   `.copilot` and `/home/alice/.config/Cursor/x` under `.config/cursor`,
+   while `/home/alice/.config/myproject` is under no entry. ASCII case is
+   ignored, as a collection run ignores it. The rule needs the home's path
+   on the source host, which a collection's manifest gives; in a loose
+   input it applies only where DoubleAgent could infer the home's path
+   from the tree, and not at all when the input is a home itself.
 3. The project catalog says so: the path is under a directory that a
    project entry of one agent in the bundled catalog names, inside
    another directory, with at least one segment below the entry. This is
@@ -1138,15 +1138,15 @@ scratch directory when any of these holds:
    The rule needs no home path, so it applies to a loose input as well.
 
 No rule looks at the collection run's list of project directories, so a
-scratch directory the run gathered project files from is listed
-under `scratch_directories` with `status` `collected`. A scratch
-directory the run gathers as the agent's own files (the Codex output
-directory `Documents/Codex`, a `codex-cli` catalog entry) is not in `collection.json` `projects`, so it is
-listed with `status` `referenced`: its files are counted under `homes`
-for `codex-cli`, not as project files. The rows keep
-their `project_path` in `timeline.jsonl` and `sessions.jsonl`, and
-`detect` and `detect --json`, which read no rows, list every project
-directory the input holds without applying either rule.
+scratch directory the run gathered project files from is listed under
+`scratch_directories` with `status` `collected`. A scratch directory the
+run gathers as the agent's own files (the Codex output directory
+`Documents/Codex`, a `codex-cli` catalog entry) is not in
+`collection.json` `projects`, so it is listed with `status` `referenced`:
+its files are counted under `homes` for `codex-cli`, not as project files.
+The rows keep their `project_path` in `timeline.jsonl` and
+`sessions.jsonl`, and `detect` and `detect --json`, which read no rows,
+list every project directory the input holds without applying either rule.
 
 The project directories the input holds are the paths in `collection.json`
 `projects` (the directories the collection run gathered project files from,
@@ -1226,32 +1226,34 @@ on how the table is read:
 | Relocation variables | `# relocation variables (agent\|VARIABLE\|home-relative path it replaces)` | `agent\|VARIABLE\|path` | agent, variable, then replaced path |
 | Startup files | `# startup files searched for them (scope\|glob; scope home, system or project)` | `scope\|glob` | scope, then glob |
 
-With `--agents` it prints one line per agent of the home table instead,
-in alphabetical order of agent name: the agent name padded to 20 characters, a space, then
-`parser` or `detect only`. The exit code is 0.
-[`docs/coverage.md`](coverage.md) explains the
-tables' meaning for a collection run.
+With `--agents` it prints one line per agent of the home table instead, in
+alphabetical order of agent name: the agent name padded to 20 characters,
+a space, then `parser` or `detect only`. The exit code is 0.
+[`docs/coverage.md`](coverage.md) explains the tables' meaning for a
+collection run.
 
 ## Row conventions
 
-These rules hold for the rows of every agent. What each agent's parser writes in its `system` rows is under [Row forms by agent](#row-forms-by-agent).
+These rules hold for the rows of every agent. What each agent's parser
+writes in its `system` rows is under
+[Row forms by agent](#row-forms-by-agent).
 
 ### Row order and system rows
 
 Rows are sorted by timestamp, then by source file and line. Rows without a
 timestamp sort last. Injected context is typed `system`, not `user`, so
-the `user` rows are what the person typed. In Claude Code that is
-`isMeta` records, task notifications, slash commands and their output, a
-subagent's task, compaction summaries and messages from other agents. In
-Codex it is `developer` messages and user-role blocks whose content kind
-names harness context rather than `user.*` input, or, in older rollouts
-without content kinds, a block that is wholly a harness wrapper such as
+the `user` rows are what the person typed. In Claude Code that is `isMeta`
+records, task notifications, slash commands and their output, a subagent's
+task, compaction summaries and messages from other agents. In Codex it is
+`developer` messages and user-role blocks whose content kind names harness
+context rather than `user.*` input, or, in older rollouts without content
+kinds, a block that is wholly a harness wrapper such as
 `<environment_context>`. In Gemini CLI it is a `user` text the CLI writes
 itself with one of the openings the parser knows
-([Gemini CLI](#gemini-cli) lists them). These `system` rows start with a lowercase label
-naming the source, such as `subagent task:`, `task notification:`,
-`slash command:`, `command output:` or `context: <kind>:`, followed by the
-full text.
+([Gemini CLI](#gemini-cli) lists them). These `system` rows start with a
+lowercase label naming the source, such as `subagent task:`,
+`task notification:`, `slash command:`, `command output:` or
+`context: <kind>:`, followed by the full text.
 
 ### Bad lines and unreadable files
 
@@ -1289,34 +1291,35 @@ would be without the repeat.
 
 ### A long text that many rows name
 
-Some texts are named by more than one
-row: a Claude Code paste that several history lines (or several
-placeholders of one line) name, a persisted tool output that several tool
-results name, a Cursor `agentKv` blob that several deleted conversations
-name, and a Cursor full-text body that several conversations join. Each
-such text is written in full once, in the first row of `timeline.jsonl`
-that names it, and every later row that names it holds a short pointer in
-its place instead, naming the `source_file` and `source_line` of the row
-above that holds it (a second reference within one row says only that it
-is shown above). The holder is chosen after deduplication, `--since`,
-`--until`, `--agent` and `--match` have chosen the rows and after they are
-sorted by time, so a filtered timeline holds every text its pointers name
-and the holder is always earlier in the file. `--match`
-reads each row with every such text in full, so whether a row is kept does
-not depend on whether it holds the text or a pointer, and deduplication
-compares rows the same way.
+Some texts are named by more than one row: a Claude Code paste that
+several history lines (or several placeholders of one line) name, a
+persisted tool output that several tool results name, a Cursor `agentKv`
+blob that several deleted conversations name, and a Cursor full-text body
+that several conversations join. Each such text is written in full once,
+in the first row of `timeline.jsonl` that names it, and every later row
+that names it holds a short pointer in its place instead, naming the
+`source_file` and `source_line` of the row above that holds it (a second
+reference within one row says only that it is shown above). The holder is
+chosen after deduplication, `--since`, `--until`, `--agent` and `--match`
+have chosen the rows and after they are sorted by time, so a filtered
+timeline holds every text its pointers name and the holder is always
+earlier in the file. `--match` reads each row with every such text in
+full, so whether a row is kept does not depend on whether it holds the
+text or a pointer, and deduplication compares rows the same way.
 
 ### Rows of a repeated id
 
-An id is its table's key, so only damage or an
-edit stores a second row with an id an earlier row has. Each stored row of
-the id gives its own rows, and the rows that belong to the id itself are
-shown once, with the attributes of one of the id's stored rows: the first,
-in the order the parser reads them, that `--since`, `--until` and `--match`
-keep, or the first when they keep none or none is given. Evidence may have
-been altered, and this keeps a planted earlier row with a real message's
-id from moving that message's rows out of the window or giving them its
-attributes. What the rows of the id are depends on the agent; [Rows of a repeated id, by agent](#rows-of-a-repeated-id-by-agent) lists them.
+An id is its table's key, so only damage or an edit stores a second row
+with an id an earlier row has. Each stored row of the id gives its own
+rows, and the rows that belong to the id itself are shown once, with the
+attributes of one of the id's stored rows: the first, in the order the
+parser reads them, that `--since`, `--until` and `--match` keep, or the
+first when they keep none or none is given. Evidence may have been
+altered, and this keeps a planted earlier row with a real message's id
+from moving that message's rows out of the window or giving them its
+attributes. What the rows of the id are depends on the agent;
+[Rows of a repeated id, by agent](#rows-of-a-repeated-id-by-agent) lists
+them.
 
 A row the filters keep is never hidden by this choice, and deduplication
 compares exactly the rows the output shows; `sessions.jsonl` is
@@ -1326,46 +1329,45 @@ the stored row is chosen when its rows carry other rows' text is under
 
 ### Carried values longer than 4,096 bytes
 
-Every field but `text` and
-`source_line` is at most 4,096 bytes, the bound the input also puts on a
-file's path (one byte more than the longest path Linux takes):
-DoubleAgent cuts each longer one, whichever parser wrote it. A row of a
-repeated id that takes a value from one of the id's stored rows takes it
-cut as that stored row's own rows show it, with no problem row of its own. A key, name or
-path a parser copies from one place in the evidence into the `text` of
-more than one row (a settings key written before each of its leaves, a
-group's name in each of its sessions' rows, the columns of a joined row)
-is cut the same way, but only where the parser passes it through the
-cut; a parser that copies such a value without it writes it whole into
-each row. A longer one is cut: it keeps its first bytes, whole characters
-only, and ends ` [cut from <length> bytes]`, `<length>` being the whole
-value's. No agent writes such a value, so ordinary evidence is never cut;
-the bound keeps a crafted file from multiplying one long value by many
-rows. A cut never ends inside a URL's credentials, so the kept part
-holds exactly the URL credentials the whole value holds there, and under
-`--no-secrets` the kept part of any other secret the cut runs through is
-replaced like the rest of that secret; where a cut moves back to is
-under
+Every field but `text` and `source_line` is at most 4,096 bytes, the bound
+the input also puts on a file's path (one byte more than the longest path
+Linux takes): DoubleAgent cuts each longer one, whichever parser wrote it.
+A row of a repeated id that takes a value from one of the id's stored rows
+takes it cut as that stored row's own rows show it, with no problem row of
+its own. A key, name or path a parser copies from one place in the
+evidence into the `text` of more than one row (a settings key written
+before each of its leaves, a group's name in each of its sessions' rows,
+the columns of a joined row) is cut the same way, but only where the
+parser passes it through the cut; a parser that copies such a value
+without it writes it whole into each row. A longer one is cut: it keeps
+its first bytes, whole characters only, and ends
+` [cut from <length> bytes]`, `<length>` being the whole value's. No agent
+writes such a value, so ordinary evidence is never cut; the bound keeps a
+crafted file from multiplying one long value by many rows. A cut never
+ends inside a URL's credentials, so the kept part holds exactly the URL
+credentials the whole value holds there, and under `--no-secrets` the kept
+part of any other secret the cut runs through is replaced like the rest of
+that secret; where a cut moves back to is under
 [Rows, deduplication and output in `docs/internals.md`](internals.md#rows-deduplication-and-output).
-Each cut is counted in a `system` row, `parser: <field or kind> longer
-than 4096 bytes, cut to 4096 bytes (<n> times)`, or `(1 time)` for one:
-one row per field at the end of the parse, and one per kind of copied
-value for each group of rows the parser counts together, which is the
-whole parse or, for some parsers, one message or event, so the number of
-these rows grows no faster than the input. Two values longer than the bound that agree in length and in the
-bytes kept become one value, so their rows group as one session or
-project. Values of different lengths stay apart with one exception: a
-value of 4,096 bytes or fewer is written as it is, so one that already
-ends like a cut (its first bytes, then ` [cut from <length> bytes]`) is
-the same text as the cut of a longer value it copies, and their rows
-group as one. The `text` of an event
-itself is never cut. A file whose path is longer than 4,096 bytes, which
-a manifest's text or a Windows extended-length path allows, is not read
-at all, since its path would stand in the `source_file` and often the
-`text` of each of its rows: the run's problems name it, `<path>: a path
-longer than 4096 bytes, not read`. A project path longer than the bound in
-`collection.json` is not cut, so it does not match the cut path of its
-rows.
+Each cut is counted in a `system` row,
+`parser: <field or kind> longer than 4096 bytes, cut to 4096 bytes (<n> times)`,
+or `(1 time)` for one: one row per field at the end of the parse, and one
+per kind of copied value for each group of rows the parser counts
+together, which is the whole parse or, for some parsers, one message or
+event, so the number of these rows grows no faster than the input. Two
+values longer than the bound that agree in length and in the bytes kept
+become one value, so their rows group as one session or project. Values of
+different lengths stay apart with one exception: a value of 4,096 bytes or
+fewer is written as it is, so one that already ends like a cut (its first
+bytes, then ` [cut from <length> bytes]`) is the same text as the cut of a
+longer value it copies, and their rows group as one. The `text` of an
+event itself is never cut. A file whose path is longer than 4,096 bytes,
+which a manifest's text or a Windows extended-length path allows, is not
+read at all, since its path would stand in the `source_file` and often the
+`text` of each of its rows: the run's problems name it,
+`<path>: a path longer than 4096 bytes, not read`. A project path longer
+than the bound in `collection.json` is not cut, so it does not match the
+cut path of its rows.
 
 ### Secondary sources
 
