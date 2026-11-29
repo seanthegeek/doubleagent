@@ -58,7 +58,7 @@ func New() *Parser {
 // Kinds returns the three history files, in any directory.
 func (p *Parser) Kinds() []parserkit.Kind {
 	var kinds []parserkit.Kind
-	for _, name := range []string{".aider.chat.history.md", ".aider.input.history", ".aider.llm.history"} {
+	for _, name := range []string{chatName, inputName, llmName} {
 		kinds = append(kinds, parserkit.RelFuncKind(name, func(rel string) bool {
 			match := p.file.FindStringSubmatch(rel)
 			return match != nil && textlines.EqualFoldASCII(match[1], name)
@@ -141,16 +141,14 @@ func stampEnd(text string, sep byte, fraction bool) int {
 	return end
 }
 
-// isInputStamp reports whether a line is "# <local time>" of an input
+// inputStamp returns the local time of a "# <local time>" line of an input
 // history.
-func isInputStamp(line string) bool {
-	return strings.HasPrefix(line, "# ") && stampEnd(line[2:], ' ', true) >= 0
-}
-
-// inputStamp returns the time of an input history stamp line.
-func inputStamp(line string) string {
-	rest := line[2:]
-	return rest[:stampEnd(rest, ' ', true)]
+func inputStamp(line string) (string, bool) {
+	rest, found := strings.CutPrefix(line, "# ")
+	if end := stampEnd(rest, ' ', true); found && end >= 0 {
+		return rest[:end], true
+	}
+	return "", false
 }
 
 // ReadInputHistory returns one entry per FileHistory entry of the file at
@@ -163,9 +161,10 @@ func ReadInputHistory(path string, problems *parserkit.Problems) []InputEntry {
 	var texts [][]string
 	for number, raw := range parserkit.Lines(path, problems) {
 		line := parserkit.LineText(raw)
+		stamp, isStamp := inputStamp(line)
 		switch {
-		case isInputStamp(line):
-			entries = append(entries, InputEntry{Line: number, Timestamp: inputStamp(line)})
+		case isStamp:
+			entries = append(entries, InputEntry{Line: number, Timestamp: stamp})
 			texts = append(texts, nil)
 		case strings.HasPrefix(line, "+"):
 			if len(entries) == 0 {
@@ -220,11 +219,10 @@ func readHeaders(path string) []string {
 }
 
 // sessionFor returns a function mapping a local time to the session of the
-// chat history beside the artifact: the last header at or before the time.
-// The session names the chat history as the directory's listing spells it,
-// as that file's own rows do, which a path built from chatName does not on
-// a disk that ignores case. The chat history is a pre-scan: the parser
-// reports its errors when it parses that file in full.
+// chat history beside the artifact: the last header at or before the time,
+// the chat history named as the directory's listing spells it, as that
+// file's own rows name it; Beside keeps the spelling asked for wherever the
+// disk ignores case. Its errors are reported by its own parse.
 func sessionFor(artifact *input.Artifact) func(timestamp string) string {
 	var headers []string
 	name := chatName
@@ -500,18 +498,17 @@ func (c *chatReader) flush() {
 	if text == "" || c.kind == "" {
 		return
 	}
-	if c.kind == "user" && c.header != "" {
+	if c.kind == timeline.TurnUser && c.header != "" {
 		c.matchInput(text)
 	}
 	row := c.parser.baseRow(c.artifact)
 	row.SourceLine = c.start
 	row.TimestampUTC = c.timestamp
 	row.SessionID = c.sessionID
-	row.TurnType = map[string]string{"user": timeline.TurnUser, "tool": timeline.TurnToolResult,
-		"assistant": timeline.TurnAssistant}[c.kind]
+	row.TurnType = c.kind
 	row.Text = timeline.Compact(text)
 	c.emit(row)
-	if c.kind == "tool" {
+	if c.kind == timeline.TurnToolResult {
 		c.toolRows()
 	}
 }
@@ -553,15 +550,15 @@ func (c *chatReader) line(number int, line string) {
 	var kind, content string
 	switch {
 	case strings.HasPrefix(line, "#### "):
-		kind, content = "user", line[5:]
+		kind, content = timeline.TurnUser, line[5:]
 	case strings.TrimRightFunc(line, unicode.IsSpace) == "####":
-		kind = "user"
+		kind = timeline.TurnUser
 	case strings.HasPrefix(line, "> "):
-		kind, content = "tool", line[2:]
+		kind, content = timeline.TurnToolResult, line[2:]
 	case line == ">":
-		kind = "tool"
+		kind = timeline.TurnToolResult
 	default:
-		kind, content = "assistant", line
+		kind, content = timeline.TurnAssistant, line
 	}
 	if kind != c.kind {
 		c.flush()
@@ -572,7 +569,7 @@ func (c *chatReader) line(number int, line string) {
 	if !c.hasText {
 		c.start = number
 	}
-	if kind != "assistant" {
+	if kind != timeline.TurnAssistant {
 		content = strings.TrimRightFunc(content, unicode.IsSpace)
 	}
 	c.work.Add("text checks", 1)
