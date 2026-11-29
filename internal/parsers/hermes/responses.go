@@ -1,6 +1,7 @@
 package hermes
 
 import (
+	"cmp"
 	"slices"
 	"strconv"
 
@@ -81,17 +82,7 @@ func storedResponses(artifact *input.Artifact, handle *sqlitefile.Database, prob
 		return nil
 	})
 	slices.SortStableFunc(stored, func(left, right storedResponse) int {
-		switch {
-		case left.created < right.created:
-			return -1
-		case left.created > right.created:
-			return 1
-		case left.rowid < right.rowid:
-			return -1
-		case left.rowid > right.rowid:
-			return 1
-		}
-		return 0
+		return cmp.Or(cmp.Compare(left.created, right.created), cmp.Compare(left.rowid, right.rowid))
 	})
 	return stored, err
 }

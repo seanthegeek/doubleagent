@@ -82,22 +82,6 @@ func contentText(artifact *input.Artifact, value jsonvalue.Value) string {
 	return parserkit.TextOf(content)
 }
 
-// jsonOr decodes a JSON text, returning fallback for null, empty text or
-// text that is not JSON; a value that is not text is itself.
-func jsonOr(artifact *input.Artifact, value, fallback jsonvalue.Value) jsonvalue.Value {
-	switch {
-	case value.IsNull(), value.IsString() && value.StringValue() == "":
-		return fallback
-	case !value.IsString():
-		return value
-	}
-	decoded, err := parserkit.DecodeJSON(artifact, value.StringValue())
-	if err != nil {
-		return fallback
-	}
-	return decoded
-}
-
 // modelSwitch returns the model and provider a model-switch marker names,
 // the provider "" when it names none, and false when the text is not one.
 func modelSwitch(content jsonvalue.Value) (string, string, bool) {
@@ -165,9 +149,15 @@ func toolCalls(artifact *input.Artifact, message jsonvalue.Value, line jsonvalue
 }
 
 // callSummary returns the command, path, file_path, url or query argument
-// of a call, else the arguments as compact JSON, or as stored text.
+// of a call, else the arguments as compact JSON, or as stored text when
+// they are text that is not JSON.
 func callSummary(artifact *input.Artifact, arguments jsonvalue.Value) string {
-	decoded := jsonOr(artifact, arguments, arguments)
+	decoded := arguments
+	if arguments.IsString() {
+		if value, err := parserkit.DecodeJSON(artifact, arguments.StringValue()); err == nil {
+			decoded = value
+		}
+	}
 	if decoded.IsObject() {
 		for _, key := range []string{"command", "path", "file_path", "url", "query"} {
 			if value := decoded.Get(key); parserkit.Present(value) {
