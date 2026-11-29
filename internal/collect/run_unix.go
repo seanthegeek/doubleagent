@@ -16,8 +16,9 @@ import (
 // privilegeWarning is the start-log warning of a live run that is not root.
 const privilegeWarning = "WARNING: not running as root; other users' homes will probably be unreadable"
 
-// restrictUmask sets the process umask to 077, so every file and directory
-// the run creates is readable by its owner only.
+// restrictUmask sets the process umask to 077, so every directory the run
+// creates and its own output files are its owner's only; a staged copy is
+// then given its source's permission bits.
 func restrictUmask() { unix.Umask(0o077) }
 
 // liveRoot reports whether root, absolute and canonical, names the live

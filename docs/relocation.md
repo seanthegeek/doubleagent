@@ -48,13 +48,11 @@ A hint says:
   gives no hint. In a PowerShell file (a name ending in `.ps1`, in any case)
   the name matches in any case, as PowerShell variable names do, except
   just before a colon, where it is a drive or scope qualifier (`$env:PATH`
-  names no `ENV`). In `/etc/environment` a name is also found where pam_env
-  joins lines ending in a backslash: a name that only the joined text holds
-  whole (`CODEX_\` on one line, `HOME=/opt/x` on the next) is a hint on the
-  join's first line with the reason `continued`, under the rule of an older
-  pam_env and of a newer one for a blank or comment line inside the join
-  (see `/etc/environment` below). An `environment.d` file ends a name at the
-  line end, as systemd does, so a name split there gives no hint.
+  names no `ENV`). In `/etc/environment` a name split over lines that
+  pam_env joins (`CODEX_\` on one line, `HOME=/opt/x` on the next) is a hint
+  on the join's first line with the reason `continued`; an `environment.d`
+  file ends a name at the line end, as systemd does, so a name split there
+  gives no hint.
 - The agent's files may therefore be somewhere the catalog does not look,
   so the collection can be missing them without any other sign.
 
@@ -67,11 +65,9 @@ It does not say:
 - That the variable is set. The line may be a comment, an `unset`, a
   branch of a conditional that did not run, or a mention of the name
   inside a longer command.
-- What the value is, for a file whose values are not read. The run never
-  evaluates a startup file and never writes out the line it matched; the
-  hint's `value` in `collection.json` is empty. For the files
-  [below](#which-values-are-read) it holds the path the line assigns, or is
-  empty when the line assigns something else.
+- What the value is, for a file whose values are not read
+  ([below](#which-values-are-read)): the run never evaluates a startup file
+  or writes out the line it matched, and the hint's `value` is empty.
 - That the agent's files moved. A variable set in a startup file may have
   been overridden by the process environment, a service definition or the
   registry, and an agent may ignore the variable on the platform you are
@@ -92,16 +88,15 @@ still recorded. A startup file the catalog already collects (a launchd
 property list an agent installs, for example) keeps the catalog's row and
 gets no second one.
 
-A hint for a `shared` variable (the `XDG_*` names and the variables that
-move the startup files themselves, such as `ZDOTDIR`) is a weaker signal
-than one naming an agent's own variable. Many programs honour the `XDG_*`
-variables and a user may set them for reasons that have nothing to do with
-any agent, so check what the line says before you act on it. `ENV` is also
-the Dockerfile instruction, so under `--env-scan-home` every Dockerfile in
-the home gives an `ENV` hint. A hint on a variable that moves the startup
-files themselves (`ZDOTDIR`, `ENV`, `BASH_ENV`) means the files it points
-at were not searched, even when the hint carries the value: collect them by
-hand and read them the same way.
+A hint on a `shared` variable (the `XDG_*` names, and the variables that
+move the startup files themselves, such as `ZDOTDIR`) is weaker than one on
+an agent's own variable: many programs read the `XDG_*` variables, so read
+the line before you act on it. `ENV` is also the Dockerfile instruction, so
+under `--env-scan-home` a Dockerfile that uses it, written in capitals,
+gives an `ENV` hint. When
+`ZDOTDIR`, `ENV` or `BASH_ENV` points elsewhere, the files there were not
+searched, even when the hint carries the value: collect them by hand and
+read them the same way.
 
 ## Which values are read
 
@@ -113,9 +108,9 @@ image reads them as a run on Linux does.
 
 | Source | Where the value comes from |
 | --- | --- |
-| `/etc/environment` | The text after `NAME=`, with one optional pair of double quotes removed. Nothing is expanded. A line starting with `#` is a comment. pam_env, the program that reads this file at login, also cuts a line at a `#`, joins a line ending in a backslash and blanks with the next line (an older pam_env skips blank and comment lines between them, a newer one ends the join there), skips an `export ` prefix and removes single quotes; the first two forms are refused (`holds a #`, `continued`, on every line of a join), since the file may assign a different value, and the last two are left as hints without a value. A carriage return ending the line stays in the value, as pam_env keeps it, so the value is refused (`holds a control character`). From a line holding a NUL byte on, nothing is a value (`after a NUL byte`), since pam_env 1.5 stops reading the file at such a line. |
+| `/etc/environment` | The text after `NAME=`, with one optional pair of double quotes removed and nothing expanded; a line starting with `#` is a comment. pam_env, the program that reads this file at login, also cuts a line at a `#` and joins a line ending in a backslash and blanks with the next (an older pam_env passes over blank and comment lines inside the join, a newer one ends the join there; both rules are applied), so such lines are refused (`holds a #`, and `continued` on every line of a join), since the file may assign another value. It also skips an `export ` prefix and removes single quotes; those lines are hints without a value. A carriage return ending the line stays in the value, as pam_env keeps it, so the value is refused (`holds a control character`). From a line holding a NUL byte on, nothing is a value (`after a NUL byte`), since pam_env 1.5 stops reading the file at such a line. |
 | An `environment.d` file (`*.conf` in an `environment.d` directory) | The text after `NAME=`, read by the rules of `environment.d(5)`: white space around the name and the value is trimmed (a trailing space that an odd run of backslashes escapes stays, as systemd keeps it); a line starting with `#` or `;` is a comment; an odd run of backslashes at the end of an assignment line joins the next line to it, and the hint keeps the first line's number (an escaped backslash, `\\`, is a backslash and joins nothing, and neither does a backslash ending a comment or a line with no `=`); a quote left open joins the next line with its newline, as systemd reads a quoted value spanning lines, so such a value is refused (`holds a newline`) and the lines inside it assign nothing, and an escaped closing quote keeps the value open to the end of the file (`quoted`); one enclosing pair of single or double quotes is removed; `$$` is a dollar sign. `$HOME` and `${HOME}` become the user's home in a file that is under a collected user's home (`~/.config/environment.d`), and only there. Every other `$NAME`, `${NAME}`, `${NAME:-x}` and `${NAME:+x}` is left unresolved. From a line holding a NUL byte on, nothing is a value (`after a NUL byte`), since systemd reads the file only up to that byte. |
-| A launchd property list (`*.plist` in a `LaunchAgents` or `LaunchDaemons` directory) | Read with `plutil`, the property list tool macOS ships, so the value is the one launchd reads: the key's value under the top-level `EnvironmentVariables` dictionary, the last one when a key repeats. A binary property list is read the same way when the name search finds a name in its bytes, which the format rarely allows; convert it with `plutil -convert xml1` to be sure. `plutil` reports no line, so the value is recorded on a hint of its own with `line` 0; the lines naming the variable are hints with an empty value. A system property list under `/Library/LaunchDaemons` gives the hint the list's `UserName` as its user when that is a plain account name (a letter or underscore, then letters, digits, `_`, `.` and `-`, at most 255 bytes), and an empty user otherwise. `plutil` is run only on macOS, whatever program of that name is on `PATH` elsewhere: on any other machine (a Linux or Windows run, over a macOS image too) the hint keeps an empty value with the reason `no plutil`. |
+| A launchd property list (`*.plist` in a `LaunchAgents` or `LaunchDaemons` directory) | Read with `plutil`, the property list tool macOS ships, so the value is the one launchd reads: the key's value under the top-level `EnvironmentVariables` dictionary, the last one when a key repeats. A binary property list is read the same way when the name search finds a name in its bytes, which the format rarely allows; convert it with `plutil -convert xml1` to be sure. `plutil` reports no line, so the value is recorded on a hint of its own with `line` 0; the lines naming the variable are hints with an empty value. A system property list under `/Library/LaunchDaemons` gives the hint the list's `UserName` as its user when that is a plain account name (a letter or underscore, then letters, digits, `_`, `.` and `-`, at most 255 bytes), and an empty user otherwise. `plutil` is run only on macOS: on any other machine (a Linux or Windows run, over a macOS image too) the hint keeps an empty value with the reason `no plutil`. |
 | The Windows registry | On a live Windows host only; see [The registry](#the-registry). |
 
 A value from a file is kept only when it is a plain absolute path of at most 4,096 bytes (Linux's limit on the length of a path): one
@@ -138,7 +133,7 @@ kind of text and never quotes it:
 
 | Reason | The value |
 | --- | --- |
-| `longer than 4096 bytes` | Is longer than 4,096 bytes, in a file or the registry. The length of the text as assigned is tested before any other reason: for `/etc/environment` the text after `=`, quotes included; for an `environment.d` file the text after `=` with the blanks around it trimmed, quotes and joined lines included and before any expansion; for a property list the string `plutil` prints; for the registry the stored text before any `%NAME%` is replaced (the text after the replacements is tested too). No reason ever quotes text taken from such a value, and the hint never carries it. A value of exactly 4,096 bytes is judged by the other reasons. |
+| `longer than 4096 bytes` | Is longer than 4,096 bytes, in a file or the registry. The length of the text as assigned is tested before any other reason: for `/etc/environment` the text after `=`, quotes included; for an `environment.d` file the text after `=` with the blanks around it trimmed, quotes and joined lines included and before any expansion; for a property list the string `plutil` prints; for the registry the stored text before any `%NAME%` is replaced (the text after the replacements is tested too). A value of exactly 4,096 bytes is judged by the other reasons. |
 | `references $NAME` | Holds a reference to a variable, such as `$XDG_CONFIG_HOME`, `${HOME}` outside a user's own `environment.d` file, or `$HOME` in a file that is not `environment.d`. |
 | `references %NAME%` | Holds a Windows reference that was not replaced. In a file, `NAME` is a word (letters, digits and underscores, not starting with a digit) between the value's first `%` and the next one. In the registry, `NAME` is any text there, a space included, but not empty. |
 | `holds a $` | Its first `$` starts no name (a `$$`, a `$-`), whatever follows later in the value; in an `environment.d` file, which is expanded left to right first, a `$` that starts no reference (`$$`, `$-`, `${X` with no closing brace) once `$HOME` is expanded and no other reference follows it. |
@@ -187,99 +182,32 @@ path and value name as `source`
 `HKU\S-1-5-21-...\Volatile Environment\1\CODEX_HOME`), and the user's name
 (empty for the system key) as `user`.
 
-The values are read in the order Windows reads them to build the
-environment of a new logon, so each hint holds the value a new logon gives
-the variable:
-
-1. `SystemRoot`, the running system's Windows directory, and `SystemDrive`,
-   its drive; the `SystemRoot` value of
-   `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion` is not read, since
-   Windows ignores it for a logon. `ProgramData` and `ALLUSERSPROFILE`, both
-   from the `ProgramData` value of
-   `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList`,
-   and `PUBLIC`, from its `Public` value. A `REG_SZ` (plain text) value is
-   taken as written; a `REG_EXPAND_SZ` (expandable text) value has its
-   `%NAME%` references to `SystemRoot` and `SystemDrive` replaced; a missing
-   or empty value sets nothing.
-2. The system key. Its `REG_SZ` values are taken as written, all of them
-   first. Then each `REG_EXPAND_SZ` value, in the order the key lists them,
-   has its `%NAME%` references replaced once from the names set so far. A
-   system value named `ProgramData`, `ALLUSERSPROFILE`, `PUBLIC` or
-   `SystemDrive` replaces that name's value from step 1, and only that
-   one: the profile path and the other names of step 1 keep the drive of
-   `SystemRoot`.
-3. For a user, the program folders: `ProgramFiles`, `CommonProgramFiles`,
-   `ProgramFiles(x86)`, `CommonProgramFiles(x86)`, `ProgramW6432`,
-   `CommonProgramW6432`, `ProgramFiles(Arm)` and `CommonProgramFiles(Arm)`,
-   from `ProgramFilesDir`, `CommonFilesDir` and the like under
-   `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion`, read as in step 1;
-   `COMPUTERNAME`; and the profile's `USERPROFILE`, `APPDATA` and
-   `LOCALAPPDATA`, taken from the user's profile path and the hive's
-   `User Shell Folders` key. These replace a system value of the same name,
-   so a system value sees a program folder or `COMPUTERNAME` only when the
-   system key itself holds one. `COMPUTERNAME` comes from no registry value
-   the program reads, and a program folder whose value is missing, empty or
-   still holds a `%` is not known either: a user value referring to one is
-   not resolved.
-4. The user key, as the system key in step 2. A user value replaces a
-   system value of the same name, an empty value removes it, and a user
-   `Path`, `LibPath` or `Os2LibPath` is added after the system value with a
-   `;` between them (none when the system value ends with one).
-5. The `Volatile Environment` key, as the user key in step 4, over
-   everything before it. A user value referring to one of its values is not
-   resolved.
-6. Each session subkey of `Volatile Environment` (`0`, `1` and so on), as
-   step 5, over the `Volatile Environment` values but not over another
-   session's. A process sees only the subkey of the session it runs in,
-   which a collection cannot tell, so every session subkey gives its hints.
-7. `USERNAME` and `USERDOMAIN`, which Windows sets after every key, so no
-   value sees them: a reference to `USERNAME` gets the system key's value
-   (`SYSTEM` on a usual host) or a user value's.
-
-A name a key lists more than once, in any ASCII case, or lists without a
-value that can be read, gets no value: Windows sets the variable from a
-value the program cannot pick out or cannot read, so the hint has no value
-and the reason `listed more than once` or `unreadable`.
-From the start of that key the name's value is unknown. A value referring
-to it, in the same key or, after the system key, in a user key, keeps the
-reference and is not resolved (`references %NAME%`); it is never built from
-what the name held before the key was read, such as a system value or the
-profile's `USERPROFILE`. A user `Path`, `LibPath` or `Os2LibPath` added
-after an unknown system value is unknown too. `ProfileImagePath`, the
-`User Shell Folders` values and the `ProfileList` values of step 1 count as
-missing when listed more than once or unreadable; a program folder of step 3
-is then not known.
-
-So an expandable value sees the names of step 1, its own key's plain values
-and the expandable values listed before it, and, in a later key, every
-value of the keys before it and the names of step 3 too. A replacement is
-not searched for references again. A reference to an expandable value
-listed later, to a value of a later key, or to a name the program does not
-know (such as `COMPUTERNAME`, `HOMEDRIVE`, `HOMEPATH` or `USERDOMAIN`)
-stays in the text, and the value is not resolved (`references %NAME%`).
-Limits keep a key built to exhaust memory from doing so. A replacement that
-would make one value longer than 32,767 bytes is not made, and that value
-is kept as written. Reading one key copies at
-most 1 MiB of replacement text in all, counting text copied into a value
-the 32,767-byte limit then refuses: the replacement that would pass it is
-not made, that value and every later expandable value of the key are kept
-as written, and the log says
+Each hint holds the value a new logon of that user would get. Windows
+builds it from the system key, then the user's `Environment` key, then
+`Volatile Environment` and its session subkeys, a later key's value
+replacing an earlier one's (a user `Path` is added after the system one). A
+process sees only the session subkey of its own logon session, which a
+collection cannot tell, so each session subkey gives its own hints. A
+`REG_SZ` (plain text) value is taken as written; a `REG_EXPAND_SZ`
+(expandable text) value has its `%NAME%` references replaced once from its
+own key's plain values, the expandable values listed before it and every
+value of the keys before it, from the system folders (`SystemRoot`,
+`SystemDrive`, `ProgramData`, `ALLUSERSPROFILE`, `PUBLIC`) and, in a user's
+keys, from the program folders such as `ProgramFiles` and the user's
+profile paths (`USERPROFILE`, `APPDATA`, `LOCALAPPDATA`). A reference to
+anything else, such as `COMPUTERNAME`, `USERDOMAIN` or an expandable value
+listed later, stays in the text, and the value is not resolved
+(`references %NAME%`). A key whose replacements would copy more than 1 MiB
+of text logs
 `registry: KEY: more than 1 MiB of replaced text; the values after that are kept as written`,
 with `KEY` the key path as a hint's `source` starts
-(`HKU\S-1-5-21-...\Environment`), before that key's hints. A value kept as
-written that still holds a reference is not resolved, and neither is a user
-value built on a system value the system key kept as written; when the
-1 MiB limit kept it, the log line names the system key, not the user's. A
-user `Path`, `LibPath` or `Os2LibPath` that the join would make longer than
-32,767 bytes is not added, and the variable keeps the system value. That
-limit is the program's own: Windows joins the two whatever their length, so
-a later reference to `%Path%` sees only the system value here where Windows
-would see both. Names are compared ignoring the case of ASCII letters only;
-Windows also ignores the case of other letters, so a reference differing
-from a name by a non-ASCII letter's case stays unresolved here. The
-environment of the process running the command is never consulted, so the
-values describe the user's registry settings, not the account that ran the
-collection.
+(`HKU\S-1-5-21-...\Environment`), before that key's hints; its later
+expandable values are kept as written, and one that still holds a reference
+is not resolved. The environment of the process running the command is
+never consulted, so the values describe the user's registry settings, not
+the account that ran the collection.
+[Relocation hints in `internals.md`](internals.md#relocation-hints) gives
+the exact order and limits.
 
 The run never loads a hive: loading one with `reg load` or a profile loader
 writes to the user's `NTUSER.DAT`, which an evidence collection must not
@@ -340,9 +268,9 @@ Then check three things before you believe the value:
 
 When the host is still up, check what a new login of the user sees, through
 the EDR remote shell, as the user who ran the agent (or as an administrator
-acting for that user). These read only, but a login shell runs the user's
-startup files, which are the files you want to be careful with; prefer
-reading the collected file when it answers the question.
+acting for that user). These commands only read, but a login shell runs
+the user's startup files, so prefer the collected file when it answers the
+question.
 
 | Platform and shell | Command |
 | --- | --- |
@@ -371,11 +299,11 @@ resolved `value` is the path to use. Until then, make a second collection
 with a root in which the store sits where the agent's default folder would
 be:
 
-1. Take the agent's default folder from the `Replaces` column of the
-   `Relocation variables` table in the agent's research document, such as
-   `.claude` for `CLAUDE_CONFIG_DIR`; where the table gives one path per
-   platform, take your platform's. `--list` prints the first of them as the
-   third field of the variable's line. A `.` there means the value stands
+1. Find the agent's default folder: `--list` prints it as the third field
+   of the variable's line, such as `.claude` for `CLAUDE_CONFIG_DIR`. Where
+   it differs by platform, `--list` prints the first, and the `Replaces`
+   column of the `Relocation variables` table in the agent's research
+   document gives your platform's. A `.` there means the value stands
    in for the home itself (`GEMINI_CLI_HOME` holds a `.gemini` directory):
    copy the value's contents into `home/USER`.
 2. Make an empty scratch directory outside the evidence and under it the
@@ -418,9 +346,7 @@ line belongs to and the default folder it replaces, after the Docker volume
 names. Each agent's research document, listed in the
 [research index](../research/README.md), explains its variables in its
 `Relocation variables` subsection: what each moves, on which platforms, and
-where in the agent's source or documentation that is said. Every agent
-document that reads a configuration or cache folder through an `XDG_*`
-variable also lists those variables there, as `shared`. The `shared`
+where in the agent's source or documentation that is said. The `shared`
 variables are `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`,
 `XDG_CACHE_HOME`, and the variables that move the startup files themselves
 (`ZDOTDIR`, `ENV`, `BASH_ENV`, `ZSH_CUSTOM`, `BASH_IT_CUSTOM`, `OMF_CONFIG`),
@@ -442,11 +368,10 @@ editor saves a profile) is decoded before it is searched.
 A variable can also be set in a helper script those files source, or in a
 tool-version file. `--env-scan-home` adds a sweep of every regular file in
 each home and project that the catalog did not match, an exclusion did not
-prune (ignoring ASCII case; a `volume|` exclusion applies only in a Docker
-volume, never here) and the startup file search did not already read (a project inside a
-home is swept once, as a project), and records a hint for each file that
-names a variable, so `files_searched` counts each file once. The files the
-catalog matched are in the archive already and are not searched.
+prune (ignoring ASCII case) and the startup file search did not already read
+(a project inside a home is swept once, as a project), and records a hint
+for each file that names a variable, so `files_searched` counts each file
+once.
 
 Some places are not swept, and the log says so for each: a project that is
 or holds a home directory (`/`, a working directory of `/home`), since that

@@ -46,12 +46,14 @@ then one `agent` line per user and agent, users in the order their homes
 were found and each user's agents in the order of their first catalog
 match, by agent and then pattern, then the lines of the Docker and Podman volumes under the user
 `docker`. Progress lines go to standard error, without times, unless `-q`
-is given, and the run waits up to five seconds for them to be taken before
-it writes the first `host` line, so with both streams sent to one file
-(`2>&1`) they come first; a reader that has not taken them by then has
-stopped reading, and the inventory is written all the same, with the lines
-still waiting perhaps after it ([Log](collection-output.md#log)). The exit code is `0` once the walk has run, also when homes or
-Docker data were unreadable. Over a mounted image:
+is given; with both streams sent to one file (`2>&1`) they come before the
+first `host` line, unless the reader has stopped reading
+([Log](collection-output.md#log)). The exit code is `0` once the walk has
+run, also when homes or Docker data were unreadable, and `2` when the root
+is not a directory or standard output is a pipe whose reader ended or a
+terminal that hung up ([Exit codes](collect-options.md#exit-codes)). A
+reader that stops reading can hold an inventory run up
+([Log](collection-output.md#log)). Over a mounted image:
 
 ```jsonl
 {"type":"host","host":"ir-ws01","collector":"<version>","mode":"image","at":"2026-11-22T05:09:59Z","users_scanned":1,"users_unreadable":0,"docker_volumes":2}
@@ -79,10 +81,10 @@ One per run, with its keys in this order:
 
 One per user and agent with at least one regular file under its matched
 catalog paths, after exclusions and nested claims, with its keys in this
-order. A match that holds no file of its own gives no line: an empty
-directory, a symlink, an excluded-only tree, or a `~/.gemini` that holds
-only the `antigravity-cli` directory claimed by the nested `antigravity`
-entry. The same holds for Docker volumes, so `files` is never `0`. The
+order. A match that holds no file of its own (an empty directory, a
+symlink, an excluded-only tree, a `~/.gemini` holding only the
+`antigravity-cli` directory the nested `antigravity` entry claims) gives no
+line, and so does such a Docker volume, so `files` is never `0`. The
 `shared` catalog lines (directories several agents read) are not
 inventoried, and the agent `project` never appears.
 
@@ -100,7 +102,7 @@ inventoried, and the agent `project` never appears.
 
 ### Escaping
 
-Each line is one JSON object written by Go's `encoding/json`: `"`, `\` and
-control characters are escaped, so are U+2028 and U+2029, and `<`, `>` and
-`&` are written as they are. A user name that is not valid
-UTF-8 is written with U+FFFD in place of each invalid byte.
+Each line is one JSON object: `"`, `\` and control characters are escaped,
+so are U+2028 and U+2029, and `<`, `>` and `&` are written as they are. A
+user name that is not valid UTF-8 is written with U+FFFD in place of each
+invalid byte.

@@ -5,20 +5,18 @@ a mounted disk image, what it leaves behind, and what a responder has to
 copy by hand. Use it before a collection, to know what the archive will
 hold, and while reading one, to know why a file is or is not in it.
 
-What is taken comes from a table, not from code. The catalog is the table
-of agents and the paths under a home directory where each keeps its
-state, with the subtrees to skip and the files to flag as credentials.
-`doubleagent collect --list` (or `doubleagent catalog`) prints it in full,
-so a responder can see before a run which files will be taken, which
-subtrees are excluded and which files are flagged. The analysis commands
-read the same table to say which agent a file belongs to. Every catalog
-entry is tried against every home directory, so macOS, Linux and Windows
-paths coexist and a Windows image mounted on a Linux workstation is
-collected correctly. The evidence for every catalog entry, with citations
-and the level each claim rests on, is one document per agent, listed in
-the [research index](../research/README.md); the
-[agents page](supported-agents.md) lists every agent with what is done with its
-files.
+What is taken comes from the catalog, a table of agents and the paths
+under a home directory where each keeps its state, with the subtrees to
+skip and the files to flag as credentials. `doubleagent collect --list`
+(or `doubleagent catalog`) prints it in full, so you can see before a run
+which files will be taken, excluded or flagged. Every catalog entry is
+tried against every home directory, so one run covers the macOS, Linux and
+Windows paths, and a Windows image mounted on a Linux workstation is
+collected correctly. The evidence for each entry is one document per
+agent, listed in the [research index](../research/README.md); the
+[agents page](supported-agents.md) lists every agent with what is done
+with its files. The locations this page tells you to copy by hand are
+listed in, or linked from, [What to copy by hand](#what-to-copy-by-hand).
 
 ## Editors, extensions and shared directories
 
@@ -64,37 +62,28 @@ inside them goes to the extension's agent.
   Edge's embeddable Chromium), whose user data folder
   `AppData/Local/com.github.githubapp` holds the app's Local Storage (the
   composer draft and tab lists) and is collected as `copilot-desktop`,
-  less its Chromium caches and downloaded components
-  (`EBWebView/Default/Cache`, `Code Cache`, `GPUCache`, `blob_storage`,
-  `component_crx_cache`, `WidevineCdm`, `Subresource Filter` and the
-  others the catalog's exclusion list names). The Copilot CLI's plugin
-  marketplace clone, `marketplaces/` in its cache directory
-  (`.cache/copilot`, `Library/Caches/copilot`, `AppData/Local/copilot`),
-  is excluded; it was 263 MB on the Windows install observed in October
-  2026.
-- **Claude Code's VS Code extension** keeps no `globalStorage` directory:
-  its sessions are Claude Code sessions in `~/.claude`, collected as
-  `claude-code`. Its own log,
+  less its Chromium caches and downloaded components (`--list` names
+  them). The Copilot CLI's plugin marketplace clone, `marketplaces/` in its
+  cache directory (`.cache/copilot`, `Library/Caches/copilot`,
+  `AppData/Local/copilot`), is excluded.
+- **Claude Code's VS Code extension** has no `globalStorage`. Its sessions
+  are ordinary Claude Code sessions in `~/.claude` (`claude-code`), and its
+  log,
   `Code/logs/<start>/window1/exthost/Anthropic.claude-code/Claude VSCode.log`,
-  is collected as `vscode` by the editor's `logs` entry, and the extension
-  directory `.vscode/extensions/anthropic.claude-code-<version>-<platform>`
-  (282 MB on Windows, 297 MB on Linux, 273 MB on macOS, each holding a full
-  copy of the CLI binary in `resources/native-binary/`, which is the binary
-  the extension runs) is not collected, since the `vscode` entry takes only
-  `extensions.json` from the extensions directory (observed with 2.1.309 on
-  Windows and 2.1.310 on Linux and macOS, October 2026).
+  is collected with the editor's logs (`vscode`). The extension directory,
+  `.vscode/extensions/anthropic.claude-code-<version>-<platform>`, which
+  holds a full copy of the CLI binary that the extension runs, is not
+  collected: the `vscode` entry takes only `extensions.json` from the
+  extensions directory.
 - **VS Code 1.143's bundled Copilot agent** writes
   `~/.copilot/logs/.copilot-log.lock` and
   `~/.copilot/logs/process-<epoch>-<pid>.log` at the editor's first start,
-  with no Copilot CLI installed (observed on Ubuntu 26.04 and macOS 26.6,
-  October 2026).
-  `.copilot` is a `copilot-cli` catalog line, so both files are collected
-  as `copilot-cli`. The Copilot CLI writes the same two paths itself
+  with no Copilot CLI installed. Both are collected as `copilot-cli`, and
+  the Copilot CLI writes the same two paths itself
   ([Process logs in `research/copilot-cli.md`](../research/copilot-cli.md#process-logs)),
   so a `copilot-cli` detection whose only files are under `.copilot/logs/`
-  may be VS Code's rather than the CLI's; the log's own lines decide (the
-  sign-in line names the account, and a session leaves `session-state/`
-  beside `logs/`).
+  may be VS Code's; the log decides (the sign-in line names the account,
+  and a session leaves `session-state/` beside `logs/`).
 - **Skills and configuration files** that several agents read are
   collected too, with agent `shared` in the manifest.
 - **`.env` files:** an agent's own `.env` inside its state directory, such
@@ -114,74 +103,69 @@ attributed to the nested agent, and left out of the enclosing agent's walk.
 ## Case variants
 
 Every pattern in every table ignores ASCII letter case (letters outside
-ASCII must match exactly), and a matched path is spelled as the directory
-holding it lists it. So one line reaches a directory however an install or
-a mount spells it: `.config/goose` matches `.config/Goose` on a Mac, and a
-Windows image mounted case-sensitively on Linux still matches the lines
-written for it. The manifest `path` and the archive member keep the disk's
-spelling where the directory holding the name can be listed. Where a
-directory holds two names that differ only in case, as a Linux directory
-can hold `Goose` and `goose`, the line matches both, and
-each is collected under its own spelling, its files flagged and pruned by
-the same `SECRET_GLOBS` and `EXCLUDES` lines. When two lines reach one path,
-it is collected once, under the line that comes first by agent and then
-pattern. Below a directory that can be entered but not listed (a home of
-mode 711), which gives no spelling to copy, a line finds a name only as
-the line spells it or, on a disk that ignores case, in any ASCII case; the
-name is then spelled as the first line to reach it spells it.
+ASCII must match exactly), so `.config/goose` matches `.config/Goose` on a
+Mac, and a Windows image mounted case-sensitively on Linux still matches
+the lines written for it. The manifest `path` and the archive member keep
+the spelling the directory lists. Two names in one directory that differ
+only in case (`Goose` and `goose` on Linux) are both collected, each under
+its own spelling and under the same `SECRET_GLOBS` and `EXCLUDES` lines.
+When two lines reach one path, it is collected once, under the line that
+comes first by agent and then pattern. Below a directory that can be
+entered but not listed (a home of mode 711), a line finds a name only as
+it spells it, or in any ASCII case on a disk that ignores case, and the
+name is spelled as the first line to reach it spells it.
 
-The parsers of the analysis commands follow the same rule: each picks
-its files by their path under the home ignoring ASCII letter case, so
-an agent directory spelled `.Claude` is parsed as `.claude` is, and a
-session id, project name or `source_file` in a row keeps the spelling the
-disk gave. Where a parser's pattern names hex digits in lower case (a
-64-digit digest directory), capital hex digits (A to F) match too. A
-file a parser opens by a name it builds itself, such as a `sessions.json`
-beside a transcript or a SQLite `-wal` file beside its database, is found in
-another case too, whether the disk the collection is read on ignores case
-(the macOS and Windows defaults) or keeps it (Linux); when two files there
-differ only in case and neither is spelled as the parser spells it, neither
-is read.
+The analysis commands' parsers pick their files the same way: `.Claude`
+is parsed as `.claude` is, a pattern's lower-case hex digits also match
+`A` to `F`, and a session id, project name or `source_file` in a row keeps
+the disk's spelling. A file a parser opens by a name it builds, such as a
+`sessions.json` beside a transcript or a SQLite `-wal` file, is found in
+another case too, on a disk that ignores case or keeps it; when two such
+files differ only in case and neither is spelled as the parser spells it,
+neither is read.
 
 Some parsers join a file or directory name with an id the evidence holds.
-The joins listed here ignore ASCII letter case, and the rows take the
-evidence's spelling of the id: a Cursor agent transcript's name against the
-conversation ids of the state database, a Cline, Roo Code, Kilo Code or
-PearAI task directory against the task index, a Continue or PearAI
-session file without a `sessionId` against `sessions.json`, a Gemini CLI
-project directory under `tmp/` against `projects.json`, a Copilot CLI
-session directory against the `sessionIds` of the sidebar files, the names
-under an OpenCode or Kilo Code legacy `storage` directory against the ids
-the session and message files hold, and an OpenClaw transcript, with its
-archives and copies, against the `sessionId` values of the `sessions.json`
-beside it, and an OpenHands project directory, named by the SHA-256 digest
-of a working directory, against the working directories the conversations
-hold. When the evidence holds two ids that differ only in case, a name in a third
-spelling joins neither. Claude Code finds the saved output of a tool
-result in its session directory, and Claude Desktop the Claude Code
-transcript of a Code tab session and the record of a Cowork session
-directory with a short name, in any ASCII letter case too; for that
-record, names spelled as the directory is are tried before those in
-another case, and an OpenCode or Kilo Code legacy session file spelled
-as the message's session id is taken before one in another case. Other joins
-still compare the name as written: a Copilot CLI session directory that
-no sidebar file names, against the session ids of `session-store.db`,
-Antigravity's brain directories,
-Hermes's session files, Letta's transcript and conversation directories
-and nanobot's session files. A
-file or directory of these renamed to another case gets its rows without
+These joins ignore ASCII case, and the rows take the evidence's spelling
+of the id; when the evidence holds two ids that differ only in case, a
+name in a third spelling joins neither:
+
+- Cursor: an agent transcript's name, against the conversation ids of the
+  state database.
+- Cline, Roo Code, Kilo Code and PearAI: a task directory, against the
+  task index.
+- Continue and PearAI: a session file without a `sessionId`, against
+  `sessions.json`.
+- Gemini CLI: a project directory under `tmp/`, against `projects.json`.
+- Copilot CLI: a session directory, against the `sessionIds` of the
+  sidebar files.
+- OpenCode and Kilo Code: the names under a legacy `storage` directory,
+  against the ids the session and message files hold; a session file
+  spelled as the message's session id is taken before one in another case.
+- OpenClaw: a transcript, with its archives and copies, against the
+  `sessionId` values of the `sessions.json` beside it.
+- OpenHands: a project directory, named by the SHA-256 digest of a working
+  directory, against the working directories the conversations hold.
+- Claude Code: the saved output of a tool result in its session directory.
+- Claude Desktop: the Claude Code transcript of a Code tab session, and
+  the record of a Cowork session directory with a short name, where names
+  spelled as the directory is are tried first.
+
+Other joins compare the name as written: a Copilot CLI session directory
+that no sidebar file names (against the session ids of
+`session-store.db`), Antigravity's brain directories, Hermes's session
+files, Letta's transcript and conversation directories and nanobot's
+session files. One of these renamed to another case gets its rows without
 the values joined from the evidence, or with the events a second copy
 repeats written twice.
 
 Windows can mark a single directory case-sensitive, and WSL marks the
 directories it creates. Inside one, `Alice` and `alice` are two entries,
 and a catalog line or a typed path matches only its exact spelling.
-`doubleagent collect` keeps such entries apart everywhere it compares
-paths: two homes, two claims of nested entries, two projects, two rows. It
-treats two spellings as one entry only when the file system gives both the
-same file identity, as in an ordinary directory, or when neither exists.
-Both are staged and archived: on Windows the run marks its staging
-directory case-sensitive.
+`doubleagent collect` keeps them apart everywhere it compares paths (two
+homes, two claims of nested entries, two projects, two rows) and archives
+both, marking its staging directory case-sensitive on Windows. Two
+spellings are one entry only when the file system gives both the same file
+identity, as in an ordinary directory, or when neither exists.
 
 Where the output directory takes two names for one, by letter case (a
 Windows file system without the setting, the default macOS volume, an
@@ -189,21 +173,21 @@ exFAT or FAT drive) or by Unicode form (every macOS volume: the same
 accented letter stored as one character, or as a letter and a combining
 mark), the run logs a line that starts
 `NOTE: output directory <dir> ignores letter case or Unicode form in names`.
-A Windows volume that makes 8.3 short names
-(the short `CLAUDE~1` form of a long name) also takes a name shaped like
-one for the directory it names, marked case-sensitive or not, without a
-note. Either way a file or link whose name the output directory takes for
-another file's, link's or directory's is not staged: its row says so
-(`error_copy` for a file, a `symlink` row with that error for a link),
-with no archive path. One entry reached through two spellings is staged
-once, and both rows name its member
-([internals.md](internals.md#claimed-paths-and-case-variants)). With
-`--inventory` the directory is listed once too, and the agent's `evidence`
-names the first pattern, by agent and then pattern, that spells it as on
-disk, letter case included, on every platform, or the first pattern in that
-order when none does. A wildcard stands for either case in the part it
-covers, and a pattern's written letters must match as written: `goo*`
-spells `goose` and not `Goose`.
+A Windows volume that makes 8.3 short names (the short `CLAUDE~1` form of a
+long name) also takes a name of that shape for the directory it names,
+without a note. Either way a file or link whose name the output directory
+takes for another entry's is not staged: its row says so (`error_copy` for
+a file, a `symlink` row with that error for a link), with no archive path.
+One entry reached through two spellings is staged once, and both rows name
+its member
+([Staging and the archive in `internals.md`](internals.md#staging-and-the-archive)).
+
+With `--inventory` such a directory is listed once, and the agent's
+`evidence` names the first pattern, by agent and then pattern, that spells
+it as on disk, letter case included, on every platform, or the first
+pattern in that order when none does. A wildcard stands for either case in
+the part it covers, while a pattern's written letters must match as
+written: `goo*` spells `goose` and not `Goose`.
 
 ## Paths through a symlinked directory
 
@@ -216,92 +200,77 @@ the project directory being collected) and the matched path.
 
 - When the link's target, with every link in its chain resolved, lies
   outside that directory, or cannot be resolved, nothing under the link is
-  walked. The manifest records the link itself, the first link of a chain,
-  as one `symlink` row with the target it stores, unless the link is
-  itself a match or lies inside one, whose walk records it. A walk records
-  a link only through real directories: a link inside a matched directory
-  that is itself a symlink is recorded by the nested entry that reaches it,
-  since the matched link's own row holds no walk. The row and the log line
-  appear only when a catalog path matches through the link.
-- The row's `agent` names who reached through the link: the agent whose
-  catalog paths matched through it, or `shared` when paths of more than one
-  agent did (a `shared` catalog line counts as one more agent). A
-  `~/.config` link to a directory holding `amp/` and `goose/` gives a
-  `shared` row; with `goose/` gone it gives an `amp` row. Each link is
-  judged by the paths through it alone, so a link nested under a `shared`
-  one can still be one agent's.
-- The log names each match left unwalked, with a line such as
+  walked. The link (the first of a chain) gets one `symlink` row with the
+  target it stores, unless it is itself a match or lies inside one, whose
+  walk records it
+  ([Glob matching in `internals.md`](internals.md#glob-matching)). The log
+  names each match left unwalked:
   `[crush] /home/bob/.cache/crush: under the symlinked directory /home/bob/.cache, which leads out of the base; not walked`.
-  With `--inventory` the match is not counted and its glob is left out of
-  the agent's `evidence`.
-- A link whose target stays inside the home is walked, and its files are
-  recorded under the linked path, not the target's. Their `archive_path` is
-  the physical path under the home, so `.camel -> dotfiles/camel` gives
-  `fs/home/bob/dotfiles/camel/skills/s1/SKILL.md` and the recreated link
+  The row and the line appear only when a catalog path matches through the
+  link. With `--inventory` the match is not counted and its glob is left
+  out of the agent's `evidence`.
+- The row's `agent` is the agent whose catalog paths matched through the
+  link, or `shared` when more than one agent's did (a `shared` catalog line
+  counts as one more agent). A `~/.config` link to a directory holding
+  `amp/` and `goose/` gives a `shared` row; with `goose/` gone it gives an
+  `amp` row. Each link is judged by the paths through it alone, so a link
+  nested under a `shared` one can still be one agent's.
+- A link whose target stays inside the home is walked. Its files are
+  recorded under the linked path and archived at their physical path:
+  `.camel -> dotfiles/camel` gives `archive_path`
+  `fs/home/bob/dotfiles/camel/skills/s1/SKILL.md`, and the recreated link
   `fs/home/bob/.camel`, relative, leads to it (an absolute target points at
-  the source host's path). The match's log line then ends
+  the source host's path). The match's log line ends
   `(through the symlinked directory <link>, archived under <physical path>)`.
-- Each such link a catalog path or startup file runs through is recorded
-  once as a `symlink` row with its target, under the agent described above,
-  unless it is claimed as above. A link that only a startup file runs
-  through is `shared`; one that a catalog path already gave a row
-  keeps that row. On a live macOS host `/etc` is a link to `private/etc`,
-  so a system startup file under it that names a relocation variable is
-  archived at `fs/private/etc/<file>` beside a `shared` `symlink` row for
-  `/etc`.
+  Each such link a catalog path or startup file runs through gets one
+  `symlink` row with its target, under the agent described above; one that
+  only a startup file runs through is `shared`. On a live macOS host
+  `/etc` is a link to `private/etc`, so a system startup file under it that
+  names a relocation variable is archived at `fs/private/etc/<file>` beside
+  a `shared` `symlink` row for `/etc`.
 - A project directory whose own path runs through such a link (a project
-  under a linked `~/.pi`) is still archived under its recorded path,
-  through the recreated link
-  ([issue 503](https://github.com/seanthegeek/doubleagent/issues/503)): with
-  a relative target the copy lands where the link points inside the staging
-  tree, so `archive_path` names a path the archive holds only under the
-  target; with an absolute target in live mode the staged path resolves to
-  the source, the copy fails before anything is opened or written, and the
-  log line ends `does not resolve inside the staging directory`.
+  under `~/.pi -> dotfiles/pi`) is archived at its real place, with a
+  relative or an absolute target: `-p ~/.pi/proj` gives `archive_path`
+  `fs/home/bob/dotfiles/pi/proj/AGENTS.md`, beside a `symlink` row for
+  `.pi`, and the project's log line ends
+  `(through the symlinked directory <link>, archived under <physical path>)`.
+  In image mode an absolute target leads out of the image root, so the
+  project is not walked
+  ([Links in a disk image](#links-in-a-disk-image)).
 - Two rows can share one `archive_path`, as when `foo|.a/sub` runs through
   `.a -> b` and `bar|b/sub` names the same files. The archive holds one
   copy of each file, named in both rows, and the link the first row
   recreated, which the second leaves as it is.
-- A link that cannot be recreated in the staging tree (for example when its
-  target cannot be read, or its staged directory cannot be written or
-  resolves outside the staging directory) keeps its `symlink` row with the
-  error `not recreated in the archive: <why>` and no `archive_path`, and
-  the log says `symlink not recreated: <path>: <why>`.
+- A link that cannot be recreated in the staging tree (its target cannot
+  be read, or its staged directory cannot be written or resolves outside
+  the staging directory) keeps its `symlink` row with the error
+  `not recreated in the archive: <why>` and no `archive_path`, and the log
+  says `symlink not recreated: <path>: <why>`.
 
 ### Links in a disk image
 
 In image mode (`-r`, a mounted disk image) an absolute link inside the
-image would resolve against the analyst's own workstation. A link whose
-target leads out of the image root is therefore never followed: the glob
-expander asks before it lists a directory or looks a name up in one, and
-looks at nothing behind such a link. The catalog walk logs the link once,
-as
+image would resolve against the analyst's own workstation, so a link whose
+target leads out of the image root is never followed, and nothing behind
+it is looked at. The catalog walk logs the link once, as
 `[shared] /img/home/bob/.config: the symlinked directory leads out of the image root; nothing under it was listed, not walked`
 (for a Windows reparse point other than a symlink or junction, such as a
 cloud-file placeholder,
 `[shared] /img/home/bob/.config is a reparse point other than a symlink or junction; nothing behind it was looked at, not walked`),
-and records the link itself as one `shared` `symlink` row, unless a match
-claims it, whether or not anything behind it would have matched: the line
-and the row do not depend on what the analyst's host holds. Since nothing
-behind the link was listed, no agent is known to have files there, so the
-line and the row name `shared` even when only one agent's catalog paths
-lead through it. Home discovery takes nothing behind such a link as a home (see
+and records it as one `shared` `symlink` row, unless a match claims it.
+The line and the row appear whether or not anything behind the link would
+have matched, and name `shared` even when only one agent's catalog paths
+lead through it, so they do not depend on what the analyst's host holds.
+Home discovery takes nothing behind such a link as a home (see
 [Home directory discovery](#home-directory-discovery)), and project
 discovery reads no source behind one and logs one line per link
 ([Project discovery in `internals.md`](internals.md#project-discovery)). A
 link that leaves the home but stays inside the image root is followed by
 the glob and refused by the walk as described above.
 
-- A passwd home, discovered project or `-p` whose path holds `.` or `..` is
-  collected under the path the system reaches for it (on Linux and macOS
-  the physical path: `/srv/dotlink/../frank` with `srv/dotlink` a link to
-  `b/c` is `/srv/b/frank`).
-- On Windows a file or directory the root check let through that Windows
-  nonetheless opens outside the image root is not copied or listed and is
-  logged once
-  (`...: the root check allowed it but Windows opened it outside the image root; nothing from it was used`;
-  [The image root in `internals.md`](internals.md#the-image-root) has the
-  detail).
+- On Windows a file or directory that Windows opens outside the image root
+  although the root check let it through is not used, and is logged once
+  ([Image mode on Windows in `windows.md`](windows.md#image-mode-on-windows)).
 - An excluded path that is itself a link (on Windows a symlink or a
   junction) gets a `symlink` `skipped_excluded` row: the link's own lstat
   metadata and size and its target as stored, with no archive path. It is
@@ -322,119 +291,69 @@ The Claude Code CLI keeps per-project MCP server logs outside its config
 home, in a cache directory that `CLAUDE_CONFIG_DIR` does not move:
 `<project slug>/mcp-logs-<server>/<timestamp>.jsonl`, one file per server
 per start of the CLI, one JSON object per line with `cwd`, `sessionId`,
-`timestamp` and either `debug` or `error`. It is
-collected as `claude-code` from these locations, none flagged
-`secret: true`:
+`timestamp` and either `debug` or `error`. It is collected as
+`claude-code` from these locations, none flagged `secret: true`:
 
 | Location | Platform |
 | --- | --- |
-| `Library/Caches/claude-cli-nodejs` | macOS (observed with CLI 2.1.295, October 2026) |
-| `.cache/claude-cli-nodejs` | Linux, when `XDG_CACHE_HOME` is unset (observed with CLI 2.1.310, October 2026) |
-| `AppData/Local/claude-cli-nodejs/Cache/*` | Windows (observed with CLI 2.1.309, October 2026) |
+| `Library/Caches/claude-cli-nodejs` | macOS |
+| `.cache/claude-cli-nodejs` | Linux, when `XDG_CACHE_HOME` is unset |
+| `AppData/Local/claude-cli-nodejs/Cache/*` | Windows |
 
-On Windows the catalog names each project-slug directory under `Cache/`
-rather than the directory itself: when `doubleagent collect` runs on
-Windows it matches exclusions without regard to case, and the Claude
-Desktop exclusion `*/Claude*/Cache` would prune
-`AppData/Local/claude-cli-nodejs/Cache` whole. The slug directories are
-not named `Cache`, so they are collected on every platform. A relocated `XDG_CACHE_HOME` on Linux is not found.
+On Windows the catalog names each project-slug directory under `Cache/`,
+not `Cache/` itself, since the Claude Desktop exclusion `*/Claude*/Cache`,
+which ignores letter case, would prune it whole. A relocated
+`XDG_CACHE_HOME` on Linux is not found.
 
 Two more directories outside the config home are collected as
-`claude-code`, at the same paths under the home on
-Linux, macOS and Windows (observed with CLI 2.1.309 on Windows and 2.1.310
-on Linux and macOS, October 2026):
+`claude-code`, at the same paths on Linux, macOS and Windows:
 
 | Location | What it holds |
 | --- | --- |
-| `.local/state/claude` | `locks/<version>.lock`, a JSON object with `acquiredAt`, `execPath`, `pid` and `version` (138 bytes on Linux and macOS), written when a session of that version starts and removed when it exits; the `locks/` directory is empty otherwise, so a lock in a collection names the process and binary of a session that had not exited. |
+| `.local/state/claude` | `locks/<version>.lock`, a JSON object with `acquiredAt`, `execPath`, `pid` and `version`, written when a session of that version starts and removed when it exits, so a lock in a collection names the process and binary of a session that had not exited. |
 | `.cache/claude` | `staging/`, which the native installer creates on every platform; it was empty whenever it was listed. |
 
-On macOS the CLI also writes `~/Applications/Claude Code URL Handler.app`
-when its first session exits, a small application bundle (1.1 KB) that
-registers the CLI as the handler of `claude-cli:` links with Launch
-Services, the macOS registry of which application opens which kind of
-link (observed with CLI 2.1.310 on macOS 26.6, October 2026). It is
-collected as `claude-code`: `Contents/Info.plist`
-names the `claude-cli` URL scheme, and `Contents/MacOS/claude` is a
-symbolic link to `~/.local/bin/claude`, recorded as a `symlink` row with
-its target. The bundle is outside `~/.local` and `~/.claude`, so it is
-evidence that the CLI was installed and run even when those directories
-were removed by hand.
+On macOS the CLI writes `~/Applications/Claude Code URL Handler.app` the
+first time a session exits. The bundle registers the `claude-cli:` link
+scheme with Launch Services (the macOS registry of which application opens
+which kind of link), and its `Contents/MacOS/claude` is a link to
+`~/.local/bin/claude`, recorded as a `symlink` row. It is collected as
+`claude-code`, and it shows the CLI was installed and run even after
+`~/.local` and `~/.claude` were removed.
 
 ## Claude Code temp root and git excludes
 
 The Claude Code CLI gives each session a directory under its temp root,
 `<project slug>/<session id>/`, holding `scratchpad/`, the model's
 scratch space, and `tasks/`, the `<id>.output` files of background
-commands and subagents. On Windows, Claude Code's own cleanup at a later
-session start removed the directories of earlier sessions, open ones
-included, and the directories outlived a reboot (observed with CLI
-2.1.309, October 2026):
+commands and subagents:
 
 | Platform | Temp root | Collected |
 | --- | --- | --- |
 | Windows | `AppData/Local/Temp/claude` under the home | Yes, as `claude-code`, none flagged `secret: true` |
 | Linux, macOS | `/tmp/claude-<uid>` on Linux; `/private/tmp/claude-<uid>` on macOS, also reached as `/tmp/claude-<uid>`, not the per-user temporary directory in `$TMPDIR` | No: outside every home; copy it by hand ([issue 163](https://github.com/seanthegeek/doubleagent/issues/163)) |
 
-On Linux and macOS the temp root holds more than the session directories,
-and lasts a shorter time (observed with CLI 2.1.310 on Ubuntu 26.04 and
-macOS 26.6, October 2026):
-
-- **One directory per process, not per session.** A new session's
-  directory is named by its session id. A resumed session
-  (`claude --resume`, `claude --continue`), the `claude agents` console
-  and a command that starts no session, such as `claude mcp add` or
-  `claude mcp list`, each get a directory of their own under another id,
-  so the directories outnumber the sessions in `~/.claude/projects/`. On
-  macOS a `/clear` added a directory under the new session's id, and one
-  session of the VS Code extension made two. Every level is mode 0700
-  except `tasks/`, which is 0775 on Linux and 0755 on macOS and appears at
-  the session's first shell command. On macOS a session's directory is
-  created when the session starts, before its first prompt; the first
-  session after the sign-in made none, and left the temp root itself
-  empty.
-- **`scratchpad/`** holds files the model writes there for later use, and
-  they exist nowhere else: on macOS a shell command the model proposed
-  wrote a 31 KB word list to `scratchpad/words-3000.txt` (mode 0644).
-- **`tasks/`** holds a background command's output as
-  `<9 base-36 characters>.output` (22 bytes each for two `sleep`
-  commands on the install observed), and a subagent's as
-  `<agent id>.output`, which on Linux and macOS is a symbolic link to the
-  subagent's transcript
-  `~/.claude/projects/<slug>/<session id>/subagents/agent-<agent id>.jsonl`
-  (on Windows it was an empty file).
-- **`bash-edit-diff/<19 digits>-<19 digits>-<16 hex>/`**, at the top of
-  the temp root, is a git repository Claude Code makes at a shell command
-  to see what the command changed: a snapshot commit of the project's
-  working tree, with an `objects/info/alternates` file (git's list of
-  other object stores to read) naming the project's `.git/objects`. On
-  macOS it is a bare repository (one with no working tree) holding
-  `HEAD`, `config`, `config.global`, `index`, `info/attributes`,
-  `info/exclude` (a copy of the project's), `objects/` and
-  `refs/heads/<branch>`. It is removed when the session exits; the empty
-  `bash-edit-diff/` stays.
-- **The session directories outlive `/exit`** and are removed by
-  Claude Code's retention sweep, which deletes a transcript older than
-  `cleanupPeriodDays` (30 days unless set) together with its session's
-  `scratchpad/` directory. On the install observed the sweep ran 10 to 20
-  minutes after a session's last prompt and never in a session that had
-  none, so the temp root reaches back about as far as the transcripts; on
-  macOS its marker, `~/.claude/.last-cleanup`, was written about 20
-  minutes after a session's first prompt.
-- **A reboot clears it.** `/tmp` on Ubuntu 26.04 is a tmpfs, a
-  file system held in memory, and macOS empties `/private/tmp` at boot, so
-  after a reboot nothing of the temp root is left: no scratchpads, task
-  outputs or snapshot repositories. On Windows the temp root outlived a
-  reboot.
-
-On macOS each CLI process also creates a Unix socket,
-`/tmp/cc-socks/<pid>.sock` (mode 0600, in a directory of mode 0700), when
-it starts, and removes it when it exits through `/exit`; a process that
-ends another way leaves its socket behind, as the native installer's own
-run of the CLI did. The socket holds no data and is outside every home,
-so it is not collected; its name is the process ID of a CLI process, and
-a reboot removes the directory. No `cc-socks` directory was seen in
-`/tmp` on Linux.
+On Linux and macOS the temp root holds one directory per CLI process,
+resumes, the `claude agents` console and `claude mcp` commands included,
+so the directories outnumber the sessions. `scratchpad/` holds files the model
+wrote for later use, which exist nowhere else. In `tasks/` a background
+command's output is `<9 base-36 characters>.output`, and a subagent's is
+`<agent id>.output`, on Linux and macOS a link to the subagent's
+transcript (on Windows an empty file). On Linux and macOS,
+`bash-edit-diff/` at the top of the root holds short-lived git snapshots
+of the project's working tree, taken at a shell command to see what it
+changed, each naming the project's `.git/objects` in
+`objects/info/alternates` and removed when the session exits. Claude
+Code's retention sweep (`cleanupPeriodDays`, 30 days unless set) removes a
+session's `scratchpad/` with its transcript, so the root reaches back
+about as far as the transcripts. On Windows Claude Code's own cleanup at a
+later session start removed the directories of earlier sessions, open
+ones included, and the root outlived a reboot; on macOS, and on Ubuntu
+26.04 where `/tmp` is held in memory, a reboot empties it. On macOS each
+CLI process also creates a socket, `/tmp/cc-socks/<pid>.sock`, removed at
+`/exit` and left behind when the process ends another way; it holds no
+data, is outside every home and is not collected. The detail is in
+[Scratch directories in `research/claude-code.md`](../research/claude-code.md#scratch-directories).
 
 With `claude --debug` the CLI also writes `~/.claude/debug/<session id>.txt`
 and a `debug/latest` symbolic link to it, both kept after the session
@@ -442,19 +361,15 @@ exits. They are under the config home and are collected as `claude-code`:
 the log as a file, the link as a `symlink` row with its target (see
 [Statuses in `collection-output.md`](collection-output.md#statuses)).
 
-When a user grants a standing permission in a project, Claude Code
-writes it to the project's `.claude/settings.local.json` and adds
+When a user grants a standing permission in a project, Claude Code writes
+it to the project's `.claude/settings.local.json` and adds
 `**/.claude/settings.local.json` to the user's global git exclude file,
-`~/.config/git/ignore`, so the grant stays out of commits (observed with
-2.1.309 on Windows, October 2026, where it created the file). `doubleagent collect` does not take
-that file: it is git's, and a catalog line for
-it would mark every home that has one as a Claude Code home. Check it by
-hand when it matters which patterns Claude Code added. Claude Code also
-rewrites a project's `.git/info/exclude` with patterns for its own
-project files (eleven lines naming `claude` after a `/loop` scheduled
-task on the install observed); that file is collected with
-the project's [git metadata](#git-metadata), so its patterns are in the
-collection.
+`~/.config/git/ignore`, creating the file when needed. That file is git's
+and is not collected, since a catalog line for it would mark every home
+that has one as a Claude Code home; check it by hand when it matters which
+patterns Claude Code added. Claude Code also adds patterns naming `claude`
+to a project's `.git/info/exclude`, which is collected with the project's
+[git metadata](#git-metadata).
 
 ## Claude Desktop data directories
 
@@ -468,7 +383,7 @@ signing key `spaces-present/*/link-key`) apply in each data directory.
 
 | Location | What it holds |
 | --- | --- |
-| `Library/Application Support/Claude`, `.config/Claude`, `AppData/Roaming/Claude` | The data directory on macOS, Linux, and an unpackaged Windows install. On Linux (the official `.deb`, observed 2026-10-11) the logs are inside it, in `.config/Claude/logs/`. |
+| `Library/Application Support/Claude`, `.config/Claude`, `AppData/Roaming/Claude` | The data directory on macOS, Linux, and an unpackaged Windows install. On Linux the logs are inside it, in `.config/Claude/logs/`. |
 | `AppData/Local/Packages/Claude_*/LocalCache/Roaming/Claude`, `AppData/Local/Packages/AnthropicPBC.Claude_*/LocalCache/Roaming/Claude` | The data directory of the MSIX build (MSIX, the Windows packaged-app format). The app reports it as `AppData\Roaming\Claude`, but MSIX filesystem virtualisation stores it here, and `AppData\Roaming\Claude` does not exist on disk. |
 | `AppData/Local/Claude` | The MSIX build's logs (`logs/main.log`, `mcp.log` and the others). |
 | `AppData/Local/Claude-Data` | An alternative Windows data directory the app can choose, collected whole including its `<package family>` child. |
@@ -482,18 +397,16 @@ and `*-gitdir` directories) lives in the Claude Code CLI's temp root,
 `git-shadow/cli-temp-roots.json` under the data directory. That root is
 outside every home and is not collected; the JSON list is (see
 [Claude Code temp root and git excludes](#claude-code-temp-root-and-git-excludes)). The CLI
-binary the app downloads into `claude-code/<version>/<hash>/` (255 MB on
-Linux, 247 MB on Windows) is excluded by `*/Claude*/claude-code` on every
-platform and gets one `skipped_excluded` row with its size (on macOS a
-`claude.app` bundle per version, 476 MB for two versions observed).
+binary the app downloads into `claude-code/<version>/<hash>/` (on macOS a
+`claude.app` bundle per version) is excluded by `*/Claude*/claude-code` on
+every platform and gets one `skipped_excluded` row with its size.
 
 On macOS the data directory also holds `Partitions/launch-preview-static/`
 and `Partitions/cowork-file-preview/`, the Chromium profiles of two
-Electron session partitions (observed with 2.31226.1, October 2026). They
-are collected; the `Cookies*` secret glob crosses `/` and flags the
-launch-preview partition's `Cookies` and `Cookies-journal`, and the
-`*/Claude*/Cache` and `*/Claude*/Code Cache` exclusions take each
-partition's `Cache/` and `Code Cache/`.
+Electron session partitions. They are collected; the `Cookies*` secret
+glob crosses `/` and flags the launch-preview partition's `Cookies` and
+`Cookies-journal`, and the `*/Claude*/Cache` and `*/Claude*/Code Cache`
+exclusions take each partition's `Cache/` and `Code Cache/`.
 
 `CLAUDE_USER_DATA_DIR`, when set, moves the data directory and the logs
 anywhere. That location is not a catalog line and is not collected; when
@@ -502,14 +415,12 @@ the variable was set on the host, copy the directory it names by hand.
 ## Cowork VM disks
 
 Cowork runs its sessions in a virtual machine whose disks live in
-`vm_bundles/` under the data directory. The whole directory is excluded
-by the `*/Claude*/vm_bundles` glob: by default it yields one
-`skipped_excluded` row with its on-disk size and no rows for the files
-inside, and `--full` collects it like any other exclusion,
-each file still subject to `--max-file-size`. Observed on macOS, Claude
-Desktop 2.31226.1, October 2026 (no `vm_bundles` directory exists on the
-MSIX build or on the Linux `.deb` install, where the Cowork VM
-was unsupported in a nested-virtualisation guest):
+`vm_bundles/` under the data directory. The `*/Claude*/vm_bundles`
+exclusion gives the whole directory one `skipped_excluded` row with its
+on-disk size and no rows for the files inside. On a macOS install it held
+the files below; the MSIX build and the Linux `.deb` install had no
+`vm_bundles` directory (on Linux the Cowork VM was unsupported in a
+nested-virtualisation guest):
 
 | File | Size | What it is |
 | --- | --- | --- |
@@ -540,33 +451,29 @@ their state under `~/.gemini`. Everything is collected as `antigravity`:
 
 | Location | What it holds |
 | --- | --- |
-| `.gemini/antigravity` | The desktop app's data directory: `conversations/<uuid>.db` (one SQLite database per conversation), `conversation_summaries.db`, `brain/<uuid>/` (per-conversation transcript logs and tool output), `annotations/`, `scratch/` (documents the agent wrote), `plugin_data/<plugin>/`, `sidecar_data/<name>/logs/sidecar.log` (the scheduler log of each automation) and `antigravity_state.pbtxt`. Observed on macOS with app 2.23.0 and on Linux with app 2.23.1, October 2026; before 2.0 the IDE used this directory. |
+| `.gemini/antigravity` | The desktop app's data directory: `conversations/<uuid>.db` (one SQLite database per conversation), `conversation_summaries.db`, `brain/<uuid>/` (per-conversation transcript logs and tool output), `annotations/`, `scratch/` (documents the agent wrote), `plugin_data/<plugin>/`, `sidecar_data/<name>/logs/sidecar.log` (the scheduler log of each automation) and `antigravity_state.pbtxt`. Before 2.0 the IDE used this directory. |
 | `.gemini/antigravity-cli` | The CLI's data directory, with the same conversation, summaries and `brain/` layout plus `history.jsonl`, `settings.json` and its logs under `log/`. |
 | `.gemini/antigravity-ide` | The data directory of the separately installed Antigravity IDE. |
 | `.gemini/antigravity-backup` | The backup the desktop app takes when it migrates pre-2.0 IDE data into `antigravity-ide`. |
 | `.gemini/config` | Configuration the CLI and the app share: `config.json`, `mcp_config.json`, installed plugins under `plugins/`, project files under `projects/`, and `sidecars/<name>/sidecar.json`, one per automation (a sidecar is the app's name for a helper process its language server runs; the `schedule` kind runs an agent task on a schedule). |
-| `Library/Application Support/Antigravity`, `.config/Antigravity`, `AppData/Roaming/Antigravity` | The desktop app's Electron user-data directory, the per-user directory where Electron and its Chromium engine keep the app's own state: `app_storage.json` (UI state, including the last project and the signed-in account name), `Cookies`, `Local Storage/`, `Session Storage/` and the Chromium caches. The macOS path was observed with app 2.23.0 and the Linux and Windows paths with app 2.23.1. On Linux and Windows the logs are inside it, in `logs/` (observed on both). |
+| `Library/Application Support/Antigravity`, `.config/Antigravity`, `AppData/Roaming/Antigravity` | The desktop app's Electron user-data directory, the per-user directory where Electron and its Chromium engine keep the app's own state: `app_storage.json` (UI state, including the last project and the signed-in account name), `Cookies`, `Local Storage/`, `Session Storage/` and the Chromium caches. On Linux and Windows the logs are inside it, in `logs/`. |
 | `Library/Logs/Antigravity` | The desktop app's logs on macOS: `main.log` and `language_server.log`. |
 | `.cache/antigravity`, `AppData/Local/antigravity` | The plugin marketplace staging directory under Go's per-user cache directory (Linux and Windows); empty on every install observed. |
 | `.config/antigravity/plugin-secrets.json`, `Library/Application Support/antigravity/plugin-secrets.json`, `AppData/Roaming/antigravity/plugin-secrets.json` | The CLI's file store for plugin credentials, used when no OS keychain is available. CLI 1.3.4 names the Linux path in its log; the macOS and Windows paths are inferred from Go's per-OS configuration directory and were not observed. On macOS and Windows the directory is the desktop app's user-data directory when the app is installed, and the file is collected once. |
 
-The exclusions take the binaries and caches out of these directories,
-each with one `skipped_excluded` row: `bin/` in each `.gemini` data
-directory (the app's `webm_encoder` was 12.7 MB on the observed install),
-each plugin's `plugin_data/<plugin>/bin/` (the Google Docs plugin's
-binary was 31.9 MB), `cache/marketplaces/` (a copy of the plugin
+The exclusions, each with one `skipped_excluded` row, take out the
+binaries (`bin/` in each `.gemini` data directory and each plugin's
+`plugin_data/<plugin>/bin/`), `cache/marketplaces/` (a copy of the plugin
 marketplace and of each plugin downloaded from it), agent worktrees under
 `brain/<uuid>/.system_generated/worktrees`, the sidecar SDK (the
 JavaScript library the app installs for automation code) in
 `.gemini/antigravity*/lib/node_modules` and `.gemini/config/node_modules`,
-and the Electron caches `Cache`, `Code Cache`, `GPUCache`,
-`DawnGraphiteCache`, `DawnWebGPUCache`, `blob_storage`,
-`Shared Dictionary`, `CachedData` and `Crashpad` and the spell-check
-`Dictionaries` in the user-data directory. The rest of
-`.gemini/antigravity/cache/` is collected: the user-data directory's
-`Cache` exclusion names its three locations
+and the user-data directory's Electron caches and spell-check
+`Dictionaries`; `--list` names each. The rest of
+`.gemini/antigravity/cache/` is collected, since the `Cache` exclusion
+names the user-data directory's three locations
 (`Library/Application Support/Antigravity/Cache`,
-`.config/Antigravity/Cache`, `AppData/Roaming/Antigravity/Cache`), so the case-insensitive match of a run on Windows does not prune it.
+`.config/Antigravity/Cache`, `AppData/Roaming/Antigravity/Cache`).
 
 The CLI's file token `antigravity-oauth-token`, each plugin's OAuth
 credential, `plugin_data/<plugin>/token.json` in any `.gemini/antigravity*`
@@ -574,19 +481,18 @@ directory, and the CLI's `plugin-secrets.json` are flagged
 `secret: true`; the `plugin-secrets.json` patterns accept the directory
 spelled `antigravity` or `Antigravity`. The Electron `Cookies` and
 `Trust Tokens` databases and `Local Storage/` are collected unflagged;
-`Cookies` held no rows on the macOS install. On the observed macOS and
-Linux installs a scheduled automation created no launchd job, systemd
+`Cookies` held no rows on the macOS install. On the macOS and Linux
+installs checked, a scheduled automation created no launchd job, systemd
 unit, autostart entry or cron entry: it runs inside the app's language
-server while the app runs, its definition is the `sidecar.json` above,
-and its scheduler log is in `.gemini/antigravity/sidecar_data/<name>/logs/`.
+server while the app runs, and its record is the `sidecar.json` and
+scheduler log above.
 
 ## ChatGPT desktop data directories
 
 On Windows the ChatGPT desktop app installs from the Microsoft Store as
 an MSIX package (the Windows app package format, whose per-user data
-directory is `AppData/Local/Packages/<package family name>`). By October
-2026 the package was named `OpenAI.Codex` (ChatGPT 26.1007.9446.0,
-observed on Windows 11 ARM64): the app is a Chromium build with OpenAI's
+directory is `AppData/Local/Packages/<package family name>`). The
+package is named `OpenAI.Codex`: the app is a Chromium build with OpenAI's
 Codex agent bundled, and the bundled Codex keeps its state in `~/.codex`,
 collected as `codex-cli`. The older `OpenAI.ChatGPT-Desktop` package is
 still collected where it exists. Collected as
@@ -600,7 +506,7 @@ still collected where it exists. Collected as
 | `<pkg>/Settings` | The package's settings hive, `settings.dat`. |
 
 The rest of the `web/Codex` directory, Chromium's component data, crash
-reporting and metrics (about 160 MB on the install), is not named by a
+reporting and metrics (about 160 MB on one install), is not named by a
 catalog line and gets no manifest row. The profile's caches (`Cache`,
 `Code Cache`, `GPUCache`, `DawnGraphiteCache`, `DawnWebGPUCache`,
 `blob_storage`, `Service Worker/CacheStorage` and `ScriptCache`) and its
@@ -618,21 +524,21 @@ On the install checked, a plain chat and an image generation left no
 local transcript: the chat's only local traces are a title and a resume
 token, so ChatGPT conversations are server-side. Not collected: the
 binary copies and Node.js runtime under `AppData/Local/OpenAI/Codex`, the
-1.27 GB runtime under `.cache/codex-runtimes`, and the sandbox's scratch
+runtime under `.cache/codex-runtimes`, and the sandbox's scratch
 directories in `AppData/Local/Temp`, which have no stable name. The
 evidence is in
 [`research/chatgpt-desktop.md`](../research/chatgpt-desktop.md).
 
-On macOS the app is the same build, a Chromium shell hosting an Electron-style web app (ChatGPT 26.1007.71326,
-observed on macOS 26.6.2, October 2026), with the bundle identifier
-`com.openai.codex`; the paths of the former native app
-(`com.openai.chat`) no longer appear, but they are still collected on
-hosts that have them. Collected as `chatgpt-desktop`:
+On macOS the app is the same build, a Chromium shell hosting an
+Electron-style web app, with the bundle identifier `com.openai.codex`; the
+paths of the former native app (`com.openai.chat`) no longer appear, but
+they are still collected on hosts that have them. Collected as
+`chatgpt-desktop`:
 
 | Location | What it holds |
 | --- | --- |
 | `Library/Application Support/Codex/Default`, and `Local State`, `Last Version`, `statsig-state.json`, `.codex-tpp-local-executor-installation-id` and `browser-sidebar-page-states.json` beside it | The Chromium profile and the files beside it, as on Windows, except that the cookie store is `Default/Cookies` and `Local State` holds no cookie key. |
-| `Library/Application Support/Codex/executor-plugins`, `artifact-sessions` | A bundled MCP server for the app's own tools (its 949 KB `server.mjs` is excluded), and an empty working directory. |
+| `Library/Application Support/Codex/executor-plugins`, `artifact-sessions` | A bundled MCP server for the app's own tools (its `server.mjs` is excluded), and an empty working directory. |
 | `Library/Application Support/com.openai.codex`, `Library/Application Support/com.openai.codex.installer` | The update switch of Sparkle (the macOS app update framework) and the installer's install identifiers. |
 | `Library/Logs/com.openai.codex` | The app's own log. |
 | `Library/Preferences/com.openai.codex.plist`, `com.openai.codex.installer.plist`, `com.openai.sky.CUAService.plist` | Preferences of the app, its installer and the computer-use service (`com.openai.sky.CUAService`). |
@@ -643,15 +549,15 @@ The same profile caches are excluded, in `Default` and in each partition.
 `Library/Caches/Codex`, `Library/Caches/com.openai.codex` and
 `Library/Caches/com.openai.sky.CUAService` are caches and are not
 collected. In `~/.codex` the app places the computer-use app bundle,
-`computer-use/Codex Computer Use.app` (77 MB), which is excluded with
+`computer-use/Codex Computer Use.app`, which is excluded with
 `.codex/computer-use/*.app`. The bundled Codex also writes
 `.codex/shell_snapshots/<thread uuid>.<unix ns>.sh`, the user's exported
 shell environment for each open thread, which can hold any API key the
-login shell exports; the snapshots are flagged `secret: true`. On ChatGPT 26.1013.40934 (macOS, October 2026) a reply
-to a ChatGPT conversation from inside the app left nothing on disk, and
-the app's paired-phone remote control left no file of its own: its
-local record is a row in `.codex/state_5.sqlite`, two keys in
-`.codex/.codex-global-state.json` and rows in the app server's log
+login shell exports; the snapshots are flagged `secret: true`. On the macOS
+install checked, a reply to a ChatGPT conversation from inside the app
+left nothing on disk, and the app's paired-phone remote control left no
+file of its own: its local record is a row in `.codex/state_5.sqlite`, two
+keys in `.codex/.codex-global-state.json` and rows in the app server's log
 database `.codex/logs_2.sqlite`, all collected as `codex-cli`.
 
 A thread with no project runs in the app's projectless output directory,
@@ -673,96 +579,32 @@ as `cursor`:
 | Location | What it holds |
 | --- | --- |
 | `<data>/User` | The editor's settings, `globalStorage/state.vscdb`, which holds the agent conversations and the sign-in tokens (see [Credentials](#credentials)), the per-workspace `workspaceStorage`, and the `globalStorage` of Cursor's built-in extensions. |
+| `<data>/User/globalStorage/mcp-oauth-attempts/<uuid>.json` | A plaintext record of the OAuth client registration made for a plugin's MCP server (Model Context Protocol, through which the agent calls the plugin's tools): the client id, the redirect URIs and the server URLs, and no token. Cursor keeps one per server and replaces it at each sign-in or reconnection; the tokens are encrypted keys inside `state.vscdb`. |
 | `<data>/logs` | One directory of logs per launch. |
 | `<data>/AgentStores` on macOS, `.local/state/cursor/agent-stores` on Linux, `AppData/Local/Cursor/AgentStores` on Windows | The sync stores of the agent's files, one per account and one per conversation (`cursor_agent_stores/<id>/.sync/index.sqlite` with `root-id`, `mount.json` and `sync.lock`), and the pins of the open conversations (`.control/<id>/pins/`). The directory names carry the numeric account id. |
-| `<data>/update-supervisor` | One directory per in-app update: on macOS `events.jsonl`, `result.json` and `app-ready.json`, which record which build ran from when; on Windows `win32/<installationId>/` with `app-ready.json` and `state.json` beside the excluded `inno_updater.exe`. |
-
-The `AgentStores` and `update-supervisor` directories were seen on macOS
-(Cursor 3.25.9 and 3.26.13, October 2026). On Linux (Cursor 3.25.9 from
-the Ubuntu deb, October 2026) the sync stores were in the XDG state
-directory, `~/.local/state/cursor/agent-stores/cursor_agent_stores`, and
-not under `<data>`; `update-supervisor` was not seen on the deb install,
-which is updated through apt, not by the in-app updater, and its Linux
-line is kept but unobserved. The IDE on Linux downloads its copy of
-the Agent CLI only when a cloud or remote-host feature is first used,
-not at folder open or for local agent turns: the
-`anysphere.cursor-agent-worker/agent-cli` directory appeared at the
-first cloud-agent attempt, holding two partial
-`cursor-agent-<version>-<pid>-<epoch ms>.tar.gz` downloads of 88.6 MB
-and 35.1 MB, so the `agent-cli` exclusion below applies on Linux as
-well.
-
-On Windows (Cursor 3.26.13 from the per-user installer, Windows 11 arm64,
-October 2026) the sync stores were in `%LOCALAPPDATA%\Cursor\AgentStores`
-(`AppData/Local/Cursor/AgentStores`), not under `<data>`;
-`%APPDATA%\Cursor\AgentStores` never existed. The Windows build updates
-through an updater made with Inno Setup (a common builder of Windows
-installers), and `update-supervisor` appeared only with the update to
-3.26.16: an in-app update earlier the same day, while on 3.26.13, left
-none. The update to 3.26.16 wrote
-`update-supervisor\win32\<installationId>\` with `app-ready.json` and
-`state.json`, which are collected, and a copy of `inno_updater.exe`, 3.4
-MB, which is excluded by the pattern below. The updater's own log,
-`%LOCALAPPDATA%\Temp\cursor-inno-updater-<epoch s>.log`, 4.9 MB, is
-outside the catalog roots and is not collected. As on Linux, the IDE extracted its copy of
-the Agent CLI only during the cloud-agent steps, not at folder open or
-for local agent turns: the `anysphere.cursor-agent-worker/agent-cli`
-directory, 262.7 MB, is excluded by the pattern below, and the worker's
-bookkeeping beside it,
-`cursor-agent-worker-<id>.{install,log,owner.json,restart.json,spec}`, is
-collected. On that arm64 install the worker failed to load its native
-module, and its `.log` holds the crash; the log grows with each spawn
-attempt, from 557 KB after the first to 5.6 MB after five, and is
-collected under the size cap. The Agents window also
-leaves one scaffold project per launch under `~/.cursor/projects`, named
-after a temporary folder it opened and removed
-(`C-Users-<user>-AppData-Local-Temp-<uuid>`), with `canvases/` and `mcps/`
-and about 60 small files each; their `canvases/node_modules` is excluded
-and the `mcps/` tool manifests are collected.
-
-Installing a plugin from Cursor's plugin library (the Google Calendar
-plugin, Windows, October 2026) wrote three more kinds of file, two of
-them collected. `<data>/User/globalStorage/mcp-oauth-attempts/<uuid>.json`
-is collected: a plaintext record of the OAuth client registration made
-for the plugin's MCP server (Model Context Protocol, the protocol through
-which the agent calls the plugin's tools), with the client id, the
-redirect URIs and the server URLs, and no token; Cursor keeps one such
-file per server and replaces it at each sign-in or reconnection, and the
-tokens themselves are encrypted keys inside `state.vscdb` (see
-[Credentials](#credentials)).
-`.cursor/projects/<project>/agent-tools/<uuid>.txt` is collected: the
-tool manifest of an MCP server that the agent fetched during a turn, 38
-KB on that install. The marketplace copy of the plugin under
-`.cursor/plugins/cache` is excluded, below.
+| `<data>/update-supervisor` | One directory per in-app update: on macOS `events.jsonl`, `result.json` and `app-ready.json`, which record which build ran from when; on Windows `win32/<installationId>/` with `app-ready.json` and `state.json` beside the excluded `inno_updater.exe`. The Linux deb is updated through apt and was not seen to write one. |
+| `.cursor/projects/<project>/agent-tools/<uuid>.txt` | The tool manifest of an MCP server that the agent fetched during a turn. |
+| `.cursor/projects/C-Users-<user>-AppData-Local-Temp-<uuid>` | On Windows, one scaffold project per launch of the Agents window, named after a temporary folder it opened and removed, with `canvases/` and `mcps/` and about 60 small files; its `mcps/` tool manifests are collected. |
 
 Excluded, each recorded as `skipped_excluded` with its size:
 
 | Pattern | What it is |
 | --- | --- |
-| `*/User/globalStorage/anysphere.cursor-agent-worker/agent-cli` | A copy of the Cursor Agent CLI that the IDE's agent worker runs, 608 MB on the macOS install. The worker's own files beside it (`cursor-agent-worker-<id>.log` and its `.owner.json`, `.restart.json` and `.spec` siblings, and `worker-data/`) are collected. |
-| `*/Cursor/update-supervisor/*/cursor-update-supervisor` | The update supervisor binary, 484 KB, in each update directory. |
-| `*/Cursor/update-supervisor/*/inno_updater.exe` | The Windows updater binary, 3.4 MB, in each update directory. |
-| `.cursor/projects/*/canvases/node_modules` | TypeScript type declarations for Cursor's canvas feature, about 226 KB per project. The project's `agent-transcripts/` and `mcps/` beside it are collected. |
+| `*/User/globalStorage/anysphere.cursor-agent-worker/agent-cli` | A copy of the Cursor Agent CLI that the IDE's agent worker runs; the IDE downloads it only when a cloud or remote-host feature is first used. The worker's own files beside it (`cursor-agent-worker-<id>.log` and its `.install`, `.owner.json`, `.restart.json` and `.spec` siblings, and `worker-data/`) are collected; where the worker crashes, each spawn attempt adds to its `.log`. |
+| `*/Cursor/update-supervisor/*/cursor-update-supervisor` | The update supervisor binary, in each update directory. |
+| `*/Cursor/update-supervisor/*/inno_updater.exe` | The Windows updater binary, in each update directory. |
+| `.cursor/projects/*/canvases/node_modules` | TypeScript type declarations for Cursor's canvas feature. The project's `agent-transcripts/` and `mcps/` beside it are collected. |
 | `.cursor/statsig-cache.json` | A feature-flag cache downloaded from Cursor's servers, 932 KB. |
-| `.cursor/plugins/cache` | The marketplace copy of each installed plugin, `<marketplace>/<plugin>/<sha>/` with `.cursor-plugin/plugin.json`, `mcp.json`, a README, a licence and assets, about 7 KB for the Google Calendar plugin. Which plugins were installed stays collected, in `state.vscdb` and in the per-project `mcps/plugin-<name>-<server>/` manifests; `.cursor/plugins/local` is collected. |
+| `.cursor/plugins/cache` | The marketplace copy of each installed plugin, `<marketplace>/<plugin>/<sha>/` with `.cursor-plugin/plugin.json`, `mcp.json`, a README, a licence and assets. Which plugins were installed stays collected, in `state.vscdb` and in the per-project `mcps/plugin-<name>-<server>/` manifests; `.cursor/plugins/local` is collected. |
 
 `<data>/process-monitor`, Cursor's logs of the processes it runs, one
 file every four hours, is not collected: process activity is the EDR's to
 record (see [Host state is not collected](#host-state-is-not-collected)).
 Neither are `<data>/sentry` (crash-reporting state), `<data>/CachedData`,
 `<data>/CachedProfilesData` and the Chromium caches; none of them is named
-by a catalog line, so they get no manifest row.
-
-Two directories in the per-user temp directory (`$TMPDIR`, under
-`/private/var/folders/.../T/` on macOS) are outside every home and are not
-collected; copy them by hand when they exist:
-
-| Directory | What it holds |
-| --- | --- |
-| `cursor-agent-logs-<uid>/` | The agent worker's session logs, `session-<time>-<pid>-1.log`, and a `latest.log` symlink. The worker rotates or removes them: on the macOS install they were gone within an hour. |
-| `<user>-cursor-zsh/` | Copies of the user's `.zshrc`, `.zshenv`, `.zprofile` and `.zlogin` that the IDE's terminal uses for shell integration. Like Codex's shell snapshots, they can hold any API key the login shell exports. |
-
-The evidence is in [`research/cursor.md`](../research/cursor.md).
+by a catalog line, so they get no manifest row. Cursor's files in the temp
+directory are in [What to copy by hand](#what-to-copy-by-hand). The
+evidence is in [`research/cursor.md`](../research/cursor.md).
 
 ## Home directory discovery
 
@@ -802,17 +644,19 @@ Linux, macOS and Windows:
   passwd user whose home is `/Users/Public` is dropped.
 - **`-u` names:** compared with the user name ignoring case.
 
-What still differs between workstations in image mode comes from their
-file systems. A candidate that is a link is judged on Linux and macOS by
-what it leads to and on Windows by its own entry (below). Whether two
-spellings that differ only in case are one directory is the file system's
-answer: Windows spells a passwd home as the image's disk spells it, so it
-and the glob's match are one home, while on a macOS volume that ignores
-case a passwd home spelled otherwise than its directory is one home and
-the glob's match of that directory a second, collected again under the
-directory's name. On Windows a passwd home holding `\`
-is not read, since Windows would take the `\` as a separator and reach
-another directory.
+In image mode the workstation's file system still decides two things. A
+candidate that is a link is judged by what it leads to on Linux and macOS,
+and by its own entry on Windows (below). Whether two spellings that differ
+only in case are one home is the file system's answer: Windows respells a
+passwd home as the disk does, so it and the glob's match are one home,
+while on a macOS volume that ignores case a passwd home spelled otherwise
+than its directory and the glob's match of that directory are two, and the
+directory is collected again under its own name. On Windows a passwd home
+holding `\` is not read, since Windows would take the `\` as a separator.
+A passwd home, discovered project or `-p` whose path holds `.` or `..` is
+collected under the path the system reaches for it (on Linux and macOS the
+physical path: `/srv/dotlink/../frank` with `srv/dotlink` a link to `b/c`
+is `/srv/b/frank`).
 
 Two candidates that turn out to be one directory are walked once, as the
 first user's, and the log says
@@ -835,11 +679,10 @@ any reason, except that in image mode a home that does not exist is
 dropped there too. When its parent directory still lists it (access denied
 rather than a deleted profile), it also gets an `error_read` row, but it
 is not added to `users` and `homes`; its user counts as found for `-u`.
-On Windows, whether a candidate is a file or a directory is read from its own entry, without
-following a link: a junction or a directory symlink is a home even when
-what it leads to is gone (its listing then fails, so it gets an
-`error_read` row), and a symlink made without the directory flag is
-dropped as a file.
+On Windows a candidate's own entry decides whether it is a directory: a
+junction or directory symlink is a home even when its target is gone (its
+listing then fails, giving an `error_read` row), and a symlink made
+without the directory flag is dropped as a file.
 
 In image mode nothing behind a link whose target leads out of the image
 root is taken as a home: a home parent such as `home` that is such a link
@@ -902,29 +745,20 @@ are collected from every directory that the agent files under
 - A referenced path is used only if it is absolute and names an existing
   directory that is not itself a home.
 - In image mode it is looked up under the root.
-- A `file://` URL has every percent escape decoded (`%20` to a space,
-  `%C3%A9` to `é`) on every platform. A malformed escape (`%zz`) stays as
-  written, and so does a URL whose decoded path would hold a newline.
-- A path read from a quoted string or key of a JSON or JSON5 file has each
-  `\uXXXX` escape read as the character it names (`caf\u00e9` is `café`)
-  and a surrogate pair (`\ud83d\ude00`) as one character, before any other
-  rule here. A lone half of a pair and an escape naming a backslash
-  (`\u005c`) stay as written, and so does a whole value whose escape would
-  give a newline or a NUL.
+- A `file://` URL has its percent escapes decoded, and a path read from a
+  JSON or JSON5 string or key its `\uXXXX` escapes, before any other rule
+  here ([Project discovery in `internals.md`](internals.md#project-discovery)
+  has the exact rules).
 - A drive-letter reference (`C:\proj`, `c:/proj`, `file:///c:/proj` or
   `file:///c%3A/proj`, also a JSON key or string such as `"C:\\proj"`)
-  is used in image mode on every platform: it becomes the same path under
-  `-r`, the drive letter dropped, and each part of the path, up to the
-  first link, is spelled as the disk holds it. This holds whatever system
-  the image is of, so in a Linux or macOS image a `file:///C:/proj` URL
-  names `proj` under the root, not a directory named `C:`.
-- Run on Linux or macOS in image mode, `doubleagent collect` finds that
-  spelling by listing each directory: a part takes the entry with the same
-  bytes, else the one entry equal to it whatever the case of its letters
-  (`JOSÉ` finds `josé`). On a disk that keeps case, a reference whose part
-  matches two entries differing only in case, and neither with its own
-  bytes, is not used. A name that is not valid UTF-8 matches only an entry
-  with the same bytes. Run on Windows, the file system finds the spelling.
+  is used in image mode on every platform, whatever system the image is
+  of: it becomes the same path under `-r`, the drive letter dropped, and
+  each part of the path, up to the first link, is spelled as the disk
+  holds it. So in a Linux or macOS image a `file:///C:/proj` URL names
+  `proj` under the root, not a directory named `C:`. Run on Linux or
+  macOS, on a disk that keeps case, a part that matches two entries
+  differing only in case, neither with its own bytes, makes the reference
+  unused.
 - Run on Linux or macOS, every other reference must start with `/` and is
   used as written, an escaped slash (`\/`) undone, under the root in image
   mode; `/C:/proj` is a directory `C:` there, not a drive. A live run
@@ -953,14 +787,13 @@ and the user whose state referenced it (the first one, when several did). `-p`
 directories join the same list. Each gets as its user the owner of the home
 it sits under, or none.
 
-A nanobot workspace outside `.nanobot*` keeps its scheduled jobs
-(`cron/jobs.json`) and local triggers (`triggers/triggers.json`) beside
-one run record per scheduled or triggered run (`cron/runs/`,
-`triggers/runs/`), each with the session key, the prompt and the reply,
-which outlives the session it ran in; those four entries are collected from
-the workspace, and the trigger delivery queue (`triggers/inbox/`,
-`processing/`, `failed/`) is not. The default workspace under `.nanobot/` is
-collected whole by the home catalog.
+From a nanobot workspace outside `.nanobot*` the scheduled jobs
+(`cron/jobs.json`), local triggers (`triggers/triggers.json`) and run
+records (`cron/runs/`, `triggers/runs/`, each with the session key, the
+prompt and the reply, outliving the session it ran in) are collected; the
+trigger delivery queue (`triggers/inbox/`, `processing/`, `failed/`) is
+not. The default workspace under `.nanobot/` is collected whole by the
+home catalog.
 
 Aider's transcript (`.aider.chat.history.md`, with its input and LLM
 histories beside it) and Crush's session database (`.crush/crush.db`) live
@@ -1036,113 +869,40 @@ databases:
 
 ## Agents outside dot directories
 
-Most agents keep their state in a dot directory; a few do not, and some of
-their state must be copied by hand.
+Most agents keep their state in a dot directory. These keep some of it
+elsewhere in the home; each entry says what the catalog collects there:
 
-- **Agent Zero** lives in its install directory (`~/agent-zero`,
-  `~/Desktop/agent-zero`). It is also commonly deployed in containers; see
-  [docker.md](docker.md). The A0 CLI connector, a host-side client of
-  Agent Zero, writes each computer-use screen capture to
-  `_a0_connector/computer_use/<chat id>/` in the system temp directory and
-  deletes older captures as new ones arrive. On Windows that is
-  `AppData/Local/Temp/_a0_connector`, which the catalog collects; on Linux
-  and macOS it is under `/tmp` or `$TMPDIR`, outside any home, so copy
-  `_a0_connector` from there by hand (the connector's
-  `A0_COMPUTER_USE_HOST_ARTIFACT_ROOT` environment variable moves it). On a
-  Windows host without Docker Desktop, the A0 Launcher, Agent Zero's
-  instance manager, can import its own WSL distribution under
-  `AppData/Local/agent-zero/wsl/Ubuntu`, whose virtual disk holds the
-  Docker engine and the instances' named volumes and stays after the
-  launcher is uninstalled. `doubleagent collect` does not open that disk or
-  list its volumes, so collect them from inside the distribution as for
-  [Docker Desktop](docker.md#docker-desktop)
-  ([Host-side companions in `research/agent-zero.md`](../research/agent-zero.md#host-side-companions)).
-- **Local Deep Research** writes reports under
-  `~/Documents/LocalDeepResearch`. It is also commonly deployed in
-  containers; see [docker.md](docker.md).
-- **ShellGPT** keeps its chat history in the system temp directory (`/tmp`
-  on Linux, `/var/folders/.../T` on macOS), which no home-relative catalog
-  entry can reach, so on Linux and macOS it is not collected and must be
-  copied by hand. On Windows the catalog collects the chat directory
-  `AppData/Local/Temp/chat_cache` and the pre-0.9.0 `AppData/Local/Temp/shell_gpt`;
-  the current response cache, `AppData/Local/Temp/cache`, is not collected
-  because the name is too common in a temp directory, so read `CACHE_PATH`
-  from `.sgptrc` and copy that directory by hand
-  ([Chat history and response cache in `research/shellgpt.md`](../research/shellgpt.md#chat-history-and-response-cache)).
-- **OpenCode** 2.0 creates a temp root, `opencode` in the system temp
-  directory (`/tmp/opencode` on Linux, under `/var/folders` on macOS), and
-  tells the model to write its temporary files there. On Linux and macOS
-  it is outside every home and must be copied by hand; on Windows the
-  catalog collects `AppData/Local/Temp/opencode`
-  ([Scratch directories in `research/opencode.md`](../research/opencode.md#scratch-directories)).
-  The OpenCode desktop app keeps its data in `ai.opencode.desktop` (or
+- **Agent Zero** lives in its install directory, and the catalog collects
+  `~/agent-zero` and `~/Desktop/agent-zero`; it is also commonly deployed
+  in containers (see [docker.md](docker.md)). On Windows the catalog also
+  collects the A0 CLI connector's screen captures in
+  `AppData/Local/Temp/_a0_connector`.
+- **Local Deep Research** keeps its downloaded-document library in
+  `~/Documents/LocalDeepResearch/Library`
+  ([Document library in `research/local-deep-research.md`](../research/local-deep-research.md#document-library)).
+  The catalog collects
+  `~/Documents/LocalDeepResearch` but excludes the library, which gets one
+  `skipped_excluded` row with its size. The reports are in the per-user
+  database (`encrypted_databases/`) of its data directory, which is
+  collected, and plaintext copies of them in `research_outputs/` there,
+  written only when the `report.enable_file_backup` setting is on
+  ([Per-user storage in `research/local-deep-research.md`](../research/local-deep-research.md#per-user-storage)).
+  It is also commonly deployed in containers; see [docker.md](docker.md).
+- **The OpenCode desktop app** keeps its data in `ai.opencode.desktop` (or
   `.beta`, `.dev`) under `Library/Application Support`, `AppData/Roaming`
-  or `.config`; it is collected, and its V8 `compile-cache` and its `cli` copies of the OpenCode executable
-  are excluded
+  or `.config`; it is collected, and its V8 `compile-cache` and its `cli`
+  copies of the OpenCode executable are excluded
   ([OpenCode desktop app in `research/opencode.md`](../research/opencode.md#opencode-desktop-app)).
-- **Kilo Code** uses `kilo/` in the system temp directory as the
-  temporary directory of every command its sandbox confines, and writes
-  files that Kilo Cloud sends over remote control to
-  `kilo/remote-attachments/<session>/` there, removing them when the
-  session's remote handling ends; no catalog line reaches it on any
-  platform, so copy it by hand, while a remote session is live for the
-  attachments
-  ([Scratch directories in `research/kilo-code.md`](../research/kilo-code.md#scratch-directories)).
-- **Atlarix** gives the shell commands its agent runs a temporary
-  directory per project, `atlarix-scratch/<slug>/` in the system temp
-  directory, and an unattended `atlarix run` started without
-  `ATLARIX_USER_DATA_DIR` makes its data directory there, in a new folder
-  named `atlarix-headless-ud-` followed by random characters. No catalog
-  line reaches either on any platform, so copy them by hand
-  ([Scratch directories in `research/atlarix.md`](../research/atlarix.md#scratch-directories)).
-- **Gemini CLI** writes `gemini-client-error-<type>-<timestamp>.json` to
-  the system temp directory (`/tmp` or `$TMPDIR`, `%TEMP%` on Windows,
-  by default `AppData/Local/Temp` in the profile) when a model request
-  fails; the file holds the error and the conversation history sent with
-  the request. Its VS Code companion extension writes
-  `gemini/ide/gemini-ide-server-<parent pid>-<port>.json` there,
-  holding the port, the workspace path and a per-run auth token. No
-  catalog line reaches either on any platform, so copy them by hand
-  ([Per-user storage in `research/gemini-cli.md`](../research/gemini-cli.md#per-user-storage)).
-- **Qwen Live**, run with `--debug`, records each request its visual
-  monitors send to the model in `qwen-live-monitor-debug/` in the system
-  temp directory (`$TMPDIR` on macOS, the only platform its Live Host app
-  runs on): the request and response JSON, the screen or camera frames
-  and the microphone audio. It is outside every home, so copy it by hand.
-  Its state also moves out of the catalog's reach with
-  `QWEN_LIVE_DATA_DIR` (the whole data directory), a `memory.dir` setting
-  in `~/.qwen-live/config.json` (the memory libraries), and
-  `QWEN_LIVE_DISCOVERY_DIR` or a `discoveryDir` setting (the discovery
-  record that otherwise sits in `~/.qwen/live`), and `qwen serve` writes
-  a second discovery record under `live/` of a runtime base moved by
-  `QWEN_RUNTIME_DIR` or `advanced.runtimeOutputDir`. Each record holds
-  the daemon's bearer token and no secret glob reaches a moved one; copy
-  those directories by hand too
-  ([Per-user storage in `research/qwen-live.md`](../research/qwen-live.md#per-user-storage)).
-- **Muse Code** keeps its launcher state beside the launcher; see below.
-- **Cursor** writes its agent worker's logs and copies of the user's zsh
-  startup files to the temp directory; see
-  [Cursor data directories](#cursor-data-directories).
-- **Roo Code's CLI** run as `roo --ephemeral` keeps its whole storage,
-  tasks included, in `roo-cli-<epoch ms>-<random>` under the system temp
-  directory (`$TMPDIR` or `/tmp`, `%TEMP%` on Windows) and removes it when
-  the CLI exits, so it survives only a CLI killed before its cleanup ran.
-  No catalog entry reaches it; when a `roo --ephemeral` process was
-  killed, copy any `roo-cli-*` directory in the temp directory by hand
-  ([CLI ephemeral storage in `research/roo-code.md`](../research/roo-code.md#cli-ephemeral-storage)).
-- **Zed** on macOS gives an agent thread whose terminal runs in the OS
-  sandbox its own temp directory, `$TMPDIR/zed-agent-terminal-<random>`
-  (under `/private/var/folders/.../T/`), kept until the thread is deleted.
-  It is outside every home and is not collected; copy it by hand when it
-  exists. The thread's record in `threads.db`, which is collected, names
-  it ([Scratch directories in `research/zed.md`](../research/zed.md#scratch-directories)).
-  The linked git worktrees Zed creates for a thread sit beside the
-  project (`<project parent>/worktrees/<name>/<project>`) and are recorded
-  only in SQLite, so their project files are collected only when another
-  source or `-p` names them.
-- **OpenClaw, Codex CLI, Continue and Gemini CLI** write backups,
-  exports or a log to a directory the user chooses or works in; see
-  [Files written where the user chooses](#files-written-where-the-user-chooses).
+- **Muse Code** keeps its launcher state beside the launcher; the table
+  below says what is collected there.
+- **Zed** creates the linked git worktrees of a thread beside the project
+  (`<project parent>/worktrees/<name>/<project>`) and records them only in
+  SQLite, so their project files are collected only when another source or
+  `-p` names them.
+
+What Agent Zero, Qwen Live and the other agents keep in the system temp
+directory, or in a place the user or an environment variable chooses, is
+in [What to copy by hand](#what-to-copy-by-hand).
 
 ### Muse Code
 
@@ -1152,33 +912,58 @@ their state must be copied by hand.
 | Windows, `AppData/Local/Programs/muse` | The install directory whole. Its `muse-bin-<version>.exe` and staged `.muse-update.<pid>.exe` binaries are excluded, so their `skipped_excluded` rows record the installed version and size. |
 | Anywhere else (`MUSE_INSTALL_DIR`) | Not collected. |
 
-Two Muse Code locations are system-wide rather than per home and must be
-copied by hand:
+## What to copy by hand
 
-- The enterprise policy: the registry key `HKLM\SOFTWARE\Policies\Muse` on
-  Windows, and `.enterprise-defaults.json` and `enterprise-policy.json`,
-  read as `/Library/Application Support/muse/` on macOS; the Linux location
-  is not known.
-- On Windows, the elevated shell-sandbox setup root under `%ProgramData%`.
+No catalog line reaches these: they are outside every home, have no
+fixed name, or are left out on purpose. Copy each by hand when it exists.
+The system temp directory is `/tmp` or `$TMPDIR` on Linux, `$TMPDIR`
+(under `/private/var/folders/.../T/`) on macOS, and `%TEMP%`, by default
+`AppData/Local/Temp` in the profile, on Windows; where a row names a path,
+that path is the one to look in.
 
-### Files written where the user chooses
+| Agent | Location | What it holds | Detail |
+| --- | --- | --- | --- |
+| Claude Code | `/tmp/claude-<uid>` on Linux, `/private/tmp/claude-<uid>` on macOS (on Windows `AppData/Local/Temp/claude` is collected) | Session scratchpads, background task output and short-lived git snapshots of the project, and the Claude Desktop Code tab's shadow git state. | [Claude Code temp root](#claude-code-temp-root-and-git-excludes), [issue 163](https://github.com/seanthegeek/doubleagent/issues/163) |
+| Claude Code | `/tmp/cc-socks/` on macOS | One socket per running CLI process, or one that did not end through `/exit`, named by its process ID; no data, so its listing is the evidence. | [Claude Code temp root](#claude-code-temp-root-and-git-excludes) |
+| Claude Code | `~/.config/git/ignore` | The user's global git exclude file, where Claude Code adds `**/.claude/settings.local.json`. | [Claude Code temp root](#claude-code-temp-root-and-git-excludes) |
+| Claude Code | `$XDG_CACHE_HOME/claude-cli-nodejs` on Linux, when `XDG_CACHE_HOME` was set | The CLI's per-project MCP server logs. | [Claude Code CLI cache directory](#claude-code-cli-cache-directory) |
+| Claude Desktop | The directory `CLAUDE_USER_DATA_DIR` names, when it was set | The data directory and the logs. | [Claude Desktop data directories](#claude-desktop-data-directories) |
+| Claude Desktop | `vm_bundles/claudevm.bundle/sessiondata.img` in the macOS data directory | Files a Cowork session wrote only inside its VM; excluded by default. Copy it (`cp -p`, then hash it) rather than collecting the bundle with `--full`. | [Cowork VM disks](#cowork-vm-disks) |
+| ChatGPT desktop | The `.tmp<6 characters>` directories in `AppData/Local/Temp` on Windows | The scratch of the app's sandbox and plugins; they have no stable name. | [ChatGPT desktop data directories](#chatgpt-desktop-data-directories) |
+| Cursor | `cursor-agent-logs-<uid>/` in `$TMPDIR` | The agent worker's session logs, `session-<time>-<pid>-1.log`, and a `latest.log` symlink. The worker rotates or removes them: on the macOS install they were gone within an hour. | [`research/cursor.md`](../research/cursor.md) |
+| Cursor | `<user>-cursor-zsh/` in `$TMPDIR` | Copies of the user's `.zshrc`, `.zshenv`, `.zprofile` and `.zlogin` that the IDE's terminal uses for shell integration; like Codex's shell snapshots, they can hold any API key the login shell exports. | [`research/cursor.md`](../research/cursor.md) |
+| Cursor | `AppData/Local/Temp/cursor-inno-updater-<epoch s>.log` on Windows | The updater's own log (4.9 MB on one install). | [`research/cursor.md`](../research/cursor.md) |
+| Agent Zero | `_a0_connector/computer_use/<chat id>/` in the system temp directory on Linux and macOS (collected on Windows), or where `A0_COMPUTER_USE_HOST_ARTIFACT_ROOT` points | The A0 CLI connector's computer-use screen captures; older captures are deleted as new ones arrive. | [Host-side companions in `research/agent-zero.md`](../research/agent-zero.md#host-side-companions) |
+| Agent Zero | `AppData/Local/agent-zero/wsl/Ubuntu` on Windows | The virtual disk of the WSL distribution the A0 Launcher (Agent Zero's instance manager) imports on a host without Docker Desktop, holding the Docker engine and the instances' named volumes; it stays after the launcher is uninstalled. `doubleagent collect` does not open it: collect the volumes from inside the distribution as for [Docker Desktop](docker.md#docker-desktop). | [Host-side companions in `research/agent-zero.md`](../research/agent-zero.md#host-side-companions) |
+| ShellGPT | `/tmp/chat_cache` on Linux, `chat_cache` under `/var/folders/.../T` on macOS, `shell_gpt/chat_cache` in either temp directory for an install made before 0.9.0, or the `CHAT_CACHE_PATH` that `.sgptrc` names (on Windows `AppData/Local/Temp/chat_cache` and the pre-0.9.0 `AppData/Local/Temp/shell_gpt` are collected) | The chat history. | [Chat history and response cache in `research/shellgpt.md`](../research/shellgpt.md#chat-history-and-response-cache) |
+| ShellGPT | The `CACHE_PATH` that `.sgptrc` names (on Windows by default `AppData/Local/Temp/cache`, a name too common to collect) | The response cache. | [Chat history and response cache in `research/shellgpt.md`](../research/shellgpt.md#chat-history-and-response-cache) |
+| OpenCode | `/tmp/opencode` on Linux, `opencode` under `/var/folders` on macOS (on Windows `AppData/Local/Temp/opencode` is collected) | The temp root OpenCode 2.0 tells the model to write its temporary files to. | [Scratch directories in `research/opencode.md`](../research/opencode.md#scratch-directories) |
+| Kilo Code | `kilo/` in the system temp directory, every platform | The temporary directory of every command its sandbox confines, and `remote-attachments/<session>/`, files Kilo Cloud sends over remote control, removed when the session's remote handling ends: copy it while a remote session is live. | [Scratch directories in `research/kilo-code.md`](../research/kilo-code.md#scratch-directories) |
+| Atlarix | `atlarix-scratch/<slug>/` and `atlarix-headless-ud-<random>` in the system temp directory, every platform | A temporary directory per project for the shell commands its agent runs, and the data directory of an unattended `atlarix run` started without `ATLARIX_USER_DATA_DIR`. | [Scratch directories in `research/atlarix.md`](../research/atlarix.md#scratch-directories) |
+| Gemini CLI | `gemini-client-error-<type>-<timestamp>.json` in the system temp directory, every platform | The error and the conversation history sent with a model request that failed. | [Per-user storage in `research/gemini-cli.md`](../research/gemini-cli.md#per-user-storage) |
+| Gemini CLI | `gemini/ide/gemini-ide-server-<parent pid>-<port>.json` in the system temp directory, every platform | Written by the VS Code companion extension: the port, the workspace path and a per-run auth token. | [Per-user storage in `research/gemini-cli.md`](../research/gemini-cli.md#per-user-storage) |
+| Gemini CLI | The session's working directory (`/chat share`) or the path given (`/export-session <path>`) | `gemini-conversation-<epoch ms>.json` or `.md` from `/chat share`, and the JSON file `/export-session` writes. | [Parser plan in `research/gemini-cli.md`](../research/gemini-cli.md#parser-plan) |
+| Qwen Code | The directory `qwen serve --managed-data-dir` named, when it is outside `~/.qwen` (by default `~/.qwen/managed-local/`, collected) | The managed local mode's data: `state.json` with the service's tokens and signing keys, its logs, the embedded database and the workers' own `.qwen` layout. | [Managed local mode in `research/qwen-code.md`](../research/qwen-code.md#managed-local-mode) |
+| Qwen Live | `qwen-live-monitor-debug/` in `$TMPDIR` (macOS, the only platform its Live Host app runs on) | With `--debug`, each request its visual monitors send to the model: the request and response JSON, the screen or camera frames and the microphone audio. | [Per-user storage in `research/qwen-live.md`](../research/qwen-live.md#per-user-storage) |
+| Qwen Live | Where `QWEN_LIVE_DATA_DIR` (the whole data directory), a `memory.dir` setting in `~/.qwen-live/config.json` (the memory libraries), `QWEN_LIVE_DISCOVERY_DIR` or a `discoveryDir` setting (the discovery record otherwise in `~/.qwen/live`), or `QWEN_RUNTIME_DIR` or `advanced.runtimeOutputDir` (the runtime base under whose `live/` `qwen serve` writes a second discovery record) points | The moved state. Each discovery record holds the daemon's bearer token, and no secret glob reaches a moved one. | [Per-user storage in `research/qwen-live.md`](../research/qwen-live.md#per-user-storage) |
+| Roo Code | `roo-cli-<epoch ms>-<random>` in the system temp directory, every platform | The whole storage, tasks included, of a `roo --ephemeral` CLI, removed when the CLI exits, so it survives only a CLI killed before its cleanup ran. | [CLI ephemeral storage in `research/roo-code.md`](../research/roo-code.md#cli-ephemeral-storage) |
+| Zed | `$TMPDIR/zed-agent-terminal-<random>` on macOS | The temp directory of an agent thread whose terminal runs in the OS sandbox, kept until the thread is deleted; the thread's record in the collected `threads.db` names it. | [Scratch directories in `research/zed.md`](../research/zed.md#scratch-directories) |
+| Ollama | `ollama-codex-models-*` in the system temp directory | A copy of `~/.codex/auth.json`, the Codex sign-in, that `ollama launch chatgpt` makes while it lists Codex's models and that a crash or a kill leaves behind. | [Credentials in `research/codex-cli.md`](../research/codex-cli.md#credentials) |
+| Ollama | `models/manifests` in a Docker Ollama volume's `_data` | Which models were pulled and when; the volume's `models` exclusion takes it with the weights. | [Default exclusions](#default-exclusions) |
+| Muse Code | The directory `MUSE_INSTALL_DIR` names on Windows, when it was set | The launcher's install directory, otherwise collected from `AppData/Local/Programs/muse`. | [Muse Code](#muse-code) |
+| Muse Code | The registry key `HKLM\SOFTWARE\Policies\Muse` on Windows; `.enterprise-defaults.json` and `enterprise-policy.json`, read as `/Library/Application Support/muse/` on macOS; the Linux location is not known | The enterprise policy, which is system-wide. | [System-wide locations in `research/muse-code.md`](../research/muse-code.md#system-wide-locations) |
+| Muse Code | The elevated shell-sandbox setup root under `%ProgramData%` on Windows | System-wide sandbox setup. | [System-wide locations in `research/muse-code.md`](../research/muse-code.md#system-wide-locations) |
+| OpenClaw | The `archive_path` column of the `backup_runs` table in the collected `state/openclaw.sqlite`, one row per backup attempt. An archive made without `--output` goes to the working directory it was run from (the home when that directory is inside the state tree); a repository is wherever `--repository` pointed | `openclaw backup create` archives (`.tar.gz` archives of OpenClaw's state and configuration and, unless `--no-include-workspace` was passed, the workspace), `openclaw backup sqlite create` snapshot repositories and `openclaw backup git` repositories, local copies of what may also have been uploaded offsite or pushed to a Git remote. | [Other stores in `research/openclaw.md`](../research/openclaw.md#other-stores) |
+| Codex CLI | The directory `codex cloud` was started from; nothing under `~/.codex` records it | `error.log`, appended to by `codex cloud` (which starts a task on OpenAI's servers), with one `new_task: created id=<task id>` line per task it created. | [Parser plan in `research/codex-cli.md`](../research/codex-cli.md#parser-plan) |
+| Continue | `~/.continue` (collected) unless the user picked a folder or set `outputDir` | `<YYYYMMDDTHHMMSS>_session.md`, a Markdown copy of a chat written by `/share` or the history page's share button. | [Other stores in `research/continue.md`](../research/continue.md#other-stores) |
 
-Some agents write a copy of their state, or a record of an upload, to a
-directory the user names or the one the agent was started from. No catalog
-entry can reach these, so copy them by hand when they exist:
-
-| Agent | File | Where to look |
-| --- | --- | --- |
-| OpenClaw | `openclaw backup create` archives (`.tar.gz` archives of OpenClaw's state and configuration and, unless `--no-include-workspace` was passed, the workspace), `openclaw backup sqlite create` snapshot repositories and `openclaw backup git` repositories, local copies of what may also have been uploaded offsite or pushed to a Git remote. | The `archive_path` column of the `backup_runs` table in the collected `state/openclaw.sqlite`, one row per backup attempt. An archive made without `--output` goes to the working directory it was run from (the home when that directory is inside the state tree); a repository is wherever `--repository` pointed. |
-| Codex CLI | `error.log`, appended to by `codex cloud` (which starts a task on OpenAI's servers), with one `new_task: created id=<task id>` line per task it created. | The directory `codex cloud` was started from; nothing under `~/.codex` records it. |
-| Continue | `<YYYYMMDDTHHMMSS>_session.md`, a Markdown copy of a chat written by `/share` or the history page's share button. | `~/.continue` (collected) unless the user picked a folder or set `outputDir`. |
-| Gemini CLI | `gemini-conversation-<epoch ms>.json` or `.md` from `/chat share`, and the JSON file `/export-session <path>` writes. | The working directory of the session for `/chat share`; the path given for `/export-session`. |
-
-Details and sources are in
-[Other stores in `research/openclaw.md`](../research/openclaw.md#other-stores),
-[Parser plan in `research/codex-cli.md`](../research/codex-cli.md#parser-plan),
-[Other stores in `research/continue.md`](../research/continue.md#other-stores) and
-[Parser plan in `research/gemini-cli.md`](../research/gemini-cli.md#parser-plan).
+The state some agent frameworks and self-hosted platforms keep in a
+project or a database is in
+[Agent frameworks and self-hosted platforms](#agent-frameworks-and-self-hosted-platforms),
+a store an environment variable moved in
+[Collect the moved store](relocation.md#collect-the-moved-store), and the
+volumes inside Docker Desktop's virtual machine disk in
+[Docker Desktop](docker.md#docker-desktop).
 
 ## Agent frameworks and self-hosted platforms
 
@@ -1187,9 +972,8 @@ write nothing to a fixed place in the home; the catalog covers the ones
 that do (AutoGen Studio, CrewAI, CAMEL, MetaGPT, the Pydantic AI CLIs, the
 legacy Open Interpreter Python tool) and the self-hosted platforms Dify,
 Flowise, Langflow and n8n, in the home and in their Docker volumes (see
-[docker.md](docker.md)). The sweep behind this, with the reason each
-framework got a catalog line or not, is
-[research/frameworks.md](../research/frameworks.md).
+[docker.md](docker.md)). Why each framework is or is not in the
+catalog: [`research/frameworks.md`](../research/frameworks.md).
 
 Some of their state has no fixed home-relative name and is not collected.
 Copy it by hand when the framework was in use:
@@ -1224,7 +1008,7 @@ field of `collection.json`.
 
 Large, low-value subtrees are skipped by default but still recorded in the
 manifest with status `skipped_excluded` and their on-disk size, so the
-investigator knows what was there. Pass `--full` to collect them. Skipped
+manifest shows what was there. Pass `--full` to collect them. Skipped
 by default:
 
 - model weights
@@ -1254,40 +1038,35 @@ Hermes' quick snapshots under `state-snapshots/<id>/` are collected:
 each holds an older complete copy of `state.db`, which may be the only
 record of a session Hermes later pruned or deleted, and Hermes keeps at
 most 20 of them (one after a `hermes update`), so their size is bounded by
-the database's; a copy larger than `--max-file-size` gets a
-`skipped_size` row as any file does. The `.env`, `auth.json` and pairing
-files inside a snapshot are flagged as secrets, as their originals are,
-also in a Hermes Docker or Podman volume. Hermes' zip backups under
-`backups/` stay excluded. The facts are in
+the database's. The `.env`, `auth.json` and pairing files inside a
+snapshot are flagged as secrets, as their originals are, also in a Hermes
+Docker or Podman volume. Hermes' zip backups under `backups/` stay
+excluded. The facts are in
 [Transcript stores in `research/hermes.md`](../research/hermes.md#transcript-stores).
 
 Claude Code's `.claude/paste-cache/` is collected. It holds the text of each
 long pasted prompt as `<hash>.txt`, which `history.jsonl` names only by
 that hash, so once the transcript is gone it is the only copy of the
 text. `.claude/plugins/plugin-directory-cache*`, a downloaded copy of the
-plugin directory (2.6 MB on the Windows install observed in October
-2026), is excluded.
+plugin directory, is excluded.
 
-OpenClaw's exclusions name the top-level directories of `~/.openclaw` and
+OpenClaw's exclusions name top-level directories of `~/.openclaw` and
 the legacy `~/.clawdbot` and `~/.moltbot`: `dev`, `git`, `npm`,
 `npm-runtime`, `tmp` and `tools` (managed checkouts, packages, temporary
-files and downloaded runtimes, the directories `openclaw backup` also
-skips), `worktrees`, `plugin-skills`, `sandbox/skills-workspaces` and
-`cache/control-ui-assets`. Each matches only the top-level directory, so a
-`tmp` or `tools` directory inside an agent workspace (`workspace/`,
+files and downloaded runtimes, which `openclaw backup` also skips),
+`worktrees`, `plugin-skills`, `sandbox/skills-workspaces` and
+`cache/control-ui-assets`. They match only at the top, so a `tmp` or
+`tools` directory inside an agent workspace (`workspace/`,
 `workspace-<agentId>/`) or a skill is collected. A profile's
 `~/.openclaw-<profile>` has no `dev`, `git`, `npm`, `npm-runtime`, `tmp`,
-`tools` or `worktrees` exclusion, because the `*` of `.openclaw-*` crosses
-`/` and such a line would also prune those names inside the profile's
-workspace: they are collected, however large. Its other exclusions (the
-clones, `plugin-skills`, `sandbox/skills-workspaces`,
-`cache/control-ui-assets`, `extensions/*/node_modules`, the agent temporary
-trees and the Chromium caches) still match at any depth below the profile
-directory. The Gateway's clones of repositories
-added from a remote URL, `projects/<16 hex>/<name>`, are excluded by the
-clone directory's name alone, so anything else under `projects/` is
-collected; which repository each clone is stays in the `projects` table of
-the collected `state/openclaw.sqlite`.
+`tools` or `worktrees` exclusion, since the `*` of `.openclaw-*` crosses
+`/` and would prune those names inside the profile's workspace too: they
+are collected, however large. Its other exclusions (`--list` names them)
+match at any depth below the profile directory. The Gateway's clones of
+repositories added from a remote URL, `projects/<16 hex>/<name>`, are
+excluded by the clone directory's name alone, so anything else under
+`projects/` is collected; which repository each clone is stays in the
+`projects` table of the collected `state/openclaw.sqlite`.
 
 ## Credentials
 
@@ -1376,67 +1155,49 @@ the full pattern list.
   address and session-bound
   headers of its remote MCP server. Each is removed when its process
   exits, so only a collection taken while one runs, or after a crash,
-  holds it (observed with 2.1.310 on macOS 26.6, October 2026).
+  holds it.
 - **Databases flagged whole:** Kilo Code's `kilo.db` and OpenCode's
   `opencode.db`, which embed tokens in their `account` and `credential`
   tables.
 
-On macOS, Claude Code keeps its sign-in in the login keychain, as a
-generic password with service `Claude Code-credentials` and the macOS
-user name as account, when the CLI is started from a terminal in the
-logged-in desktop session, and then writes no `.credentials.json`.
-`doubleagent collect` does not read the keychain, so the collection of such a user
-holds no Claude Code token, only the account details in `.claude.json`
-and its backups. A CLI started over ssh cannot reach the login keychain
-and writes `~/.claude/.credentials.json` instead; the two are not shared,
-so a CLI started over ssh after a desktop sign-in is not signed in
-(observed with 2.1.310 on macOS 26.6, October 2026).
+On macOS a Claude Code CLI started from a terminal in the logged-in
+desktop session keeps its sign-in in the login keychain (a generic
+password with service `Claude Code-credentials` and the macOS user name as
+account) and writes no `.credentials.json`. `doubleagent collect` does not
+read the keychain, so such a user's collection holds no Claude Code token,
+only the account details in `.claude.json` and its backups. A CLI started
+over ssh cannot reach the login keychain and writes
+`~/.claude/.credentials.json` instead.
 
-The GitHub CLI's login store is attributed to the `shared` catalog agent, the cross-agent block,
-and flagged as a credential (`secret: true`), since several agents (Claude Code's `/install-github-app` and pull-request status, Copilot) act on GitHub
-through `gh`: `~/.config/gh/hosts.yml` on macOS and Linux, `AppData/Roaming/GitHub CLI/hosts.yml`
-on Windows. The file names the GitHub login an agent acted as, which is what a responder needs
-when work was pushed to a personal account; it holds the OAuth token only when `gh` could not
-reach the OS credential store (a process started from an SSH session on macOS wrote a 218-byte
-file with the token, a GUI-launched one a 94-byte entry without it, the token then being a
-keychain item of service `gh:github.com`). `config.yml` beside it holds preferences only and is
-not collected.
+The GitHub CLI's `hosts.yml` (`~/.config/gh/` on macOS and Linux,
+`AppData/Roaming/GitHub CLI/` on Windows) is collected as `shared` and
+flagged `secret: true`, since several agents, Claude Code and Copilot
+among them, act on GitHub through `gh`. It names the GitHub login used,
+which matters when work was pushed to a personal account, and holds the
+token itself only when `gh` could not reach the OS credential store, as
+from an SSH session on macOS; otherwise the token is a keychain item of
+service `gh:github.com`. `config.yml` beside it holds only preferences and
+is not collected.
 
-Cursor and Windsurf keep their auth tokens inside the same `state.vscdb`
-that holds the chat history, so that file is collected unflagged; the keys
-to redact are `cursorAuth/*` and `windsurfAuthStatus`, and in Cursor's
-`ItemTable` also the `secret://` entries, the editor's secret storage,
-which holds the agent worker's API key, and the `mcpOAuth.secret.*`
-entries, which hold an MCP server's OAuth tokens, PKCE code verifier
-(the one-time proof of a sign-in in progress) and client secret,
-encrypted with the operating system's key store.
-`ollama launch chatgpt` copies `~/.codex/auth.json`, the Codex
-sign-in, into a scratch directory `ollama-codex-models-*` in the system
-temp directory while it lists Codex's models, and removes it when the
-command finishes. A crash or a kill leaves that copy outside every home,
-where no catalog line reaches it; on a host where Ollama launched the
-ChatGPT app, look for the directory in the temp directory and copy it by
-hand (see [Credentials in `research/codex-cli.md`](../research/codex-cli.md#credentials)).
-Agent Zero copies a Telegram bot's configuration into each Telegram
-chat's `chat.json`, which is collected unflagged; the keys to redact are
-`data.telegram_bot_cfg.token` and `data.telegram_bot_cfg.webhook_secret`,
-and `api_key` inside `data.chat_model_override`, which a model chosen for
-one chat from the A0 CLI connector can carry. Its WhatsApp bridge's login
-state, `tmp/whatsapp/session/` of the install directory, is flagged
-`secret: true`: whoever holds it can act as the account's linked device.
-Roo Code releases up to 3.53.0 kept a retry queue of failed Roo Code Cloud
-uploads in the extension's workspace state, the `RooVeterinaryInc.roo-cline`
-row of an editor's `User/workspaceStorage/<hash>/state.vscdb` and the CLI's
-`.vscode-mock/workspace-storage/<hash>/workspace-state.json`, both collected
-unflagged; the key to redact is `roo.retryQueue[].options.headers.Authorization`,
-a bearer token. The same releases' CLI saved its cloud token in
-`~/.roo/cli-credentials.json`, which is flagged.
-The VS Code family's `User/settings.json` holds every editor setting, so it
-is collected unflagged; the keys to redact are `twinny.githubToken`, the
-`env` values of `twinny.chatToolsMcpServers` entries and the `headers` and
-`env` values of `cody.mcpServers` entries.
-A project's `.git/config` is collected unflagged and can hold a token
-inside a remote URL; see [Git metadata](#git-metadata).
+Some files mix credentials with evidence, so they are collected unflagged,
+and `--no-secrets` keeps them. Redact these keys before sharing the
+collection:
+
+| File | Keys to redact |
+| --- | --- |
+| Cursor's and Windsurf's `state.vscdb`, which also holds the chat history | `cursorAuth/*` and `windsurfAuthStatus`; in Cursor's `ItemTable` also the `secret://` entries, the editor's secret storage, which holds the agent worker's API key, and the `mcpOAuth.secret.*` entries, which hold an MCP server's OAuth tokens, PKCE code verifier (the one-time proof of a sign-in in progress) and client secret, encrypted with the operating system's key store. |
+| Agent Zero's `chat.json` of each Telegram chat, which holds a copy of the Telegram bot's configuration | `data.telegram_bot_cfg.token` and `data.telegram_bot_cfg.webhook_secret`, and `api_key` inside `data.chat_model_override`, which a model chosen for one chat from the A0 CLI connector can carry. |
+| Roo Code up to 3.53.0: the `RooVeterinaryInc.roo-cline` row of an editor's `User/workspaceStorage/<hash>/state.vscdb`, and the CLI's `.vscode-mock/workspace-storage/<hash>/workspace-state.json`, which hold a retry queue of failed Roo Code Cloud uploads | `roo.retryQueue[].options.headers.Authorization`, a bearer token. |
+| The VS Code family's `User/settings.json`, which holds every editor setting | `twinny.githubToken`, the `env` values of `twinny.chatToolsMcpServers` entries, and the `headers` and `env` values of `cody.mcpServers` entries. |
+| A project's `.git/config` | A token inside a remote URL; see [Git metadata](#git-metadata). |
+
+Agent Zero's WhatsApp bridge login state, `tmp/whatsapp/session/` of the
+install directory, is flagged `secret: true`: whoever holds it can act as
+the account's linked device. The same Roo Code releases' CLI saved its
+cloud token in `~/.roo/cli-credentials.json`, which is flagged. The copy of
+the Codex sign-in that `ollama launch chatgpt` can leave in the system
+temp directory, `ollama-codex-models-*`, is outside every home; copy it by
+hand ([What to copy by hand](#what-to-copy-by-hand)).
 
 ## Pattern matching
 
