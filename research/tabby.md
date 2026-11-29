@@ -592,9 +592,9 @@ are not read. Completion prompts and `clipboard` segments can carry pasted secre
 Globs: `.tabby/ee/db.sqlite`, `.tabby/ee/db.backup-*.sqlite`,
 `.tabby/ee/dev-db.sqlite`, `.tabby/events/*.json`, `.tabby/config.toml`,
 `JetBrains/*/options/intellij-tabby-command-history.xml` under the three IDE configuration roots,
-and `User/globalStorage/state.vscdb` of VS Code and its forks (which the parser is also offered). In a
-Docker or Podman volume matching `*tabby*`, collected with its `_data` directory as the base, the server root is the base
-itself, so the same files arrive without the leading `.tabby/`
+and `User/globalStorage/state.vscdb` of VS Code and its forks (which the parser is also offered).
+In a Docker or Podman volume matching `*tabby*`, collected with its `_data` directory as the base,
+the server root is the base itself, so the same files arrive without the leading `.tabby/`
 ([Server root `~/.tabby`](#server-root-tabby)); the parser takes both forms. The volume form is
 source-derived.
 
