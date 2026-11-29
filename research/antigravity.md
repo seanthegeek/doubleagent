@@ -1753,8 +1753,8 @@ steps are still read. Each `history.jsonl` and brain mirror line that does not d
 not a JSON object, is its own `system` row carrying the line, and the lines around it are still
 read; a brain chunk can cut a line at a chunk boundary ([Transcript stores](#transcript-stores)).
 
-A `conversation_summaries.db` or `conversations/<id>.db` that cannot be read, or whose `-wal`,
-`-shm` or `-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`,
+A `conversation_summaries.db` or `conversations/<id>.db` that cannot be read, or whose `-wal`
+or `-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`,
 `<file>` the name of the file that failed; one that is not a SQLite database is
 `parser: not a SQLite database`, a conversation database's row carrying the id its file name gives.
 One that is a database but cannot be read (a truncated copy, a damaged page, a journal or log that

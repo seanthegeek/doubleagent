@@ -759,8 +759,8 @@ among them one nesting elements more than 64 deep, whose reason is
 `elements nested more than 64 deep: line <n>, column <n>`; the platform writes the history five
 elements deep.
 
-A `db.sqlite`, a backup copy beside it or a `state.vscdb` that cannot be read, or whose `-wal`,
-`-shm` or `-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`,
+A `db.sqlite`, a backup copy beside it or a `state.vscdb` that cannot be read, or whose `-wal`
+or `-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`,
 `<file>` the name of the file that failed; one that is not a SQLite database is
 `parser: not a SQLite database` for `db.sqlite` and its copies and
 `parser: state.vscdb is not a SQLite database` for the editor state, a damaged editor state is

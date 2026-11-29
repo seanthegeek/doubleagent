@@ -1836,8 +1836,8 @@ longer than 4,096 bytes, with one `parser: archive name ...` row for the databas
 around it are still yielded.
 Fixture only.
 
-An `openclaw-agent.sqlite` or `state/openclaw.sqlite` that cannot be read, or whose `-wal`, `-shm`
-or `-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`, `<file>` the
+An `openclaw-agent.sqlite` or `state/openclaw.sqlite` that cannot be read, or whose `-wal` or
+`-journal` sidecar cannot, is one row `parser: <file> could not be read (<reason>)`, `<file>` the
 name of the file that failed; one that is not a SQLite database is `parser: not a SQLite database`
 for the agent database and `parser: state/openclaw.sqlite is not a SQLite database` for the state
 database; one that fails as it is opened or read (a damaged page, a table without a column the
