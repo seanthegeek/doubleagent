@@ -10,18 +10,16 @@ analysis commands (`doubleagent timeline` and the others on the
 [Analysing page](analyze.md)) read the archive later, on the analyst's
 workstation.
 
-What is looked for comes from the catalog, the table of agents and the
-paths under a home directory where each keeps its state
-(`doubleagent collect --list` prints it). Every catalog line is tried
-against every home directory found, so the macOS, Linux and Windows
-locations of an agent are all tried on every host, and a Windows disk
-image mounted on a Linux or macOS workstation is collected the same way as
-a live Windows host. Besides the homes, a run also collects the
-project-level files of the working directories the agents' own state names
-(such as a repository's `.claude/` directory or `AGENTS.md`), the Docker and
-Podman named volumes that belong to known agents, and every startup file
-that names an environment variable able to move an agent's files
-elsewhere.
+What to look for comes from the catalog, the list of agents and where
+under a home each keeps its state (`doubleagent collect --list` prints
+it). Every catalog line is tried in every home, so an agent's macOS, Linux
+and Windows locations are all tried on every host, and a Windows image
+mounted on Linux or macOS is collected like a live Windows host. Besides
+the homes, a run also collects the project-level files of the working
+directories the agents' own state names (such as a repository's `.claude/`
+directory or `AGENTS.md`), the Docker and Podman named volumes that belong
+to known agents, and every startup file that names an environment variable
+able to move an agent's files elsewhere.
 
 Credential files are collected by default and flagged `secret: true` in the
 manifest, because the tokens in them show what an agent could reach;
@@ -114,10 +112,10 @@ line. [Options](collect-options.md#exit-codes) lists the other codes.
 ## What comes out
 
 Every file a run writes goes into the output directory (`-o`, the current
-directory by default), named after the host and the start time in UTC. The
-directory may lie inside one the run collects: the run's own files and its
-staging directory get no row and are not archived, while the files of
-earlier runs there are collected like any other file.
+directory by default), named after the host and the start time in UTC. It
+may lie inside a directory the run collects
+([Option reference](collect-options.md#option-reference) says what is
+archived then).
 
 | File | What it holds |
 | --- | --- |

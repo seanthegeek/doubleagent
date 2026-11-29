@@ -1,11 +1,10 @@
 # Collection output
 
-A collection run writes five files into its output directory: the
-archive, a file holding the archive's hash, the manifest, the run summary
-`collection.json` and the log. It also prints a summary on standard
-output. This page describes each of them, field by field, so you can tell
-from the files alone what a run collected, what it left out and why, and
-what it could not read.
+A collection run writes the archive, a file holding the archive's hash,
+the manifest, the run summary `collection.json` and the log into its output
+directory, and prints a summary on standard output. From these files alone
+you can tell what a run collected, what it left out and why, and what it
+could not read.
 
 ## Stdout summary
 
@@ -17,7 +16,7 @@ the [quick start](collect.md#quick-start)):
 | `archive:`, `manifest:`, `summary:`, `log:` | The full paths of the archive, the manifest, `collection.json` and the log. |
 | `size:` | The archive's size in bytes, then the same size in binary units (`B`, `KiB`, `MiB`, `GiB`, `TiB`, one decimal) in parentheses. |
 | `sha256:` | The archive's SHA-256, as in its `.sha256` file. |
-| `users:` | The number of homes that produced at least one manifest row, the length of `collection.json` `users_with_artifacts`. A home that was searched and held nothing is not counted, but is listed in `users`. |
+| `users:` | The number of homes that produced at least one manifest row other than their own `error_read` row, the length of `collection.json` `users_with_artifacts`. A home that was searched and held nothing, or could not be read, is not counted, but is listed in `users`. |
 | `projects:` | The number of project directories collected from, the length of `collection.json` `projects`. |
 | `collected:` | The `collected` rows and their bytes, `N files, N bytes`, then the bytes in binary units. |
 | `skipped:` | The `skipped_excluded`, `skipped_size`, `skipped_secret` and `skipped_special` rows, as `N excluded, N too large, N secret, N special`. |
@@ -50,79 +49,62 @@ ir-ws01_20261122T050937Z_agent-artifacts.log               the log (the archive 
 Every file and directory a run writes there is created new. When
 something already holds the name of the staging directory, the log, the
 manifest, `collection.json` or the `.sha256` file (a file, a directory, a
-symbolic link, one whose target does not exist included, or on Windows a
+symbolic link, even one whose target does not exist, or on Windows a
 junction), the run never writes through it, leaves it as it was and ends
 with exit `2`: before the log is open with its message on standard error
 (`Cannot create staging dir: REASON`, `Cannot create manifest: REASON` or
 `open log PATH: REASON`), after it with a `FATAL:` line
 (`FATAL: collection.json not written: REASON`, or
 `FATAL: archive not written: REASON` for the `.sha256` file), the reason
-naming the file. Of two runs started in the same
-second into one directory, the second therefore stops and leaves the first
-one's files as they were, and a link another account put at one of these
-names beforehand is never written through.
+naming the file. So of two runs started in the same second into one
+directory, the second stops and leaves the first one's files alone, and a
+link another account put at one of these names is never written through.
+On Windows, under an account whose restore privilege is enabled, as a
+remote shell's often is, a directory can be made where no file can: the
+run makes the staging directory, ends with
+`Cannot create manifest: open DIR\NAME.manifest.jsonl: Access is denied.`
+and, without `-k`, removes the directory again, leaving nothing behind.
 
-The run also checks the staging directory it has just made, once it has
-opened it, and refuses it when:
-
-- the name no longer holds the directory it opened (another entry was put
-  at the name, or the directory was moved or replaced);
-- the directory is not empty;
-- on Linux and macOS, and on Windows where the volume keeps access lists, a
-  probe file cannot be made in it, or the directory's owner is not the
-  owner that probe file is given (on a volume that keeps no owners the two
-  always agree).
-
-The run then ends with exit `2` and
+The run also refuses the staging directory it has just made when the name
+no longer holds the directory it opened, when the directory is not empty,
+or (on Linux and macOS, and on Windows where the volume keeps access lists)
+when a test file cannot be made in it or the directory's owner is not that
+file's owner. It then ends with exit `2` and
 `Cannot create staging dir: open DIR: is not an empty directory this run can take as its own; the directory made there is left as it is`,
-or, when the directory cannot be opened at all, the open's own reason in
-place of the first part. The directory the run made is left in the output
-directory, since its name may no longer be the run's.
+or the open's own reason when the directory cannot be opened at all, and
+leaves that directory in place, since its name may no longer be the run's.
 
-The run keeps its staging directory open from the moment it makes it, and
-every staged copy, the archive's walk of it and its removal at the end go
-through that open directory, never through its name. On Linux and macOS
-an account that may rename entries in the output directory (it can write
-the directory, and the directory has no sticky bit) can still move the
-staging directory aside while the run works and put a link in its place,
-but the run goes on writing into the directory where it was moved, and at
-the end empties it there and leaves the link, with a
-`staging directory not removed:` line in the log. On Windows the open
-directory cannot be renamed or deleted at all while the run works. A link
-recreated inside the staging directory that leads out of it is never
-written through on either. What stays open to such an account is the
-archive's move to its name, described below; give `-o` a directory that
-only the account running the collection can write.
-
-On a volume that keeps no owners or permissions of its own, such as a FAT
-or exFAT drive, an NTFS drive mounted on Linux with one owner for every
-entry, an NFS export that maps
-root to another account, or a macOS volume set to ignore ownership,
-nothing can be kept from another account that can reach the volume: every
-entry there has the same owner, so the run cannot tell its staging
-directory from one another account put at the name, and the mode and access
-list it asks for are not kept. The run still works there: on Linux and
-macOS it still stages through the open directory, and on Windows it still
-holds the name, so the directory cannot be renamed or deleted while it
-works.
+The run works through its open staging directory, never through its name
+([Staging and the archive](internals.md#staging-and-the-archive)). On Linux
+and macOS another account that may rename entries in the output directory
+(it can write the directory, and the directory has no sticky bit) can
+still move the staging directory aside and put something at its name: the
+run goes on writing into it where it was moved, empties it there at the
+end, and logs `staging directory not removed:`. On Windows the directory
+cannot be renamed or deleted while the run works. Such an account can also
+reach the archive's move to its name, so give `-o` a directory only the
+account running the collection can write. On a volume that keeps no owners
+or permissions of its own (a FAT or exFAT drive, an NTFS drive mounted on
+Linux with one owner for every entry, an NFS export that maps root to
+another account, a macOS volume set to ignore ownership), nothing can be
+kept from another account that reaches the volume: every entry has the
+same owner, so the run cannot tell its staging directory from one put at
+the name, and the modes and access lists it asks for are not kept.
 
 While it is written, the archive is named
-`<host>_<UTC start time>_agent-artifacts.tar.gz.partial`, a file the run
-creates new: whatever held that name, or the archive's own name, when
-archiving began, a link included, is removed first without being followed,
-when it can be. A directory that holds entries cannot be removed: at the
-`.partial` name it ends the run (a `FATAL: archive not written:` line
-naming the `.partial` file) and is left as it was; at the archive's own name
-it is left too, and the finished archive cannot be moved to its name, so it
-is kept under its `.partial` name (a `FATAL: archive not moved to its
-name:` line).
-The archive's SHA-256 is taken of the bytes as the run writes them. Once
-the archive is complete and its `.sha256` file is written, the run checks
-that the `.partial` name still names the file it wrote, not an entry put
-there during the run (that is a `FATAL: archive not written:` line naming
-the `.partial` file, and the entry is left as it was), and moves it to its
-name; only then is the `done:` line logged. An archive under its own name,
-with its `.sha256` file beside it, is therefore one whose run finished, and
+`<host>_<UTC start time>_agent-artifacts.tar.gz.partial`. Whatever held
+that name or the archive's own name when archiving began, a link included,
+is removed first, never followed, when it can be. A directory that holds
+entries cannot be: at the `.partial` name it ends the run with
+`FATAL: archive not written:` and is left as it was; at the archive's own
+name it is left too, and the finished archive stays under its `.partial`
+name (`FATAL: archive not moved to its name:`). The archive's SHA-256 is
+taken of the bytes as the run writes them. Once the archive and its
+`.sha256` file are written, the run checks that the `.partial` name still
+names the file it wrote (if not, a `FATAL: archive not written:` line
+names the `.partial` file, and the entry there is left as it was), moves
+it to its name, and only then logs `done:`. So an archive under its own
+name, with its `.sha256` file beside it, is one whose run finished, and
 `sha256sum -c` on the `.sha256` file checks the bytes the run wrote.
 
 What a run leaves in the output directory depends on how it ended
@@ -135,8 +117,8 @@ What a run leaves in the output directory depends on how it ended
 | A fatal error once the log is open, exit `2` | The log, ending `FATAL: ...`, and the manifest. A fatal error while archiving also leaves `collection.json`, which describes an archive that was not written, and no archive or `.partial` file, unless the finished archive could not be moved to its name: then the `.partial` file and its `.sha256` file are left too. |
 | Ended without cleaning up (`SIGKILL`, `SIGQUIT`, or Windows ending the process) | The log without a closing line, the manifest and the staging directory; when it was archiving, `collection.json`, and perhaps a `.partial` file and a `.sha256` file; when it was ended after the archive was moved to its name but before the `done:` line, the archive under its own name with its `.sha256` file, complete. |
 
-The staging directory is removed in every ending but the last, unless `-k`
-is given.
+The staging directory, where the run copies each file before it packs the
+archive, is removed in every ending but the last, unless `-k` is given.
 
 A `.partial` file with a `.sha256` file beside it is a complete archive
 whose run was ended, or could not move it to its name, after its
@@ -153,21 +135,16 @@ The `.sha256` file is one line, `<hex>  <archive file name>`, the form
 922c3e2a832b0eb642c0398551918c5f702d8075ef8658313522f8f2f79a0acf  ir-ws01_20261122T050937Z_agent-artifacts.tar.gz
 ```
 
-On Linux and macOS the run sets its file creation mask to `077`, so the
-output files are readable by the account that ran it only (mode `600`), and
-an output directory it creates is mode `700`. On Windows the files beside
-the archive take the permissions the output directory passes on. On a
-volume that keeps access lists, such as NTFS, the staging directory is made
-with its own access list, taking nothing from the output directory, that
-gives the account running the collection and the Administrators group full
-control, and everything staged inside inherits it, so a staging directory
-`-k` leaves is readable by those two only. On a volume that keeps none
-(FAT, exFAT) or does not say (a network share), the staging directory is
-made as any other directory there, taking what the output directory
-passes on.
-
-The staging directory is where the run copies each file before it packs the
-archive; it is removed when the run ends, unless `-k` is given.
+On Linux and macOS the output files are readable by the account that ran
+the collection only (mode `600`), and an output directory the run creates
+is mode `700`. On Windows the files beside the archive take the permissions
+the output directory passes on. On a volume that keeps access lists, such
+as NTFS, the staging directory gets an access list of its own, taking
+nothing from the output directory: full control for the collecting account
+and the Administrators group, inherited by everything staged, so a staging
+directory `-k` leaves is readable by those two only. On a volume that keeps
+none (FAT, exFAT) or does not say (a network share), it takes what the
+output directory passes on.
 
 ## Archive layout
 
@@ -201,13 +178,10 @@ owner and times in any case. A symlink is stored as a link with its target;
 nothing it points to is stored in its place.
 
 A path reached through a symlinked directory whose target stays inside the
-same home or project is archived where that directory physically is, so the
-recreated link in the archive leads to it: with `.gemini -> dotfiles/gemini`
-in bob's home, the manifest `path`
-`/home/bob/.gemini/antigravity-cli/conversations/a.db` has the `archive_path`
-`fs/home/bob/dotfiles/gemini/antigravity-cli/conversations/a.db`, and the
-link itself is archived at `fs/home/bob/.gemini`
-([Paths through a symlinked directory](coverage.md#paths-through-a-symlinked-directory)).
+same home or project is archived where that directory physically is, and
+the recreated link in the archive leads to it
+([Paths through a symlinked directory](coverage.md#paths-through-a-symlinked-directory)
+gives an example).
 
 The archive's copies of `collection.json` and the manifest are the final
 ones. Its copy of the log was taken when archiving started, so only the log
@@ -231,14 +205,14 @@ Every row has every field, in this order, an empty value written as `""`,
 | --- | --- |
 | `user` | The user whose home the path was found under. For a project file, the user whose agent state named the project, or the user whose home holds a `-p` directory (empty for one outside every home). `docker` for a Docker or Podman volume row. Empty for a system file collected for a relocation hint. |
 | `home` | The base the path was collected under, including the image root: the home directory, the project directory, or a volume's `_data` directory. Empty for a system file collected for a relocation hint. |
-| `agent` | The catalog agent the file belongs to. For a project file, the agent its project catalog line names: the agent that owns it (`claude-code` for a project's `.claude/`), or `project` for a file several agents read (`AGENTS.md`, `.mcp.json`, the repository's [git metadata](coverage.md#git-metadata) and the other `project` lines in `--list`). For a volume row, the agent of the matched volume name. `shared` for a file collected because it names a relocation variable and no catalog line matches it ([Relocation warnings](relocation.md)); such a file is flagged `secret: true`. For the `symlink` row of a symlinked directory a catalog path runs through, the agent whose catalog paths matched through it, or `shared` when paths of more than one agent did or when the link leads out of the image root; a link that the walk of a catalog match records has that match's agent, and a link that only a startup file or a project's own path runs through is `shared` ([Paths through a symlinked directory](coverage.md#paths-through-a-symlinked-directory)). Empty for `skipped_unmatched_volume` and for the `error_read` row of a home, a project or a `-p` value. |
+| `agent` | The catalog agent the file belongs to. For a project file, the agent its project catalog line names: the agent that owns it (`claude-code` for a project's `.claude/`), or `project` for a file several agents read (`AGENTS.md`, `.mcp.json`, the repository's [git metadata](coverage.md#git-metadata) and the other `project` lines in `--list`). For a volume row, the agent of the matched volume name. `shared` for a file collected because it names a relocation variable and no catalog line matches it ([Relocation warnings](relocation.md)); such a file is flagged `secret: true`. For the `symlink` row of a symlinked directory a catalog path runs through: the agent whose catalog paths matched through it; `shared` when paths of more than one agent did, when the link leads out of the image root, or when only a startup file or a project's own path runs through it; unless the walk of a catalog match records the link, which then has that match's agent ([Paths through a symlinked directory](coverage.md#paths-through-a-symlinked-directory) has examples). Empty for `skipped_unmatched_volume` and for the `error_read` row of a home, a project or a `-p` value. |
 | `path` | The original full path, including the image root in image mode, in the platform's own form (backslashes on Windows). |
 | `archive_path` | The archive member that holds the file or link: `fs/` and the path without the image root, or, for a path reached through a symlinked directory inside its base, the place the base physically holds it ([Archive layout](#archive-layout)). It is spelled as the member is named. Set for `collected` rows and for `symlink` rows whose link is in the archive; empty for every other row. |
 | `type` | `file`, `symlink` or `dir` (an excluded real directory, an unmatched volume, an `error_read` directory). A `skipped_special` row names the kind of special file instead: `socket`, `fifo`, `device` or `other` ([Special files](#special-files)). |
 | `size` | Bytes. For a `collected` row, the number of bytes copied, which is what `sha256` covers. For every other file or link row, an excluded link included, the size before the copy (for a symlink on Linux and macOS, the length of its target). On Windows that size is read from the file itself, not from its directory entry, which NTFS updates later ([Windows](windows.md#locked-files-and-long-paths)). For an excluded real directory or an unmatched volume, the sum of the sizes of the files under it, each path counted once (a file with several hard links once under each), no link followed or counted. `0` for an `error_read` row. |
 | `mtime`, `atime`, `ctime`, `btime` | Modification, access, change and birth (creation) time, in seconds since 1970 UTC, read from the file itself before it was copied, never through a link. `btime` is `0` where the file system keeps no birth time; on Linux it is read through `statx` and is `0` on a kernel without it or under a system-call filter that refuses it. `ctime` is `0` on Windows, which keeps no change time. A time before 1970 is `0`. For an unmatched volume, the times of its `_data` directory. All four are `0` for the `error_read` row of a `-p` value that does not exist. |
 | `uid`, `gid`, `mode` | Linux and macOS: the numeric owner and group and the permission bits, the setuid, setgid and sticky bits included, as an octal string (`"644"`, `"4755"`). Windows: `0`, `0` and `""`. On every platform `0`, `0` and `""` where nothing could be read, as for a `-p` value that does not exist. |
-| `owner` | Windows only: the account that owns the path itself (for a link, the link, not its target), as `DOMAIN\name`, the account name alone when it has no domain, the security identifier (`S-1-5-21-...`) when no account matches it, or `""` when it cannot be read. |
+| `owner` | Windows only: the account that owns the path itself (for a link, the link, not its target), as `DOMAIN\name` (a local account's domain is the computer name), the account name alone when it has no domain, the security identifier (`S-1-5-21-...`) when no account matches it, or `""` when it cannot be read. |
 | `attributes` | Windows only: the file's attribute names in ascending bit order, joined by `, ` (`Archive`, `Directory, ReparsePoint`, `Hidden, System, Archive`), or the attribute value as a decimal number when it is `0` or holds a bit that has no name in this list. |
 | `sha256` | The SHA-256 of the bytes copied into the archive, for `collected` rows only. The hash is taken during the copy, so it matches the archive member even if a running agent kept writing to the source. |
 | `secret` | `true` when the path, relative to `home`, matches a credential pattern, or the file was collected for a relocation hint. |
@@ -252,21 +226,21 @@ collected for relocation hints. Within one directory walk, each row is
 written as the walk reaches its path, a directory's entries in the order the
 directory lists them.
 
-The manifest is written by Go's `encoding/json`: `"` and `\` are escaped,
-control characters are written as escapes, and so are the characters
-U+2028 and U+2029, so every line is one valid JSON object. A file name that
-is not valid UTF-8 is written with the character U+FFFD in place of each
-byte that is not part of a valid character; the archive member keeps the
-name's real bytes. On Windows a name holding a lone surrogate (a half of a
-UTF-16 character pair, which Windows allows in a name) is written with
-three U+FFFD characters, one per byte of its stored form.
+In the manifest `"` and `\` are escaped, and so are control characters
+and the characters U+2028 and U+2029, so every line is one valid JSON
+object. A file name that is not valid UTF-8 is written with the character
+U+FFFD in place of each byte that is not part of a valid character; the
+archive member keeps the name's real bytes. On Windows a name holding a
+lone surrogate (a half of a UTF-16 character pair, which Windows allows in
+a name) is written with three U+FFFD characters, one per byte of its
+stored form.
 
 ### Statuses
 
 | Status | Meaning |
 | --- | --- |
 | `collected` | Copied, hashed and archived. |
-| `symlink` | A symbolic link, or on Windows a symbolic link or junction, recorded with its target and never followed. The link is recreated in the archive with its target as stored; where it cannot be (on Windows, without the right to create links), the row has no `archive_path` and `error` says why, and the log has `symlink not recreated: <path>: <reason>`. A symlinked directory that a catalog path runs through gets a row too, under the agent whose catalog paths matched through it, or `shared` when paths of more than one agent did or when the link leads out of the image root (so a `~/.config` link that `amp` and `goose` paths pass through gives a `shared` row), unless the walk of a catalog match records the link, in which case it has that match's agent. A symlinked directory whose target leads out of the home or project, or cannot be resolved, is recorded and not walked ([Paths through a symlinked directory](coverage.md#paths-through-a-symlinked-directory)). |
+| `symlink` | A symbolic link, or on Windows a symbolic link or junction, recorded with its target and never followed. The link is recreated in the archive with its target as stored; where it cannot be (on Windows, without the right to create links), the row has no `archive_path` and `error` says why, and the log has `symlink not recreated: <path>: <reason>`. A symlinked directory that a catalog path runs through gets a row too, under the agent the [`agent`](#manifest) field names for it; one whose target leads out of the home or project, or cannot be resolved, is recorded and not walked ([Paths through a symlinked directory](coverage.md#paths-through-a-symlinked-directory)). |
 | `skipped_excluded` | Matched a default exclusion (not with `--full`). An excluded real directory is one `dir` row with its own metadata and the size of everything under it; an excluded file is one `file` row with its size. An excluded symlink (on Windows also a junction) is one `symlink` row with the link's own metadata and size and its target, never followed and with no `archive_path`. |
 | `skipped_size` | Larger than `--max-file-size`. |
 | `skipped_secret` | A credential file left out by `--no-secrets`. |
@@ -304,38 +278,42 @@ link and some special files ([Windows](windows.md#symlinks-and-reparse-points)).
 
 The log is a text file with one line per event, each starting with a UTC
 time to the second. Unless `-q` is given, the same lines go to standard
-error during the run, without the time. When standard error is closed
-during a run, those copies are dropped: the log file still gets every line
-and the run finishes as usual. The copies on standard error and the summary
-on standard output (but not the output of `--inventory`, which is written
-directly) are written by a writer of their own, so a reader that
-keeps the pipe open but stops reading never holds the run up: up to 4,096
-lines (the summary counts as one) wait for it, and further ones are not
-shown there. At its end the run waits up to five seconds for the reader to
-take what is waiting, and when some lines were not shown the log file ends
-with `console: N lines not shown`. N counts the progress lines, which the
-log file holds, and the lines of the summary, which it does not: the
-summary's figures are in the log's `done:` line (the archive, its size and
-its hash) and in `collection.json`. Under `--inventory` the run also waits,
-up to the same five seconds, for the reader to take the progress lines
-before it writes the inventory, so with both streams sent to one place
-(`2>&1`) every progress line comes before the first inventory line; a
-reader that has not taken them by then has stopped reading, the inventory
-is written all the same, and the lines still waiting may follow it.
+error during the run, without the time. In a collection run, a console
+that closes, or whose reader keeps the pipe open but stops reading or
+reads too slowly, never stops or holds up the run: the lines it cannot
+take are dropped there, the log file still gets every one, and the run
+finishes as usual. At its end the run waits up to five seconds for the
+reader to take what is waiting, and the log file ends with
+`console: N lines not shown` when N is not zero. N counts the progress
+lines and the lines of the stdout summary that were dropped because the
+reader did not keep up and those still waiting when that wait is over; a
+line whose write failed because the reader had gone away is not counted.
+The summary's figures are also in the log's `done:` line and in
+`collection.json`. Under `--inventory`, whose own output is written
+directly, the run also waits up to five seconds for the progress lines to
+be taken before it writes the inventory, so with both streams sent to one
+place (`2>&1`) every progress line comes before the first inventory line,
+unless the reader has stopped reading or reads too slowly; then the run
+goes on to write the inventory without waiting longer, and the lines still
+waiting may follow it.
 
-A control character in a line, such as a newline, a carriage return or a
-terminal escape in a file name, is written as `\x` and its two
-hexadecimal digits (`\x0a` for a newline), in the file and on standard
-error alike, so a name can neither end a line nor start a forged one. So
-is each byte that is not part of a valid UTF-8 character. The C1 controls
-(U+0080 to U+009F), the characters U+2028 and U+2029, which some viewers
-take as line breaks, and the invisible bidirectional controls, which make a
-viewer show text in another order than it holds (U+202A to U+202E, U+2066
-to U+2069, U+200E, U+200F and U+061C), are written as `\u` and four
-hexadecimal digits (`\u2028`). The analysis commands print text to a
-terminal in the same form. A name that
-itself holds the text `\x0a` reads the same; the manifest holds every name
-exactly.
+An `--inventory` run writes its inventory straight to standard output,
+so a reader that keeps the pipe open and stops reading can hold the run
+up until it reads again or goes away. A reader of standard output that
+goes away before the inventory is written ends the run with exit `2`.
+
+A control character in a line (a newline, a carriage return or a terminal
+escape in a file name) and each byte that is not part of a valid UTF-8
+character is written as `\x` and two hexadecimal digits (`\x0a` for a
+newline), in the file and on standard error alike, so a name can neither
+end a line nor start a forged one. The C1 controls (U+0080 to U+009F),
+U+2028 and U+2029, which some viewers take as line breaks, and the
+invisible bidirectional controls, which make a viewer show text in another
+order than it holds (U+202A to U+202E, U+2066 to U+2069, U+200E, U+200F
+and U+061C), are written as `\u` and four hexadecimal digits (`\u2028`).
+The analysis commands print text to a terminal in the same form. A name
+that itself holds the text `\x0a` reads the same; the manifest holds every
+name exactly.
 
 A run on a macOS workstation over a mounted image:
 
@@ -391,7 +369,7 @@ Then come the warnings that apply to the whole run.
 | `interrupted` | The run was told to stop before its archive had its name, and exits `130`; a log holds this line or `done:`, never both. |
 | `FATAL: ...` | The run stopped and exits `2`; `FATAL: archive not written: REASON` when the archive failed, the reason naming the file, and `FATAL: archive not moved to its name: REASON; it is complete as PARTIAL, with its .sha256 file beside it` when the finished archive could not be given its name. |
 | `staging directory not removed: REASON` | After `done:`, `interrupted` or `FATAL:`, the last line but `console:`, when the staging directory could not be removed at the end: `remove DIR: no longer names the staging directory this run made` when another entry took its name during the run, in which case the entry at the name is left as it is and the directory itself is emptied wherever it was moved; when emptying it failed too, that error follows after `; `. Not written with `-k`. |
-| `console: N lines not shown` | The last line, written to the log file only, when N lines the run printed on standard error or standard output (the summary) were not shown there: its reader stopped reading, and the lines were dropped or still waiting at the end. The log file holds every progress line it counts; the summary's lines are not in it, but its figures are in the `done:` line and `collection.json`. |
+| `console: N lines not shown` | The last line, written to the log file only, when N is not zero: the lines the run printed on standard error or standard output (the summary) that were dropped because the reader did not keep up or were still waiting at the end; a line whose write failed because the reader had gone away is not counted ([Log](#log)). |
 
 In image mode, a link whose target leads out of the image root is named
 once by the step that met it, and nothing behind it is read: a line ending
@@ -511,7 +489,7 @@ Every key is always written, in this order, an empty list as `[]`.
 | `root` | The image root, absolute. In live mode `/` on Linux and macOS and `\` on Windows. |
 | `platform` | The system running the command. Linux and macOS: the kernel name, release and machine, as `uname -s`, `-r` and `-m` print them (`Linux 6.8.0-50-generic x86_64`, `Darwin 27.2.0 arm64`). Windows: `Windows`, the version as major, minor and build, and `PROCESSOR_ARCHITECTURE` (`Windows 10.0.26100 AMD64`). |
 | `run_as_uid` | Linux and macOS: the numeric user ID the command ran as, as a string. |
-| `run_as`, `run_as_admin` | Windows, in place of `run_as_uid`: the account the command ran as, `DOMAIN\user`, and whether it is a member of the Administrators group with that membership in effect (a window opened with **Run as administrator**). |
+| `run_as`, `run_as_admin` | Windows, in place of `run_as_uid`: the account the command ran as, `DOMAIN\user`, and whether it is a member of the Administrators group with that membership in effect (a window opened with **Run as administrator**; [Privileges](privileges.md)). |
 | `started`, `finished` | UTC times to the second, `2026-11-22T05:09:37Z`. `finished` is taken when the walk ends, before archiving. |
 | `options` | The command line: `full`, `no_secrets`, `max_file_size_bytes` (`0` for no limit), `users_filter` (the `-u` text as given), `no_docker`, `no_projects`, `projects` (every `-p` value, made absolute and listed once, in the order given; a value that is not a directory is listed too, and the values are recorded even with `no_projects`), `env_scan_home`, `env_scan_max_size_bytes` (`0` for no limit; recorded even without `env_scan_home`) and `no_preserve_atime`. |
 | `capabilities` | What the host offers the run: `plutil` says whether `plutil`, the property list tool macOS ships, was found on a macOS host (it is not run elsewhere, so `false` on Linux and Windows), which decides whether a launchd property list's value is read ([Which values are read](relocation.md#which-values-are-read)). |
