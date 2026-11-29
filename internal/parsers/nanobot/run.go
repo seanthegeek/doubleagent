@@ -69,7 +69,7 @@ func triggerRun(record jsonvalue.Value, end string) runRecord {
 		parserkit.Text(record.Get("trigger_id")) + ") delivery " +
 		parserkit.Text(parserkit.FirstNonEmpty(record.Get("delivery_id"), record.Get("run_id"))) +
 		" status=" + parserkit.Text(record.Get("status")) + " attempts=" +
-		getOr(record, "attempts", "")
+		record.Get("attempts").Text()
 	return runRecord{prompt: prompt, start: start, status: status}
 }
 

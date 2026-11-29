@@ -52,7 +52,7 @@ func (p *Parser) parseHistory(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	for line, record := range parserkit.JSONLines(artifact.DiskPath, &problems) {
 		row := p.settingRow(artifact, timeutil.FromValue(record.Get("timestamp")),
-			"memory history #"+getOr(record, "cursor", "")+": "+
+			"memory history #"+record.Get("cursor").Text()+": "+
 				parserkit.Text(record.Get("content")), parserkit.Text(record.Get("session_key")))
 		row.SourceLine = line
 		row.ProjectPath = project
@@ -92,7 +92,7 @@ func (p *Parser) parseSidebar(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	carried := parserkit.NewCarried(artifact)
 	// Each entry's row repeats the index's version.
-	version := carried.Cut("index version", getOr(data, "version", ""))
+	version := carried.Cut("index version", data.Get("version").Text())
 	for i, entry := range entries.Items() {
 		if !entry.IsObject() {
 			problems.AddRaw(0, parserkit.NotObjectRecord(i+1),
@@ -177,7 +177,7 @@ func configExecKeys() [][]string {
 // firstKey returns the first of names the object holds, with its value.
 func firstKey(object jsonvalue.Value, names []string) (string, jsonvalue.Value, bool) {
 	for _, name := range names {
-		if value, ok := object.Lookup(name); ok && object.IsObject() {
+		if value, ok := object.Lookup(name); ok {
 			return name, value, true
 		}
 	}

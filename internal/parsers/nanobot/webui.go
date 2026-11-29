@@ -2,7 +2,6 @@ package nanobot
 
 import (
 	"encoding/base64"
-	"io/fs"
 	"slices"
 	"strings"
 
@@ -50,7 +49,7 @@ func listNamespaces(artifact *input.Artifact, sessions string, work parserkit.Wo
 	}
 	var names []string
 	for _, entry := range entries {
-		if !strings.HasPrefix(entry.Name(), ".") && entry.Type()&fs.ModeSymlink == 0 && entry.IsDir() {
+		if !strings.HasPrefix(entry.Name(), ".") && entry.IsDir() {
 			names = append(names, entry.Name())
 		}
 	}
