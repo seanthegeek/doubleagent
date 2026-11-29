@@ -35,7 +35,7 @@ Gist sync command, was read at tag `v0.0.5`,
 
 ### Observed
 
-- No real install: every claim is from source at the commit above.
+- No real install: every claim is from source at the commits above.
 
 ### Source reviews
 

@@ -19,7 +19,8 @@ source except the JetBrains settings directory, which is from JetBrains document
 
 ### Observed
 
-- No real install.
+- No real install: every claim is from source at the commit above, except the JetBrains settings
+  directory, which is from JetBrains documentation.
 
 ### Source reviews
 

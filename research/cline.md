@@ -21,7 +21,8 @@ and only its shared data dir is known. Paths cited are relative to the clone.
 
 ### Observed
 
-No real install: every claim is from source at the commit above.
+No real install: every claim is from source, at the commit above and the commits of the Source
+reviews below.
 
 ### Source reviews
 

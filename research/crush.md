@@ -22,7 +22,7 @@ lines of `internal/config/load.go` moved about 50 lines up; every path it names 
 
 ### Observed
 
-No real install: every claim is from source at the commit above.
+No real install: every claim is from source at the commits above.
 
 ### Source reviews
 
