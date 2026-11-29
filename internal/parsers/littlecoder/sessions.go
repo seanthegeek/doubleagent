@@ -10,19 +10,17 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 )
 
-// sessionIndex is one home's .pi/agent/sessions, listed once for every
-// checkpoint set that looks for its pi session file there, with each of
-// its project directories in name order listed once (ChildListings). A
-// lookup looks only in the directories whose listing holds the name in any
-// ASCII case, since a file system that matches names without regard to
-// case finds the file under either spelling.
+// sessionIndex is one home's .pi/agent/sessions and its project
+// directories, each listed once. A lookup looks only in the directories
+// whose listing holds the name in any ASCII case, since a file system that
+// ignores case finds the file under either spelling.
 type sessionIndex struct {
-	// artifact is the artifact the index was first made for, whose home
-	// keeps the listings its lookups use.
+	// artifact is the one the index was made for, whose home keeps the
+	// listings.
 	artifact *input.Artifact
 	sessions string
-	// failure is the problem of a sessions directory that could not be
-	// looked at or listed, the answer of every lookup.
+	// failure is the answer of every lookup when sessions could not be
+	// listed.
 	failure  parserkit.Problems
 	projects *parserkit.ChildListings
 }
@@ -52,10 +50,9 @@ func (p *Parser) listSessions(artifact *input.Artifact, sessions string) *sessio
 	return index
 }
 
-// header returns the session file name from the first project directory
-// in name order whose listing holds it and where it is found, else the
-// first problem in that order of a directory that could not be read or
-// of a holder where the file could not be looked at.
+// header returns the header of the session file name in the first project
+// directory, by name, that holds it, else the first problem met in that
+// order.
 func (x *sessionIndex) header(name string, work parserkit.Work) (jsonvalue.Value, parserkit.Problems) {
 	if x.failure != nil {
 		return jsonvalue.NewNull(), x.failure
@@ -78,20 +75,12 @@ func (x *sessionIndex) header(name string, work parserkit.Work) (jsonvalue.Value
 	return jsonvalue.NewNull(), firstFailure
 }
 
-// sessionHeader returns the header of the pi session file name in a project
-// directory of .pi/agent/sessions, null when none is found, and the
-// whole-file problems of the search: the sessions directory that could not
-// be listed, or, when no directory held the file (a session file name
-// belongs to one project), the first project directory that could not be
-// read or session file that could not be looked at, or the session file
-// that could not be read. The home's sessions directory and each project
-// directory are listed once per run (sessionIndex); one that could not be
-// read is never looked in.
+// sessionHeader returns the header of the pi session file name under the
+// home's .pi/agent/sessions (null when none is found) and the whole-file
+// problems of the search, through the home's sessionIndex. Home.PathOf
+// finds the sessions directory where the collection staged it, a link's
+// target included, which climbing from the checkpoint would miss.
 func (p *Parser) sessionHeader(artifact *input.Artifact, name string) (jsonvalue.Value, parserkit.Problems) {
-	// The sessions directory is a fixed path of the home, not a neighbour
-	// of the checkpoint: Home.PathOf finds it where the collection staged
-	// it, at a symbolic link's physical path, which climbing from the
-	// checkpoint's own directory would miss.
 	if artifact.Home == nil {
 		return jsonvalue.NewNull(), nil
 	}

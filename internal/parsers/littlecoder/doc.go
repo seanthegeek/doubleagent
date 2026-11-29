@@ -15,13 +15,12 @@
 //     times are read, never their content.
 //
 // The retired v0.0.x releases, a separate implementation, kept their state
-// in .little-coder/:
-// saved sessions sessions/**/*.json (saved_at in host local time, written
-// as if UTC), sessions/history.json and sessions/mr_sessions/
-// session_latest.json (secondary copies), input_history.txt (secondary),
-// config.json (the gist id, the Telegram chat id, the permission mode and
-// the provider keys and tokens, these through parserkit.SecretText) and
-// checkpoints/<session
-// id>/snapshots.json. A file cut mid-write keeps the messages before the
-// cut. See research/little-coder.md.
+// in .little-coder/: saved sessions sessions/**/*.json (saved_at in host
+// local time, written as if UTC), sessions/history.json and
+// sessions/mr_sessions/session_latest.json (secondary copies),
+// input_history.txt (secondary), config.json (the gist id, the Telegram
+// chat id, the permission mode and the provider keys and tokens, these
+// through parserkit.SecretText) and checkpoints/<session id>/snapshots.json.
+// A file cut mid-write keeps the messages before the cut. See
+// research/little-coder.md.
 package littlecoder
