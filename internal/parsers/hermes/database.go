@@ -340,9 +340,7 @@ func (s *stateReader) generationRows() error {
 func (s *stateReader) cutRows(carried *parserkit.Carried) {
 	var problems parserkit.Problems
 	carried.Report(0, &problems)
-	for _, problem := range problems {
-		s.emit(s.parser.system(s.artifact, 0, noSession(), parserkit.ProblemPrefix+problem.Message))
-	}
+	parserkit.EmitAll(s.emit, s.parser.ErrorRows(s.artifact, problems, "", ""))
 }
 
 // roomJSON returns hosted_room_events.<column> of an event as a JSON
@@ -494,13 +492,13 @@ func (s *stateReader) rows(options parserkit.Options) error {
 func (p *Parser) parseDatabase(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
 	handle, err := parserkit.OpenDatabase(artifact, artifact.DiskPath)
 	if err != nil {
-		emit(p.system(artifact, 0, noSession(), parserkit.ProblemPrefix+parserkit.DatabaseError(err)))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 		return
 	}
 	defer handle.Close()
 	reader := &stateReader{parser: p, artifact: artifact, handle: handle,
 		sessions: map[string]jsonvalue.Value{}, groups: map[string]*timeline.Group{}, emit: emit}
 	if err := reader.rows(options); err != nil {
-		emit(p.system(artifact, 0, noSession(), parserkit.ProblemPrefix+parserkit.DatabaseError(err)))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 	}
 }

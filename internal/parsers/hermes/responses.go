@@ -137,7 +137,7 @@ func readResponses(artifact *input.Artifact, handle *sqlitefile.Database, carrie
 func (p *Parser) parseResponses(artifact *input.Artifact, options parserkit.Options, emit parserkit.Emit) {
 	handle, err := parserkit.OpenDatabase(artifact, artifact.DiskPath)
 	if err != nil {
-		emit(p.system(artifact, 0, noSession(), parserkit.ProblemPrefix+parserkit.DatabaseError(err)))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 		return
 	}
 	defer handle.Close()
@@ -146,10 +146,10 @@ func (p *Parser) parseResponses(artifact *input.Artifact, options parserkit.Opti
 	names, stored, message, err := readResponses(artifact, handle, carried, &problems)
 	switch {
 	case err != nil:
-		emit(p.system(artifact, 0, noSession(), parserkit.ProblemPrefix+parserkit.DatabaseError(err)))
+		emit(p.ProblemRow(artifact, parserkit.DatabaseError(err)))
 		return
 	case message != "":
-		emit(p.system(artifact, 0, noSession(), parserkit.ProblemPrefix+message))
+		emit(p.ProblemRow(artifact, message))
 		return
 	}
 	seen := map[string]map[string]bool{}
