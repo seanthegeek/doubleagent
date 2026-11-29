@@ -449,7 +449,7 @@ Sizes from the host after two sessions (I):
   `workspace_key` (absolute paths) (I; full schema in
   [Session index](#session-index)).
 - `~/.config/muse/trust.json`: keys of `projects` are absolute project
-  paths (I). This is the simplest file for `discover_projects` to read,
+  paths (I). This is the simplest file for project discovery to read,
   but it lists only projects the user trusted, which is a subset of those
   used.
 - `tui-history.jsonl`: the object line of each entry carries `project`,
@@ -491,7 +491,7 @@ the session directory, four stores hold records of a session
 `session-names.db` and the derived TUI view under
 `sessions/.msp-view-v1/<session id>/`. Whether any of them
 outlives a deleted session is not stated, and no deletion marker is
-known. The analyzer reads the prompt history, as `user` rows with an
+known. The parser reads the prompt history, as `user` rows with an
 empty `timestamp_utc` ([Parser plan](#parser-plan)), and none of the
 other three.
 
@@ -834,7 +834,7 @@ a reasonable list of what tool output can contain.
 
 ### Parser plan
 
-`wants()` by `artifact.rel`:
+The parser takes the files whose path relative to the home matches:
 
 ```text
 ^\.local/share/muse/sessions/\d{4}/\d{2}/\d{2}/[^/]+/(?:subagent/[^/]+/)*session\.jsonl$
@@ -843,22 +843,23 @@ a reasonable list of what tool output can contain.
 
 Not wanted: `approval-review/*.jsonl`, `tool-outputs/**`, `cli-*.log`,
 `.msp-view-v1/**`, the SQLite files, `.session.jsonl.permission-init`.
-Treat a file whose first parseable record has neither `retained_frame`
-nor `stream`/`payload_type` as not Muse.
+A file whose first parseable record has neither `retained_frame`
+nor `stream`/`payload_type` is not Muse.
 
-Read every line with `iter_jsonl` ([Bad lines](#bad-line-rows)). For each line:
+Every line is read as JSON, a bad one reported as a `parser:` row ([Bad lines](#bad-line-rows)). For
+each line:
 
 1. `retained_marker`: skip (no content, no time).
-2. `retained_frame`: decode each `children[].record_json` with
-   `json.loads` and process the inner envelopes in `child_index` order with
+2. `retained_frame`: decode each `children[].record_json` as
+   JSON and process the inner envelopes in `child_index` order with
    the outer `source_line`. They are permission records, read for the
    `permission mode:` row (coverage table).
 3. Envelope: dispatch on `payload_type`, then `payload.kind`, then
    `payload.event.kind`, per the table. Ignore unknown types silently.
 
-Timestamp: `to_utc(recorded_at / 1_000_000)`. `to_utc` reads epoch numbers
-above 1e11 as milliseconds, so the raw microsecond value must be divided
-first.
+Timestamp: `recorded_at / 1_000_000`, read as epoch seconds, since a plain
+epoch reads numbers above 1e11 as milliseconds, so the raw microsecond value
+must be divided first.
 
 Coverage:
 
@@ -869,7 +870,7 @@ Coverage:
 | run `inbox_item_queued` with `source.source == "user_steer"` | `user`, text `payload.prompt` else `body` |
 | run `inbox_item_queued`, other sources | `system` |
 | run `assistant_message_committed` | `assistant` |
-| run `reasoning_summary_committed` | `thinking` (only with `include_thinking`) |
+| run `reasoning_summary_committed` | `thinking` (only with `--include-thinking`) |
 | run `reasoning_committed` with non-empty `text` | `thinking`; skip when `text` is empty (always observed) |
 | run `reasoning_summary_delta` | skip; duplicate of the committed record. If a `message_id` has deltas and no committed record (log cut), emit one `thinking` row with the deltas joined by `\n\n` |
 | run `assistant_tool_calls_committed` | one `tool_use` per `tool_calls[]` |
@@ -937,10 +938,9 @@ coverage table above gives each row's text
 The prompt history `tui-history.jsonl` is read as `user` rows with an
 empty `timestamp_utc` ([Prompt history](#prompt-history)); the session
 index, the session names and the TUI view are not
-([What survives a delete](#what-survives-a-delete)). The parser marks the
-prompt history a secondary source (its `secondary()` returns true for
-`tui-history.jsonl`), so each history row matches a session row of the
-same session and text.
+([What survives a delete](#what-survives-a-delete)). The parser marks the prompt history
+(`tui-history.jsonl`) a secondary source, so each history row matches a session row of the same
+session and text.
 
 #### Sync, relay and origin rows
 
@@ -988,7 +988,7 @@ something other than an object or null gives
 one whose `record_json` is the text `null` gives no row.
 
 A `session.jsonl` that cannot be read is one whole-file row
-`parser: session.jsonl could not be read (<reason>)` through `error_rows`; a `tui-history.jsonl` or
+`parser: session.jsonl could not be read (<reason>)`; a `tui-history.jsonl` or
 `trust.json` that cannot be read is likewise one row `parser: <file> could not be read (<reason>)`,
 `<file>` its name.
 
@@ -1056,7 +1056,7 @@ Noise the parser must not want:
 - `.config/muse/settings.json`.
 
 Expected rows from the main fixture: `system` (session name, line 4),
-`user` (line 7), `thinking` (line 9, with `include_thinking`), `tool_use`
+`user` (line 7), `thinking` (line 9, with `--include-thinking`), `tool_use`
 `bash` `call_01` text `npm test` (line 12), `tool_result` `call_01` text
 `[exit 1] 1 failing` (line 16), two approval `system` rows (lines 17, 18),
 `assistant` (line 20), and the bad-line `system` row (line 23); all with
