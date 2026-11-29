@@ -100,8 +100,9 @@ is run.
 A collection or inventory run ends before its archive is written only when it is
 told to stop (an interrupt or a termination request) or meets a fatal error, and
 both remove the staging directory unless `-k` is given. Losing its terminal or the
-reader of its output is neither: the run continues, because the log file is its
-record. Writing the archive has one point of no return: the archive is created new
+reader of its output is neither: a collection continues, because the log file is its
+record, while under `--inventory`, whose standard output is its output, a failed write
+there is fatal. Writing the archive has one point of no return: the archive is created new
 as `<name>.tar.gz.partial` (whatever held that name or the final name is removed
 first, never followed, unless it is a directory holding entries: at the partial name
 that ends the run, and at the final name it stays and the move fails) and hashed as its bytes are written, its `.sha256` file is created, the
