@@ -132,7 +132,8 @@ differently into Format versions.
    - An agent driven over SSH may not reach the OS credential store and
      write a file fallback instead, depending on whether a desktop session
      is logged in. On every platform, record where its credentials land at
-     the ssh sign-in: a key the agent asks for is typed by the pipeline from
+     the ssh sign-in (the credential entered in the session started over
+     SSH): a key the agent asks for is typed by the pipeline from
      its credentials file before anyone has logged in to the VM's desktop
      since the clean snapshot; for a sign-in with a browser part, the person
      attaches to that session from the VM's desktop, and the research
@@ -142,8 +143,8 @@ differently into Format versions.
      none, the person removes the credential as a user would, and the
      document says the agent offers no sign-out. Once the last SSH-driven
      step is done (the next bullet's store-or-fallback steps aside), the
-     person signs in from a terminal on the VM's desktop, with a listing
-     after. A source-host CLI the agent leans on follows the same order once
+     person makes the desktop sign-in (the agent's own sign-in from a
+     terminal on the VM's desktop), with a listing after. A source-host CLI the agent leans on follows the same order once
      per tool and platform; later cells cite the research document.
    - Every environment variable or dotfile the research document names that
      moves a store, adds one or decides whether a credential is written gets
