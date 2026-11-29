@@ -977,6 +977,20 @@ and 5.4 seconds, 13 GB allocated and 5.3 GB resident at 16 MiB (Apple M-series, 
 The bound keeps one file's cost under a second, far above the few kilobytes of the TOML
 files agents write.
 
+**The repository config reader follows git.** `internal/gitmeta` reads a `.git/config`
+whole, as git writes it: lines ending at a line feed or a carriage return and line feed,
+an initial byte-order mark ignored, section and key names in any case, quoted values, `#`
+and `;` comments, a pair on the same line as its section header, a value continued by a
+backslash at the end of its line (a backslash that ends a comment continues nothing); a
+line that is neither a section header nor a `key = value` pair is skipped, as are the keys
+after an unterminated section header. A value git rejects, a quoted one the file ends
+inside or one holding an escape git does not define (only `\\`, `\"`, `\n`, `\t` and `\b`
+are escapes), is left out and listed under `problems` as
+`<path>: line <n>: unterminated quoted value` or
+`<path>: line <n>: unsupported escape \q`, so a config cut mid-URL or edited by hand never
+yields a destination git would not read. The deprecated `[remote.name]` header form
+lower-cases its name, as git does, so it names the same remote as `[remote "name"]`.
+
 ## Rows, deduplication and output
 
 | Package | What it owns |
@@ -1001,6 +1015,114 @@ first that the filter keeps (`timeline.Choose`), so a planted earlier row carryi
 record's id cannot move the record's rows out of the window or give them its attributes.
 `timeline.Resolve` runs only after filtering, so each shared text is written in full in
 the first row of the output that names it.
+
+**How secondary rows are matched.**
+[Secondary sources in `timeline-output.md`](timeline-output.md#secondary-sources) gives
+what a reader sees and each source's window. A row from a secondary source is dropped when
+a row from the agent's primary store has
+
+- the same `host`, `user`, `agent`, `turn_type` and `text`; two `tool_use` or two
+  `tool_result` rows that both carry a `tool_use_id` match on the same `tool_use_id`
+  instead, and never on text when the ids differ, because a mirror can record a call in
+  another form than the transcript does (Codex CLI's `thread_history_1.sqlite` holds the
+  parsed command, the rollout the model's arguments) and a call id is unique within a
+  session; a tool row without an id matches on text. Claude Code's rows compare a slash
+  command and a prompt in one form on both sides: its `history.jsonl` keeps a command as
+  typed (`/rename lab-round`) where the transcript has the command in tags (a
+  `slash command:` or `local_command:` row), and a paste as the expanded text the parser
+  builds from the placeholder, which the transcript's prompt wraps in
+  `<pasted_content id="...">` ... `</pasted_content>`; so the command matches as the
+  `user` text `/<name>`, plus ` <args>` when its `<command-args>` is not empty, and a
+  prompt with the wrapper removed and each run of whitespace collapsed to one space (the
+  whitespace itself stays, so prompts that differ by a space stay distinct). A command
+  line's window is 600 seconds, because a command that opens a picker or an overlay
+  (`/model`, `/help`) is recorded in the transcript when it completes; the window extends
+  forward only (a record never precedes its line by more than the source's own window), it
+  applies against transcript records only (two history files keep their own window with
+  each other), and within it a command line may not take a record written at or after the
+  next line of the same command that could take that record (a line of the record's
+  session, a session-less line of its project, or a line with neither), so a line whose
+  own record is missing stays, under its own time, rather than taking a later line's
+  record. A `/clear` (its history line carries the ended session, its record the new one),
+  a `/logout` and an `/exit` typed while a turn ran have no record to pair with and stay;
+- the same `session_id`, when the secondary row has one; when it has none, the same
+  `project_path` (whatever the primary row's `session_id`), when it has one; when it has
+  neither, as a text-only prompt history does, any primary row of that host, user and
+  agent;
+- when the secondary row has a `timestamp_utc`, a `timestamp_utc` on the primary row too,
+  at most the source's tolerance apart, the bound included; when the secondary row has
+  none, no time constraint, so it matches on text and scope alone. A secondary row with a
+  timestamp never matches a primary row without one.
+
+Matching is one-to-one. The secondary rows with a timestamp go first, in timestamp order,
+each matched to the nearest primary row within its tolerance that no earlier secondary row
+took, so a transcript cut after three of five identical prompts keeps two of the five
+history lines. Then the secondary rows with no timestamp go, those with a `session_id`
+first, then those with only a `project_path`, then those with neither, each group in input
+order, each matched to the earliest-timestamped primary row still untaken (primary rows
+with no timestamp last, in input order); taking them second keeps an undated row from
+claiming the primary row a timestamped one pairs with, and taking the most specific first
+lets a session's copy, not a text-only history line, take the primary row. The primary row
+always survives, with its own `source_file` and `source_line`.
+
+Last, the secondary rows that no primary row took are matched against the other secondary
+rows, one-to-one, under the same rule (the tolerance of the row being tested), and a row
+that matches is dropped and counted with the others. Its candidates are every secondary
+row a primary row took, so a third copy of a primary event collapses onto the copy that
+took it and only the primary row is left, and every secondary row tested before it: the
+rows with a timestamp in timestamp order, then those with none in input order. The copy
+kept of several is therefore the earliest one with a timestamp, and a copy with no
+timestamp matches one with a timestamp, with no time constraint, rather than the reverse.
+In this pass only, a row that finds no candidate under its own scope tries the broader
+ones, its `project_path` when it has one and then any scope, so Antigravity's history line
+(a project, no session) and its brain mirror line (a session, no project) of the same
+prompt meet; under a broader scope a candidate whose `session_id` or `project_path`
+differs from one the row records is never taken, so the same prompt typed in two sessions
+stays two events. The copies of one event that several backups, snapshots, archives or
+mirrors keep are thus shown once, even after the primary store is gone. A row matches only
+a row from a different `source_file`, so two identical prompts in one history file, with a
+timestamp or without, are both kept as the two events the file records. A `system` row
+whose text starts with `parser:` is never dropped and never takes a copy, since it
+describes its own `source_file` (unreadable, cut off, or holding an unparseable line), so
+a history file and a transcript that fail with the same message are two problems, not one
+event.
+
+**Where a value over 4,096 bytes is cut.** A cut never ends inside a URL's credentials:
+when the bound falls inside one the output replaces (user information, a password or a
+credential parameter's value, or right after one) or inside a URL's scheme and its `://`
+or JSON's `:\/\/`, the cut moves back to where that starts. When the word holding the
+bound (a word ends at white space, a double quote, an angle bracket or a backtick) runs
+past it by more than the bound itself, 4,096 bytes less the length of the mark (4,073
+bytes for a value of 10,000 bytes), the word's URLs are not read, and a cut after the
+word's first `://` or `:\/\/` moves back to just after it. So the kept part holds exactly
+the URL credentials the whole value holds there, and under `--no-secrets` the kept part of
+any other secret the cut runs through is replaced like the rest of that secret. A cut also
+keeps whole or leaves out text that may be an earlier cut: each text shaped like the mark
+(` [cut from <digits> bytes]`) with the 4,096 bytes up to its end.
+
+**Which stored row the rows of a repeated id go with.**
+[Rows of a repeated id in `timeline-output.md`](timeline-output.md#rows-of-a-repeated-id)
+gives the rule a reader sees. A row a stored row gives only while the rows of the id go
+with another stored row (a `session_message` row's own content, the `model:` row of a
+later Ollama message) counts for that stored row only when a row the filters keep shows
+its text in its place: a row of the id that takes the stored row's text, and under
+`--since` and `--until` its time, so it is shown at that row's time; or a row the stored
+row gives only while the rows of the id go with it, with the same text, shown at its own
+time. A Zed link takes the stored row's text and time; the `model:` row of the Ollama
+message that takes the calls names the same change at that message's time, in place of the
+later message's row; an OpenCode part is shown with other text, so a match on a later
+record's own content, or a window that keeps it, leaves the parts where they were and the
+content shown. A stored row other than the first with a row the filters keep that nothing
+carries is passed over, so the filters never hide a row they kept.
+
+The choice is made by the filters reading the rows as the parsers gave them, before
+deduplication, with every row attributed to the first stored row. The rows are then given
+the chosen stored row's attributes and the rows of a form not shown are left out, so
+deduplication compares exactly the rows the output shows: a row left out neither stands
+for a copy in a secondary source nor is dropped as one. The filters then keep or drop the
+rows as attributed, so a row kept in that first reading only beside a partner with the
+same `tool_use_id` can be dropped once its session changes. `sessions.jsonl` is summarised
+from the rows kept, so it describes only the rows shown.
 
 ## Stand-ins for the standard library
 
