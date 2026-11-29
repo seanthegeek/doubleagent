@@ -880,9 +880,10 @@ elsewhere in the home; each entry says what the catalog collects there:
 - **Local Deep Research** keeps its downloaded-document library in
   `~/Documents/LocalDeepResearch/Library`. The catalog collects
   `~/Documents/LocalDeepResearch` but excludes the library, which gets one
-  `skipped_excluded` row with its size; the reports
-  (`research_outputs/`, written only when the report file backup setting
-  is on) are in its data directory, which is collected
+  `skipped_excluded` row with its size. The reports are in the per-user
+  database (`encrypted_databases/`) of its data directory, which is
+  collected, and plaintext copies of them in `research_outputs/` there,
+  written only when the `report.enable_file_backup` setting is on
   ([Document library in `research/local-deep-research.md`](../research/local-deep-research.md#document-library)).
   It is also commonly deployed in containers; see [docker.md](docker.md).
 - **The OpenCode desktop app** keeps its data in `ai.opencode.desktop` (or
