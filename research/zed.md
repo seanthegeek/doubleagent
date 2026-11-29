@@ -3,7 +3,7 @@
 Zed (catalog agent `zed`) is a code editor whose built-in agent panel runs threads with the
 native Zed Agent and drives external agents over ACP, the Agent Client Protocol, the JSON-RPC
 protocol Zed uses to drive an external agent (Claude Agent, Gemini CLI, Codex) as a child process.
-It was researched together with Goose ([`goose.md`](goose.md)). The analyzer parses the panel's
+It was researched together with Goose ([`goose.md`](goose.md)). The `zed` parser reads the panel's
 threads in `threads.db`, the agent tables and key-value namespaces of `db.sqlite` and the standing
 permission entries of the user settings files, from source and fixtures only.
 
@@ -33,8 +33,8 @@ and on a synthetic fixture.
   [`9cd14da`](https://github.com/zed-industries/zed/commit/9cd14daad768fbfaeeac8789f515f9a5f67669a6):
   the plan lines of [Parser plan](#parser-plan) for standing permissions, denied calls, scratch
   directories, draft prompts, archived worktrees, sidebar terminals and the native sidebar rows now
-  describe what the parser does, source-derived
-  ([issue 196](https://github.com/seanthegeek/doubleagent/issues/196)). The review found that a
+  describe what the parser does, source-derived.
+  The review found that a
   project's `.zed/settings.json` cannot hold the permission keys, added the override blocks of a
   user settings file, the remaining automatic denial texts, the draft prompts' ACP block shape and
   the [Source host rows](#source-host-rows) statement.
@@ -45,8 +45,7 @@ and on a synthetic fixture.
   ([Format versions](#format-versions)). The review added the permission settings and project trust,
   the denied-call results, the other `db.sqlite` tables, the scratch directories, the delete
   behaviour and the external agents' ids, with the plan lines of [Parser plan](#parser-plan)
-  that read them, and the bad-record rows the parser now yields
-  ([issue 168](https://github.com/seanthegeek/doubleagent/issues/168)).
+  that read them, and the bad-record rows the parser now yields.
 - 2026-10-17, [zed-industries/zed](https://github.com/zed-industries/zed) at
   [`56934ec`](https://github.com/zed-industries/zed/commit/56934ec0560bce8929025497411de7f5322fb6ca):
   a sync check that added [Sync, relay and origin rows](#sync-relay-and-origin-rows),
@@ -232,8 +231,8 @@ No per-project database.
 - `sidebar_terminal_threads.working_directory` and `folder_paths`
   ([`crates/agent_ui/src/terminal_thread_metadata_store.rs:483-500`](https://github.com/zed-industries/zed/blob/9cd14daad768fbfaeeac8789f515f9a5f67669a6/crates/agent_ui/src/terminal_thread_metadata_store.rs#L483-L500)).
 
-Every entry after the first is in `db.sqlite`. All are SQLite columns, which the collector's
-project discovery does not read.
+Every entry after the first is in `db.sqlite`. All are SQLite columns, which project discovery
+does not read.
 
 ## Parsing
 
@@ -279,7 +278,7 @@ ACP `session/delete` only when the agent offers it
 ([`crates/agent_servers/src/acp/v1.rs:285-300`](https://github.com/zed-industries/zed/blob/9cd14daad768fbfaeeac8789f515f9a5f67669a6/crates/agent_servers/src/acp/v1.rs#L285-L300)),
 so otherwise it stays there. A copy already sent with a rating stays with Zed
 ([Sync, relay and origin](#sync-relay-and-origin-rows)). Nothing local records a deletion. The
-analyzer reads `threads.db` and every store of [Other db.sqlite tables](#other-dbsqlite-tables), so
+parser reads `threads.db` and every store of [Other db.sqlite tables](#other-dbsqlite-tables), so
 a deleted thread's surviving `created_git_worktrees` entry still shows; none of these stores
 repeats a thread's messages, so none is a secondary source (see
 [Secondary sources](../docs/timeline-output.md#secondary-sources)).
@@ -433,9 +432,8 @@ journal pragma
 so it uses the default rollback journal and a `threads.db-journal` may exist mid-write. Blobs are
 `zstd::encode_all(json, 3)` / `decode_all`
 ([`db.rs:178-184`](https://github.com/zed-industries/zed/blob/a84689073d296dfd39987bc7dd478e43ef76d83a/crates/agent/src/db.rs#L178-L184),[`535`](https://github.com/zed-industries/zed/blob/a84689073d296dfd39987bc7dd478e43ef76d83a/crates/agent/src/db.rs#L535),[`660`](https://github.com/zed-industries/zed/blob/a84689073d296dfd39987bc7dd478e43ef76d83a/crates/agent/src/db.rs#L660)):
-standard zstd frames, no dictionary, content size present. In Python,
-`zstandard.ZstdDecompressor().decompress(blob)`, falling back to `stream_reader` if the size header
-is missing. Rows with `data_type='json'` are raw UTF-8. No encryption.
+standard zstd frames, no dictionary, content size present. Rows with `data_type='json'` are raw
+UTF-8. No encryption.
 
 #### Other db.sqlite tables
 
@@ -598,8 +596,7 @@ API keys were found in thread storage; the settings files that can hold them are
 
 Globs: `{Library/Application Support/Zed,.local/share/zed,AppData/Local/Zed}/threads/threads.db*`,
 `.../db/0-*/db.sqlite*`, and `{.config/zed,AppData/Roaming/Zed}/{settings,global_settings}.json`
-(with the Flatpak `.var/app/dev.zed.Zed*/{data,config}/zed` forms). Requires the `zstandard`
-package.
+(with the Flatpak `.var/app/dev.zed.Zed*/{data,config}/zed` forms).
 
 Rows: one per message content item and per `tool_results` entry, an `Agent` message's result
 following the first `ToolUse` that names its id (a later call with the same id gets no result
@@ -621,14 +618,13 @@ no transcript); the `system` rows of the subsections below.
 The thread start is followed, at its time, by `git remote: <url>` (`system`), the
 `git_state.remote_url` of the thread blob's `initial_project_snapshot` worktree whose
 `worktree_path` is the thread's project, else of the first worktree, as for `git_branch`
-([Record schema](#record-schema); [issue 253](https://github.com/seanthegeek/doubleagent/issues/253)).
+([Record schema](#record-schema)).
 The URL's credentials are shown as written; `timeline --no-secrets` and `detect --no-secrets`
-replace them with the placeholder. Source-derived; not observed on any real install.
+replace them with the placeholder.
 
-Model and permission rows ([issue 96](https://github.com/seanthegeek/doubleagent/issues/96) and
-[issue 97](https://github.com/seanthegeek/doubleagent/issues/97)), all `system`, come after the
-thread-start row and before the first message. The rows added for
-[issue 196](https://github.com/seanthegeek/doubleagent/issues/196) rest on source at
+Model and permission rows, all `system`, come after the thread-start row and before the first
+message. The standing permission, denied call, scratch directory, draft prompt, archived worktree,
+sidebar terminal and native sidebar rows rest on source at
 [`9cd14da`](https://github.com/zed-industries/zed/commit/9cd14daad768fbfaeeac8789f515f9a5f67669a6)
 alone and a fixture.
 
@@ -644,8 +640,8 @@ The grants live in the thread blob, so `session_id` is the thread id and
 moment of the grant is not recorded).
 
 Standing rules, from
-[Permission settings and project trust](#permission-settings-and-project-trust), source-derived;
-not observed on any real install. The parser reads `settings.json` and `global_settings.json` in
+[Permission settings and project trust](#permission-settings-and-project-trust).
+The parser reads `settings.json` and `global_settings.json` in
 the config directory as JSON with comments and trailing commas (Zed parses them with
 `parse_json_with_comments`,
 [`settings_content.rs:450-457`](https://github.com/zed-industries/zed/blob/9cd14daad768fbfaeeac8789f515f9a5f67669a6/crates/settings_content/src/settings_content.rs#L450-L457))
@@ -660,8 +656,8 @@ read, since it cannot hold these keys. Each `trusted_worktrees` row of `db.sqlit
 `permission setting: trusted_worktrees.<path>=true[ host=<user_name>@<host_name>] (from <file>
 trusted_worktrees, file mtime)`, `project_path` the path.
 
-Per call, from [Tool results of denied calls](#tool-results-of-denied-calls), source-derived; not
-observed on any real install: a failed `tool_result` (`is_error` true) whose whole text is
+Per call, from [Tool results of denied calls](#tool-results-of-denied-calls): a failed
+`tool_result` (`is_error` true) whose whole text is
 `Permission to run tool denied by user` is followed by `permission decision: denied`, and one whose
 text is an automatic denial by `permission decision: auto_denied reason=<text>`, each with the
 call's `tool_name` and `tool_use_id`. The sandbox-escalation prompt's denial writes the same user
@@ -681,7 +677,7 @@ change row; no message records a model ([Thread blob](#thread-blob)).
 #### Past-use rows and secondary sources
 
 Every store of [Other db.sqlite tables](#other-dbsqlite-tables) is read as a primary source, all
-`system` rows, source-derived; not observed on any real install:
+`system` rows:
 
 - A draft prompt is `unsent draft: <text>` at its sidebar row's `updated_at`, with its first
   folder as `project_path` and no `session_id` (a draft has none), or, when the sidebar row is gone,
@@ -774,7 +770,7 @@ the rating upload is still the only one: a grep for `share_thread`, `ShareThread
 
 #### Scratch directory rows
 
-Source-derived; not observed on any real install. Both
+Both
 [Scratch directories](#scratch-directories) are marked with a `system` row that names the
 directory in its own `project_path`:
 
@@ -791,7 +787,7 @@ directory in its own `project_path`:
   rows count under the scratch directory.
 
 The macOS temp directory is outside the home and not collected
-([Scratch directories](#scratch-directories)); the row is the only trace the analyzer shows.
+([Scratch directories](#scratch-directories)); the row is the only trace the parser shows.
 
 #### Deletion rows
 
@@ -800,7 +796,7 @@ survives is in [What survives a delete](#what-survives-a-delete).
 
 #### Bad-line rows
 
-Implemented ([issue 168](https://github.com/seanthegeek/doubleagent/issues/168)). The parser reads
+The parser reads
 no file line by line; its bad records are whole files, `threads` rows and items
 inside a thread blob. A `settings.json` or `global_settings.json` that cannot be read is one row
 `parser: <file> could not be read (<reason>)`, `<file>` its name, with `source_line` 0 and an empty
@@ -862,7 +858,6 @@ record without `created_at_seconds`) is `parser: unparseable record <rowid> (<na
 <reason>): <stored value>` at the end of the file's rows, with an empty
 `timestamp_utc` and the store's rowid as `source_line`; a settings file that does not decode to a
 JSON object is one `parser: <file> is not a JSON object` row, and an empty one yields nothing.
-These are source-derived; not observed on any real install.
 
 #### Fixtures
 
