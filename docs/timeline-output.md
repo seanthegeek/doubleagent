@@ -26,9 +26,8 @@ the files with `jq` and `grep`.
 | `inventory.json` | `doubleagent timeline` | What `detect --json` prints, plus row and session counts per project and per agent | [inventory.json](#inventoryjson) |
 | stdout of `catalog` | `doubleagent catalog` | The catalog tables, or with `--agents` each agent and whether it is parsed | [catalog](#catalog) |
 
-The two JSONL files and `inventory.json` are an interface: fields keep
-their names, order, types and meaning, and new ones are added only at the
-end ([Compatibility](#compatibility)). Every record has every field.
+The two JSONL files and `inventory.json` are an interface
+([Compatibility](#compatibility)), and every record has every field.
 
 By default the output shows secrets as the evidence holds them: a token in
 a transcript, a password in a repository's remote URL. `--no-secrets`
@@ -377,9 +376,9 @@ doubleagent detect --json /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifact
 | Key | Type | Meaning |
 | --- | --- | --- |
 | `input` | string | The input path as given on the command line, as on the `input:` line. |
-| `kind` | string | `archive` (an archive `detect` extracted), `collected` (an extracted collection: `manifest.jsonl` and `fs/`) or `loose` (any other directory, or an archive that did not unpack to a collection). |
+| `kind` | string | `archive`, `collected` or `loose`, the kinds [detect](#detect) describes. |
 | `host` | string | `--host` when given, else `collection.json` `hostname`, else `""`. |
-| `notes` | array of strings | The `note:` lines without their prefix, in the order they were made: the archive sha256 check (`archive sha256 verified against <name>`, or a line starting `WARNING`), `collection.json unreadable: <reason>`, `<n> manifest row did not parse` or `<n> manifest rows did not parse`, `fs/ found without manifest.jsonl; treating fs/ as the root`, `root is a <agent> directory; treating its parent as the home`. `[]` when there are none. |
+| `notes` | array of strings | The `note:` lines without their prefix, in the order they were made ([detect](#detect) lists them). `[]` when there are none. |
 | `homes` | array of objects | The first table, grouped by home: one per user home and Docker or Podman volume, in the order its first collected row was met; project directories are left out (they are `projects`). |
 | `homes[].user` | string | The home's owner: the manifest `user`, or in a loose input the user inferred from the path; `--user` when neither names one; `""` when unknown. |
 | `homes[].home` | string | The manifest `home`, the path on the source host: a user's home or a Docker volume's `_data`, never a project directory. In a loose input the home's path relative to the input root with a leading `/`, or `""` when the input root is the home or an agent directory; the text table prints the home's path on the analyst's disk there instead. |
@@ -397,11 +396,11 @@ doubleagent detect --json /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifact
 | `projects[].agents[].files` | integer | Files of this agent in the directory, counted as for `homes[].agents[].files`. |
 | `projects[].agents[].bytes` | integer | Their total manifest `size`. |
 | `projects[].agents[].parser` | boolean | `true` when DoubleAgent has a parser for this agent, `false` when it is detected only. |
-| `projects[].shared_files` | integer | The shared files in the directory: files several agents read, which the manifest records with agent `project` rather than an owner (`AGENTS.md`, `.agents/`, `.mcp.json`, `.github/copilot-instructions.md`, `SOUL.md`, the `.git/` metadata; see [detect](#detect) for the full list and their readers). 0 when there is none. |
+| `projects[].shared_files` | integer | The shared files in the directory: files several agents read, which the manifest records with agent `project` rather than an owner ([detect](#detect) lists them and their readers). 0 when there is none. |
 | `projects[].shared_bytes` | integer | The total manifest `size` of those shared files. |
-| `projects[].remotes` | array of objects | The remotes of the directory's `.git/config`, one per `[remote "<name>"]` section that sets a non-empty `url` or `pushurl`, sorted by `name`; `[]` when the collection holds no `.git/config` there (a directory that is not a repository, or a linked worktree or submodule whose `.git` is a file). The file is read whole, as git writes it: lines ending at a line feed or a carriage return and line feed, an initial byte-order mark ignored, section and key names in any case, quoted values, `#` and `;` comments, a pair on the same line as its section header, a value continued by a backslash at the end of its line (a backslash that ends a comment continues nothing); a line that is neither a section header nor a `key = value` pair is skipped, as are the keys after an unterminated section header. A value git rejects, a quoted one the file ends inside or one holding an escape git does not define (only `\\`, `\"`, `\n`, `\t` and `\b` are escapes), is left out and listed under `problems` as `<path>: line <n>: unterminated quoted value` or `<path>: line <n>: unsupported escape \q`, so a config cut mid-URL or edited by hand never yields a destination git would not read. The deprecated `[remote.name]` header form lower-cases its name, as git does, so it names the same remote as `[remote "name"]`. A `.git/config` or `.git/HEAD` that cannot be read (not a regular file, a permission or I/O error) leaves `remotes` `[]` and `head` `""` and is listed under `problems` as `<path>: <reason>`. |
+| `projects[].remotes` | array of objects | The remotes of the directory's `.git/config`, one per `[remote "<name>"]` section that sets a non-empty `url` or `pushurl`, sorted by `name`; `[]` when the collection holds no `.git/config` there (a directory that is not a repository, or a linked worktree or submodule whose `.git` is a file). The file is read as git reads it ([Readers of evidence formats in `docs/internals.md`](internals.md#readers-of-evidence-formats)); a value git rejects (a quoted one the file ends inside, or one holding an escape git does not define) is left out and listed under `problems` as `<path>: line <n>: unterminated quoted value` or `<path>: line <n>: unsupported escape \q`. The deprecated `[remote.name]` header form names the same remote as `[remote "name"]`. A `.git/config` or `.git/HEAD` that cannot be read (not a regular file, a permission or I/O error) leaves `remotes` `[]` and `head` `""` and is listed under `problems` as `<path>: <reason>`. |
 | `projects[].remotes[].name` | string | The remote's name, as the section header spells it (`origin`, `upstream`). |
-| `projects[].remotes[].urls` | array of strings | Every `url` value of the section, in file order; `[]` when it sets none. Git fetches from the first and, when the section sets no `pushurl`, pushes to every one. A URL may carry credentials in its user part (`https://<user>:<token>@<host>/...`): redact them before sharing the output. |
+| `projects[].remotes[].urls` | array of strings | Every `url` value of the section, in file order; `[]` when it sets none. Git fetches from the first and, when the section sets no `pushurl`, pushes to every one. A URL may carry credentials in its user part (`https://<user>:<token>@<host>/...`; [Secrets](#secrets)). |
 | `projects[].remotes[].pushurls` | array of strings | Every `pushurl` value of the section, in file order; `[]` when it sets none. Git pushes to every one, so a second value is a second destination of each push. These are the values the file records, not git's fallback to `urls`, and they may carry credentials as `urls` can. |
 | `projects[].head` | string | What the directory's `.git/HEAD` names: the checked-out branch (`main` for `ref: refs/heads/main`), the full ref for any other symbolic ref, or the commit hash of a detached HEAD; `""` when the collection holds no `.git/HEAD` there. Last key of the object. |
 | `problems` | array of strings | The `problem:` lines without their prefix, `<path>: <reason>`: each directory or file inside the input that could not be read while it was opened, and each collected manifest row whose file is missing from `fs/` (see [Unreadable inputs](inputs.md#unreadable-inputs)). `[]` when there are none. |
@@ -556,14 +555,13 @@ given. Its fields, in order:
 | `recovered` | string | `yes` when the row is an event (any `turn_type` but `system`) from a secondary source of its agent (see [Secondary sources](#secondary-sources)) that survived deduplication, so the agent's primary store does not hold the event; also the `user` and `assistant` rows the `cursor` parser takes from the `agentKv` prompt blobs of a conversation deleted in the editor, which the editor's database still holds although the conversation's own records are gone; also the turns the `kiro` parser recovers from a conversation's checkpoint snapshots or tangent-mode main history, which the conversation's own history no longer holds; also the `user` rows the `cody` parser takes from the typed-prompt `input` list of a chat history, for the prompts that no chat of the same account (for the list kept outside any account, none of the history's own chats) holds in a message's `text` or `displayText`. `""` for every other row, including every `system` row of a secondary source (an index header, a thread record, a snapshot, a session-start or permission row, a `parser:` problem), which describes the source or the session rather than a turn the primary store lost. |
 
 This example is a filtered run, which keeps the rows whose text matches
-one of three patterns, and with each matched tool call its result and
-with each matched result its call. Rows worth following: the history
-prompt of a session whose transcript is gone, with `recovered` `yes`; a
-`tool_use` row and its `tool_result` sharing one `tool_use_id`, with the
-`permission decision:` row that decided the call (one approved for this
-call only, one rejected with the user's feedback); and the
-`model: <old> -> <new>` rows of a Claude Code `/model` switch and of a
-Codex CLI turn that changed model:
+one of three patterns, with each matched call's result and each matched
+result's call. It shows the history prompt of a session whose transcript
+is gone (`recovered` `yes`); `tool_use` and `tool_result` rows sharing a
+`tool_use_id`, with the `permission decision:` row that decided the call
+(one approved for this call only, one rejected with the user's feedback);
+and the `model: <old> -> <new>` rows of a Claude Code `/model` switch and
+of a Codex CLI turn that changed model:
 
 ```sh
 doubleagent timeline --agent claude-code --agent codex-cli --match 'calc\.py|^model: .* -> |older prompt' /cases/wsdev14/wsdev14_20261015T165610Z_agent-artifacts.tar.gz out
@@ -613,9 +611,9 @@ no timestamp come first. Its fields, in order:
 | `tool_calls` | integer | The number with `turn_type` `tool_use`. |
 | `source_file` | string | The `source_file` that contributed the most of the session's records, the first met on a tie, so a transcript wins over a one-line-per-prompt history file; `""` when no record names one. |
 | `synced` | string | Whether the session is synced to a remote account, from the agent's own record of it: `yes` when one of the session's records is a `system` row whose `text` starts with `session synced:` (written by the `agent-zero`, `chatgpt-desktop`, `claude-code`, `cline`, `codex-cli`, `copilot-cli`, `cursor`, `kilo-code`, `letta`, `little-coder`, `open-interpreter`, `openclaw`, `opencode`, `pi` and `vscode` parsers); `no` when the agent's parser records sync state and no record carries that row; `""` when the agent's parser records no sync state, so nothing is known. A string rather than a boolean, because `false` would say the agent can sync and did not. |
-| `relayed` | string | Whether the session was carried through a messaging platform (Telegram, WhatsApp, email, a GitHub thread), which keeps its own copy of the conversation, from the agent's own record of it: `yes` when one of the session's records is a `system` row whose `text` starts with `session relayed:` (written by the `agent-zero`, `goose` and `qwen-code` parsers, and the `crush`, `hermes`, `letta`, `little-coder`, `nanobot` and `openclaw` parsers); `no` when the agent's parser records relay state and no record carries that row; `""` when the agent's parser records no relay state, so nothing is known. A relay is not a sync: the copy is on the platform, not in the agent vendor's account, so a session can read `yes` in both fields (an Agent Zero Telegram chat chained on a stored provider response). The `little-coder` rows in both fields come from the `.little-coder/config.json` of its v0.0.x releases and name no session, so every little-coder session reads `no` in both. |
+| `relayed` | string | Whether the session was carried through a messaging platform (Telegram, WhatsApp, email, a GitHub thread), which keeps its own copy of the conversation, from the agent's own record of it: `yes` when one of the session's records is a `system` row whose `text` starts with `session relayed:` (written by the `agent-zero`, `crush`, `goose`, `hermes`, `letta`, `little-coder`, `nanobot`, `openclaw` and `qwen-code` parsers); `no` when the agent's parser records relay state and no record carries that row; `""` when the agent's parser records no relay state, so nothing is known. A relay is not a sync: the copy is on the platform, not in the agent vendor's account, so a session can read `yes` in both fields (an Agent Zero Telegram chat chained on a stored provider response). The `little-coder` rows in both fields come from the `.little-coder/config.json` of its v0.0.x releases and name no session, so every little-coder session reads `no` in both. |
 | `origin` | string | Where the session began, from the agent's own record of it: `remote` when one of the session's records is a `system` row whose `text` starts with `session origin: remote` (written by the `vscode` parser, for a Copilot cloud agent task that ran on GitHub's servers and is only listed in the editor, and by the `chatgpt-desktop` parser, for a ChatGPT conversation the app lists from the account; by the `cursor` parser, for a conversation whose header names an agent location other than `local` and for a Cursor cloud agent, `session origin: remote cursor cloud agent`; by the `cline` parser, for a Cline Cloud session, and by the `agent-zero` parser, for the chat the A0 CLI connector last used on an Agent Zero instance; and by the `claude-code` parser, for a session started from claude.ai through Remote Control or a cloud session brought local with `claude --teleport`); `local` when the agent's parser records origin and no record carries that row; `""` when the agent's parser records no origin, so nothing is known. A remote `vscode`, `chatgpt-desktop` or `cursor` session is also `synced` `yes`, since the vendor holds its copy; every other Cursor session's `synced` is `no`. |
-| `recovered` | string | Whether the session was rebuilt from secondary sources (see [Secondary sources](#secondary-sources)): `yes` when every one of its records in `timeline.jsonl` has `recovered` `yes`, so its primary transcript is gone and only secondary sources hold it; `partial` when some do, so the primary was cut or rewound and a secondary source kept turns it lost; `no` when none does and the agent's parser reads at least one secondary source; `""` when the agent's parser reads no secondary source, so nothing is known. Computed after the filters, over the session's event records only (`system` rows left out), so a secondary source's header, record or `parser:` row never makes a complete session `partial`, and a session with no event record reads `no` or `""`. Because deduplication matches on text, `partial` also results when a secondary source records an event in another form than the primary store does (an index that compresses a tool call into one line), so it marks a session to compare against its secondary sources, not proof of a cut; and a Letta session on the server backend, whose local transcript mirrors the server's store of record, reads `yes` or `partial` by design. |
+| `recovered` | string | Whether the session was rebuilt from secondary sources ([Secondary sources](#secondary-sources)): `yes` when every one of its records in `timeline.jsonl` has `recovered` `yes`, so only secondary sources hold it; `partial` when some do, as when the primary was cut or rewound; `no` when none does and the agent's parser reads at least one secondary source; `""` when the agent's parser reads no secondary source, so nothing is known. Computed after the filters, over the session's event records only (`system` rows left out), so a session with no event record reads `no` or `""`. `partial` marks a session to compare against its secondary sources, not proof of a cut, and a Letta server-backend session reads `yes` or `partial` by design: [Secondary sources](#secondary-sources) says why. |
 
 In the example, the Remote Control spawn, the teleported session and the
 Cursor cloud agents read `synced` `yes` and `origin` `remote`; the session
@@ -688,7 +686,7 @@ Its keys, in order:
 | `parsed` | array of strings | The `parsed` group of the `agents:` line: the agents that produced rows before filtering, sorted. |
 | `detected_not_parsed` | array of strings | The `detected but not parsed` group: the agents in the input, outside or inside a project directory, that have no parser, sorted. |
 | `no_rows` | array of strings | The `parser found no rows` group, sorted; `[]` when it is empty. |
-| `homes` | array of objects | The `homes` array of [`detect --json`](#detect---json) for the same input, element for element, with `synced_sessions`, `relayed_sessions`, `remote_sessions` and `recovered_sessions` added as the last four keys of each agent object: one per user home and Docker volume, in the order its first collected row was met, never a project directory. Not filtered. |
+| `homes` | array of objects | The `homes` array of [`detect --json`](#detect---json) for the same input, element for element, with `synced_sessions`, `relayed_sessions`, `remote_sessions` and `recovered_sessions` added as the last four keys of each agent object, which count the sessions of the home's `user`: one per user home and Docker volume, in the order its first collected row was met, never a project directory. Not filtered. |
 | `homes[].user` | string | As `homes[].user` in `detect --json`: the home's owner, `""` when unknown. |
 | `homes[].home` | string | As `homes[].home` in `detect --json`: the manifest `home`, or in a loose input the path relative to the input root with a leading `/`. |
 | `homes[].inferred` | boolean | `true` in a loose input, where user and home come from the path; `false` when they come from a manifest. |
@@ -697,11 +695,11 @@ Its keys, in order:
 | `homes[].agents[].files` | integer | Files of this agent in this home, counted as in `detect --json`; not filtered. |
 | `homes[].agents[].bytes` | integer | Their total size, the manifest `size` or the size on disk in a loose input; not filtered. |
 | `homes[].agents[].parser` | boolean | `true` when DoubleAgent has a parser for this agent, `false` when it is detected only. |
-| `homes[].agents[].synced_sessions` | integer | This user's sessions of this agent whose `synced` in `sessions.jsonl` is `yes`, after the filters; 0 when there is none, and always 0 for an agent whose parser records no sync state. Sessions are matched to the home by `user`. |
-| `homes[].agents[].relayed_sessions` | integer | This user's sessions of this agent whose `relayed` in `sessions.jsonl` is `yes`, after the filters; 0 when there is none, and always 0 for an agent whose parser records no relay state. Sessions are matched to the home by `user`, as for `synced_sessions`. |
-| `homes[].agents[].remote_sessions` | integer | This user's sessions of this agent whose `origin` in `sessions.jsonl` is `remote`, after the filters; 0 when there is none, and always 0 for an agent whose parser records no origin. Sessions are matched to the home by `user`, as for `synced_sessions`. |
-| `homes[].agents[].recovered_sessions` | integer | This user's sessions of this agent whose `recovered` in `sessions.jsonl` is `yes` or `partial`, after the filters; 0 when there is none, and always 0 for an agent whose parser reads no secondary source. Sessions are matched to the home by `user`, as for `synced_sessions`. |
-| `projects` | object | Keyed by project path, sorted: every distinct non-empty `project_path` of the rows, and every project directory the input holds, except the scratch directories, the agent's own working directories, which are under `scratch_directories` (see below), as the path the collection run recorded with the image root removed and Windows paths in the canonical form of [`timeline.jsonl`](#timelinejsonl) `project_path` (see below). Windows paths that differ only in case are one project, keyed by the collected directory's spelling when the project is one, else by the first spelling the rows record. `{}` when there is neither. |
+| `homes[].agents[].synced_sessions` | integer | This user's sessions of this agent whose `synced` in `sessions.jsonl` is `yes`, after the filters; 0 when there is none, and always 0 for an agent whose parser records no sync state. |
+| `homes[].agents[].relayed_sessions` | integer | This user's sessions of this agent whose `relayed` in `sessions.jsonl` is `yes`, after the filters; 0 when there is none, and always 0 for an agent whose parser records no relay state. |
+| `homes[].agents[].remote_sessions` | integer | This user's sessions of this agent whose `origin` in `sessions.jsonl` is `remote`, after the filters; 0 when there is none, and always 0 for an agent whose parser records no origin. |
+| `homes[].agents[].recovered_sessions` | integer | This user's sessions of this agent whose `recovered` in `sessions.jsonl` is `yes` or `partial`, after the filters; 0 when there is none, and always 0 for an agent whose parser reads no secondary source. |
+| `projects` | object | Keyed by project path, sorted: every distinct non-empty `project_path` of the rows, and every project directory the input holds, except the scratch directories, the agent's own working directories, which are under `scratch_directories` (see below), as the path the collection run recorded with the image root removed; Windows paths that differ only in case are one project (see below). `{}` when there is neither. |
 | `projects.<path>.status` | string | `collected` when the path is a project directory the input holds, so its project files are in the collection; `referenced` when only rows name it, because the directory was deleted, was out of the collection run's reach, was skipped with `--no-projects`, or is recorded in another form (see below). |
 | `projects.<path>.rows` | integer | Rows with this `project_path`, or for a Windows path any spelling of it that differs only in case, after the filters. |
 | `projects.<path>.sessions` | integer | Sessions whose `project_path` in `sessions.jsonl` is this one, compared as for `rows`, after the filters. |
@@ -711,7 +709,7 @@ Its keys, in order:
 | `projects.<path>.agents.<agent>.turn_types` | object | Keyed by `turn_type`, sorted: this agent's rows of each type in the project, after the filters, listing only the types that occur; `{}` with no rows. |
 | `projects.<path>.agents.<agent>.files` | integer | The files the collection holds for this agent in this directory, not filtered; 0 for an agent with rows and no files there, and for every agent of a `referenced` project. |
 | `projects.<path>.agents.<agent>.bytes` | integer | Their total manifest `size`, not filtered. |
-| `projects.<path>.shared_files` | integer | The shared files the collection holds in the directory: files several agents read, which the manifest records with agent `project` rather than an owner (`AGENTS.md`, `.agents/`, `.mcp.json`, `.github/copilot-instructions.md`, `SOUL.md`, the `.git/` metadata; see [detect](#detect) for the full list and their readers). Not filtered; 0 for a `referenced` project. |
+| `projects.<path>.shared_files` | integer | The shared files the collection holds in the directory, as `projects[].shared_files` in [`detect --json`](#detect---json). Not filtered; 0 for a `referenced` project. |
 | `projects.<path>.synced` | string | `yes` when every session counted under the project has `synced` `yes`; `partial` when some do; `no` when none does and at least one agent of the project records sync state; `""` otherwise, and for a project with no session. |
 | `projects.<path>.relayed` | string | The same four values from `relayed`, with `no` when at least one agent of the project records relay state. |
 | `projects.<path>.origin` | string | `remote` when every session counted under the project has `origin` `remote`; `mixed` when some do; `local` when none does and at least one agent of the project records origin; `""` otherwise, and for a project with no session. |
@@ -739,7 +737,6 @@ Its keys, in order:
 | `scratch_directories.<path>.rows`, `sessions`, `agents`, `shared_files` | integer, object | As for a project, over the rows and sessions with this `project_path` and the files in the directory; each agent object has the keys of `projects.<path>.agents.<agent>`. |
 | `scratch_directories.<path>.synced`, `relayed`, `origin`, `recovered` | string | As for a project, by the same rules and in the same order. |
 | `scratch_directories.<path>.remotes`, `head`, `recorded_remotes` | array of objects, string, array of strings | As for a project, by the same rules and in the same order, as the last keys of the entry. |
-
 
 The example is a run over alice's Claude Code and Codex CLI files alone.
 `homes`, `notes` and the problems met while the input was opened still
@@ -1186,31 +1183,28 @@ DoubleAgent does not look for project directories in a loose tree, so
 every key there is `referenced`. Each such directory is listed even when
 no row names it, and even when the filters left no rows at all.
 
-Paths are compared and counted as recorded, with two exceptions. First,
-for a collection of a mounted disk image (`collection.json` `mode`
-`image`),
+Paths are compared and counted as recorded, with two exceptions. For a
+collection of a mounted disk image (`collection.json` `mode` `image`),
 the `root` given with `-r` is removed from the front of each project
 directory, so `/mnt/image/srv/proj` in `collection.json` matches the
-`/srv/proj` the transcripts on that host recorded; the file counts of two
-directories that map to one path are added together. Second, a Windows
-path (one that starts with a drive letter, or with `\\` for a network
-share) is in the canonical form described under
-[`timeline.jsonl`](#timelinejsonl) `project_path`, in the rows and in the
-project directories alike, and is compared ignoring case, because Windows
-file names are case-insensitive: `c:/Users/sean/demo`,
-`C:\Users\sean\demo\` and `C:\USERS\sean\demo` are one project. Its
-key is the spelling of the collected directory when the project is one,
-so a collected project's rows, files and `status` `collected` stay under
-the path `collection.json` names; otherwise it is the first spelling seen
-in the rows in timeline order, then in the sessions. The case after the
-drive is never changed, since DoubleAgent cannot know the folder's real
-casing. Nothing else is normalised, so one repository recorded in two
-forms has two keys: a trailing slash or a different case on a POSIX path,
-or a Windows image collected on Linux or macOS, whose transcripts say
-`C:\Users\alice\proj` while the path the collection run recorded, once the root
-is removed, is `/Users/alice/proj`. The collection run's form then has `status`
-`collected` and the files, and the transcripts' form has the rows and
-`status` `referenced`.
+`/srv/proj` the transcripts on that host recorded; the file counts of
+two directories that map to one path are added together. A Windows path
+(one that starts with a drive letter, or with `\\` for a network share),
+in the rows and in the project directories alike, is in the canonical
+form of [`timeline.jsonl`](#timelinejsonl) `project_path` and is
+compared ignoring case, because Windows file names are case-insensitive:
+`c:/Users/sean/demo`, `C:\Users\sean\demo\` and `C:\USERS\sean\demo` are
+one project. Its key is the spelling of the collected directory when the
+project is one, so a collected project's rows, files and `status`
+`collected` stay under the path `collection.json` names; otherwise it is
+the first spelling seen in the rows in timeline order, then in the
+sessions. The case after the drive is never changed. Nothing else is
+normalised, so one repository recorded in two forms has two keys: a
+trailing slash or a different case on a POSIX path, or a Windows image
+collected on Linux or macOS, whose transcripts say `C:\Users\alice\proj`
+while the collection run recorded `/Users/alice/proj` once the root is
+removed. The collection run's form then has `status` `collected` and the
+files, and the transcripts' form has the rows and `status` `referenced`.
 
 A jq query that lists projects by row count:
 
@@ -1240,27 +1234,24 @@ jq -r '.projects | to_entries[] | .key as $p | .value.agents | to_entries[] | se
 
 `doubleagent catalog` prints the catalog DoubleAgent carries: the agent
 paths a collection run gathers and the analysis commands match against.
-It prints the tables in order, each under a comment line naming it. The
-lines of each table are sorted byte by byte, field by field: by agent and
-then glob, by agent, variable and replaced path in the relocation table,
-by glob alone in the exclusion and credential tables, whose `volume|`
-lines follow the others, and by scope and
-then glob in the startup table. In the home and volume tables a comment
-line (`#`) above a line says what that agent's lines from there to its next
-comment hold and cites their source; most agents there have one, some home
-agents have none, and the other tables carry no such comments. The exclusion,
-credential, volume, relocation and startup tables open with a note, closed by a blank line, on
-how the table is read:
+It prints the tables in order, each under a comment line naming it, its
+lines sorted byte by byte, field by field, as the table below gives. In
+the home and volume tables a comment line (`#`) above a line says what
+that agent's lines from there to its next comment hold and cites their
+source; most agents there have one, some home agents have none, and the
+other tables carry no such comments. The exclusion, credential, volume,
+relocation and startup tables open with a note, closed by a blank line,
+on how the table is read:
 
-| Table | Header line | Line form |
-| --- | --- | --- |
-| Home artifacts | `# home artifacts (agent\|glob relative to home)` | `agent\|glob` |
-| Project artifacts | `# project artifacts (relative to each discovered project)` | `agent\|glob`, agent `project` for a shared file |
-| Exclusions | `# excluded unless --full` | a glob, relative to a home, project or volume, or `volume\|glob` for one tried only in a volume |
-| Credential files | `# credential files (flagged secret, skipped with --no-secrets)` | a glob, or `volume\|glob` as for exclusions |
-| Docker and Podman volumes | `# docker volumes (agent\|volume name glob)` | `agent\|glob` |
-| Relocation variables | `# relocation variables (agent\|VARIABLE\|home-relative path it replaces)` | `agent\|VARIABLE\|path` |
-| Startup files | `# startup files searched for them (scope\|glob; scope home, system or project)` | `scope\|glob` |
+| Table | Header line | Line form | Sorted by |
+| --- | --- | --- | --- |
+| Home artifacts | `# home artifacts (agent\|glob relative to home)` | `agent\|glob` | agent, then glob |
+| Project artifacts | `# project artifacts (relative to each discovered project)` | `agent\|glob`, agent `project` for a shared file | agent, then glob |
+| Exclusions | `# excluded unless --full` | a glob, relative to a home, project or volume, or `volume\|glob` for one tried only in a volume | glob, the `volume\|` lines after the others |
+| Credential files | `# credential files (flagged secret, skipped with --no-secrets)` | a glob, or `volume\|glob` as for exclusions | glob, the `volume\|` lines after the others |
+| Docker and Podman volumes | `# docker volumes (agent\|volume name glob)` | `agent\|glob` | agent, then glob |
+| Relocation variables | `# relocation variables (agent\|VARIABLE\|home-relative path it replaces)` | `agent\|VARIABLE\|path` | agent, variable, then replaced path |
+| Startup files | `# startup files searched for them (scope\|glob; scope home, system or project)` | `scope\|glob` | scope, then glob |
 
 With `--agents` it prints one line per agent of the home table instead,
 in alphabetical order of agent name: the agent name padded to 20 characters, a space, then
@@ -1299,43 +1290,16 @@ full text.
 
 ### Bad lines and unreadable files
 
-Each line a parser cannot decode, such as a transcript's last
-line cut off mid-write, is reported as its own `system` row whose
-`source_line` is that line's number and whose `text` is
-`parser: unparseable line (<reason>): <line>`: `<reason>` is the
-decoder's message and `<line>` is the whole line as read (decoded as
-UTF-8 with undecodable bytes replaced, less its line terminator), with
-nothing repaired, extracted or shortened. The rest of the file is still
-read. A file that exists but cannot be opened (a permission denied), a
-SQLite database's `-wal` or `-journal` sidecar included (its `-shm` file is never read), or that
-the shared JSONL reader cannot read through (an I/O error), is one
-whole-file `system` row naming the file and the
-operating system's message, `parser: <file> could not be read (<reason>)`
-from the shared JSONL and SQLite readers (a parser's own reader words it
-as its research document states), with the file's known session id and
-project path and `source_line` 0 when the file could not be opened, else
-the last line read; the parser's other files are still read.
-A line that is valid JSON but not an object, in a format whose
-lines are objects, is reported the same way as `parser: unparseable line
-(not a JSON object): <line>`. A database row or an array
-element that does not decode is `parser: unparseable record <N>
-(<reason>): <record>`: `<N>` is the row's `rowid` (or the id the table
-keys it by), the element's position or its index, `<reason>` names the
-table and column when the parser knows them (`(<table>.<column>:
-<reason>)`, as in `goose`'s `messages.content_json` or `opencode`'s
-`part.data`) and otherwise the decoder's message or `not a JSON object`,
-and `<record>` is the stored value in full as text (a binary blob as
-hex, as `zed` writes a `zstd` thread blob). Readers of JSON arrays use
-the same form, with the record's text from its first character to the
-end of the file, and a line that decodes but cannot be applied names what
-failed, as VS Code's `parser: mutation not applied (<reason>): <line>`
-does. An error that concerns the whole file rather than one line (the
-file cannot be read, is not a JSON array, ends inside an array, is not a
-SQLite database, or lacks the table the format keeps its records in) is
-one `system` row `parser: <message>`, such as `parser: array cut off
-after record <N>`, `parser: not a SQLite database`, `parser: SQLite error:
-<error>` or `parser: no <table> table in the session database`, with
-the line number when the error has one and `0` otherwise.
+A parser reports a line, record or file it cannot read as a `system` row:
+
+| Row text | When |
+| --- | --- |
+| `parser: unparseable line (<reason>): <line>` | A line the parser cannot decode, such as a transcript's last line cut off mid-write. `<reason>` is the decoder's message and `<line>` is the whole line as read (decoded as UTF-8 with undecodable bytes replaced, less its line terminator), with nothing repaired, extracted or shortened; `source_line` is the line's number. The rest of the file is still read. |
+| `parser: unparseable line (not a JSON object): <line>` | A line that is valid JSON but not an object, in a format whose lines are objects; reported as above. |
+| `parser: unparseable record <N> (<reason>): <record>` | A database row or an array element that does not decode. `<N>` is the row's `rowid` (or the id the table keys it by), the element's position or its index; `<reason>` names the table and column when the parser knows them (`(<table>.<column>: <reason>)`, as in `goose`'s `messages.content_json` or `opencode`'s `part.data`) and otherwise is the decoder's message or `not a JSON object`; `<record>` is the stored value in full as text (a binary blob as hex, as `zed` writes a `zstd` thread blob). Readers of JSON arrays use the same form, with the record's text from its first character to the end of the file. |
+| `parser: <file> could not be read (<reason>)` | A file that exists but cannot be opened (a permission denied), a SQLite database's `-wal` or `-journal` sidecar included (its `-shm` file is never read), or that the shared JSONL reader cannot read through (an I/O error): one whole-file row naming the file and the operating system's message, in this wording from the shared JSONL and SQLite readers (a parser's own reader words it as its research document states), with the file's known session id and project path and `source_line` 0 when the file could not be opened, else the last line read. The parser's other files are still read. |
+| a text naming what failed, such as VS Code's `parser: mutation not applied (<reason>): <line>` | A line that decodes but cannot be applied. |
+| `parser: <message>`, such as `parser: array cut off after record <N>`, `parser: not a SQLite database`, `parser: SQLite error: <error>` or `parser: no <table> table in the session database` | An error that concerns the whole file rather than one line: the file cannot be read, is not a JSON array, ends inside an array, is not a SQLite database, or lacks the table the format keeps its records in. One row, with the line number when the error has one and `0` otherwise. |
 
 ### Repeated JSON member names
 
@@ -1369,10 +1333,10 @@ such text is written in full once, in the first row of `timeline.jsonl`
 that names it, and every later row that names it holds a short pointer in
 its place instead, naming the `source_file` and `source_line` of the row
 above that holds it (a second reference within one row says only that it
-is shown above). Which row holds the text is settled after deduplication,
-`--since`, `--until`, `--agent` and `--match` have chosen the rows, so a
-filtered timeline holds every text its pointers name; rows are sorted by
-time before that, so the holder is always earlier in the file. `--match`
+is shown above). The holder is chosen after deduplication, `--since`,
+`--until`, `--agent` and `--match` have chosen the rows and after they are
+sorted by time, so a filtered timeline holds every text its pointers name
+and the holder is always earlier in the file. `--match`
 reads each row with every such text in full, so whether a row is kept does
 not depend on whether it holds the text or a pointer, and deduplication
 compares rows the same way.
@@ -1389,32 +1353,11 @@ been altered, and this keeps a planted earlier row with a real message's
 id from moving that message's rows out of the window or giving them its
 attributes. What the rows of the id are depends on the agent; [Rows of a repeated id, by agent](#rows-of-a-repeated-id-by-agent) lists them.
 
-A row a stored row gives only while the rows of the id go with another
-stored row (a `session_message` row's own content, the `model:` row of a
-later Ollama message) counts for that stored row only when a row the
-filters keep shows its text in its place: a row of the id that takes the
-stored row's text, and under `--since` and `--until` its time, so it is
-shown at that row's time; or a row the stored row gives only while the
-rows of the id go with it, with the same text, shown at its own time. A
-Zed link takes the stored row's text and time; the `model:` row of the
-Ollama message that takes the calls names the same change at that
-message's time, in place of the later message's row; an OpenCode part is
-shown with other text, so a match on a later record's
-own content, or a window that keeps it, leaves the parts where they were
-and the content shown. A stored row other than the first with a row
-the filters keep that nothing carries is passed over, so the filters
-never hide a row they kept.
-
-The choice is made by the filters reading the rows as the parsers gave
-them, before deduplication, with every row attributed to the first stored
-row. The rows are then given the chosen stored row's attributes and the
-rows of a form not shown are left out, so deduplication compares exactly
-the rows the output shows: a row left out neither stands for a copy in
-a secondary source nor is dropped as one. The filters then keep or drop
-the rows as attributed, so a row kept in that first reading only
-beside a partner with the same `tool_use_id` can be dropped once its
-session changes. `sessions.jsonl` is summarised
-from the rows kept, so it describes only the rows shown.
+A row the filters keep is never hidden by this choice, and deduplication
+compares exactly the rows the output shows; `sessions.jsonl` is
+summarised from the rows kept, so it describes only the rows shown. How
+the stored row is chosen when its rows carry other rows' text is under
+[Rows, deduplication and output in `docs/internals.md`](internals.md#rows-deduplication-and-output).
 
 ### Carried values longer than 4,096 bytes
 
@@ -1428,26 +1371,17 @@ path a parser copies from one place in the evidence into the `text` of
 more than one row (a settings key written before each of its leaves, a
 group's name in each of its sessions' rows, the columns of a joined row)
 is cut the same way, but only where the parser passes it through the
-cut; every parser is meant to, and nothing checks that it does, so a
-parser that copies such a value without it writes it whole into each
-row. A longer one is cut: it keeps its first bytes, whole characters
+cut; a parser that copies such a value without it writes it whole into
+each row. A longer one is cut: it keeps its first bytes, whole characters
 only, and ends ` [cut from <length> bytes]`, `<length>` being the whole
 value's. No agent writes such a value, so ordinary evidence is never cut;
 the bound keeps a crafted file from multiplying one long value by many
-rows. A cut never ends inside a URL's credentials: when the bound falls
-inside one the output replaces (user information, a password or a
-credential parameter's value, or right after one) or inside a URL's
-scheme and its `://` or JSON's `:\/\/`, the cut moves back to where that
-starts. When the word holding the bound (a word ends at white space, a
-double quote, an angle bracket or a backtick) runs past it by more than
-the bound itself, 4,096 bytes less the length of the mark (4,073 bytes
-for a value of 10,000 bytes), the word's URLs are not read, and a cut after the word's first
-`://` or `:\/\/` moves back to just after it. So the kept part holds
-exactly the URL credentials the whole value holds there, and under
+rows. A cut never ends inside a URL's credentials, so the kept part
+holds exactly the URL credentials the whole value holds there, and under
 `--no-secrets` the kept part of any other secret the cut runs through is
-replaced like the rest of that secret. A cut also keeps whole or leaves
-out text that may be an earlier cut: each text shaped like the mark
-(` [cut from <digits> bytes]`) with the 4,096 bytes up to its end.
+replaced like the rest of that secret; where a cut moves back to is
+under
+[Rows, deduplication and output in `docs/internals.md`](internals.md#rows-deduplication-and-output).
 Each cut is counted in a `system` row, `parser: <field or kind> longer
 than 4096 bytes, cut to 4096 bytes (<n> times)`, or `(1 time)` for one:
 one row per field at the end of the parse, and one per kind of copied
@@ -1477,90 +1411,33 @@ copy kept by a reset, a compaction or a repair. The table below names
 them for each agent. DoubleAgent reads every source on every run,
 even when the matching transcript exists, because a copy can survive
 the transcript's deletion, and keeps each event once: a row from a
-secondary source is dropped when a row from the agent's primary store has
-
-- the same `host`, `user`, `agent`, `turn_type` and `text`; two
-  `tool_use` or two `tool_result` rows that both carry a `tool_use_id`
-  match on the same `tool_use_id` instead, and never on text when the
-  ids differ, because a mirror can record a call in another form than
-  the transcript does (Codex CLI's `thread_history_1.sqlite` holds the
-  parsed command, the rollout the model's arguments) and a call id is
-  unique within a session; a tool row without an id matches on text.
-  Claude Code's rows compare a slash command and a prompt in one form on
-  both sides: its `history.jsonl` keeps a command as typed (`/rename
-  lab-round`) where the transcript has the command in tags (a `slash
-  command:` or `local_command:` row), and a paste as the expanded text
-  the parser builds from the placeholder, which the transcript's prompt
-  wraps in `<pasted_content id="...">` ... `</pasted_content>`; so the
-  command matches as the `user` text `/<name>`, plus ` <args>` when its
-  `<command-args>` is not empty, and a prompt with the wrapper removed and
-  each run of whitespace collapsed to one space (the whitespace itself
-  stays, so prompts that differ by a space stay distinct). A command
-  line's window is 600 seconds, because a command that opens a picker or
-  an overlay (`/model`, `/help`) is recorded in the transcript when it
-  completes; the window extends forward only (a record never precedes
-  its line by more than the source's own window), it applies against
-  transcript records only (two history files keep their own window with
-  each other), and within it a command line may not take a record
-  written at or after the next line of the same command that could take
-  that record (a line of the record's session, a session-less line of its
-  project, or a line with neither), so a line whose own record is missing
-  stays, under its own time, rather than taking a later line's record. A `/clear` (its history
-  line carries the ended session, its record the new one), a `/logout` and
-  an `/exit` typed while a turn ran have no record to pair with and stay;
-- the same `session_id`, when the secondary row has one; when it has
-  none, the same `project_path` (whatever the primary row's
-  `session_id`), when it has one; when it has neither, as a text-only
-  prompt history does, any primary row of that host, user and agent;
-- when the secondary row has a `timestamp_utc`, a `timestamp_utc` on the
-  primary row too, at most the source's tolerance apart, the bound
-  included; when the secondary row has none, no time constraint, so it
-  matches on text and scope alone. A secondary row with a timestamp never
-  matches a primary row without one.
-
-The tolerance is per source: 2 seconds unless the table below gives a
-wider window.
-
-Matching is one-to-one. The secondary rows with a timestamp go first, in
-timestamp order, each matched to the nearest primary row within its
-tolerance that no earlier secondary row took, so a transcript cut after
-three of five identical prompts keeps two of the five history lines.
-Then the secondary rows with no timestamp go, those with a `session_id`
-first, then those with only a `project_path`, then those with neither,
-each group in input order, each matched to the earliest-timestamped
-primary row still untaken (primary rows with no timestamp last, in input
-order); taking them second keeps an undated row from claiming the
-primary row a timestamped one pairs with, and taking the most specific
-first lets a session's copy, not a text-only history line, take the
-primary row. The primary row always survives, with its own `source_file`
-and `source_line`.
-
-Last, the secondary rows that no primary row took are matched against
-the other secondary rows, one-to-one, under the same rule (the tolerance
-of the row being tested), and a row that matches is dropped and counted
-with the others. Its candidates are every secondary row a primary row
-took, so a third copy of a primary event collapses onto the copy that
-took it and only the primary row is left, and every secondary row tested
-before it: the rows with a timestamp in timestamp order, then those with
-none in input order. The copy kept of several is therefore the earliest
-one with a timestamp, and a copy with no timestamp matches one with a
-timestamp, with no time constraint, rather than the reverse. In this pass
-only, a row that finds no candidate under its own scope tries the
-broader ones, its `project_path` when it has one and then any scope, so
-Antigravity's history line (a project, no session) and its brain mirror
-line (a session, no project) of the same prompt meet; under a broader
-scope a candidate whose `session_id` or `project_path` differs from one
-the row records is never taken, so the same prompt typed in two sessions
-stays two events. The copies of one event that several backups,
-snapshots, archives or mirrors keep are thus shown once, even after the
+secondary source is dropped when a row from the agent's primary store
+has the same `host`, `user`, `agent`, `turn_type` and `text` (two tool
+rows that both carry a `tool_use_id`: the same id instead), the same
+`session_id` (when the secondary row has none, the same `project_path`;
+when it has neither, any), and a `timestamp_utc` at most the source's
+window apart. A secondary row with no timestamp matches on text and
+scope alone; one with a timestamp never matches a primary row without
+one. Each primary row takes at most one copy and always survives, with
+its own `source_file` and `source_line`, and the copies that several
+secondary sources keep of one event are shown once, even after the
 primary store is gone. A row matches only a row from a different
-`source_file`, so two identical prompts in one history file, with a
-timestamp or without, are both kept as the two events the file records.
-A `system` row whose text starts with `parser:` is never dropped and
-never takes a copy, since it describes its own `source_file` (unreadable,
-cut off, or holding an unparseable line), so a history file and a
-transcript that fail with the same message are two problems, not one
-event.
+`source_file`, so two identical prompts in one history file are both
+kept, and a `parser:` row is never dropped. The order of the matching,
+and the form in which Claude Code's history lines and transcript records
+are compared, are under
+[Rows, deduplication and output in `docs/internals.md`](internals.md#rows-deduplication-and-output).
+
+The window is per source: 2 seconds unless the table below gives a wider
+one. The 2 seconds cover Codex's `history.jsonl`, which records whole
+seconds beside the rollouts' milliseconds, and Antigravity's history
+line, under a second from the database step. A row with neither a
+session nor a project, such as a Goose `history.txt` line, can match a
+primary row of any session of the same user, so a prompt typed in two
+sessions is dropped once, against the earliest database row. A known
+miss: a prompt the agent queued and sent later (Claude Code queues input
+typed while it works) can be minutes from its transcript record, and is
+then shown twice, the history row at the time it was typed.
 
 A secondary row with no match is kept, which recovers a prompt whose
 transcript was deleted, excluded by size or truncated, and a prompt the
@@ -1587,8 +1464,8 @@ entry id the database's transcript does not hold.
 `recovered` says whether a session was rebuilt from such rows alone
 (`yes`) or in part (`partial`):
 `jq -c 'select(.recovered == "yes")' out/sessions.jsonl` lists the
-sessions whose primary transcript is gone. Two cases read `partial` or
-`yes` without anything lost. Deduplication matches on text, so a
+sessions whose primary transcript is gone. A session can read `partial` or
+`yes` with nothing lost. Deduplication matches on text, so a
 secondary source that records an event in another form than the primary
 store (an index that compresses a tool call into one line) keeps that
 row, and its session reads `partial`: `partial` marks a session to
@@ -1604,81 +1481,34 @@ beside its `session synced: server conversation` row.
 | `aider` | `.aider.input.history` and `.aider.llm.history`, in a home or a repository | `.aider.chat.history.md` beside them |
 | `antigravity` | `.gemini/antigravity-cli/history.jsonl`; the brain mirror `.gemini/<dir>/brain/<uuid>/.system_generated/logs/transcript_full.jsonl`, else its chunks, else `transcript.jsonl`, else its chunks, `<dir>` each of `antigravity-cli`, `antigravity`, `antigravity-ide` and `antigravity-backup` (600 seconds: the mirror records a step's start, the database row its completion) | `.gemini/<dir>/conversations/<uuid>.db` |
 | `claude-code` | `.claude/history.jsonl` (and `.claude-<name>/history.jsonl`; a `[Pasted text #<n> ...]` placeholder is expanded from the line's `pastedContents` or `paste-cache/<contentHash>.txt` when either holds the paste, matching in full but written once per output, a later placeholder of the same paste ending `, shown above]` or `, shown above in <source_file> line <n>]` ([A long text that many rows name](#a-long-text-that-many-rows-name)); `/exit` and other commands the transcript does not record never pair; a command line matches a transcript record up to 600 seconds after it) | `.claude/projects/<slug>/*.jsonl` and its subagent files |
-| `claude-desktop` | each Cowork session's `local-agent-mode-sessions/<acct>/<org>/[agent/]<session dir>/audit.jsonl` under the app-data directory; the session records `local_<uuid>.json` beside the session dirs and under `claude-code-sessions/` (a Cowork record's first prompt has no timestamp: matches on text within the session) | the session dir's `.claude/projects/<slug>/*.jsonl` and its subagent files |
-| `cline` | `.cline/data/db/session-search.db` (no timestamp per message: matches on text and session; a message of content blocks keeps their type names and tool ids, so only plain-string prompts match); `.cline/data/cache/user_input_history.jsonl` (only the last line timestamped: the others match on text alone); `.cline/data/logs/hooks.jsonl` (tolerance one hour; tool rows match on the call id) | `.cline/data/sessions/<id>/<id>.messages.json` |
-| `codex-cli` | `.codex/history.jsonl`; `.codex/state_5.sqlite` (first prompt with no timestamp: matches on text alone); `.codex/thread_history_1.sqlite`; `.codex/.codex-global-state.json` (the desktop app's prompt history, no timestamp: matches on text within the thread); `.codex/db-backups/<folder>/state_5.sqlite` (a copy Codex set aside as corrupt, read as `state_5.sqlite`) | the rollouts under `.codex/sessions/` and `.codex/archived_sessions/` |
+| `claude-desktop` | each Cowork session's `local-agent-mode-sessions/<acct>/<org>/[agent/]<session dir>/audit.jsonl` under the app-data directory; the session records `local_<uuid>.json` beside the session dirs and under `claude-code-sessions/` (a Cowork record's first prompt has no timestamp: matches on text within the session). The audit log's permission requests, responses and auto-decisions, `result` lines and `init: cwd=... model=...` rows, which it alone records, never match (its `model: <id>` row does match the transcript's), nor do the session records' `system` rows (the session, its grants, its error) | the session dir's `.claude/projects/<slug>/*.jsonl` and its subagent files |
+| `cline` | `.cline/data/db/session-search.db` (no timestamp per message: matches on text and session; a message of content blocks keeps their type names and tool ids, so only plain-string prompts match); `.cline/data/cache/user_input_history.jsonl` (only the last line timestamped, since every rewrite stamps every line with the time of that rewrite: the others match on text alone); `.cline/data/logs/hooks.jsonl` (it stamps a tool call when it starts or ends, the transcript the message when the turn is written: a one-hour window; tool rows match on the call id) | `.cline/data/sessions/<id>/<id>.messages.json` |
+| `codex-cli` | `.codex/history.jsonl`; `.codex/state_5.sqlite` (first prompt with no timestamp, since the thread's creation time beside it can precede the prompt: matches on text alone); `.codex/thread_history_1.sqlite`; `.codex/.codex-global-state.json` (the desktop app's prompt history, no timestamp: matches on text within the thread); `.codex/db-backups/<folder>/state_5.sqlite` (a copy Codex set aside as corrupt, read as `state_5.sqlite`) | the rollouts under `.codex/sessions/` and `.codex/archived_sessions/` |
 | `cody` | a JetBrains project's `.idea/cody_history.xml`, the pre-agent plugin's history (the migration's chat id `updatedAt` as session and time; complete pairs match the migrated chat, an unpaired message is recovered) | the `sourcegraph.cody-ai` row of the editor's `state.vscdb` and `Cody-nodejs/[Data/]JetBrains-globalState/cody-local-chatHistory-v2` |
-| `continue` | `.continue/input_history.json` (the CLI's prompt history, no session or project: matches on text at any distance in time); `.continue/dev_data/<schema>/chatFeedback.jsonl` (a rated reply's prompt and completion, stamped at the click: matches within the session at any distance in time); the window of both is ten years, in effect none | `.continue/sessions/<id>.json` and the `dev_data` `chatInteraction.jsonl` lines |
-| `copilot-cli` | `.copilot/session-store.db` (`turns`, the prompt and the final reply of each turn, stamped when the turn ends: a one-hour window; its `sessions` name pairs with the `workspace.yaml` row; `session_files`, `session_refs`, `checkpoints` and `forge_trajectory_events` rows the log has no copy of are always kept); `.copilot/session-state/<id>/rewind-file-snapshots/index.json` (each turn's prompt, a one-hour window); `.copilot/command-history-state.json` (no timestamp, session or project: matches on text alone); each also under the pre-XDG `.local/state/.copilot` | `.copilot/session-state/<id>/events.jsonl` and `workspace.yaml` |
+| `continue` | `.continue/input_history.json` (the CLI's prompt history, no session or project: matches on text at any distance in time); `.continue/dev_data/<schema>/chatFeedback.jsonl` (a rated reply's prompt and completion, stamped at the click: matches within the session at any distance in time); the window of both is ten years, in effect none, since session rows carry the session's creation time rather than the prompt's and a `chatFeedback` line is stamped when the user rated the reply, any time after its `chatInteraction` line; a history entry still never matches a session row with no time, as a session the index lost has | `.continue/sessions/<id>.json` and the `dev_data` `chatInteraction.jsonl` lines |
+| `copilot-cli` | `.copilot/session-store.db` (`turns`, the prompt and the final reply of each turn, stamped when the turn ends: a one-hour window, against an identical event of the same session only; its `sessions` name pairs with the `workspace.yaml` row; `session_files`, `session_refs`, `checkpoints` and `forge_trajectory_events` rows the log has no copy of are always kept); `.copilot/session-state/<id>/rewind-file-snapshots/index.json` (each turn's prompt, a one-hour window, likewise); `.copilot/command-history-state.json` (no timestamp, session or project: matches on text alone); each also under the pre-XDG `.local/state/.copilot` | `.copilot/session-state/<id>/events.jsonl` and `workspace.yaml` |
 | `cursor` | `.cursor/projects/<project>/agent-transcripts/<composerId>/<composerId>.jsonl`, the agent worker's copy of each conversation (a prompt is stamped to the minute in local time with its UTC offset: a 60-second window; replies and tool calls have no timestamp and match on text within the conversation; the tool calls name the tools differently from the database, so they never pair) | the editor's `User/globalStorage/state.vscdb` `cursorDiskKV` composer and bubble rows |
 | `gemini-cli` | `.gemini/tmp/<slug>/logs.json`; `shell_history` (no timestamp or session: matches on text and project, and pairs with the `logs.json` copy of the command), `checkpoint-<tag>.json` from `/chat save` and `bug-report-history-<ms>.json` from `/bug` (no timestamp or session: match on text and project, tool rows on `tool_use_id`) in the same directory; each also under `.cache/.gemini` | `.gemini/tmp/<slug>/chats/*.jsonl` |
-| `goose` | `.local/state/goose/history.txt` and `.config/goose/history.txt` (`AppData/Roaming/Block/goose/data/history.txt` on Windows; no timestamp, session or project: matches on text alone); `.local/state/goose/logs/llm_request.<N>.jsonl` (`AppData/Roaming/Block/goose/data/logs/` on Windows; the last 10 provider calls, with no session or project: a 600-second window; streamed chunks of one message are assembled first; the `llm request` row has no twin and is always kept) | `.local/share/goose/sessions/sessions.db` |
-| `hermes` | `.hermes/state-snapshots/<id>/state.db` (copies of `state.db`; several snapshots collapse to one copy) and `.hermes/sessions/<id>.jsonl` (no timestamp on some lines: those match on text within the session); `.hermes/.hermes_history` (no session or project: matches on text and time) and `.hermes/cron/output/<job>/<time>.md` (no session: matches on text and time), both within 14 hours and 2 seconds, since they record host local time against the true UTC of `state.db`, `.hermes/response_store.db` (no timestamp per message: matches on text within the session) and the `trajectory_samples.jsonl` and `failed_trajectories.jsonl` files of a project (no timestamp per turn: matches on text within the project); all but the trajectory files also under `.hermes<suffix>`, `AppData/Local/hermes`, `AppData/Local/hermes<suffix>`, `profiles/<name>/` and the root of a Docker or Podman volume | `.hermes/state.db` |
+| `goose` | `.local/state/goose/history.txt` and `.config/goose/history.txt` (`AppData/Roaming/Block/goose/data/history.txt` on Windows; no timestamp, session or project: matches on text alone); `.local/state/goose/logs/llm_request.<N>.jsonl` (`AppData/Roaming/Block/goose/data/logs/` on Windows; the last 10 provider calls, with no session or project: a 600-second window, since a log row is stamped at its message's first streamed chunk and the database row at the later of that time and the session's newest stored message; streamed chunks of one message are assembled first; the `llm request` row has no twin and is always kept) | `.local/share/goose/sessions/sessions.db` |
+| `hermes` | `.hermes/state-snapshots/<id>/state.db` (copies of `state.db`; several snapshots collapse to one copy) and `.hermes/sessions/<id>.jsonl` (no timestamp on some lines: those match on text within the session); `.hermes/.hermes_history` (no session or project: matches on text and time) and `.hermes/cron/output/<job>/<time>.md` (no session: matches on text and time), both within 14 hours and 2 seconds, since they record host local time, emitted as if UTC, against the true UTC of `state.db` (the TUI's history entries are true UTC and fall within it as well), `.hermes/response_store.db` (no timestamp per message: matches on text within the session) and the `trajectory_samples.jsonl` and `failed_trajectories.jsonl` files of a project (no timestamp per turn: matches on text within the project); all but the trajectory files also under `.hermes<suffix>`, `AppData/Local/hermes`, `AppData/Local/hermes<suffix>`, `profiles/<name>/` and the root of a Docker or Podman volume | `.hermes/state.db` |
 | `kilo-code` | `.local/state/kilo/prompt-history.jsonl` (no timestamp, session or project: matches on text alone) | `.local/share/kilo/kilo.db` |
 | `kiro` | `.aws/amazonq/.cli_bash_history`, the chat prompt history (no timestamp, session or project: matches on text alone); in each conversation, the checkpoint snapshots and the tangent-mode main history, read only for the turns the conversation no longer holds and paired by the parser itself | `data.sqlite3` `conversations` under `amazon-q/` or `kiro-cli/`, and `/save` exports |
-| `letta` | `.letta/transcripts/<agent>/<conversation>/transcript.jsonl` (stamped at the end of the turn: a one-hour window) | `.letta/lc-local-backend/conversations/<key>/messages.jsonl` |
+| `letta` | `.letta/transcripts/<agent>/<conversation>/transcript.jsonl` (stamped at the end of the turn: a one-hour window; a turn longer than that leaves its earlier lines shown twice) | `.letta/lc-local-backend/conversations/<key>/messages.jsonl` |
 | `little-coder` | the v0.0.x `.little-coder/sessions/history.json` and `sessions/mr_sessions/session_latest.json` (the same sessions under the same id and `saved_at`); `.little-coder/input_history.txt` (no timestamp, session or project: matches on text alone) | the v0.0.x `.little-coder/sessions/daily/<date>/session_*.json` and the `/save` files under `sessions/` |
 | `muse-code` | `.local/share/muse/tui-history.jsonl` (no timestamp: matches on text alone) | `.local/share/muse/sessions/.../session.jsonl` |
-| `nanobot` | `.nanobot*/webui/<key>.jsonl` and `<key>.segments/NNNNNN.jsonl` (tolerance 15 hours: true UTC against the session file's local time, at most 14 hours apart, plus an hour of turn); `.nanobot*/history/cli_history` (no session or project: matches on text and time); when a `sessions.sqlite3` sits in the namespace directory, the namespace's `<key>.jsonl` files and their `jsonl-backup/` copies, which the database imported; a workspace's `cron/runs/*.json` and `triggers/runs/*.json` run records (tolerance 15 hours, as for the WebUI transcript: true UTC); `.nanobot*/sessions/<workspace-id>/.webui_session_index.json` (`system` rows only, which never pair) | `.nanobot*/sessions/<workspace-id>/sessions.sqlite3`, else `.nanobot*/sessions/<workspace-id>/<key>.jsonl` |
-| `open-interpreter` | `.openinterpreter/history.jsonl`; `.openinterpreter/state_5.sqlite` (first prompt with no timestamp); `.openinterpreter/thread_history_1.sqlite`; `.openinterpreter/db-backups/<folder>/state_5.sqlite` | the rollouts under `.openinterpreter/sessions/` and `.openinterpreter/archived_sessions/` |
+| `nanobot` | `.nanobot*/webui/<key>.jsonl` and `<key>.segments/NNNNNN.jsonl` (tolerance 15 hours: true UTC against the session file's local time, emitted as if UTC, at most 14 hours apart, plus an hour of turn; a WebUI row kept because no session row matched carries true UTC, unlike every other nanobot row, and a WebUI prompt whose session copy has runtime context appended, a quoted reply or an automation template, never matches); `.nanobot*/history/cli_history` (no session or project: matches on text and time); when a `sessions.sqlite3` sits in the namespace directory, the namespace's `<key>.jsonl` files and their `jsonl-backup/` copies, which the database imported; a workspace's `cron/runs/*.json` and `triggers/runs/*.json` run records (tolerance 15 hours, as for the WebUI transcript: true UTC; their prompt row carries the text the session stores for the turn, rebuilt from the record, and a trigger's content or reply longer than the 4,000 characters nanobot keeps in its record is shown twice); `.nanobot*/sessions/<workspace-id>/.webui_session_index.json` (`system` rows only, which never pair) | `.nanobot*/sessions/<workspace-id>/sessions.sqlite3`, else `.nanobot*/sessions/<workspace-id>/<key>.jsonl` |
+| `open-interpreter` | `.openinterpreter/history.jsonl`; `.openinterpreter/state_5.sqlite` (first prompt with no timestamp, as for `codex-cli`); `.openinterpreter/thread_history_1.sqlite`; `.openinterpreter/db-backups/<folder>/state_5.sqlite` | the rollouts under `.openinterpreter/sessions/` and `.openinterpreter/archived_sessions/` |
 | `openclaw` | `.openclaw/agents/<id>/sessions/` copies of a transcript: the published `*.jsonl.reset.*` / `*.jsonl.deleted.*` archive files, `*.checkpoint.<uuid>.jsonl` and `*.jsonl.pre-doctor-*-repair-*.bak` (each copy's session-start row names it and is kept) | `.openclaw/agents/<id>/agent/openclaw-agent.sqlite` (`transcript_events` and the `session_transcript_archives` blobs) and the legacy `sessions/<id>.jsonl` |
 | `opencode` | `.local/share/opencode/opencode-next.db`, the pre-release 2.0 database that 2.0 imports and leaves in place; in a database upgraded to 2.0, the 1.x `message` and `part` tables, read only for a session `session_message` does not hold and paired by the parser itself; `.local/state/opencode/prompt-history.jsonl` (no timestamp, session or project: matches on text alone); `.local/state/opencode/session.json` (its `session pinned:` rows are `system` rows and never pair) | `.local/share/opencode/opencode.db` (or `opencode-<channel>.db`): `session_v2` and `session_message` |
 | `openhands` | `.openhands/projects/<sha256 of cwd>/prompt_history.json`, the CLI's last 100 prompts per working directory (no conversation id: matches on text and time; `project_path` is the working directory of a conversation whose SHA-256 is the directory name) | `.openhands/conversations/<hex>/events/event-*.json` |
 | `pearai` | the `PearAI` output channel log `<editor>/logs/<session>/window<N>/exthost/output_logging_<time>/<n>-PearAI.log` (no timestamp, session or project: matches on text alone; a prompt sent with context items carries them and never pairs); `.pearai/dev_data/chat.jsonl` (the rated replies, no timestamp: matches on text within the session) | `.pearai/sessions/<sessionId>.json` |
 | `pi` | `.pi/agent/pi-debug.log`, the last `/debug` snapshot of the open session's messages (no session or project; one hour: a message's own time is its start, the session entry's its end) | `.pi/agent/sessions/<cwd>/<time>_<id>.jsonl` |
-| `qwen-code` | `.qwen/tmp/<hash>/logs.json`; `.qwen/usage_record.jsonl` (per-session summaries, `system` rows that no transcript row repeats) | `.qwen/projects/<slug>/chats/*.jsonl` |
+| `qwen-code` | `.qwen/tmp/<hash>/logs.json` (no project path: matches by `sessionId` only); `.qwen/usage_record.jsonl` (per-session summaries, `system` rows that no transcript row repeats) | `.qwen/projects/<slug>/chats/*.jsonl` |
 | `roo-code` | `.roo/cli-history.json` (no timestamp, task or project: matches on text alone) | the task files under `.vscode-mock/global-storage/tasks/` and the editor's `globalStorage/rooveterinaryinc.roo-cline/tasks/` |
 | `shellgpt` | the response cache `AppData/Local/Temp/shell_gpt/cache/<md5>`, one answer per file (no timestamp, session or project: matches on text alone; the answer after a function call is cached without the chat file's `> @FunctionCall` marker, so it never pairs and is kept) | the chat files `chat_cache/<id>` |
 | `tabby` | `.tabby/ee/db.backup-*.sqlite` and `dev-db.backup-*.sqlite` (copies of the live threads, pages, events and integrations); `.tabby/events/YYYY-MM-DD.json` (its `user` and `assistant` rows pair with `user_events`; its `system` rows name the owner by encoded id, not email, and never pair); the IntelliJ `intellij-tabby-command-history.xml` and the VS Code `state.vscdb` `edit.recentlyCommand` (no timestamp; the server keeps no copy of an inline-edit instruction, so they never pair) | `.tabby/ee/db.sqlite` or `dev-db.sqlite` |
 | `twinny` | the editor's `User/workspaceStorage/<id>/rjmacarthy.twinny/agent-changes/<id>.json` (or under `globalStorage/rjmacarthy.twinny/`; `system` rows with the project root and no session, which never pair); the log channel `logs/.../rjmacarthy.twinny/Twinny.log` and `Twinny.log_<n>` (`system` rows with no session, which never pair) | the `rjmacarthy.twinny` row of the editor's `User/globalStorage/state.vscdb` |
 | `vscode` | `User/workspaceStorage/<hash>/chatEditingSessions/<id>/state.json`, the chat editing state (only `edit state:` `system` rows, which never pair and are never marked `recovered`; it outlives a deleted chat) | `User/workspaceStorage/<hash>/chatSessions/<id>.jsonl` or `.json` |
-
-The 2 seconds cover Codex's `history.jsonl`, which records whole seconds
-beside the rollouts' milliseconds, and Antigravity's history line, under
-a second from the database step. Qwen Code's `logs.json` rows have no
-project path and match by `sessionId` only. A known miss: a prompt the
-agent queued and sent later (Claude Code queues input typed while it
-works) can be minutes from its transcript record, and is then shown
-twice, the history row at the time it was typed.
-
-Some sources have a wider window, because they stamp an event later
-than the primary store does or more coarsely. Cursor's agent transcript
-stamps a prompt to the minute, so its rows match within 60 seconds. Antigravity's brain mirror records only
-when a step started, while the database rows of a response or a tool
-result carry its completion, so its rows match within 600 seconds.
-Letta's `transcript.jsonl` stamps every line of a turn when the turn
-ends, so its window is one hour; a turn longer than that leaves its
-earlier lines shown twice. Copilot CLI's session store writes a turn
-when it ends, so its `turns` rows and its rewind snapshots match within
-one hour, and only against an identical event of the same session.
-Cline's hook audit log `logs/hooks.jsonl` stamps a tool call when it
-starts or ends and the transcript stamps the message when the turn is
-written, so its rows match within one hour; its call rows match on the
-call id.
-Goose's request logs stamp a message with the time of its first
-streamed chunk, while `sessions.db` stores the later of that time and
-the session's newest stored message, so a database row can follow its
-log copy by as long as the tool calls before it ran; their window is
-600 seconds.
-nanobot's WebUI transcript stamps events in
-true UTC while its session files record host local time, emitted as if
-UTC, so its window is 15 hours (the largest UTC offset, 14 hours, plus
-an hour of turn); a WebUI row kept because no session row matched
-carries true UTC, unlike every other nanobot row. Continue's two
-secondary sources have a window of ten years, in effect none: its
-session rows carry the session's creation time rather than the prompt's,
-so a prompt history entry is later by as long as the session ran, and a
-`chatFeedback` line is stamped when the user rated the reply, any time
-after its `chatInteraction` line; a history entry still never matches a
-session row with no time, as a session the index lost has. Hermes's
-`.hermes_history` (the classic CLI's entries) and cron run files record
-host local time, emitted as if UTC, against the true UTC of `state.db`,
-so their window is 14 hours plus 2 seconds; the TUI's history entries
-are true UTC and fall within it as well. nanobot's cron and trigger run
-records stamp in true UTC as well and use the same window; their prompt
-row carries the text the session stores for the turn, rebuilt from the
-record, and a trigger's content or reply longer than the 4,000
-characters nanobot keeps in its record is shown twice.
 
 Qwen Code's channel group history records a message when it arrives and
 a `clear` line when a prompt quotes the chat's waiting messages, so a
@@ -1691,37 +1521,7 @@ still show such a message once, matched at its own time. A message whose
 text holds a `"`, `[` or `]`, which the channel blanks in the quote, is
 shown twice.
 
-Several sources record no time for an event, and their rows match on
-text and scope alone: Muse Code's `tui-history.jsonl`, Goose's
-`history.txt`, Kiro's `.cli_bash_history` and Roo Code's
-`cli-history.json` record none at all;
-Claude Desktop's Cowork session record keeps its first prompt with no
-time of its own; Cline's `session-search.db` records none per message,
-and its CLI `user_input_history.jsonl` only on its newest line, since
-every rewrite stamps every line with the time of that rewrite; Codex
-CLI's and Open Interpreter's `state_5.sqlite` hold a thread's first
-prompt beside the thread's creation time, which can precede the prompt,
-so the prompt row has none. A row with neither a session nor a project,
-such as a Goose `history.txt` line, can match a primary row of any
-session of the same user, so a prompt typed in two sessions is dropped
-once, against the earliest database row.
-
-Some secondary rows never match, because the primary store has no twin
-for them or renders the event differently, and are always kept: Tabby's
-event-log `system` rows, which name the server user by an encoded id
-where the database gives an email, and its editor command histories,
-whose inline-edit instructions the server does not store; Cline's `session-search.db` messages
-stored as content blocks, which the index keeps with their block type
-names and tool ids; a nanobot WebUI prompt whose session copy has
-runtime context appended (a quoted reply, an automation template);
-Claude Desktop's permission requests, responses and auto-decisions,
-`result` lines and `init: cwd=... model=...` rows, which the audit log
-alone records (its `model: <id>` row does match the transcript's), and
-the session records' `system` rows (the session, its grants, its error);
-and the session-start row each OpenClaw copy begins with, which names
-the copy.
-
-Two sources that look like second copies are primary. Ollama's
+Some sources that look like second copies are primary. Ollama's
 `.ollama/history` is the `ollama run` REPL's readline history, while
 its `db.sqlite` holds the desktop app's chats, another form of the
 product, so
@@ -1734,13 +1534,14 @@ but no session or project, and the session rows they repeat carry only
 the session's creation time, so a match within 2 seconds would be
 chance, and both are kept.
 
-One fallback remains: Cline's `api_conversation_history.json` is read only
-when the task's `ui_messages.json` is absent, because the two record different
-texts for the same turn (the API history wraps the first prompt in `<task>`
-tags, and its tool calls are content blocks where the UI messages have one
-JSON record per tool), so the rule could not pair them and the task's turns
-would be shown twice; see [Parser plan in
-`research/cline.md`](../research/cline.md#parser-plan).
+Cline has a fallback rather than a second copy:
+`api_conversation_history.json` is read only when the task's
+`ui_messages.json` is absent, because the two record different texts for
+the same turn (the API history wraps the first prompt in `<task>` tags,
+and its tool calls are content blocks where the UI messages have one
+JSON record per tool), so the rule could not pair them and the task's
+turns would be shown twice; see
+[Parser plan in `research/cline.md`](../research/cline.md#parser-plan).
 
 ## Secrets
 
@@ -1761,7 +1562,7 @@ each:
 | Secret | Identified by | Replaced |
 | --- | --- | --- |
 | A URL's credentials: the user information before `@` when it holds a colon (`user:password`), or without a colon when it is 8 bytes or longer, and the value of a query or fragment parameter named as a credential (`token`, `access_token`, `key`, `api_key`, `password`, `sig`, `X-Amz-Signature` and the like, compared without regard to case) | the output stage, in every string it writes, for any URL with a scheme and `://` (or JSON's `:\/\/`) | where the URL holds it; when 8 bytes or longer, also everywhere else the same text appears in the output |
-| A value secret because of the field that holds it: a token, key, password or cookie in an agent's settings, credentials or transcript | the agent's parser | when 8 bytes or longer, everywhere it appears in the output, in each form a row can hold it (as written, without the white space around it, after a `Bearer` or `Basic` scheme, and as compact JSON writes those, with `/` written `\/` and `&`, `<` and `>` written `\u0026`, `\u003c` and `\u003e` in either letter case, as other JSON writers do: at most 21 texts); when shorter, only in the `text` field of the rows of the parse that read it |
+| A value secret because of the field that holds it: a token, key, password or cookie in an agent's settings, credentials or transcript | the agent's parser | when 8 bytes or longer, everywhere it appears in the output, in each form a row can hold it (as written, without the white space around it, after a `Bearer` or `Basic` scheme, and as compact JSON writes those, with `/` written `\/` and `&`, `<` and `>` written `\u0026`, `\u003c` and `\u003e` in either letter case, as other JSON writers do); when shorter, only in the `text` field of the rows of the parse that read it |
 | The detail of an error reading a file that holds secrets, which can quote the file | the agent's parser | only in the `text` field of the rows and in the problem lines of the parse that read it, whatever its length |
 
 User information that is a colon alone, and user information without a
