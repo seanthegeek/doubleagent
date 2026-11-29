@@ -139,8 +139,8 @@ func (p *Parser) readLegacyIndex(artifact *input.Artifact, path string) *legacyI
 // sessionID, a name from the disk (sessionID itself when it gives none),
 // and its session key, or an error whose text is the message of the
 // `parser:` row of a sessions.json that cannot be read, does not decode or
-// is not a JSON object. A missing file is no error. The file is read once
-// per home, since every transcript beside it asks.
+// is not a JSON object. A missing file is no error. Each sessions.json is
+// read once per home (parserkit.PerHome), however many transcripts ask.
 func (p *Parser) legacyKey(artifact *input.Artifact, sessionID string) (string, string, error) {
 	store, found := parserkit.Beside(artifact, "sessions.json")
 	if !found {

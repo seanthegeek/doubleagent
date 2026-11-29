@@ -576,7 +576,8 @@ a `snapshots.json` entry that is not an object is
 `parser: unparseable record <N> (<reason>): <the rest>` row, or
 `parser: array cut off after record <N>` when the cut falls where a record is due (`<N>` the
 records read whole); a `snapshots.json` cut the same way does too, and a `config.json` that
-is not a JSON object is one `parser: .little-coder/config.json is not a JSON object` row with an
+is not a JSON object is one `parser: <file> is not a JSON object` row (`<file>` its path as the disk
+spells it) with an
 empty time and `source_line` 0. A v0.0.x session file, `history.json`,
 `snapshots.json`, `config.json`, `input_history.txt` or the prompt history that cannot be read
 is one whole-file row
