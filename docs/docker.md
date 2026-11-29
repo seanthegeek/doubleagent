@@ -1,15 +1,13 @@
 # Docker volumes
 
-Several agents are commonly run in containers with their state in a Docker
-or Podman named volume rather than in a home directory: Agent Zero's README
-runs it with `-v a0_usr:/a0/usr`, Local Deep Research's compose file keeps
-its data in `ldr_data`, and Ollama's Docker instructions use a volume named
-`ollama`. A walk of the home directories never sees that state, so a
-collection run also looks for named volumes on the host, collects the ones
-whose names belong to an agent as if each were a home, records the ones it
-does not recognise, and says so when Docker Desktop keeps its volumes inside
-a virtual machine disk the run cannot reach. `--no-docker` turns the whole
-step off.
+Some agents usually run in containers, with their state in a Docker or
+Podman named volume instead of a home directory: Agent Zero's README uses
+`-v a0_usr:/a0/usr`, Local Deep Research's compose file `ldr_data`, and
+Ollama's Docker instructions `ollama`. So a collection run also looks for
+named volumes on the host. It collects the ones whose names belong to an
+agent as if each were a home, records the others, and notes Docker Desktop
+data whose volumes sit in a virtual machine disk it cannot reach.
+`--no-docker` turns the whole step off.
 
 The volume name patterns are in the table below, and `--list` prints them
 under `# docker volumes (agent|volume name glob)`. When several match one
@@ -90,9 +88,7 @@ unexpected volume name is still visible.
 
 A volume whose `_data` is missing, or is a symlink (on Windows also a
 junction), is counted in `volumes_found`, logged as
-`  volume NAME has no _data directory, skipped`, and gets no row. The link
-is judged from the link itself, before anything is read through it, so the
-outcome never depends on what it points to.
+`  volume NAME has no _data directory, skipped`, and gets no row.
 
 ## Unreadable volumes
 
