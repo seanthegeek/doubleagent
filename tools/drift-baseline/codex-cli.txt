@@ -14,17 +14,6 @@ check_parser_research|pattern-undocumented|.codex/.codex-global-state.json
 check_parser_research|pattern-undocumented|.zst
 check_parser_research|pattern-undocumented|^\.codex/logs_[0-9]+\.sqlite$
 check_parser_research|secondary-unlisted|.codex/thread_history_1.sqlite
-check_research_structure|earlier-program-name|CodexParser
-check_research_structure|earlier-program-name|analyzer 0.13.0
-check_research_structure|earlier-program-name|analyzer 0.17.0
-check_research_structure|earlier-program-name|collector 1.18.0
-check_research_structure|earlier-program-name|dedup.deduplicate
-check_research_structure|earlier-program-name|error_rows
-check_research_structure|earlier-program-name|find_cli_session_projects
-check_research_structure|earlier-program-name|records_sync
-check_research_structure|earlier-program-name|the analyzer
-check_research_structure|earlier-program-name|the collector
-check_research_structure|earlier-program-name|zstandard
 check_research_structure|observed-label-missing|Local: the real install on the development host,
 check_research_structure|observed-label-missing|Ubuntu, standalone CLI ([issue 113](https://github.com/seanthegeek/doubleagent/issues/113) and [issue 118](https://github.com/seanthegeek/doubleagent/issues/118)):
 check_research_structure|observed-label-missing|Windows, Codex Desktop inside ChatGPT 26.1007.9446.0 ([issue 113](https://github.com/seanthegeek/doubleagent/issues/113),
