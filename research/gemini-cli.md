@@ -1960,8 +1960,8 @@ line 1, no session id ([Standing permission files](#standing-permission-files)):
 - `.gemini/policies/*.toml` and `auto-saved.toml.bak`, in the home and in a project:
   `permission setting: policy <decision> <toolName> <key>=<value> ... (from <file>, file mtime)`,
   one per `rule` table, its other keys in byte order, values as recorded (an array as compact
-  JSON), `project_path` the project for a workspace file. Read with Python's `tomllib`; a file
-  `tomllib` cannot read (the corrupt one a `.bak` preserves) is one
+  JSON), `project_path` the project for a workspace file. Read as TOML text with invalid UTF-8
+  replaced; a file the reader refuses (the corrupt one a `.bak` preserves) is one
   `parser: unreadable <file>: <reason>` row, and a `rule` key that is not an array one
   `parser: <file> rule is not an array` row; a `rule` array holding entries that are not tables
   gives, after the rules, one `parser: <file> rule holds <n> entries that are not tables` row

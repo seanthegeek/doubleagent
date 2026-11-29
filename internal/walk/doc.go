@@ -4,7 +4,8 @@
 // match depth first and stages every file with its manifest row. docs/internals.md, "Glob matching" and
 // "Claimed paths and case variants", has the rules.
 //
-// filepath.WalkDir and os.ReadDir return a directory's entries sorted by name
-// and know nothing of the image root; this walk lists each directory in the
-// order the system gives it and asks the root check before it enters one.
+// filepath.WalkDir lists each directory in name order and opens it itself;
+// this walk opens each listing through fsmeta.OpenDir (on Windows, the
+// opener that admits the directory first) and keeps the order the system
+// gives. That order is the project's choice, which the manifest documents.
 package walk

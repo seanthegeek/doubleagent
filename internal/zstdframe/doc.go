@@ -20,6 +20,9 @@
 //
 // The standard library's own decoder, internal/zstd, cannot be imported;
 // using the vendored decoder directly would leave each caller to set the
-// concurrency and window limits and to sort its errors, which this
-// package does once.
+// concurrency and window limits, which by default decode on up to four
+// goroutines and accept a window of 512 MiB, and to sort its errors: the
+// module's own errors do not tell a cut-off input from a corrupt one, and it
+// reports io.ErrUnexpectedEOF for some corrupt frames while input remains.
+// This package does both once.
 package zstdframe

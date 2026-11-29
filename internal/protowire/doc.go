@@ -12,6 +12,7 @@
 //
 // google.golang.org/protobuf can decode from a schema built in code, but
 // it refuses a whole message for one damaged field, such as a malformed
-// nested message, where this package keeps the rest; and it would be one
+// nested message, or for invalid UTF-8 in a string field, where this package
+// keeps the rest (a string's bad bytes become U+FFFD); and it would be one
 // more dependency for one parser.
 package protowire

@@ -224,6 +224,9 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   `os` path functions, the package comment names the standard facility and
   says in a few sentences what it does differently that the project needs
   ([Stand-ins for the standard library](../docs/internals.md#stand-ins-for-the-standard-library)).
+  Each difference is the requirement a caller or an output has and what the
+  library does instead, shown by a run on the pinned toolchain; a difference
+  that no output, safety property or platform fact depends on is not written.
   A new package of this kind is added only with that explanation, and when
   the reason stops holding the package goes.
 - **Readers follow the specification.** A reader for a specified format (a

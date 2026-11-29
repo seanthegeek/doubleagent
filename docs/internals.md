@@ -374,9 +374,13 @@ In image mode nothing behind a symbolic link (on Windows also a junction) that l
 of the image root is listed, stat'ed or read: following it would read the analyst's own
 workstation. A live run has no root to leave and passes a nil check, and the `follow`
 functions then follow as the operating system does. `os.Root` is not used because it
-refuses every absolute link and words its refusal plainly; here an absolute link naming
-a path under the root is followed, and a refusal names the link and why
-(`*follow.OutOfRootError`), which the log prints.
+refuses every absolute link and words its refusal plainly, naming the path asked for,
+not the link; here an absolute link naming a path under the root is followed (a root
+that is a volume's own mount point, such as `-r C:\`, has links and junctions that name
+paths on that volume), and a refusal names the link and why (`*follow.OutOfRootError`),
+which the log prints. `os.Root` also resolves a `..` that follows a directory the account
+may not search, which the operating system refuses, and it gives no reached path, which
+`RootCheck.Reached` returns.
 
 The check judges the path the operating system will open, resolved the way that system
 resolves it, so the two can never name different files:
@@ -869,32 +873,32 @@ its package comment says what it does differently; the reasons in short:
 
 | Package | Stands in for | Why |
 | --- | --- | --- |
-| `internal/glob` | `path.Match`, `filepath.Match`, `filepath.Glob` | `*` crosses `/` in `MatchPath`, matching by byte with ASCII case ignored on every platform, a name starting with a dot matched by a segment starting with one in `MatchSegment` and `Expand`, `[!...]` negation, matches spelled as the directory lists them, the root check asked before listing, the disk read only through `osfile` and `fsmeta`. |
-| `internal/osfile` | `os` path functions | The `\\?\` form for every absolute path on Windows, so a name ending in a dot or space is the entry it names. |
+| `internal/glob` | `path.Match`, `filepath.Match`, `filepath.Glob` | `*` crosses `/` in `MatchPath` where `path.Match` stops it, and case is ignored (ASCII) on every platform with matches spelled as the directory lists them, where `filepath.Glob` compares case exactly from the first wildcard segment on and returns the literal segments before it as the pattern spells them. The dot rule and `[!...]` are the sh glob language, compared with dash by `make test-dash`. The root check is asked before listing, and the disk is read only through `osfile` and `fsmeta`. |
+| `internal/osfile` | `os` path functions | The `\\?\` form for every absolute path on Windows, so a name ending in a dot or space is the entry it names; `os` adds it only to a path of 248 bytes or more, and not when the system allows long paths. |
 | `internal/syspath` | `path/filepath` | A second, canonical path form kept beside the native one, `.` and `..` resolved by name, ASCII-only comparison keys and identity-aware sets. |
 | `internal/fsmeta` | `os.Lstat`, `fs.FileInfo`, `os.Open` | Every field the manifest records on every platform, opening without following a link, and the access-time hold. |
-| `internal/follow` | `os.Stat`, `filepath.EvalSymlinks`, `os.Root` | Following only after the root check, with a refusal that names the link. |
-| `internal/walk` | `filepath.WalkDir`, `os.ReadDir` | Directory order rather than name order, and the root check before each directory. |
+| `internal/follow` | `os.Stat`, `filepath.EvalSymlinks`, `os.Root` | Following only after the root check, with a refusal that names the link; `os.Root` refuses every absolute link, which a volume's own mount point as root needs followed. |
+| `internal/walk` | `filepath.WalkDir`, `os.ReadDir` | Each listing opened through `fsmeta.OpenDir` and kept in directory order (the project's choice, documented with the manifest), where `filepath.WalkDir` opens each directory itself and sorts by name. |
 | `internal/evidencepath` | `path/filepath` | The rules of the machine that wrote the evidence, not of the host. |
 | `internal/jsonvalue` | `encoding/json` into `any` | Key order and number text kept. |
 | `internal/tomldoc` | `toml.Decode` into a map | Size and depth bounds checked before the module reads the document, and a typed value whose tables' keys are in byte order. |
 | `internal/sqlitefile` | `database/sql` and a driver | No SQL, no write, no cgo or `unsafe`. |
-| `internal/protowire` | `google.golang.org/protobuf` | A damaged field costs only itself, where the module refuses the whole message; the module would also be one more dependency for one parser. |
-| `internal/zstdframe` | the vendored `zstd` package used directly | Concurrency and window limits and the sorting of errors set once. |
-| `internal/textlines` | `bufio.Scanner`, `strings.Split`, Unicode trims | Lines end at LF or CRLF only, ASCII trims; a line longer than the caller's bound is reported and skipped, never kept, where a `bufio.Scanner` stops at it. |
-| `internal/textset` | `strings.Contains`, `strings.Replacer` | One pass whatever the number of texts, telling which occur and the longest at each position. |
+| `internal/protowire` | `google.golang.org/protobuf` | A damaged field costs only itself, and invalid UTF-8 in a string becomes U+FFFD, where the module refuses the whole message; the module would also be one more dependency for one parser. |
+| `internal/zstdframe` | the vendored `zstd` package used directly | Concurrency and window limits set once (the module's defaults decode on up to four goroutines and accept a 512 MiB window), and a cut-off input told from a corrupt one, which the module's errors do not. |
+| `internal/textlines` | `bufio.Scanner`, `strings.Split`, Unicode trims | A line over the caller's bound is flagged and skipped and reading goes on, where `bufio.Scanner` stops; trims and case folding are ASCII only, where `strings.TrimSpace`, `strings.Fields` and `strings.EqualFold` are Unicode-aware; invalid UTF-8 becomes one U+FFFD per bad byte, where `strings.ToValidUTF8` gives one per run. |
+| `internal/textset` | `strings.Contains`, `strings.Replacer` | `strings.Replacer` takes the first listed text that matches, not the longest, so part of an overlapping secret would stay, and it cannot say which texts occur; the cost here does not grow with the number of texts, which whoever controls the evidence decides. |
 | `internal/timeutil` | `time.Parse` with `time.RFC3339` | The date forms agents write, and epochs read exactly from their digits. |
 | `internal/rowfilter` | `time.ParseDuration`, `time.Parse` | Days, weeks, months and years with calendar arithmetic, and named periods. |
-| `internal/reason` | `err.Error()` | One wording of each common condition on every platform. |
+| `internal/reason` | `err.Error()` | One wording of each common condition on every platform; Windows words these errors as the system's own messages, and an error's own text carries the operation and the path. |
 | `internal/regtext` | the Win32 string helpers | Embedded NULs kept, so a value is refused rather than shortened. |
 | `internal/runlog` | `log` | The project's time layout from an injected clock. |
-| `internal/hostcmd` | `os/exec` | A fakeable runner, system directories before `PATH`, the C locale, a bounded wait after a cancel. |
+| `internal/hostcmd` | `os/exec` | A runner the tests can replace, the lookup in the system directories before `PATH`, a relative `PATH` entry skipped where `exec.LookPath` stops at one that holds the program with an error, and the C locale; the bounded wait after a cancel is `Cmd.WaitDelay`, which the package sets. |
 | `internal/secrets/urlcredentials` | `net/url` | Credentials found inside longer text, where `net/url` parses one URL. |
 
 `internal/timeutil` tries the layouts of the ISO forms by how often a form occurs, the
 zoned seconds forms first: a `2026-10-01T09:30:00.123Z` timestamp took 386 ns and 16
-allocations with the date-only layouts first and 115 ns and 1 allocation with the zoned
-seconds layouts first (Apple M-series, Go 1.27).
+allocations with the three layouts that have no zone tried first and 115 ns and 1 allocation
+with the zoned seconds layouts first (Apple M-series, Go 1.27).
 
 When the reason stops holding, the package goes
 ([Go standards](../internal/AGENTS.md#standard-library-and-readers)).
