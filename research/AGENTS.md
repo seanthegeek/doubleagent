@@ -199,7 +199,7 @@ the page has one.
      bullet or paragraph opening `No real install.` or `No real install:`,
      followed by the evidence that stands in.
    - A document whose Observed section has a `No real install` entry and no
-     cell label rests every row and shape on the evidence that entry names,
+     bold platform label rests every row and shape on the evidence that entry names,
      so its Parsing part never marks one "not observed on any real
      install"; a document with an Observed cell marks only the layouts no
      install showed, with the evidence each rests on

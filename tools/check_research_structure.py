@@ -18,8 +18,8 @@ docstring giving its rule (the first bullet's three skip a "No real install." en
 - `duplicate-fact`: one sentence key (`sentence_key`) and code span in two `###` sections.
 - `bare-doc-reference`: a sentence naming documentation (`documentation_reference`), unlinked.
 - `earlier-program-name`: a listed name or word of the earlier programs (`earlier_name_findings`).
-- `not-observed-without-install`: a Parsing sentence marked unobserved in a document whose
-  Observed section has a `No real install` entry and no cell label (`not_observed_findings`).
+- `not-observed-without-install`: a Parsing sentence marked unobserved in a document whose Observed
+  section has a `No real install` entry and no bold platform label (`not_observed_findings`).
 Where a detail is a sentence, its code spans are kept as text.
 
 `--before DIR` prints each URL, code span, fenced line, number, bold label, Observed label and
@@ -776,8 +776,8 @@ def earlier_name_findings(lines: list[str]) -> list[tuple[str, str, int, str]]:
 def not_observed_findings(lines: list[str], spans: list[Span]) -> list[tuple[str, str, int, str]]:
     """Return (kind, detail, line, message) of each `NOT_OBSERVED` sentence with no install.
 
-    A document whose Observed section has a `No real install` entry (`NO_INSTALL`) and no cell
-    label (`observed_label`) rests every layout on that evidence, so a Parsing sentence marking
+    A document whose Observed section has a `No real install` entry (`NO_INSTALL`) and no bold
+    platform label (`observed_label`) rests every layout on that evidence, so a Parsing sentence marking
     one as unobserved repeats it; the detail is the sentence, code spans kept.
     """
     observed = span_of(spans, "Source and evidence", "Observed")
