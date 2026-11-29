@@ -47,13 +47,14 @@ were found and each user's agents in the order of their first catalog
 match, by agent and then pattern, then the lines of the Docker and Podman volumes under the user
 `docker`. Progress lines go to standard error, without times, unless `-q`
 is given; with both streams sent to one file (`2>&1`) they come before the
-first `host` line, unless the reader has stopped reading
-([Log](collection-output.md#log)). The exit code is `0` once the walk has
+first `host` line, unless the reader has stopped reading or reads too
+slowly ([Log](collection-output.md#log)). The exit code is `0` once the walk has
 run, also when homes or Docker data were unreadable, and `2` when the root
 is not a directory or standard output is a pipe whose reader ended or a
 terminal that hung up ([Exit codes](collect-options.md#exit-codes)). A
-reader that stops reading can hold an inventory run up
-([Log](collection-output.md#log)). Over a mounted image:
+reader that stops reading can hold an inventory run up; a stop request
+(`INT` or `TERM`) ends it with exit `130`, and standard output may then
+not hold the whole inventory ([Log](collection-output.md#log)). Over a mounted image:
 
 ```jsonl
 {"type":"host","host":"ir-ws01","collector":"<version>","mode":"image","at":"2026-11-22T05:09:59Z","users_scanned":1,"users_unreadable":0,"docker_volumes":2}

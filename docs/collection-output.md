@@ -295,12 +295,18 @@ be taken before it writes the inventory, so with both streams sent to one
 place (`2>&1`) every progress line comes before the first inventory line,
 unless the reader has stopped reading or reads too slowly; then the run
 goes on to write the inventory without waiting longer, and the lines still
-waiting may follow it.
+waiting can land among the inventory's lines, even inside one. To keep
+the progress lines out of the inventory, send it to a destination of its
+own or pass `-q`.
 
 An `--inventory` run writes its inventory straight to standard output,
 so a reader that keeps the pipe open and stops reading can hold the run
 up until it reads again or goes away. A reader of standard output that
 goes away before the inventory is written ends the run with exit `2`.
+A stop request (`INT` or `TERM`) ends a run held this way with exit
+`130`. Standard output then holds none, part or all of the inventory, and
+its last line may be cut short; exit `130` is the sign that it may not be
+whole.
 
 A control character in a line (a newline, a carriage return or a terminal
 escape in a file name) and each byte that is not part of a valid UTF-8

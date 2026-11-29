@@ -137,10 +137,14 @@ To stop a run, send `INT` or `TERM` on Linux and macOS, or press Ctrl+C or
 Ctrl+Break or close the console window on Windows: the run exits `130` and
 leaves the log and the manifest
 ([Output files](collection-output.md#output-files) says what each ending
-leaves). A run started in the background by a shell that is not
-interactive, such as the `nohup` line above sent as a script, ignores
-`INT`: stop it with `kill -TERM`. On Windows, a logoff or shutdown ends a
-run started from an interactive session without telling it, and a run
+leaves). A `--inventory` run, which writes no files, exits `130` too, also
+while a reader that stopped reading holds its output, and its standard
+output may then not hold the whole inventory
+([Log](collection-output.md#log)). A run started in the background by a
+shell that is not interactive, such as the `nohup` line above sent as a
+script, ignores `INT`: stop it with `kill -TERM`. On Windows, a logoff or
+shutdown ends a run started from an interactive session without telling
+it, and a run
 started by a service (an EDR agent, for example) may take a shutdown, or
 any user's logoff, as a request to stop
 ([HandlerRoutine callback function](https://learn.microsoft.com/en-us/windows/console/handlerroutine)).
