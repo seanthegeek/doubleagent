@@ -5,10 +5,9 @@ Linux or macOS host does not have: reparse points (the mechanism behind
 symbolic links, junctions and some special files), files held open by a
 running program, paths longer than 260 characters, directories marked
 case-sensitive, short 8.3 names, file owners that are accounts rather than
-numbers, and environment variables kept in the registry. This page says how
-`doubleagent collect` handles each and what an analyst finds of it in the
-manifest and the log. The archive itself is the same `.tar.gz` on every
-platform.
+numbers, and environment variables kept in the registry. Read it to know
+what each leaves in the manifest and the log of a Windows collection. The
+archive is the same `.tar.gz` on every platform.
 
 ## Symlinks and reparse points
 
@@ -40,15 +39,7 @@ Administrators hold, or Developer Mode, which lets any account create one.
 Without either, a link cannot be recreated in the staging directory: its
 row keeps the target but has no `archive_path`, its `error` starts
 `not recreated in the archive:` with Windows's reason, and the log has
-`symlink not recreated: PATH: REASON`. The link's target is still in the
-manifest.
-
-### Links in the archive
-
-The archive is a gzip-compressed tar file on Windows as everywhere. Every
-link recreated in the staging directory is stored in the archive as a
-link, and nothing it points to is stored in its place, so its `symlink`
-row keeps its `archive_path`.
+`symlink not recreated: PATH: REASON`.
 
 ### Hard links and unreadable directories
 
@@ -69,37 +60,34 @@ Every file is opened with shared access for reading, writing and deletion,
 so a file held open by a running editor or agent (Cursor's `state.vscdb`,
 Electron LevelDB stores) still copies. A file that a running program opened
 without sharing, or with a byte range locked, cannot be read and gets an
-`error_copy` row with Windows's reason. On live hosts this has been the
-case for the Chromium cookie store `Network\Cookies` and its
-`Cookies-journal`, and the `LOCK` files of the `Local Storage\leveldb` and
-`Session Storage` LevelDB stores (LevelDB is the key-value store Chromium
-keeps them in), in the profiles of Electron agent apps such as Claude
-Desktop, Antigravity and the ChatGPT desktop app; the ChatGPT app also held
-its package's settings hive `Settings\settings.dat` with its `.LOG1` and
-`.LOG2` logs, and the bundled Codex its `.codex\.sqlite-maintenance.lock`
-and `.codex\thread-writer-locks\<uuid>.lock` files. The lock files are
-empty, so what is lost is the cookie store (the agent's session cookies,
-flagged secret) and the settings hive; close the app, or collect from an
-image, to get them.
+`error_copy` row with Windows's reason. While an Electron agent app runs
+(Claude Desktop, Antigravity, the ChatGPT desktop app), expect this for its
+Chromium cookie store `Network\Cookies` and `Cookies-journal`, and for the
+`LOCK` files of its `Local Storage\leveldb` and `Session Storage` LevelDB
+stores (LevelDB is the key-value store Chromium keeps them in). The ChatGPT
+app also locks its package's settings hive `Settings\settings.dat` with its
+`.LOG1` and `.LOG2` logs, and its bundled Codex the
+`.codex\.sqlite-maintenance.lock` and
+`.codex\thread-writer-locks\<uuid>.lock` files. The lock files are empty,
+so what is lost is the cookie store (the agent's session cookies, flagged
+secret) and the settings hive; close the app, or collect from an image, to
+get them.
 
 A file's size, times, attributes and identity come from the file itself,
-through a handle opened with no access right, not from its entry in its
-directory's listing, which NTFS updates later: a file a running program
-holds open and keeps writing, a file written through another hard link and
-a directory that just gained a child can be listed with older values. A
-file no handle can open, such as `pagefile.sys`, is described by its
+not from its directory's listing, which NTFS updates later and can show
+older values for a file a running program keeps writing, a file written
+through another hard link or a directory that just gained a child. A file
+that cannot be opened at all, such as `pagefile.sys`, is described by its
 directory entry, with no identity. A `collected` row's `size` is the number
 of bytes copied, so it matches the `sha256` and the archive member.
 
-Every file system call addresses its path in the extended-length form,
-`\\?\C:\...` for a drive path and `\\?\UNC\server\share\...` for a path on
-a network share (a `-r` on a share, for example), so paths longer than 260
-characters are listed, copied and hashed without `LongPathsEnabled` set on
-the host. This covers the staging directory too, whose paths are longer
-than the source's by the output directory, the `.stage-<name>` directory
-and `fs\<drive>`. The prefix never reaches the output: the manifest, the
-log, `collection.json` and stdout hold the plain form, and an error quoted
-in a row has the prefix removed.
+Paths longer than 260 characters, on a drive or a network share, are
+listed, copied and hashed without `LongPathsEnabled` set on the host, and
+so are the staging directory's, which are longer than the source's by the
+output directory, the `.stage-<name>` directory and `fs\<drive>`. The
+manifest, the log, `collection.json` and stdout hold the plain path, never
+the extended-length `\\?\` form the run uses to reach such paths, and an
+error quoted in a row has that prefix removed.
 
 ## Case-sensitive directories and short names
 
@@ -122,18 +110,12 @@ second is not staged
 
 ## Manifest fields on Windows
 
-A row written on Windows has two fields more than one written on Linux or
-macOS, after `mode`:
-
-| Field | On Windows |
-| --- | --- |
-| `owner` | The account owning the path itself, `DOMAIN\name` (a local account's domain is the computer name), the security identifier when no account matches it, or `""` when it cannot be read. |
-| `attributes` | The attribute names, such as `Archive`, `Hidden, System, Archive` or `Directory, ReparsePoint`. |
-| `uid`, `gid`, `mode` | Always `0`, `0` and `""`: Windows has no numeric owners or permission bits. |
-| `ctime` | Always `0`: Windows keeps no change time. `btime` is the creation time. |
-| `path`, `home`, `target` | In Windows form, with backslashes. `archive_path` uses `/` and starts `fs/<drive letter>/` on a live host. |
-
-[Output](collection-output.md#manifest) describes every field.
+A row written on Windows has two more fields, `owner` (the account owning
+the path, `DOMAIN\name`) and `attributes` (`Directory, ReparsePoint`), after
+`mode`; `uid`, `gid` and `mode` are `0`, `0` and `""`, and `ctime` is `0`.
+Paths are in Windows form, with backslashes, and a live host's
+`archive_path` starts `fs/<drive letter>/`.
+[Manifest](collection-output.md#manifest) describes every field.
 
 ## Access times
 
@@ -145,63 +127,26 @@ did not hold; `--no-preserve-atime` turns this off.
 
 ## The registry step
 
-On a live Windows host the relocation step also reads the registry, because
-Windows keeps a user's and the machine's environment variables there rather
-than in a file ([The registry](relocation.md#the-registry)). It reads only
-values whose names are relocation variables, in these places:
-
-- The system environment key,
-  `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment`.
-- The `Environment` key of the loaded `HKEY_USERS` hive of each collected
-  user whose profile has a security identifier starting `S-1-5-21-` or
-  `S-1-12-`. `-u` limits which users these are.
-- The same hive's `Volatile Environment` key, which Windows fills for a
-  logon session, and each of its subkeys named by a session number.
-
-A value is read without running anything. A `REG_SZ` value is kept as
-written; a `REG_EXPAND_SZ` value has its `%NAME%` references replaced once,
-in the order Windows reads the values for a new logon, from `SystemRoot`,
-`SystemDrive`, `ProgramData`, `ALLUSERSPROFILE` and `PUBLIC`, the values of
-the keys read before it, and, in a user's keys, the program folders such as
-`ProgramFiles` and the user's profile paths, and from the values of the
-same key Windows has read before it, never from the environment of the
-process running the collection, which belongs to the account that started
-it. A plain drive path of at most 4,096 bytes (as stored, and after the replacements), one with no
-leftover reference or stray `%`, double quote, control character or `..` segment, is kept as the
-hint's `value`; a longer one has the reason `longer than 4096 bytes` and no value. A value name
-the key lists more than once, which a name holding a NUL written with the native registry call
-gives, is given no value: Windows takes one of the values, and which one the listing cannot say,
-so the hint has the reason `listed more than once` and no value. A value referring to such a
-name, or to one whose value cannot be read (`unreadable`), keeps the reference and is not
-resolved (`references %NAME%`).
-
-The step never loads a hive: loading one with `reg load` or a profile
-loader writes to the user's `NTUSER.DAT`, which an evidence collection must
-not do. A user whose hive is not loaded is listed in
-`relocation.registry.users_not_loaded` and in the log. On a default system
-only Administrators can open another user's loaded hive: a hive the account
-cannot open is listed by user name in `users_denied`, and the log line
-`registry: hive of USER not readable: <message>` gives the message Windows
-gave; a run as Administrator reads every loaded hive. A
-`Volatile Environment` key or session subkey that cannot be read logs
-`registry: KEY not readable: <message>` and gives no hints. A key whose
-replacements would copy more than 1 MiB of text, counting copies the
-32,767-byte limit on one value then refuses, logs
-`registry: KEY: more than 1 MiB of replaced text; the values after that are kept as written`,
-and its later expandable values that hold a reference are kept as written
-and not resolved ([The registry](relocation.md#the-registry)). The step
-does not run in image mode or on Linux and macOS;
-`relocation.registry.reason` says which.
+On a live Windows host the relocation step also reads the registry, where
+Windows keeps user and machine environment variables: the system
+`Environment` key and, for each collected user whose hive is loaded, that
+user's `Environment` and `Volatile Environment` keys, with the latter's
+session subkeys. It never loads a hive, since loading one writes to the
+user's `NTUSER.DAT`, and on a default system only Administrators can open
+another user's loaded hive. `collection.json`
+`relocation.registry` lists the users read, not loaded and denied.
+[The registry](relocation.md#the-registry) says which values give hints and
+how their `%NAME%` references are replaced. Image mode, and runs on Linux
+and macOS, read no registry; `relocation.registry.reason` says which.
 
 ## Image mode on Windows
 
 Every `-r` is image mode on Windows, a drive root such as `-r C:\`
-included: the run then reads no registry, not even the registry's profile
-list, and finds homes as it does on Linux and macOS: the image's
-`etc/passwd`, then `home`, `Users` and the other Unix home parents
-([Home directory discovery](coverage.md#home-directory-discovery)). In
-image mode every file and directory the run opens is
-checked, after it is opened, to lie under the image root; one that Windows
+included ([Options](collect-options.md#option-reference)): the run reads no
+registry, not even its profile list, and finds homes as on Linux and macOS
+([Home directory discovery](coverage.md#home-directory-discovery)). Every
+file and directory the run opens is also checked, after it is opened, to
+lie under the image root; one that Windows
 opened outside it (through a link the path check could not see) is logged
 with `the root check allowed it but Windows opened it outside the image
 root; nothing from it was used` and is not used.
