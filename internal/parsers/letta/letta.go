@@ -40,10 +40,10 @@ const turnTolerance = 3600.0
 type Parser struct {
 	parserkit.Base
 	transcript, local, routing, runs, listener, localAgent *parserkit.RelPattern
-	// sessions and servers hold what sessions.jsonl and settings.json give
-	// each agent, read once per state of the file.
-	sessions map[fileState]map[string][]projectTime
-	servers  map[fileState]map[string]string
+	// sessions and servers hold, per home and by path, what sessions.jsonl
+	// and settings.json give each agent, read once for every transcript.
+	sessions *parserkit.PerHome[map[string]map[string][]projectTime]
+	servers  *parserkit.PerHome[map[string]map[string]string]
 }
 
 // New returns the parser.
@@ -56,8 +56,8 @@ func New() *Parser {
 		runs:       parserkit.MustRelPattern(`\A\.letta/runs/[^/]+\.jsonl\z`),
 		listener:   parserkit.MustRelPattern(`\A\.letta/listener-state/[0-9a-f]{24}/[^/]+\.json\z`),
 		localAgent: parserkit.MustRelPattern(`\A` + localAgentPrefix),
-		sessions:   map[fileState]map[string][]projectTime{},
-		servers:    map[fileState]map[string]string{},
+		sessions:   parserkit.NewPerHome(func() map[string]map[string][]projectTime { return map[string]map[string][]projectTime{} }),
+		servers:    parserkit.NewPerHome(func() map[string]map[string]string { return map[string]map[string]string{} }),
 	}
 }
 
