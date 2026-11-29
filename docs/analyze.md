@@ -83,14 +83,15 @@ commands identify ([Secrets](timeline-output.md#secrets)).
 and `fleet` still write their files); `2` is an error or a command-line
 mistake, and `130` an interrupted run.
 [Exit codes in Options](analyze-options.md#exit-codes) gives each command's
-cases, and [Options](analyze-options.md) every option.
+cases, and [Options](analyze-options.md) every option of `detect`,
+`timeline`, `fleet` and `catalog`.
 
 ## Where to go next
 
 | Page | Read it for |
 | --- | --- |
 | [Inputs and detection](inputs.md) | What an input may be, how files are attributed, the work directory, what cannot be read |
-| [Options](analyze-options.md) | Every option of every command, its default, exit codes |
+| [Options](analyze-options.md) | Every option of `detect`, `timeline`, `fleet` and `catalog`, its default, exit codes |
 | [Output](timeline-output.md) | The `detect` output, the `timeline` summary, every field of the three files |
 | [Filtering the timeline](filtering.md) | Time windows, `--match`, `--agent`, the time forms |
 | [Reading and searching the output](searching.md) | jq, grep and DuckDB recipes, comparing times |
