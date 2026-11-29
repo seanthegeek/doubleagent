@@ -1963,7 +1963,7 @@ calls and results, the log gives these rows:
 | `auto-continuation: <content>`, `subagent task: <content>` or `<source>: <content>` | a `user.message` the user did not type | `auto-continuation` for `isAutopilotContinuation`, `subagent task` for a record with an `agentId`, else the message's `source` when it is not `user`; a typed prompt is a `user` row |
 | `user requested: <arguments>`, a `tool_use` row | `tool.user_requested`, a tool the user started | |
 | `[exit <code>] <result>`, a `tool_result` row | `tool.execution_complete` of a shell command | when `shellExecution.exitCode` is set and not 0; a result's text is the longer of `result.detailedContent` and `result.content`, with `error.message` on a new line when `success` is false |
-| `permission request: <kind> <target> intention=<intention>` | `permission.requested` | `<target>` the `fullCommandText`, `url`, `fileName` or `path`, else `<serverName>/<toolName>` for an MCP tool; ` intention=` only when recorded; with the call's `tool_name` and `tool_use_id` |
+| `permission request: <kind> <target> intention=<intention>` | `permission.requested` | `<target>` the `fullCommandText`, `url`, `fileName` or `path`, else `<serverName>/<toolName>` for an MCP tool, or `<toolName>` alone when no `serverName` is set; ` intention=` only when recorded; with the call's `tool_name` and `tool_use_id` |
 | `permission mode: <permissionMode> agent=<agentMode>`, then `permission mode: <old> -> <new>` | the `permissionMode` and `agentMode` of a `permission.requested` event | after the request's row, the first time a mode is known and when it changes, with the call's `tool_use_id`; ` agent=` only when an agent mode is known |
 | `permission decision: <kind> source=<decisionSource>`, then ` location=`, ` approval=`, ` directories=`, ` feedback=`, ` rules=`, ` reason=`, ` path=` and ` message=` for each the result sets | `permission.completed` | `<kind>` the result's `kind`, `-` for a missing kind or source; with the call's `tool_name` and `tool_use_id` |
 | `permission decision: carried-forward source=<decisionSource>` | `permission.carriedForward` | with the call's `tool_name` and `tool_use_id` |
@@ -2273,9 +2273,9 @@ with the other.
 
 The `openclaw` parser writes the model rows of [pi](#pi), with the
 `session_windows` `model` and `model_provider` starting the session at
-its start time. Each text of the rows after the first two below ends in
-`(from <file> <table>, <time column>)`, which names the source and the
-time the row carries; the table leaves it out:
+its start time. Many of its rows' texts end by naming their source and
+the time they carry, as the first two rows below show in full; the table
+leaves that ending out of the other rows:
 
 | Row text | From | When |
 | --- | --- | --- |
