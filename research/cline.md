@@ -5,8 +5,8 @@ Cline (catalog agent `cline`) is an open-source coding agent with a VS Code exte
 `sdk/` packages. It was researched together with Roo Code and Kilo Code: Roo Code forked Cline and
 still shares its task layout ([`roo-code.md`](roo-code.md)), PearAI bundles a fork of Roo Code
 ([`pearai.md`](pearai.md)), and Kilo Code has since moved to an OpenCode-derived store
-([`kilo-code.md`](kilo-code.md)). The analyzer parses Cline's legacy tasks, its SDK sessions and
-their secondary stores, its permission settings and decisions and its Cline Cloud state, from
+([`kilo-code.md`](kilo-code.md)). The `cline` parser parses Cline's legacy tasks, its SDK sessions
+and their secondary stores, its permission settings and decisions and its Cline Cloud state, from
 source and fixtures only.
 
 ## Source and evidence
@@ -21,7 +21,7 @@ and only its shared data dir is known. Paths cited are relative to the clone.
 
 ### Observed
 
-No real install.
+No real install: every claim is from source at the commit above.
 
 ### Source reviews
 
@@ -57,8 +57,8 @@ One layout on every OS; home is `$HOME`, else `%USERPROFILE%`, else `%HOMEDRIVE%
 project, and imported sessions with no recorded directory) and
 `~/.cline/worktrees/` (CLI task worktrees) are the agent's own working
 directories. Both are under the catalog line `cline|.cline` and both are
-in `EXCLUDES`, so their contents are not collected, and the analyzer
-classes them as scratch directories by its catalog rule. No temp root
+in `EXCLUDES`, so their contents are not collected, and the analysis
+commands class them as scratch directories by the catalog rule. No temp root
 outside the home was found (grepped `tmpdir` and `chat-workspace` in
 `sdk/packages/shared/src/storage` and `apps/cli/src/utils`).
 
@@ -326,7 +326,7 @@ prompt is never deleted from the organisation's bucket. `session-search.db` keep
 session's turns until the hub next runs, at its start and every five minutes
 ([`session-search.db`](#session-searchdb)), and a Cloud session deleted on the server drops out of
 `globalState.json` at the next listing. A session the SDK imported from Claude Code, Codex or
-OpenCode is a copy of that agent's transcript under a new id. The analyzer reads
+OpenCode is a copy of that agent's transcript under a new id. The parser reads
 `user_input_history.jsonl`, `session-search.db` and `logs/hooks.jsonl` as secondary sources, the
 upload queue and `cloudSessionStatuses` for their own rows, and an imported session as any SDK
 session with its source named on the start row (see
@@ -824,7 +824,6 @@ Legacy: the first `task_metadata.json` `model_usage[]` entry's `mode` yields a `
 <new>`, so an entry that changes only the mode still has a row ([Model](#model-rows)).
 
 The rest is read from [`41e75ef`](https://github.com/cline/cline/commit/41e75efc53e7abbcb76564b89e6de57f78659b33),
-source-derived; not observed on any real install:
 
 - Per call, SDK sessions. A call the policy does not auto-approve asks the host; a call that is not
   run gets a `tool_result` block with `is_error` true and content `{error: <reason>}`, persisted as
@@ -915,9 +914,9 @@ All typed `system`:
 
 #### Past-use rows and secondary sources
 
-Sources, primary or secondary (the analyzer drops a row of a secondary
-source that a primary store records too,
-[issue 122](https://github.com/seanthegeek/doubleagent/issues/122)):
+Sources, primary or secondary (the deduplicator drops a row of a secondary
+source that a primary store records too, see
+[Secondary sources](../docs/timeline-output.md#secondary-sources)):
 
 - Primary: `ui_messages.json`, `api_conversation_history.json` (when no
   `ui_messages.json` is beside it), `task_metadata.json`,
@@ -952,8 +951,7 @@ source that a primary store records too,
   When a prompt is in this file and in `session-search.db` too, whichever
   secondary row the duplicate rule reaches first takes the transcript row,
   and in the fixture the index's copy is the one left over.
-- Secondary: `logs/hooks.jsonl` ([Hook audit log](#hook-audit-log)), source-derived; not observed
-  on any real install. One row per line, at its `ts`, with `session_id`
+- Secondary: `logs/hooks.jsonl` ([Hook audit log](#hook-audit-log)). One row per line, at its `ts`, with `session_id`
   `sessionContext.rootSessionId` (else `taskId`, else the shutdown line's
   `sessionId`), the session directory name the messages reader uses, and
   `project_path` the first `workspaceRoots` entry: `prompt_submit` a `user`
@@ -985,8 +983,7 @@ no UI twin with the same text.
 
 `<sessionId>.compaction.json` repeats turns the messages file keeps, and
 stays unread. An imported session is read as any SDK session, and its
-start row names the source, source-derived; not observed on any real
-install: `metadata.importedFrom` adds `imported_from=<tool>
+start row names the source: `metadata.importedFrom` adds `imported_from=<tool>
 imported_session=<sourceSessionId> imported_path=<sourcePath>
 imported_at=<importedAt> imported_provider=<sourceProvider>
 imported_model=<sourceModel>`, so the copy of another agent's transcript
@@ -1012,7 +1009,7 @@ the manifest's `started_at`, since the key is written at the start of the
 session. For a session whose manifest is gone, the `sessions.db` row
 yields the same text ending `(from sessions.db sessions.metadata_json
 enterprise.blobUpload, started_at)` at that row's `started_at`. The
-parser sets `records_sync`, so an SDK session without the key is `synced`
+parser records sync, so an SDK session without the key is `synced`
 `no`. The endpoint's credentials are shown as written; `timeline --no-secrets`
 and `detect --no-secrets` replace them with the placeholder. Fixture only: no
 real install has shown the key.
@@ -1095,9 +1092,8 @@ the placeholder under `--no-secrets`; a file that is not a JSON array is one
 `parser:` row and a record without a `sessionId` one row each. The
 `cloudTaskTarget` is one `cloud task target: target=<target>
 repository_id=<repositoryId> branch=<branch> (from
-.cline/data/globalState.json, file mtime)` row. The parser sets
-`records_origin`, so every other Cline session's `origin` is `local`. All
-of it is source-derived; not observed on any real install. A session
+.cline/data/globalState.json, file mtime)` row. The parser records
+origin, so every other Cline session's `origin` is `local`. A session
 deleted on the server leaves `cloudSessionStatuses` at the next listing,
 so the rows show only the sessions the account still listed when the file
 was last written.
@@ -1112,7 +1108,8 @@ and `~/.cline/worktrees/<task id>/<folder>`, the CLI's task worktrees
 ([`apps/cli/src/utils/worktree.ts:19-21`](https://github.com/cline/cline/blob/41e75efc53e7abbcb76564b89e6de57f78659b33/apps/cli/src/utils/worktree.ts#L19-L21),
 [`:99-104`](https://github.com/cline/cline/blob/41e75efc53e7abbcb76564b89e6de57f78659b33/apps/cli/src/utils/worktree.ts#L99-L104)),
 are recorded as the manifest `cwd` and `workspace_root`; both are under the catalog entry `.cline`,
-so the analyzer's catalog rule classes them and the parser need not write `scratch directory:` rows.
+so the analysis commands' catalog rule classes them and the parser need not write
+`scratch directory:` rows.
 
 #### Deletion rows
 
@@ -1135,7 +1132,7 @@ file that failed; one that is not a SQLite database is
 `parser: session-search.db is not a SQLite database`.
 
 A `logs/hooks.jsonl` or `cache/user_input_history.jsonl` that cannot be read is one whole-file row
-`parser: <file> could not be read (<reason>)` through `error_rows`, `<file>` its name. So is a task
+`parser: <file> could not be read (<reason>)`, `<file>` its name. So is a task
 file, a `taskHistory.json`, a session manifest or messages file, `sync-queue.json`,
 `globalState.json`, a settings file or a pending-start file that cannot be read, in place of the
 row for a file of the wrong shape, with the task's or session's id where the path gives one.
