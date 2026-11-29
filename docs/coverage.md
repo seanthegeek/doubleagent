@@ -154,7 +154,9 @@ session directory against the `sessionIds` of the sidebar files, the names
 under an OpenCode or Kilo Code legacy `storage` directory against the ids
 the session and message files hold, and an OpenClaw transcript, with its
 archives and copies, against the `sessionId` values of the `sessions.json`
-beside it. When the evidence holds two ids that differ only in case, a name in a third
+beside it, and an OpenHands project directory, named by the SHA-256 digest
+of a working directory, against the working directories the conversations
+hold. When the evidence holds two ids that differ only in case, a name in a third
 spelling joins neither. Claude Code finds the saved output of a tool
 result in its session directory, and Claude Desktop the Claude Code
 transcript of a Code tab session and the record of a Cowork session
@@ -165,8 +167,8 @@ as the message's session id is taken before one in another case. Other joins
 still compare the name as written: a Copilot CLI session directory that
 no sidebar file names, against the session ids of `session-store.db`,
 Antigravity's brain directories,
-Hermes's session files, Letta's transcript and conversation directories,
-nanobot's session files and OpenHands's project digests. A
+Hermes's session files, Letta's transcript and conversation directories
+and nanobot's session files. A
 file or directory of these renamed to another case gets its rows without
 the values joined from the evidence, or with the events a second copy
 repeats written twice.
