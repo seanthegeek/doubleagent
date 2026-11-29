@@ -11,9 +11,9 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/timeline"
 )
 
-// parseFile writes text at rel under a new home and returns the texts of
-// the rows the parser gives it.
-func parseFile(t *testing.T, rel, text string) []string {
+// parseRows writes text at rel under a new home, the project /srv/proj when
+// inProject is set, and returns the rows the parser gives it.
+func parseRows(t *testing.T, rel, text string, inProject bool) []timeline.Row {
 	t.Helper()
 	home := t.TempDir()
 	path := filepath.Join(home, filepath.FromSlash(rel))
@@ -24,10 +24,21 @@ func parseFile(t *testing.T, rel, text string) []string {
 		t.Fatal(err)
 	}
 	artifact := &input.Artifact{DiskPath: path, Original: "/h/" + rel, Rel: rel, Agent: "letta",
-		Home: &input.Home{DiskPath: home}, Manifest: jsonvalue.NewNull()}
-	var texts []string
-	if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) { texts = append(texts, row.Text) }); err != nil {
+		Home: &input.Home{DiskPath: home, Original: "/srv/proj", Project: inProject}, Manifest: jsonvalue.NewNull()}
+	var rows []timeline.Row
+	if err := New().Parse(artifact, parserkit.Options{}, func(row timeline.Row) { rows = append(rows, row) }); err != nil {
 		t.Fatal(err)
+	}
+	return rows
+}
+
+// parseFile writes text at rel under a new home and returns the texts of
+// the rows the parser gives it.
+func parseFile(t *testing.T, rel, text string) []string {
+	t.Helper()
+	var texts []string
+	for _, row := range parseRows(t, rel, text, false) {
+		texts = append(texts, row.Text)
 	}
 	return texts
 }
@@ -116,6 +127,44 @@ func TestEntriesThatAreNotObjectsAreReportedOncePerList(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			if got := countOf(parseFile(t, test.rel, test.text), test.want); got != 1 {
 				t.Errorf("%q given %d times, want once", test.want, got)
+			}
+		})
+	}
+}
+
+func TestAProblemRowHasNoTimeAndNoLineAndComesLast(t *testing.T) {
+	const listener = ".letta/listener-state/0123456789abcdef01234567/a_c.json"
+	tests := []struct {
+		name, rel, text, want, session, project string
+	}{
+		{"a project's settings file", ".letta/settings.local.json", `{"env": 7}`,
+			"parser: env is not a JSON object", "", "/srv/proj"},
+		{"a settings file that is not an object", ".letta/settings.json", `[1]`,
+			"parser: .letta/settings.json is not a JSON object", "", ""},
+		{"a settings member", ".letta/settings.json", `{"permissions": 7, "env": {"LETTA_HOME": "/x"}}`,
+			"parser: permissions is not a JSON object", "", ""},
+		{"a routing file without routes", ".letta/channels/telegram/routing.json", `{"x": 1}`,
+			"parser: .letta/channels/telegram/routing.json is not a JSON object with a routes list", "", ""},
+		{"a route", ".letta/channels/telegram/routing.json", `{"routes": [7, {"chatId": "1"}]}`,
+			"parser: routes holds 1 entry that is not a JSON object", "", ""},
+		{"a crons file that is not an object", ".letta/crons.json", `[1]`,
+			"parser: .letta/crons.json is not a JSON object", "", ""},
+		{"a task", ".letta/crons.json", `{"tasks": [7, {"id": "a"}]}`,
+			"parser: tasks holds 1 entry that is not a JSON object", "", ""},
+		{"an interrupted turn that is not an object", listener, `[1]`,
+			"parser: " + listener + " is not a JSON object", "", ""},
+		{"a result", listener, `{"conversationId": "c1", "workingDirectory": "/srv/proj", "results": 7}`,
+			"parser: results is not a JSON array", "c1", "/srv/proj"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			rows := parseRows(t, test.rel, test.text, test.project != "")
+			last := rows[len(rows)-1]
+			if last.Text != test.want || last.TimestampUTC != "" || last.SourceLine != 0 ||
+				last.SessionID != test.session || last.ProjectPath != test.project {
+				t.Errorf("last row %q at %q line %d session %q project %q, want %q with no time, line 0, "+
+					"session %q project %q", last.Text, last.TimestampUTC, last.SourceLine, last.SessionID,
+					last.ProjectPath, test.want, test.session, test.project)
 			}
 		})
 	}
