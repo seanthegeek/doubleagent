@@ -139,8 +139,8 @@ leaves). A run started in the background by a shell that is not
 interactive, such as the `nohup` line above sent as a script, ignores
 `INT`: stop it with `kill -TERM`. On Windows, a logoff or shutdown ends a
 run started from an interactive session without telling it, and a run
-started by a service (an EDR agent, for example) may take any user's
-logoff as a request to stop
+started by a service (an EDR agent, for example) may take a shutdown, or
+any user's logoff, as a request to stop
 ([HandlerRoutine callback function](https://learn.microsoft.com/en-us/windows/console/handlerroutine)).
 
 A run ended without cleaning up (by a logoff or shutdown, by `SIGKILL`, or
