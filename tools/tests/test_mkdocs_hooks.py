@@ -104,3 +104,8 @@ def test_a_shorter_fence_inside_a_fenced_block_does_not_close_it() -> None:
 def test_a_fence_line_with_text_after_it_does_not_close_the_block() -> None:
     text = "```text\n``` more\n\n" + TABLE_HEAD + "| `x\\|y` | z |\n```\n"
     assert rewrite(text) == text
+
+
+def test_an_indented_closing_fence_closes_its_block() -> None:
+    out = rewrite("- an item\n\n  ```text\n  x\n  ```\n\n" + TABLE_HEAD + "| `x\\|y` | z |\n")
+    assert "<code>x&#124;y</code>" in out
