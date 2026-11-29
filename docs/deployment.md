@@ -6,15 +6,12 @@ already has, not a terminal on the host: you upload the one `doubleagent`
 executable, run it once, and retrieve the archive it wrote, or run it in
 inventory mode across the fleet and keep what it printed. The consoles hold
 a command's output until it ends and bound how long one command may run, so
-a collection through one is planned around those limits. This page also
-covers collecting from a mounted disk image, and what a run does to the
-access times of the files it reads.
+a collection through one is planned around those limits.
 
 ## Getting the program onto a host
 
-Download the build for the host's operating system and processor from the
-[releases page](https://github.com/seanthegeek/doubleagent/releases), with
-`SHA256SUMS`, and check it on your own workstation first
+Download the build for the host's operating system and processor, with
+`SHA256SUMS`, and check it on your own workstation
 ([Getting the program](collect.md#getting-the-program)). Then upload the
 executable with the console's file upload (in CrowdStrike Falcon RTR,
 `put`), to a directory you can also retrieve files from.
@@ -112,10 +109,9 @@ in PowerShell) as often as you like:
 - The last line, `<UTC time> done: <archive path> (<size> bytes, sha256
   <hex>)`, is written once the archive is complete, hashed and moved to
   its name ([Log](collection-output.md#log)). Pull the archive only after
-  it appears. The archive has its own name only once the run has
-  finished, so the archive under that name with its `.sha256` file beside
-  it is the sign the run completed, whatever the log's last line: a run
-  whose write of the `done:` line fails still finishes and exits `0`.
+  it appears. The surer sign is the archive under its own name with its
+  `.sha256` file beside it, which only a finished run leaves, even one whose
+  write of the `done:` line failed.
 
 Then retrieve the archive and its `.sha256` file, and check them on your
 workstation with `sha256sum -c <archive>.sha256` (`shasum -a 256 -c` on
@@ -126,58 +122,36 @@ before it creates the log (a usage error, an output directory that cannot
 be created) leaves no log at all, and its message went to the discarded
 standard error; run the same command in the foreground to see it.
 
-A collection or inventory run stops early only when it is told to stop or
-meets a fatal error. A console that goes away while a collection run is in
-the foreground (a session that times out or detaches, a terminal that
-hangs up, a pipe whose reader ends) does not stop it, and one that stays
-but stops reading does not hold it up
-([Log](collection-output.md#log)): the run writes its archive and exits
-after waiting at most five seconds for it. On Linux and macOS the
-program catches the `SIGHUP` and `SIGPIPE` signals such a loss sends
-rather than being ended by them, and on Windows a write to a closed pipe
-fails without a signal; either way the run drops what it cannot print,
-writes the archive, removes the staging directory and exits `0`, and the
-log records the whole run. A `--inventory` run, whose only output is
-standard output, exits `2` instead when that output is a pipe whose reader
-ended or a terminal that hung up; when standard output was closed before it started (`>&-` in a
-shell), the program is given the null device in its place, so the
-inventory is lost and the run exits `0`.
+A collection run stops early only when it is told to stop or meets a fatal
+error. A console that goes away while the run is in the foreground (a
+session that times out or detaches, a terminal that hangs up, a pipe whose
+reader ends), or one that stays but stops reading, neither stops nor holds
+it up: the run writes its archive and exits `0`, and the log records the
+whole run ([Log](collection-output.md#log)). A `--inventory` run, whose
+only output is standard output, exits `2` instead
+([Exit codes](collect-options.md#exit-codes)).
 
-`INT` and `TERM` on Linux and macOS, and Ctrl+C, Ctrl+Break or closing the
-console window on Windows, are requests to stop: the run logs
-`interrupted`, removes the staging directory, the partial archive, its
-`.sha256` file and `collection.json`, and exits `130`, leaving the log and
-the manifest of what it did until then, if Windows leaves it the few
-seconds it gives before it ends the process after a window is closed. A
-run started in the background (`&`) by a shell that is not interactive,
-such as the `nohup` line above sent as a script, starts with `INT` ignored
-and keeps it so: stop such a run with `kill -TERM`. A
-request that arrives once the archive's move to its name has begun, just
-before the `done:` line, changes nothing: the run finishes as if it had
-not come. At a logoff or shutdown on Windows, a program started from an
-interactive session is ended without being told, so the run sees no
-request; a run started by a service (an EDR agent, for example) may
-receive the logoff or shutdown event, which is then a request to stop, as
-a closed console window is, and the logoff event is sent when any user
-logs off, without saying which
+To stop a run, send `INT` or `TERM` on Linux and macOS, or press Ctrl+C or
+Ctrl+Break or close the console window on Windows: the run exits `130` and
+leaves the log and the manifest
+([Output files](collection-output.md#output-files) says what each ending
+leaves). A run started in the background by a shell that is not
+interactive, such as the `nohup` line above sent as a script, ignores
+`INT`: stop it with `kill -TERM`. On Windows, a logoff or shutdown ends a
+run started from an interactive session without telling it, and a run
+started by a service (an EDR agent, for example) may take any user's
+logoff as a request to stop
 ([HandlerRoutine callback function](https://learn.microsoft.com/en-us/windows/console/handlerroutine)).
-A run ended that way, or by `SIGKILL`, or by `SIGQUIT` (which prints a
-stack dump of the program and exits `2`), leaves its staging directory,
-`.stage-<host>_<UTC time>_agent-artifacts`, in the output directory with
-the copies made so far, and a log without a closing line, and, when it was
-archiving, a `.partial` archive and perhaps a `.sha256` file; a run ended
-after the archive was moved to its name but before the `done:` line leaves
-the archive under its own name with its `.sha256` file, complete. A `.partial`
-archive with a `.sha256` file beside it is complete: rename it to the name
-the `.sha256` file gives and check it with `sha256sum -c`
-(`shasum -a 256 -c` on macOS), as
-[Output files](collection-output.md#output-files) says; the same holds when
-a run exits `2` because it could not move the archive to its name. A
-`.partial` archive without a `.sha256` file may be incomplete: delete it,
-and the staging directory, by hand. On Linux and macOS only root and the account that ran
+
+A run ended without cleaning up (by a logoff or shutdown, by `SIGKILL`, or
+by `SIGQUIT`, which prints a stack dump and exits `2`) leaves its staging
+directory, `.stage-<host>_<UTC time>_agent-artifacts`, in the output
+directory with the copies made so far. A `.partial` archive with a
+`.sha256` file beside it is complete: rename it to the name the `.sha256`
+file gives and check it with `sha256sum -c` (`shasum -a 256 -c` on macOS).
+One without a `.sha256` file may be incomplete: delete it, and the staging
+directory, by hand. On Linux and macOS only root and the account that ran
 `collect` can read the staging directory.
-`--list`, `--version` and `--help` write no files, and a pipe whose reader
-ended stops them on Linux and macOS.
 
 ### Runtime
 
@@ -226,8 +200,8 @@ In image mode (`-r`):
 - `collection.json` `hostname`, and the output file names, are your
   workstation's name, not the imaged host's: note which host the archive
   stands for.
-- On Linux and macOS `-r /` is the live system, not an image. On Windows
-  every `-r` is image mode, a drive root included.
+- Which `-r` values are the live system rather than an image is in the
+  `-r` row of [Options](collect-options.md#option-reference).
 
 Every catalog line is tried against every home, so the image of any
 platform can be collected from any other. A Windows image mounted on Linux
@@ -246,8 +220,11 @@ without a value (`no plutil`), since only macOS has `plutil`.
 A file's last-access time (`atime`) is the time it was last read. Every
 collected file's manifest row records the access time taken before the run
 read it, and so does the row of a file collected for a relocation hint,
-whose time is taken before the search read it. What a run does to the time
-on disk depends on the platform.
+whose time is taken before the search read it. A file the run reads without
+collecting it has no row, so its old access time is recorded nowhere: a
+file read to find projects that no catalog line names, and a startup file,
+or with `--env-scan-home` a swept file, that holds no relocation variable.
+What a run does to the time on disk depends on the platform.
 
 ### Linux and macOS
 
@@ -255,11 +232,7 @@ Files are always opened for reading alone. Whether a read updates the
 access time is the volume's choice, set by its mount options (on Linux,
 `relatime`, `noatime` and `strictatime`); listing a directory may update
 the directory's access time the same way. The staged copy is given the
-source's access and modification times. A file the run reads without
-collecting it keeps no record of its old access time: a file read to find
-projects that no catalog line names, and a startup file, or with
-`--env-scan-home` a swept file, that holds no relocation variable. On a disk
-image, mount it read-only, with `noatime` where the file system offers it,
+source's access and modification times. On a disk image, mount it read-only, with `noatime` where the file system offers it,
 so no read changes anything. `--no-preserve-atime` is accepted and changes
 nothing.
 
@@ -282,7 +255,7 @@ third line of the log says which case applied:
 
 | Log line | What the run does |
 | --- | --- |
-| `last-access updates are off for NTFS on this system; files on NTFS are opened read-only, others with the right to hold their access time` | Reading a file on a local NTFS volume does not change its access time, so such a file is opened for reading alone. The setting governs local NTFS volumes only: a file on another file system (ReFS, as on a Windows 11 Dev Drive, FAT or exFAT), on a remote volume (a mapped drive or a share, whose server keeps its own times), or on a volume whose file system cannot be read is opened as in the next case. The run first opens the file for reading and asks that open which volume the file is on, so a file reached through a junction or symlink is judged by the volume the link leads to. |
+| `last-access updates are off for NTFS on this system; files on NTFS are opened read-only, others with the right to hold their access time` | Reading a file on a local NTFS volume does not change its access time, so such a file is opened for reading alone. The setting governs local NTFS volumes only: a file on another file system (ReFS, as on a Windows 11 Dev Drive, FAT or exFAT), on a remote volume (a mapped drive or a share, whose server keeps its own times), or on a volume whose file system cannot be read is opened as in the next case. A file reached through a junction or symlink is judged by the volume the link leads to. |
 | `last-access updates are on; files are opened with the right to hold their access time` | Each file is opened with the right to change its attributes as well as to read it, and the run tells Windows not to update the file's last-access time for its own read, so the access time on disk stays what it was before the collection. The run changes no file's contents and never sets a file's access time. Where Windows refuses that open (a file the account may only read), the file is read normally, and its access time may change. |
 | `last-access updates could not be determined; files are opened with the right to hold their access time` | The value is missing or cannot be read or understood; as the previous case. |
 | `--no-preserve-atime: files are opened read-only; reading may change their access time on disk` | The option was given. |
@@ -290,19 +263,14 @@ third line of the log says which case applied:
 The hold covers files the run reads, not directories: listing a directory
 may update that directory's access time where updates are on.
 
-The request to hold the access time is a special value passed where a time
-would go. Windows's own file systems and Windows file servers take it as
-the request; a server or driver that stored it as a time instead would
-overwrite the file's access time with a date far in the future or, where it
-reads the value as the signed number -1, a date just before the year 1601.
-So after asking, the run reads the access time back on the same open file
-and compares it with the value it read just before asking. A change is
-logged and left as it is: the run never sets a file's access time, since it
-cannot tell a stored request from another program's read between the two
-readings, and setting the time would change the file's metadata again. The
-check relies on the time the file system reports: on a share, that may come
-from the client's cache rather than the server, and a stored request there
-would go unnoticed.
+Windows's own file systems and file servers take the request to hold the
+access time as a request; a server or driver that stored it as a time
+instead would set a date far in the future or just before the year 1601.
+So after asking, the run reads the access time back and logs the file if it
+changed. It leaves the time as it is, since it cannot tell a stored request
+from another program's read, and setting the time would change the file's
+metadata again. On a share the check can miss a stored request, since the
+time may come from the client's cache rather than the server.
 
 Every file read without the hold the run wanted gets a log line, written
 when the file is opened, once for each file and reason:
@@ -332,36 +300,27 @@ reports itself read-only, since the server's own disk may still record the
 read.
 
 For a listed file, treat the access time now on disk as possibly the run's
-own: its read, or the value the file system stored for the request. The manifest's `atime` of a collected file was taken
-before the run read it and is the time to use; a listed file read only to
-find projects or relocation hints has no manifest row, so its earlier
-access time is not recorded.
+own: its read, or the value the file system stored for the request. The
+manifest's `atime` of a collected file was taken before the run read it and
+is the time to use.
 
-A local NTFS volume is told by the name of its file system. A file system
-that reports the name NTFS without being Windows's own NTFS driver, as some
-user-mode file systems do, is treated as one: where last-access updates are
-off, its files are opened for reading alone, without the hold, and are not
-listed in the log.
+A volume is taken as local NTFS by the name its file system reports, so a
+user-mode file system that reports the name NTFS is treated as one.
 
 Asking for the right to change attributes may trigger security software:
 an EDR platform can watch for a program that opens many files with a right
 to modify them. If it does, create a behaviour-specific exclusion in that
 platform for the file hash of the `doubleagent` executable in use. A hash
-(SHA-256, a fingerprint of the file's bytes) names one exact build, so the
-exclusion stops matching when the build changes and has to be renewed for
-each new version; the release's `SHA256SUMS` lists it, and `Get-FileHash`
-computes it on the host.
+exclusion matches one build, so renew it with each version; the release's
+`SHA256SUMS` lists the hash, and `Get-FileHash` computes it on the host.
 
 `--no-preserve-atime` opens every file for reading alone, without the right
 to change attributes, whatever the setting says. Use it only when the
 security software cannot be tested before a live collection and you accept
 the trade-off: reading a file may then change its access time on disk. The
-original access time is still recorded for each file the run collects, as
-above. A file the run reads without collecting it has no manifest row, so
-its old access time is not recorded anywhere: a file read to find projects
-that no catalog line names, and a startup file or swept file that holds no
-relocation variable. With `--no-preserve-atime` and `--env-scan-home`
-together, every swept file that holds no relocation variable may have its
-access time changed with no record of the old one. The choice is recorded
+original access time is still recorded for each file the run collects, but
+not for a file it only reads ([Access times](#access-times)), so with
+`--env-scan-home` too every swept file that holds no relocation variable
+may have its access time changed with no record of the old one. The choice is recorded
 in `collection.json` as `options.no_preserve_atime` and at the end of the
 log's second line as `no_preserve_atime=0` or `no_preserve_atime=1`.
