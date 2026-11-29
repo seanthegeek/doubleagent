@@ -4,14 +4,6 @@ check_parser_research|key-undocumented|path
 check_parser_research|pattern-undocumented|^\.openhands/(?:agent-canvas/(?:dev_)?conversations|conversations)/([0-9a-fA-F]{32})/base_state\.json$
 check_parser_research|pattern-undocumented|^\.openhands/(?:agent-canvas/(?:dev_)?conversations|conversations)/([0-9a-fA-F]{32})/events/event-([0-9]{5,})-[0-9a-fA-F-]{8,}\.json$
 check_parser_research|pattern-undocumented|^\.openhands/(?:agent-canvas/(?:dev_)?conversations|conversations)/([0-9a-fA-F]{32})/meta\.json$
-check_research_structure|earlier-program-name|discover_projects
-check_research_structure|earlier-program-name|error_rows
-check_research_structure|earlier-program-name|the analyzer
-check_research_structure|not-observed-without-install|.openhands/projects/<sha256 of cwd>/prompt_history.json (CLI; secondary, CLI prompt history), source-derived; not observed on any real install: one user row per entry, text as the row text, timestamp emitted as if UTC (as the CLI's conversations are, since the CLI writes no meta.json to anchor the zone), an empty session_id, and as project_path the workspace.working_dir of a conversation under the same .openhands whose SHA-256 equals the directory name, else empty.
-check_research_structure|not-observed-without-install|Also written, from the records of Permission records, source-derived; not observed on any real install:
-check_research_structure|not-observed-without-install|From the records of Model records, source-derived; not observed on any real install:
-check_research_structure|not-observed-without-install|Source-derived; not observed on any real install.
-check_research_structure|not-observed-without-install|The cut-file shape is not observed on any real install, source-derived (OpenHands/software-agent-sdk at 33d8aa2).
 check_tables_research|credential-wording|may embed `mcp.json`
 check_tables_research|parsing-fact-under-collection|workspace.working_dir
 check_tables_research|volume-glob-unnamed|exclude agent-canvas/tmux
