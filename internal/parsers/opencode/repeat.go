@@ -89,13 +89,9 @@ func (r *repeat) startSession(start, notice *timeline.Row) *timeline.Parent {
 }
 
 // projectRepeat is a project id the project table holds in more than one
-// row, which only damage or an edit writes, since the id is the table's
-// key. Its rows are a group (timeline.Group): each stored row of the id
-// is a parent, with a `parser:` row of its own at its time and with its
-// worktree; the rows whose project path is the project's worktree (the
-// rows of a session naming no directory of its own and the saved grants
-// of the project) are members, shown once with the worktree of the row the
-// group goes with.
+// row, grouped as a repeat is; its members are the rows whose project path
+// is the project's worktree (a session naming no directory of its own, the
+// project's saved grants).
 type projectRepeat struct {
 	group *timeline.Group
 	count int

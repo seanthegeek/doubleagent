@@ -15,18 +15,14 @@ import (
 )
 
 // The patterns over the artifact's rel and original path, and over a
-// relayed message's text.
+// relayed message's text; configPattern takes every crush.json scope the
+// catalog collects.
 const (
 	databasePattern = `(?:\A|/)\.crush/crush\.db\z`
 	projectsPattern = `\A(?:\.local/share/crush|AppData/Local/crush)/projects\.json\z`
 	originalPattern = `\A(.*)[\\/]\.crush[\\/]crush\.db\z`
-	// Every crush.json scope the catalog collects: the global config, the
-	// global data file, the workspace file in a data directory, and a
-	// project's own.
-	configPattern = `\A(?:\.config/crush/crush\.json|\.local/share/crush/crush\.json` +
+	configPattern   = `\A(?:\.config/crush/crush\.json|\.local/share/crush/crush\.json` +
 		`|AppData/Local/crush/crush\.json|\.crush/crush\.json|\.?crush\.json)\z`
-	// The global shell config beside crush.json, and a project's crushrc or
-	// .crushrc.
 	crushrcPattern        = `\A(?:\.config/crush/crushrc|\.?crushrc)\z`
 	configOriginalPattern = `\A(.*)[\\/]\.crush[\\/]crush\.json\z`
 	channelPattern        = `\A<channel[ \t\r\n]([^>]*)>`
@@ -206,12 +202,11 @@ func (p *Parser) parseConfig(artifact *input.Artifact, emit parserkit.Emit) {
 }
 
 // parseCrushrc emits one "permission setting:" row per tool on a crushrc
-// "permissions allow" or "permissions deny" line: allow adds to
-// permissions.allowed_tools, deny to options.disabled_tools. Such a line is
-// read as written, whatever condition is around it. A line is split into
-// words when it starts, after blanks, with the text "permissions" (so
-// permissions_note='x also is), and one that does not split into shell
-// words is a bad line; only a first word of exactly "permissions" gives rows.
+// "permissions allow" or "permissions deny" line, whatever condition is
+// around it: allow adds to permissions.allowed_tools, deny to
+// options.disabled_tools. A line starting, after blanks, with the text
+// "permissions" that does not split into shell words is a bad line;
+// only a first word of exactly "permissions" gives rows.
 func (p *Parser) parseCrushrc(artifact *input.Artifact, emit parserkit.Emit) {
 	var problems parserkit.Problems
 	content, ok := parserkit.FileBytes(artifact.DiskPath, &problems)
