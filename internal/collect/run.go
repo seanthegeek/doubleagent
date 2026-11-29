@@ -200,8 +200,9 @@ func (state *runState) execute(ctx context.Context) error {
 type loggedError struct{ message string }
 
 // runCollection performs a collection from the option resolution on: every
-// file and directory it creates is its owner's only (umask 077 on Unix), and
-// the staging directory is removed at the end unless -k was given. What it
+// directory it creates and its own output files are its owner's only (umask
+// 077 on Unix; a staged copy keeps its source's permission bits), and the
+// staging directory is removed at the end unless -k was given. What it
 // prints goes through one Console, so a console that stops reading never
 // stalls it; under --inventory the inventory alone is written to stdout
 // directly, since it is the run's output.
