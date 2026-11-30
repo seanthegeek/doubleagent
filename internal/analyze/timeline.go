@@ -75,7 +75,6 @@ type timelineRun struct {
 	// identified; a problem past its end is the command's own.
 	problemSecrets []*secrets.Found
 	sessions       []timeline.SessionSummary
-	repositories   map[string]projectGit
 	detected       detection
 	out            output
 }
@@ -484,8 +483,7 @@ func runTimeline(ctx context.Context, options TimelineOptions, env Environment, 
 	}
 	// Everything the output holds is read for URL credentials before any of
 	// it is written, so a long one is replaced in every output string.
-	run.repositories = projectRepositories(collection.Artifacts, &run.problems)
-	run.detected = detectWith(collection, parserAgents(registry), run.repositories)
+	run.detected = detect(collection, parserAgents(registry), &run.problems)
 	collectEvidence(out.recorder, run.rows, run.sessions, run.problems, collection, run.detected,
 		slices.Concat(options.Match, []string{options.Output})...)
 	if err := run.writeRows(); err != nil {

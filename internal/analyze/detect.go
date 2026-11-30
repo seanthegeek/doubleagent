@@ -185,27 +185,21 @@ func projectGroups(collection *input.Collection, parsed map[string]bool) []proje
 	return projects
 }
 
-// detectWith returns what detect --json and inventory.json share, given the
-// repositories of the projects.
-func detectWith(collection *input.Collection, parsed map[string]bool,
-	repositories map[string]projectGit) detection {
+// detect returns what detect --json and inventory.json share. The
+// repository files of the projects are read on the way, and a problem
+// with one is added to problems.
+func detect(collection *input.Collection, parsed map[string]bool, problems *[]string) detection {
+	repositories := projectRepositories(collection.Artifacts, problems)
 	projects := projectGroups(collection, parsed)
 	for i := range projects {
-		if git, ok := repositories[projects[i].path]; ok {
-			projects[i].git = git
+		if repository, ok := repositories[projects[i].path]; ok {
+			projects[i].git = repository
 		} else {
 			projects[i].git = emptyGit()
 		}
 	}
 	return detection{input: collection.Source, kind: collection.Kind, host: collection.Host,
 		notes: collection.Notes, homes: homeAgents(collection, parsed), projects: projects}
-}
-
-// detect returns what detect --json and inventory.json share. The
-// repository files of the projects are read on the way, and a problem
-// with one is added to problems.
-func detect(collection *input.Collection, parsed map[string]bool, problems *[]string) detection {
-	return detectWith(collection, parsed, projectRepositories(collection.Artifacts, problems))
 }
 
 // detectDocument returns the document detect --json prints.
