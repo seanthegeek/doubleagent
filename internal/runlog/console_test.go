@@ -211,3 +211,50 @@ func TestAStopRequestStillLetsAConsoleThatReadsShowEveryLine(t *testing.T) {
 		})
 	}
 }
+
+// gatedWriter is a console that takes one write for each value its gate is
+// sent, reporting on taken the time it took it; with no value it blocks.
+type gatedWriter struct {
+	gate  chan struct{}
+	taken chan time.Time
+}
+
+// Write takes data once the gate lets it through and reports when.
+func (writer gatedWriter) Write(data []byte) (int, error) {
+	<-writer.gate
+	writer.taken <- time.Now()
+	return len(data), nil
+}
+
+func TestAStopRequestWaitsASecondAfterTheConsoleLastTookALine(t *testing.T) {
+	writer := gatedWriter{gate: make(chan struct{}), taken: make(chan time.Time, 3)}
+	defer close(writer.gate)
+	console := NewConsole(io.Discard, writer)
+	for range 3 {
+		console.Err("line\n")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	ended := make(chan time.Time, 1)
+	go func() {
+		console.Finish(ctx, time.Minute)
+		ended <- time.Now()
+	}()
+	// The lines are taken half a second apart, the second just after the
+	// wait's first second.
+	begun := time.Now()
+	<-time.After(500 * time.Millisecond)
+	writer.gate <- struct{}{}
+	<-writer.taken
+	<-time.After(time.Until(begun.Add(1050 * time.Millisecond)))
+	writer.gate <- struct{}{}
+	last := <-writer.taken
+	select {
+	case end := <-ended:
+		if after := end.Sub(last); after < stoppedPause || after > stoppedPause*3/2 {
+			t.Errorf("the wait ended %v after the console's last line, want about %v", after, stoppedPause)
+		}
+	case <-time.After(stopLimit):
+		t.Fatalf("the wait had not ended %v after the console's last line", stopLimit)
+	}
+}

@@ -84,16 +84,16 @@ func skippedHome(opener *fsmeta.Opener, user, path string, err error) Skipped {
 		Reason: err.Error(), Denied: parentLists(opener, path)}
 }
 
-// filterProfiles applies rule's skip, the file test, the -u list under
-// rule's comparison and the directory test to the candidates in order, and
-// drops repeats; a skipped candidate's parent is listed through opener. One look at each entry's own attributes serves both tests:
-// without the directory attribute it is a file, whatever a file symlink
-// leads to; with it, it is a home, so a junction or directory symlink whose
-// target is gone is collected, with its error_read row. Two paths are one
-// home only when same says so. A skipped candidate is named by its user, on
-// a live run by its path's last segment; an image's candidate that does not
-// exist or that Windows cannot name (a passwd home) is dropped, as on Unix,
-// while a live run keeps a ProfileList entry whose directory is gone.
+// filterProfiles applies rule's skip, the file test, the -u list under rule's
+// comparison and the directory test to the candidates in order, and drops
+// repeats; opener lists a skipped candidate's parent. One look at each entry's
+// own attributes serves both tests: without the directory attribute it is a
+// file, whatever a file symlink leads to; with it, it is a home, so a junction
+// or directory symlink whose target is gone is collected, with its error_read
+// row. Two paths are one home only when same says so. A skipped candidate is
+// named by its user, on a live run by its path's last segment; an image's
+// candidate that does not exist or Windows cannot name (a passwd home) is
+// dropped, as on Unix; a live run keeps a ProfileList entry with no directory.
 func filterProfiles(candidates []Home, written []string, usersFilter string,
 	same syspath.SameEntry, rule homeRule, live bool, opener *fsmeta.Opener,
 ) ([]Home, []Skipped, []string, []Merge) {

@@ -410,8 +410,8 @@ func (state *runState) logNotHeld() error {
 // finishConsole waits a stated time for the console to write what is
 // queued, after a stop request in ctx only while the console keeps taking
 // lines, then, when lines were not shown, says how many in the log file
-// alone, since the console is what stalled, and closes the log. The count tells the responder that the console's copy is short
-// and the log whole.
+// alone, since the console is what stalled, and closes the log. The count
+// tells the responder that the console's copy is short and the log whole.
 func (state *runState) finishConsole(ctx context.Context) {
 	notShown := state.console.Finish(ctx, state.host.waitForConsole())
 	if state.log == nil {

@@ -24,10 +24,12 @@ type Console struct {
 	queue          chan consoleText
 	done           chan struct{}
 	// queued, notQueued and finished belong to the goroutine that sends;
-	// shown is counted by the writer.
+	// shown is counted by the writer, which also marks wrote after each
+	// write for waitWhileWriting.
 	queued, notQueued int64
 	finished          bool
 	shown             atomic.Int64
+	wrote             chan struct{}
 }
 
 // consoleText is one piece of text and the stream it goes to, or, with
@@ -49,6 +51,10 @@ func (console *Console) write() {
 		}
 		_, _ = io.WriteString(each.out, each.text)
 		console.shown.Add(each.lines)
+		select {
+		case console.wrote <- struct{}{}:
+		default:
+		}
 	}
 }
 
@@ -56,7 +62,7 @@ func (console *Console) write() {
 // Text is sent from one goroutine at a time, the run's own.
 func NewConsole(stdout, stderr io.Writer) *Console {
 	console := &Console{stdout: stdout, stderr: stderr, queue: make(chan consoleText, consoleQueue),
-		done: make(chan struct{})}
+		done: make(chan struct{}), wrote: make(chan struct{}, 1)}
 	go console.write()
 	return console
 }
@@ -120,23 +126,22 @@ func (console *Console) Flush(ctx context.Context, wait time.Duration) bool {
 const stoppedPause = time.Second
 
 // waitWhileWriting waits until the writer has written every queued text,
-// until limit, or until stoppedPause passes with no line written.
+// until limit, or until stoppedPause has passed since the last write (or
+// since the wait began, if there was none since).
 func (console *Console) waitWhileWriting(limit <-chan time.Time) {
-	pause := time.NewTicker(stoppedPause)
+	pause := time.NewTimer(stoppedPause)
 	defer pause.Stop()
-	for shown := console.shown.Load(); ; {
+	for {
 		select {
 		case <-console.done:
 			return
 		case <-limit:
 			return
 		case <-pause.C:
-		}
-		now := console.shown.Load()
-		if now == shown {
 			return
+		case <-console.wrote:
+			pause.Reset(stoppedPause)
 		}
-		shown = now
 	}
 }
 
