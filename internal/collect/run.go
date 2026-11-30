@@ -148,6 +148,9 @@ type environment struct {
 	// consoleLimit is how long the run waits at its end for its console
 	// (consoleWait when zero).
 	consoleLimit time.Duration
+	// watch, when set, is given the run's opener once its stop check is set,
+	// before the first step, so a test can stop the run at any of its checks.
+	watch func(opener *fsmeta.Opener)
 }
 
 // consoleWait is how long a run waits at its end for its console to write

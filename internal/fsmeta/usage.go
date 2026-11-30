@@ -1,20 +1,23 @@
 package fsmeta
 
-import "context"
-
-// sumFileSizes returns the size of path when meta says it is a file, the
-// sizes of the files below it when it is a directory, else 0, or the
-// context's error when it is cancelled before a directory is read.
-func (walk usageWalk) sumFileSizes(ctx context.Context, path string, meta Meta) (int64, error) {
+// sumFileSizes returns the size of path when its lstat says it is a file,
+// the sizes of the files below it when it is a directory, else 0, or the
+// stop's error once a stop is requested (Stopped), asked before each entry
+// is looked at, since a listing of many files is sized without an open.
+func (walk usageWalk) sumFileSizes(path string) (int64, error) {
+	if err := walk.opener.Stopped(); err != nil {
+		return 0, err
+	}
+	meta, err := Lstat(path)
+	if err != nil {
+		return 0, nil
+	}
 	switch meta.Kind {
 	case File:
 		return meta.Size, nil
 	case Dir:
 	default:
 		return 0, nil
-	}
-	if err := ctx.Err(); err != nil {
-		return 0, err
 	}
 	if walk.beforeOpen != nil {
 		walk.beforeOpen(path)
@@ -27,12 +30,7 @@ func (walk usageWalk) sumFileSizes(ctx context.Context, path string, meta Meta) 
 	entries, _ := handle.ReadDir(-1)
 	var total int64
 	for _, entry := range entries {
-		child := path + "/" + entry.Name()
-		childMeta, err := Lstat(child)
-		if err != nil {
-			continue
-		}
-		size, err := walk.sumFileSizes(ctx, child, childMeta)
+		size, err := walk.sumFileSizes(path + "/" + entry.Name())
 		if err != nil {
 			return 0, err
 		}
@@ -49,23 +47,14 @@ type usageWalk struct {
 	beforeOpen func(path string)
 }
 
-// size returns the size of the tree at dir, as DiskUsageBytes does.
-func (walk usageWalk) size(ctx context.Context, dir string) (int64, error) {
-	meta, err := Lstat(dir)
-	if err != nil {
-		return 0, nil
-	}
-	return walk.sumFileSizes(ctx, dir, meta)
-}
-
 // DiskUsageBytes returns the size of the directory tree at dir: the sum of
 // the sizes of the files under it, each path counted once (a file with
-// several hard links is counted under each), or the context's error once
-// ctx is cancelled; the context is checked before each directory is read.
-// Only directories are descended; a link is neither counted nor followed,
-// dir included. An unreadable directory contributes what could be read, and
-// dir that cannot be examined gives 0. Each directory is opened through
-// opener, whose Admit judges the handle on an image run.
-func DiskUsageBytes(ctx context.Context, opener *Opener, dir string) (int64, error) {
-	return usageWalk{opener: opener}.size(ctx, dir)
+// several hard links is counted under each), or the stop's error once a
+// stop is requested (Opener.Stopped), asked before each entry. Only
+// directories are descended; a link is neither counted nor followed, dir
+// included. An unreadable directory contributes what could be read, and dir
+// that cannot be examined gives 0. Each directory is opened through opener,
+// whose Admit judges the handle on an image run.
+func DiskUsageBytes(opener *Opener, dir string) (int64, error) {
+	return usageWalk{opener: opener}.sumFileSizes(dir)
 }

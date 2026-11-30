@@ -215,11 +215,12 @@ func (run *collection) volumeUnreadable(volume, data string) (unreadable, refuse
 }
 
 // writeUnmatched writes the one dir row of a volume no table line matches, so
-// it stays visible, with the size of the files under it, or ctx's error when
-// ctx is cancelled while the volume is being sized. Its other metadata is
-// meta, the _data directory's lstat taken before anything listed it.
+// it stays visible, with the size of the files under it, or the stop's error
+// when a stop is requested while the volume is being sized. Its other
+// metadata is meta, the _data directory's lstat taken before anything listed
+// it.
 func (run *collection) writeUnmatched(ctx context.Context, data string, meta fsmeta.Meta) error {
-	size, err := fsmeta.DiskUsageBytes(ctx, run.collector.Stager.Opener, data)
+	size, err := fsmeta.DiskUsageBytes(run.collector.Stager.Opener, data)
 	if err != nil {
 		return err
 	}

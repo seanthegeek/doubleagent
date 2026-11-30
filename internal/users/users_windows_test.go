@@ -325,10 +325,10 @@ func TestFindDropsAFileSymlinkToADirectory(t *testing.T) {
 
 func TestParentListsReadsADriveRoot(t *testing.T) {
 	system := syspath.SystemBase("") + "/Windows"
-	if !parentLists(system) {
+	if !parentLists(nil, system) {
 		t.Errorf("parentLists(%q) = false, want true", system)
 	}
-	if parentLists(syspath.SystemBase("") + "/no-such-directory-here") {
+	if parentLists(nil, syspath.SystemBase("")+"/no-such-directory-here") {
 		t.Error("parentLists of an absent name = true, want false")
 	}
 }
@@ -547,14 +547,14 @@ func TestFindMergesOnlyHomesReachingWrittenApart(t *testing.T) {
 	// Two candidates written apart only in ASCII case are one path as
 	// written: kept once, silently.
 	homes, _, _, merged := filterProfiles([]Home{{"alice", alice}, {"ALICE", alice}},
-		[]string{alice, strings.ToUpper(alice)}, "", nil, imageRule(root), false)
+		[]string{alice, strings.ToUpper(alice)}, "", nil, imageRule(root), false, nil)
 	if len(merged) != 0 || len(homes) != 1 {
 		t.Errorf("a case-only repeat: homes %+v, merged %+v; want one home, no merge", homes,
 			merged)
 	}
 	// Written apart by dots, reaching one directory: reported.
 	_, _, _, merged = filterProfiles([]Home{{"alice", alice}, {"dot", alice}},
-		[]string{alice, root + "/Users/x/../alice"}, "", nil, imageRule(root), false)
+		[]string{alice, root + "/Users/x/../alice"}, "", nil, imageRule(root), false, nil)
 	if want := []Merge{{Path: alice, Kept: "alice", Dropped: "dot"}}; !reflect.DeepEqual(merged,
 		want) {
 		t.Errorf("a dotted repeat: merged %+v, want %+v", merged, want)

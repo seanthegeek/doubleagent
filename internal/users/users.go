@@ -10,7 +10,6 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/follow"
 	"github.com/seanthegeek/doubleagent/internal/fsmeta"
 	"github.com/seanthegeek/doubleagent/internal/glob"
-	"github.com/seanthegeek/doubleagent/internal/osfile"
 	"github.com/seanthegeek/doubleagent/internal/syspath"
 	"github.com/seanthegeek/doubleagent/internal/textlines"
 )
@@ -317,8 +316,9 @@ func userNames(usersFilter string, matches func(name, user string) bool) []strin
 }
 
 // parentLists reports whether the directory holding path lists an entry of
-// that name, compared as syspath.Equal compares paths.
-func parentLists(path string) bool {
+// that name, compared as syspath.Equal compares paths, listed through
+// opener.
+func parentLists(opener *fsmeta.Opener, path string) bool {
 	separator := strings.LastIndexByte(path, '/')
 	if separator < 0 {
 		return false
@@ -327,7 +327,12 @@ func parentLists(path string) bool {
 	if len(parent) == 2 && parent[1] == ':' {
 		parent += "/" // a bare Windows drive names the drive's current directory
 	}
-	entries, err := osfile.ReadDir(parent)
+	handle, err := fsmeta.OpenDir(opener, parent)
+	if err != nil {
+		return false
+	}
+	entries, err := handle.ReadDir(-1)
+	_ = handle.Close()
 	if err != nil {
 		return false
 	}

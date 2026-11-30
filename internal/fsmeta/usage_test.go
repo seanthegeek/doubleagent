@@ -1,14 +1,12 @@
 package fsmeta
 
 import (
-	"context"
 	"errors"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 )
 
 // bigFileSize is the size of the file the usage tests place where the walk
@@ -58,7 +56,7 @@ func TestDiskUsageBytesListsNoDirectorySwappedForALink(t *testing.T) {
 		}
 		replaceWithLink(t, outside, swapped)
 	}}
-	got, err := walk.size(context.Background(), tree)
+	got, err := walk.sumFileSizes(tree)
 	if err != nil || got >= bigFileSize {
 		t.Errorf("size = %d, %v; want under %d: a directory swapped for a link to "+
 			"another directory after its lstat was listed through the link", got, err,
@@ -79,7 +77,7 @@ func TestDiskUsageBytesListsNoDirectoryTheOpenerRefuses(t *testing.T) {
 		asked = true
 		return refusal
 	}}
-	got, err := DiskUsageBytes(context.Background(), opener, tree)
+	got, err := DiskUsageBytes(opener, tree)
 	if err != nil || got >= bigFileSize || !asked {
 		t.Errorf("DiskUsageBytes = %d, %v, Admit asked about %s: %v; want under %d, nil, "+
 			"asked", got, err, refused, asked, bigFileSize)
@@ -108,7 +106,7 @@ func TestDiskUsageBytesSumsTheSizesOfTheFilesBelow(t *testing.T) {
 	}
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
-			got, err := DiskUsageBytes(context.Background(), nil, testCase.path)
+			got, err := DiskUsageBytes(nil, testCase.path)
 			if err != nil || got != testCase.want {
 				t.Errorf("DiskUsageBytes = %d, %v; want %d", got, err, testCase.want)
 			}
@@ -116,7 +114,7 @@ func TestDiskUsageBytesSumsTheSizesOfTheFilesBelow(t *testing.T) {
 	}
 }
 
-func TestDiskUsageBytesStopsWhenCancelled(t *testing.T) {
+func TestDiskUsageBytesStopsBeforeTheNextEntryOnceAStopIsRequested(t *testing.T) {
 	tree := t.TempDir()
 	for i := range 300 {
 		path := filepath.Join(tree, strconv.Itoa(i%10), strconv.Itoa(i))
@@ -124,14 +122,19 @@ func TestDiskUsageBytesStopsWhenCancelled(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	started := time.Now()
-	got, err := DiskUsageBytes(ctx, nil, filepath.ToSlash(tree))
-	if !errors.Is(err, context.Canceled) || got != 0 {
-		t.Errorf("DiskUsageBytes = %d, %v; want 0, context.Canceled", got, err)
-	}
-	if elapsed := time.Since(started); elapsed > time.Second {
-		t.Errorf("DiskUsageBytes took %v after the context was cancelled", elapsed)
+	stop := errors.New("stop requested")
+	for _, stopAt := range []int{1, 2, 12, 150} {
+		asked := 0
+		opener := &Opener{Stop: func() error {
+			if asked++; asked >= stopAt {
+				return stop
+			}
+			return nil
+		}}
+		got, err := DiskUsageBytes(opener, filepath.ToSlash(tree))
+		if !errors.Is(err, stop) || got != 0 || asked != stopAt {
+			t.Errorf("stop at ask %d: DiskUsageBytes = %d, %v after %d asks; want 0 and the "+
+				"stop's error after %d", stopAt, got, err, asked, stopAt)
+		}
 	}
 }

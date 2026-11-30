@@ -292,11 +292,15 @@ func (state *runState) openOutputs() error {
 	return nil
 }
 
-// watchStop has the log and the manifest ask ctx whether a stop was
-// requested, so that once it is no step line and no failure row is
-// recorded, whichever step the stop cut short.
+// watchStop has the opener, the log and the manifest ask ctx whether a stop
+// was requested, so that once it is nothing of the source is opened or
+// listed, and no step line or failure row is recorded, whichever step the
+// stop cut short. A test's watch then sees the opener.
 func (state *runState) watchStop(ctx context.Context) {
-	state.log.Stop, state.manifest.Stop = ctx.Err, ctx.Err
+	state.opener.Stop, state.log.Stop, state.manifest.Stop = ctx.Err, ctx.Err, ctx.Err
+	if state.host.watch != nil {
+		state.host.watch(state.opener)
+	}
 }
 
 // foldingLine is the log line of a run whose staging directory takes two
