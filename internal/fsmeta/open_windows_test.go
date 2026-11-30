@@ -49,7 +49,7 @@ func mayHoldTimes(t *testing.T, opener *Opener, path string) bool {
 		t.Fatal(err)
 	}
 	defer file.Close()
-	err = HoldTimes(windows.Handle(file.Fd()), false)
+	err = HoldTimes(windows.Handle(file.file.Fd()), false)
 	return !errors.Is(err, windows.ERROR_ACCESS_DENIED)
 }
 

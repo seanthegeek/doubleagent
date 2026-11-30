@@ -15,7 +15,7 @@ import (
 // read-only whatever the opener says: these systems offer no request to
 // hold the access time, which the mount options decide. After a stop
 // request nothing is opened (Stopped).
-func (o *Opener) Open(path string) (*os.File, error) {
+func (o *Opener) Open(path string) (*SourceFile, error) {
 	if err := o.Stopped(); err != nil {
 		return nil, err
 	}
@@ -23,5 +23,8 @@ func (o *Opener) Open(path string) (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	return o.admitted(path, handle)
+	if handle, err = o.admitted(path, handle); err != nil {
+		return nil, err
+	}
+	return o.source(handle), nil
 }

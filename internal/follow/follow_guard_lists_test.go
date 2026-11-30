@@ -178,10 +178,10 @@ func safeNames() map[string][]string {
 		// Types, kinds, constructors and conversions of metadata already read.
 		// The Opener's and Owners' methods take paths and do not follow their
 		// last component. A Reparse and the two link tags are reparse data
-		// already read.
+		// already read. A SourceFile is a file the Opener already opened.
 		"github.com/seanthegeek/doubleagent/internal/fsmeta": {"AttributesString", "Device", "Dir",
 			"Fifo", "File", "Kind", "Meta", "NewOpener", "NewOwners", "Opener", "Owners", "Reparse",
-			"Socket", "Symlink", "TagMountPoint", "TagSymlink"},
+			"Socket", "SourceFile", "Symlink", "TagMountPoint", "TagSymlink"},
 		// The staging types and text comparisons of paths: Under, and a
 		// RunOutput, whose Holds reads no file. A Tree's methods take names
 		// below the staging directory it holds open.

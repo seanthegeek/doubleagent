@@ -2,7 +2,6 @@ package users
 
 import (
 	"context"
-	"os"
 	"regexp"
 	"slices"
 	"strings"
@@ -253,7 +252,7 @@ func passwdHome(root string, line []byte) (Home, bool) {
 // admission, which serve a file as they serve a directory. A missing file
 // gives nil, as do a directory, pipe, socket or device (opening a pipe
 // would wait for a writer).
-func (guard *rootGuard) openRegular(path string) *os.File {
+func (guard *rootGuard) openRegular(path string) *fsmeta.SourceFile {
 	info, err := follow.Stat(guard.check, path)
 	if refusal, out := follow.OutOfRoot(err); out {
 		guard.record(refusal)

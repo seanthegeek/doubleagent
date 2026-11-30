@@ -20,8 +20,9 @@ const shareAll = windows.FILE_SHARE_READ | windows.FILE_SHARE_WRITE | windows.FI
 // FILE_NAME_NORMALIZED are both 0; golang.org/x/sys defines neither).
 const volumeNameDOS = 0
 
-// onHandle runs call on the handle of file, giving the error either returns.
-func onHandle(file *os.File, call func(windows.Handle) error) error {
+// onHandle runs call on the handle of file, a staged copy or a source file,
+// giving the error either returns.
+func onHandle(file syscall.Conn, call func(windows.Handle) error) error {
 	connection, err := file.SyscallConn()
 	if err != nil {
 		return err
@@ -38,7 +39,7 @@ func onHandle(file *os.File, call func(windows.Handle) error) error {
 
 // handleIdentity returns the volume serial number and file index of the
 // open source, read from its handle, the identity fsmeta.Lstat gives.
-func handleIdentity(file *os.File, _ fs.FileInfo) [2]uint64 {
+func handleIdentity(file syscall.Conn, _ fs.FileInfo) [2]uint64 {
 	var data windows.ByHandleFileInformation
 	err := onHandle(file, func(handle windows.Handle) error {
 		return windows.GetFileInformationByHandle(handle, &data)

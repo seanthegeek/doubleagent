@@ -4,6 +4,8 @@ package collect_test
 
 import (
 	"bufio"
+	"encoding/json"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -146,4 +148,108 @@ func TestASignalMidRunStopsTheRunOnlyWhenItAsksTheRunToStop(t *testing.T) {
 			checkInterruptedOutput(t, outDir)
 		})
 	}
+}
+
+// largeCopyImage builds an image whose one home holds a sparse .claude.json
+// of size bytes, a catalog match of its own, and returns its root.
+func largeCopyImage(test *testing.T, size int64) string {
+	test.Helper()
+	root := test.TempDir()
+	home := filepath.Join(root, "home", "alice")
+	if err := os.MkdirAll(home, 0o755); err != nil {
+		test.Fatal(err)
+	}
+	file, err := os.Create(filepath.Join(home, ".claude.json"))
+	if err != nil {
+		test.Fatal(err)
+	}
+	if err := file.Truncate(size); err != nil {
+		test.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		test.Fatal(err)
+	}
+	return root
+}
+
+// requireNoFailureAndNoCopy fails the test unless the manifest in outDir
+// holds no error_copy or error_read row and no row of a .claude.json, and
+// the staging directory holds no .claude.json.
+func requireNoFailureAndNoCopy(test *testing.T, outDir string) {
+	test.Helper()
+	manifests, _ := filepath.Glob(filepath.Join(outDir, "*_agent-artifacts.manifest.jsonl"))
+	if len(manifests) != 1 {
+		test.Fatalf("the run left the manifests %v, want one", manifests)
+	}
+	text, err := os.ReadFile(manifests[0])
+	if err != nil {
+		test.Fatal(err)
+	}
+	for _, line := range strings.Split(strings.TrimSuffix(string(text), "\n"), "\n") {
+		var row struct{ Path, Status string }
+		if line == "" {
+			continue
+		}
+		if err := json.Unmarshal([]byte(line), &row); err != nil {
+			test.Fatalf("manifest line %q: %v", line, err)
+		}
+		if row.Status == "error_copy" || row.Status == "error_read" ||
+			strings.HasSuffix(row.Path, "/.claude.json") {
+			test.Errorf("the stopped run wrote the row %s", line)
+		}
+	}
+	stages, _ := filepath.Glob(filepath.Join(outDir, ".stage-*"))
+	for _, stage := range stages {
+		_ = filepath.WalkDir(stage, func(path string, entry fs.DirEntry, err error) error {
+			if err == nil && entry.Name() == ".claude.json" {
+				test.Errorf("the stopped copy left %s staged", path)
+			}
+			return nil
+		})
+	}
+}
+
+func TestATerminationRequestDuringALargeCopyLeavesNeitherAPartFileNorAFailure(t *testing.T) {
+	binary := buildBinary(t)
+	// A gibibyte takes long enough to copy that the request, sent as the
+	// file's match line is read, comes while the copy is still reading.
+	root := largeCopyImage(t, 1<<30)
+	outDir := t.TempDir()
+	command := exec.Command(binary, "collect", "-r", root, "-o", outDir, "-k",
+		"--max-file-size", "0", "--no-projects")
+	stderr, err := command.StderrPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := command.Start(); err != nil {
+		t.Fatal(err)
+	}
+	limit := time.AfterFunc(signalledLimit, func() { _ = command.Process.Kill() })
+	defer limit.Stop()
+	lines := bufio.NewScanner(stderr)
+	for lines.Scan() {
+		if strings.HasSuffix(lines.Text(), "/.claude.json") {
+			if err := command.Process.Signal(syscall.SIGTERM); err != nil {
+				t.Fatal(err)
+			}
+			break
+		}
+	}
+	for lines.Scan() {
+	}
+	if code := exitCode(t, command.Wait()); code != 130 {
+		t.Fatalf("the run exited %d, want 130", code)
+	}
+	logs, _ := filepath.Glob(filepath.Join(outDir, "*_agent-artifacts.log"))
+	if len(logs) != 1 {
+		t.Fatalf("the run left the logs %v, want one", logs)
+	}
+	text, err := os.ReadFile(logs[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(string(text), " interrupted\n") || strings.Contains(string(text), "copy failed") {
+		t.Errorf("the log does not end with the interrupted line alone:\n%s", text)
+	}
+	requireNoFailureAndNoCopy(t, outDir)
 }
