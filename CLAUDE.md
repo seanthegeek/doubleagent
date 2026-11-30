@@ -62,7 +62,10 @@ Work is split by model to keep Fable for the parts that need it.
   documents, CI or an agent's files cites the file and line, or the run,
   that shows it; one with neither, or resting on a run not yet made, is
   labelled `not checked`. A cited line or a label never stands in for the
-  run [Proof before an issue](AGENTS.md#issues) asks for.
+  run [Proof before an issue](AGENTS.md#issues) asks for. Plan mode pauses
+  every running subagent, and an agent started under it makes no run: the
+  session enters it only once the running units have reported, and starts
+  under it only agents that read.
 - **Sonnet implements by default; Opus for large or complex work.** Every
   implementation step goes to a subagent, one per self-contained unit, in
   parallel. `model: sonnet` for a routine, well-scoped unit: one package, a
@@ -105,7 +108,10 @@ Work is split by model to keep Fable for the parts that need it.
   [Proof before an issue](AGENTS.md#issues) says) and that a round with no
   must-fix ends the loop. Once a loop runs, a finding outside that
   definition becomes an issue only when it passes that proof, never a new
-  unit, and no new class of work starts without the user's word.
+  unit, and no new class of work starts without the user's word. The
+  must-fix definition never includes a category that any round can add one
+  more case to, such as "a condition no test holds": such a loop has no
+  last round.
 
 The brief is one file in the scratchpad that every subagent of a round
 reads, the cold reader excepted, so the rules are identical and each
