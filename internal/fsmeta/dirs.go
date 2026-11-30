@@ -12,11 +12,14 @@ import (
 // ListError returns the error opening the directory path to list it, a link
 // followed, and reading its first entry gives, nil when both succeed (an
 // empty directory included); refused is opener's Admit's refusal of the
-// handle. The entry is read only when the directory can be entered
-// (EnterError): reading one that cannot would move its access time though
-// nothing below it is collected, so such a directory counts as listable
-// once it opens.
+// handle or, once a stop is requested, the stop's error (Stopped). The entry
+// is read only when the directory can be entered (EnterError): reading one
+// that cannot would move its access time though nothing below it is
+// collected, so such a directory counts as listable once it opens.
 func ListError(opener *Opener, path string) (err, refused error) {
+	if stopped := opener.Stopped(); stopped != nil {
+		return nil, stopped
+	}
 	handle, err := openToList(path)
 	if err != nil {
 		return err, nil

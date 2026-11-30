@@ -2,7 +2,6 @@ package projects
 
 import (
 	"bytes"
-	"context"
 	"slices"
 	"strings"
 
@@ -17,7 +16,6 @@ import (
 // copies whole adds its own lines, so one written without a final line end
 // does not run into the next value.
 type homeScan struct {
-	ctx        context.Context
 	root       string
 	user       string
 	home       string

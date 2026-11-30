@@ -49,7 +49,7 @@ func entryError(path string, info fs.FileInfo) error {
 
 // openLooked opens path, whose entry an lstat described as info, and
 // returns the file when the handle is that regular file.
-func openLooked(path string, info fs.FileInfo) (*os.File, error) {
+func openLooked(path string, info fs.FileInfo) (*fsmeta.SourceFile, error) {
 	file, err := (&fsmeta.Opener{ReadOnly: true}).Open(path)
 	if err != nil {
 		return nil, err
@@ -70,7 +70,7 @@ func openLooked(path string, info fs.FileInfo) (*os.File, error) {
 // and does not wait on a named pipe (on Unix O_NOFOLLOW and O_NONBLOCK; on
 // Windows the handle is opened on the entry's own reparse point, and a
 // named pipe is not a file of a directory there).
-func Open(path string) (*os.File, error) {
+func Open(path string) (*fsmeta.SourceFile, error) {
 	info, err := osfile.Lstat(path)
 	if err != nil {
 		return nil, err

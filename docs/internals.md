@@ -135,19 +135,63 @@ an inherited ignored state, and `signal.Ignored` reports it, for `SIGHUP` and `S
 only; a `SIGTERM` ignored at start cannot be seen and is caught as usual, so it still
 stops the run.
 
+A stop request reaches the source at the run's one opener (`fsmeta.Opener`): from
+then on every open, listing and read of a source path returns the request's error
+before its system call (`Opener.Stopped`). A file already open is read through the
+opener's `fsmeta.SourceFile`, whose `Read` and `ReadDir` ask too and which has no
+method that copies around `Read`, so a staging copy stops within one 32 KiB read and a
+file discovery or the relocation search is reading stops at its next read. The walks
+that go on to their next entry with no open of their own (the catalog walk, which
+under `--inventory` records a file from its lstat, the sizing of an excluded
+directory, the `--env-scan-home` sweep and discovery's search for files by name) ask
+the opener before each entry, the glob expander before each pattern and project
+discovery before each home, since a home's scan drops the refusals of its opens; a step
+asks once before it uses a result that refused calls may have cut short (a table's
+matches, the discovered projects). After the request the log takes only the run's
+closing lines (`interrupted`, the `FATAL:` lines, `staging directory not removed:`,
+`access time not held:` and its count), through `runlog.Log.Final`, and the manifest
+no `error_copy` or `error_read` row, so a refused open is never recorded as the
+file's failure; the rows it still takes are of files copied whole and of entries
+described by their own lstat, so under `-k` every staged copy of a source file has its
+row and none is partly copied. What still runs after the request is lstats and work on
+what was already read: in image mode the root check of each discovery source left
+before its open is refused (about 12 µs a path: a request early in the discovery of
+50,000 small files ended the run 0.43 s later), discovery's handling of the values it
+had read from a home's files (0.48 s after two seconds of reading a 512 MB history
+file) and a listing already in flight (0.12 s at 300,000 entries); then, without `-k`,
+the staging directory's removal (0.4 s for 16,000 staged files).
+
+A second stop request ends the process at once with exit `130`, whatever the run is
+doing (cleaning up, waiting for the console, blocked in a write), and skips the cleanup,
+so it leaves what a run ended by `SIGKILL` leaves: the staging directory, a log that may
+lack a closing line and a manifest whose last row may be cut short, and, when the run
+was archiving, `collection.json` and perhaps the partial archive and its `.sha256` file.
+The relay that `collect.CatchSignals` starts cancels the run's context on the first
+`SIGINT` or `SIGTERM` and calls the end it is given on the second. Once the archive's
+move has begun, a second request waits for the move and its `done:` or `FATAL` line,
+then ends the process with exit `0` or `2`, so the archive is never left half moved and
+no run exits `130` with an archive in place (`collect.secondStop`). The process ends
+through the exit function `cmd/doubleagent` passes to `collect.Run` and
+`collect.CatchSignals`, so library code never calls `os.Exit`.
+
 The analysis commands (`detect`, `timeline`, `fleet`, `catalog`) set their handlers
 through the same function: `SIGINT` and `SIGTERM` cancel them, under the same
 exception, and on Linux and macOS `SIGPIPE` is caught and dropped, so a write to a
 pipe whose reader ended (`detect ... | head`) fails instead of ending the program.
 The command then reports `error: the output could not be written: ...`, exits `2`
-and still removes the archive it extracted, which an end by `SIGPIPE` left behind.
+and still removes the archive it extracted, which an end by `SIGPIPE` left behind. A
+second `SIGINT` or `SIGTERM` ends an analysis command at once with exit `130`, perhaps
+before it prints `interrupted`. It leaves what it has not yet removed of the archive it
+extracted and, when the request comes while the command writes its outputs, the output
+file it was writing cut short, perhaps mid-line, as `timeline.jsonl` is when a second
+request comes while `timeline` writes it.
 
 These are the signals whose default action ends a process on Linux or macOS and that
 a program can catch, with what a run does on each:
 
 | Signals | What the run does | Why |
 | --- | --- | --- |
-| `SIGINT`, `SIGTERM` | Caught (a `SIGINT` ignored when the program started stays ignored, and the run continues): before the archive's move to its name begins, the run logs `interrupted`, removes the staging directory unless `-k` is given, and the partial archive, its `.sha256` file and `collection.json`, and exits `130`; once the move has begun, the run finishes as if no request had come. An inventory run ends with exit `130` when the request comes before the run has the result of the inventory's write, its standard output then holding none, part or all of the inventory. | A request to stop. |
+| `SIGINT`, `SIGTERM` | Caught (a `SIGINT` ignored when the program started stays ignored, and the run continues): before the archive's move to its name begins, the run logs `interrupted`, removes the staging directory unless `-k` is given, and the partial archive, its `.sha256` file and `collection.json`, and exits `130`; once the move has begun, the run finishes as if no request had come. A second request ends the process at once with exit `130`, without the cleanup, or, once the move has begun, as soon as the move and its log line are over, with exit `0` or `2`. An inventory run ends with exit `130` when the request comes before the run has the result of the inventory's write, its standard output then holding none, part or all of the inventory. | A request to stop. |
 | `SIGHUP`, `SIGPIPE` | Caught and dropped (a `SIGHUP` ignored when the program started stays ignored): the run continues, and a write to the lost terminal or pipe fails and is dropped (or, under `--inventory`, is fatal when it is standard output that was lost). | The terminal or the reader of the output went away. |
 | `SIGQUIT`, `SIGABRT`, `SIGILL`, `SIGTRAP`, `SIGSYS`, `SIGEMT` (macOS), `SIGSTKFLT` (Linux), and `SIGBUS`, `SIGFPE` or `SIGSEGV` sent by another program | Go's default: a stack dump on standard error and exit `2`, leaving the staging directory and a log with no closing line. | Each is a request for a stack dump or a sign that the program itself is broken; the dump is how a hung run is diagnosed, and a run that is hung could not clean up anyway. The staging directory left behind can be opened by its owner only, as every directory the run creates can (a staged copy inside keeps its source's permission bits), and is removed by hand. |
 | `SIGBUS`, `SIGFPE`, `SIGSEGV` raised by the program's own fault | Go's default: a run-time panic, exit `2`, as above. | A bug in the program. |
@@ -159,8 +203,9 @@ a program can catch, with what a run does on each:
 
 On Windows, Go turns Ctrl+C and Ctrl+Break into `os.Interrupt`, and the console being
 closed (or a logoff or shutdown event, which only services receive) into `SIGTERM`;
-both are requests to stop. Windows ends the process once the handler for a close has
-had its time ([HandlerRoutine callback function](https://learn.microsoft.com/en-us/windows/console/handlerroutine)
+both are requests to stop, and a second one ends the process as on Linux and macOS.
+Windows ends the process once the handler for a close has had its time
+([HandlerRoutine callback function](https://learn.microsoft.com/en-us/windows/console/handlerroutine)
 gives the timeouts), so the cleanup may not finish. A write to a closed pipe or console
 fails without a signal, so no signal needs dropping there.
 
@@ -169,8 +214,14 @@ or has stopped reading, each progress line one text and the stdout summary one m
 beyond that a text is dropped from the console, never from the log file. At its end a
 run waits up to five seconds (`collect.consoleWait`) for the queue to be written, and
 under `--inventory` it waits as long for the progress lines before it writes the
-inventory, which does not go through the queue. The log's `console:` line counts the
-lines of the dropped texts and of those not yet written when the end wait is over
+inventory, which does not go through the queue. After a stop request neither wait runs
+its five seconds: the wait before the inventory ends at once, and the end wait lasts
+only while the console keeps writing, ending once a second passes with no line
+written (`runlog.Console.Finish`), and never past the five seconds. A console that
+takes at least a line a second still shows `interrupted` last when it takes what is
+waiting within those five seconds, as a finished run's would; one that has stopped
+reading holds the run about a second. The log's `console:` line counts the lines of the dropped texts and of those
+not yet written when the end wait is over
 (`Console.Finish`); a text whose write fails, as when the reader has gone away, counts
 as shown and is not counted there.
 
@@ -480,9 +531,7 @@ check alone covers what opens no handle the run keeps, or reads only a
 handle's own name: the stats behind `follow.Stat`, `IsDirectory` and
 `IsRegularFile`; the lstats of `fsmeta.SameEntry`, which the glob expander
 asks of two names in a directory the check let through; the name lookups of
-`fsmeta.OnDiskPath`; a candidate home's
-parent listing (`os.ReadDir`, which only says whether the parent
-lists the name); `CanEnter`, which opens nothing on Windows;
+`fsmeta.OnDiskPath`; `CanEnter`, which opens nothing on Windows;
 and `follow.PhysicalDir` and `stage.PhysicalDir`, which read a directory
 handle's own final path, compared with the root by their callers. A test in
 `internal/follow` (`TestEveryImageSiteIsAdmittedOrDocumented`) fails when a

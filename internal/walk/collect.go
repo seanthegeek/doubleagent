@@ -1,7 +1,6 @@
 package walk
 
 import (
-	"context"
 	"slices"
 
 	"github.com/seanthegeek/doubleagent/internal/catalog"
@@ -26,13 +25,10 @@ func crossedBy(agents *syspath.Entries[string], link, agent string) {
 // gets the agent whose matches cross it, or shared when matches of more than
 // one agent do; a link out of the image root, behind which nothing was
 // listed, is always shared. Each link is judged by its own crossings.
-func (collector *Collector) crossLinks(ctx context.Context, run *catalogRun, matches []Match,
+func (collector *Collector) crossLinks(run *catalogRun, matches []Match,
 ) ([]crossing, error) {
 	crossings := make([]crossing, len(matches))
 	for i, match := range matches {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
 		if match.OutOfRoot.Link != "" {
 			run.linkAgents.Put(match.OutOfRoot.Link, sharedAgent)
 			continue
@@ -87,7 +83,7 @@ func (collector *Collector) logLines(run *catalogRun, line string) error {
 // as a shared symlink row when it lies inside the base; nothing behind it was
 // listed or stat'ed, so no agent is known to reach through it, and the line
 // and the row do not depend on what the analyst's host holds there.
-func (collector *Collector) recordOutOfRoot(ctx context.Context, run *catalogRun, match Match,
+func (collector *Collector) recordOutOfRoot(run *catalogRun, match Match,
 ) error {
 	link := match.OutOfRoot.Link
 	line := "  [" + sharedAgent + "] " + syspath.ToNative(link) +
@@ -102,12 +98,12 @@ func (collector *Collector) recordOutOfRoot(ctx context.Context, run *catalogRun
 	}
 	owner := scope{user: run.user, home: run.base, agent: sharedAgent, stager: run.stager,
 		claims: run.claims}
-	return collector.recordPassedLinks(ctx, owner, run.base, []string{link}, run.seen, nil)
+	return collector.recordPassedLinks(owner, run.base, []string{link}, run.seen, nil)
 }
 
 // collectPath is CollectPath for one scope; one of the run's own outputs
 // gets no row.
-func (collector *Collector) collectPath(ctx context.Context, owner scope, path string,
+func (collector *Collector) collectPath(owner scope, path string,
 ) (int, error) {
 	if collector.Output.Holds(path) {
 		return 0, nil
@@ -124,13 +120,13 @@ func (collector *Collector) collectPath(ctx context.Context, owner scope, path s
 		if failed && !collector.Inventory {
 			return 0, collector.writeReadError(owner, path, reason)
 		}
-		return collector.collectTree(ctx, owner, path)
+		return collector.collectTree(owner, path)
 	}
 	if collector.excluded(owner, path) {
 		if collector.Inventory {
 			return 0, nil
 		}
-		return 0, collector.writeExcluded(ctx, owner, path)
+		return 0, collector.writeExcluded(owner, path)
 	}
 	if collector.Inventory {
 		if statError == nil && meta.Kind == fsmeta.File {
@@ -146,11 +142,11 @@ func (collector *Collector) collectPath(ctx context.Context, owner scope, path s
 // of the base is not walked; that link and the in-base links before it get
 // their rows. A match through in-base links is staged where the base
 // physically holds it.
-func (collector *Collector) collectMatch(ctx context.Context, run *catalogRun, match Match,
+func (collector *Collector) collectMatch(run *catalogRun, match Match,
 	crossed crossing,
 ) error {
 	if match.OutOfRoot.Link != "" {
-		return collector.recordOutOfRoot(ctx, run, match)
+		return collector.recordOutOfRoot(run, match)
 	}
 	path := match.Path
 	links, outside := crossed.links, crossed.outside
@@ -175,7 +171,7 @@ func (collector *Collector) collectMatch(ctx context.Context, run *catalogRun, m
 	owner := scope{user: run.user, home: run.base, agent: match.Agent, stager: run.stager,
 		claims: run.claims}
 	if len(links.Passed) > 0 && !collector.Inventory {
-		err := collector.recordPassedLinks(ctx, owner, run.base, links.Passed, run.seen,
+		err := collector.recordPassedLinks(owner, run.base, links.Passed, run.seen,
 			run.linkAgents)
 		if err != nil || outside {
 			return err
@@ -185,19 +181,23 @@ func (collector *Collector) collectMatch(ctx context.Context, run *catalogRun, m
 		return nil
 	}
 	owner.stager = throughLinks(run.stager, links.From, links.Into)
-	_, err := collector.collectPath(ctx, owner, path)
+	_, err := collector.collectPath(owner, path)
 	return err
 }
 
 // collectCatalog is CollectCatalog with the stager of paths under base, which
 // for a project reached through a link in its home stages them where the home
 // physically holds them. A match that is one of the run's own outputs is
-// dropped before it is logged.
-func (collector *Collector) collectCatalog(ctx context.Context, user, base string,
+// dropped before it is logged. An expansion a stop request cut short is
+// never used (Opener.Stopped).
+func (collector *Collector) collectCatalog(user, base string,
 	table []catalog.Entry, header string, stager stage.Stager,
 ) error {
 	matches := slices.DeleteFunc(ExpandCatalog(base, table, collector.RootCheck.Expansion(),
 		collector.Stager.Opener), func(match Match) bool { return collector.Output.Holds(match.Path) })
+	if err := collector.Stager.Opener.Stopped(); err != nil {
+		return err
+	}
 	run := catalogRun{user: user, base: base, header: header, stager: stager,
 		claims: collector.pathSet(), seen: collector.pathSet(),
 		linkAgents: syspath.NewEntries[string](follow.SameEntry(collector.check()))}
@@ -206,15 +206,12 @@ func (collector *Collector) collectCatalog(ctx context.Context, user, base strin
 			run.claims.Put(match.Path, struct{}{})
 		}
 	}
-	crossings, err := collector.crossLinks(ctx, &run, matches)
+	crossings, err := collector.crossLinks(&run, matches)
 	if err != nil {
 		return err
 	}
 	for i, match := range matches {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		if err := collector.collectMatch(ctx, &run, match, crossings[i]); err != nil {
+		if err := collector.collectMatch(&run, match, crossings[i]); err != nil {
 			return err
 		}
 	}
@@ -224,22 +221,19 @@ func (collector *Collector) collectCatalog(ctx context.Context, user, base strin
 // CollectCatalog collects every match of table under base for user, logging
 // header (when not empty) before the first match line. The table is expanded whole first, so each match claims its path and
 // a match nested in another is collected once, under its own agent.
-func (collector *Collector) CollectCatalog(ctx context.Context, user, base string,
+func (collector *Collector) CollectCatalog(user, base string,
 	table []catalog.Entry, header string,
 ) error {
-	return collector.collectCatalog(ctx, user, base, table, header, collector.Stager)
+	return collector.collectCatalog(user, base, table, header, collector.Stager)
 }
 
 // CollectUserHomes collects the catalog in every home, in order: a home that cannot be listed or entered first gets
 // its error_read row, and its catalog is still tried, since a home of mode
 // 711 yields the entries that need no listing.
-func (collector *Collector) CollectUserHomes(ctx context.Context, homes []users.Home) error {
+func (collector *Collector) CollectUserHomes(homes []users.Home) error {
 	for _, home := range homes {
 		if home.Path == "" {
 			continue
-		}
-		if err := ctx.Err(); err != nil {
-			return err
 		}
 		// The users step kept no home that leads out of the root.
 		reason, failed, refused := follow.DirReadError(collector.check(),
@@ -254,7 +248,7 @@ func (collector *Collector) CollectUserHomes(ctx context.Context, homes []users.
 			}
 		}
 		header := "User " + home.User + " (" + syspath.ToNative(home.Path) + ")"
-		err := collector.CollectCatalog(ctx, home.User, home.Path, collector.Tables.Catalog, header)
+		err := collector.CollectCatalog(home.User, home.Path, collector.Tables.Catalog, header)
 		if err != nil {
 			return err
 		}
@@ -276,19 +270,19 @@ func (collector *Collector) WriteReadError(user, home, path, reason string) erro
 // directory that cannot be listed or entered gets one error_read row here and
 // is not walked outside --inventory. It returns how many directories the
 // walk could not read.
-func (collector *Collector) CollectPath(ctx context.Context, user, home, agent, path string,
+func (collector *Collector) CollectPath(user, home, agent, path string,
 ) (int, error) {
 	owner := scope{user: user, home: home, agent: agent, stager: collector.Stager}
-	return collector.collectPath(ctx, owner, path)
+	return collector.collectPath(owner, path)
 }
 
 // CollectVolume collects a Docker or Podman volume's _data directory as
 // CollectPath does, data its base, with the volume's exclusion and secret
 // lines added to the others.
-func (collector *Collector) CollectVolume(ctx context.Context, user, agent, data string,
+func (collector *Collector) CollectVolume(user, agent, data string,
 ) (int, error) {
 	owner := scope{user: user, home: data, agent: agent, volume: true, stager: collector.Stager}
-	return collector.collectPath(ctx, owner, data)
+	return collector.collectPath(owner, data)
 }
 
 // StageFile stages one path for user under home, attributed to agent, staged

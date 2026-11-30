@@ -131,3 +131,25 @@ func TestWriterFailedWriteIsNotCounted(t *testing.T) {
 		t.Error("a row that was not written was counted")
 	}
 }
+
+func TestAfterAStopOnlyTheFailureRowsAreRefused(t *testing.T) {
+	stop := errors.New("stop requested")
+	for _, status := range Statuses() {
+		t.Run(string(status), func(t *testing.T) {
+			t.Parallel()
+			var out bytes.Buffer
+			writer := NewWriter(&out, nil)
+			writer.Stop = func() error { return stop }
+			err := writer.Write(Row{Path: "/home/a/f", Home: "/home/a", Status: status})
+			refused := status == ErrorCopy || status == ErrorRead
+			switch {
+			case refused && (err != stop || out.Len() != 0 || writer.HasPath("/home/a/f") ||
+				writer.Counts().ByStatus[status] != 0):
+				t.Errorf("Write = %v, wrote %q: want the stop's error and nothing written or counted",
+					err, out.String())
+			case !refused && (err != nil || out.Len() == 0 || writer.Counts().ByStatus[status] != 1):
+				t.Errorf("Write = %v, wrote %q: want the row written and counted", err, out.String())
+			}
+		})
+	}
+}

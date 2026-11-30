@@ -14,10 +14,11 @@ import (
 )
 
 // The environment variables that give TestSignalHelperProcess its image root
-// and output directory.
+// and output directory, and, when set, hold its run after a stop request.
 const (
 	SignalHelperRoot   = "DOUBLEAGENT_SIGNAL_HELPER_ROOT"
 	SignalHelperOutDir = "DOUBLEAGENT_SIGNAL_HELPER_OUT"
+	SignalHelperHold   = "DOUBLEAGENT_SIGNAL_HELPER_HOLD"
 )
 
 // TestSignalHelperProcess is the program the signal tests start, not a test
@@ -48,9 +49,17 @@ func TestSignalHelperProcess(t *testing.T) {
 		case <-ctx.Done():
 		case <-released:
 		}
+		// A held run stands for one busy after its stop request (a long
+		// cleanup, a blocked write): it says it was told to stop and waits
+		// on, so only a second request ends it.
+		if os.Getenv(SignalHelperHold) != "" && ctx.Err() != nil {
+			_, _ = io.WriteString(paused, "stopped\n")
+			<-released
+		}
 		return report
 	}
-	ctx, stop := catchSignals(context.Background())
+	host.stops = newSecondStop(os.Exit)
+	ctx, stop := catchSignals(context.Background(), host.stops)
 	code := runCollection(ctx, testOptions(root, os.Getenv(SignalHelperOutDir)), host, io.Discard, io.Discard)
 	stop()
 	os.Exit(code)

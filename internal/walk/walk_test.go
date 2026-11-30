@@ -4,7 +4,6 @@ package walk
 
 import (
 	"bytes"
-	"context"
 	"errors"
 	"io/fs"
 	"os"
@@ -314,7 +313,7 @@ func TestRowsAndTheirLinesFollowTheWalk(t *testing.T) {
 	collector, _, _ := testCollector(t, base, []string{"m/skip"})
 	recorder := &eventLog{}
 	collector.Log, collector.Manifest = recorder, manifest.NewWriter(recorder, nil)
-	_, err := collector.CollectTree(context.Background(), "u", base, "agent", base+"/m")
+	_, err := collector.CollectTree("u", base, "agent", base+"/m")
 	mustDo(t, err)
 	events := map[string][]string{
 		"a":      {"row m/a collected"},
@@ -344,7 +343,7 @@ func TestADirectoryThatCannotBeListedHasItsRowItsLineAndItsCount(t *testing.T) {
 		t.Cleanup(func() { _ = os.Chmod(base+"/"+name, 0o755) })
 	}
 	collector, rows, log := testCollector(t, base, nil)
-	unreadable, err := collector.CollectTree(context.Background(), "u", base, "agent", base+"/m")
+	unreadable, err := collector.CollectTree("u", base, "agent", base+"/m")
 	mustDo(t, err)
 	var failed []string
 	for _, line := range log.lines {
@@ -398,7 +397,7 @@ func TestAListingThatFailsAfterTheCheckHasItsRowItsLineAndItsCount(t *testing.T)
 				}
 				return testCase.entries, failure
 			}
-			unreadable, err := collector.CollectTree(context.Background(), "u", base, "agent",
+			unreadable, err := collector.CollectTree("u", base, "agent",
 				base+"/m")
 			mustDo(t, err)
 			var got []string
@@ -426,7 +425,7 @@ func TestNoWalkStagesTheRunsOwnOutputs(t *testing.T) {
 	collector.Output = stage.RunOutput{RunName: "r"}
 	table := []catalog.Entry{{Agent: "a", Glob: ".claude"}, {Agent: "b", Glob: ".claude/m/r.log"},
 		{Agent: "c", Glob: ".claude/m/.stage-r"}}
-	mustDo(t, collector.CollectCatalog(context.Background(), "u", base, table, ""))
+	mustDo(t, collector.CollectCatalog("u", base, table, ""))
 	var paths []string
 	for _, path := range field(rows, "path") {
 		paths = append(paths, strings.TrimPrefix(path, base+"/"))
@@ -452,7 +451,7 @@ func TestNoRowWriterWritesARowOfTheRunsOwnOutputs(t *testing.T) {
 				true, nil)
 		}},
 		{"an excluded path", func(collector *Collector, owner scope) error {
-			return collector.writeExcluded(context.Background(), owner, base+"/h/.stage-r")
+			return collector.writeExcluded(owner, base+"/h/.stage-r")
 		}},
 		{"a directory that cannot be read", func(collector *Collector, _ scope) error {
 			return collector.WriteReadError("u", base+"/h", base+"/h/.stage-r", "denied")
@@ -483,7 +482,7 @@ func TestInventoryLogsADirectoryItCannotRead(t *testing.T) {
 	t.Cleanup(func() { _ = os.Chmod(base+"/m/locked", 0o755) })
 	collector, rows, log := testCollector(t, base, nil)
 	collector.Inventory, collector.Records = true, &inventoryRecords{}
-	_, err := collector.CollectTree(context.Background(), "u", base, "agent", base+"/m")
+	_, err := collector.CollectTree("u", base, "agent", base+"/m")
 	mustDo(t, err)
 	prefix := "read failed: " + base + "/m/locked: "
 	if len(log.lines) != 1 || !strings.HasPrefix(log.lines[0], prefix) {
@@ -499,7 +498,7 @@ func TestAnExcludedDirectoryRowKeepsItsOwnMetadata(t *testing.T) {
 	old := time.Date(2020, 1, 2, 3, 4, 5, 0, time.UTC)
 	mustDo(t, os.Chtimes(base+"/m/skip", old, old))
 	collector, rows, _ := testCollector(t, base, []string{"m/skip"})
-	_, err := collector.CollectTree(context.Background(), "u", base, "agent", base+"/m")
+	_, err := collector.CollectTree("u", base, "agent", base+"/m")
 	mustDo(t, err)
 	info, err := os.Lstat(base + "/m/skip")
 	mustDo(t, err)
@@ -529,7 +528,7 @@ func TestANameEndingInABarIsCollectedUnderItsOwnName(t *testing.T) {
 	collector, rows, log := testCollector(t, base, nil)
 	collector.MaxSize = 0
 	table := []catalog.Entry{{Agent: "claude-code", Glob: ".claude.json?"}}
-	mustDo(t, collector.CollectCatalog(context.Background(), "u", base, table, ""))
+	mustDo(t, collector.CollectCatalog("u", base, table, ""))
 	if got := field(rows, "path"); !reflect.DeepEqual(got, []string{base + "/.claude.json|"}) {
 		t.Errorf("paths %q, want the file's own name", got)
 	}
@@ -550,7 +549,7 @@ func TestFailedCopyThroughRecreatedLink(t *testing.T) {
 	mustDo(t, os.MkdirAll(collector.Stager.Dir+"/fs/home/a", 0o700))
 	mustDo(t, os.Symlink(outside, collector.Stager.Dir+"/fs/home/a/sub"))
 	source := root + "/home/a/sub/f"
-	_, err := collector.CollectPath(context.Background(), "a", root+"/home/a", "x", source)
+	_, err := collector.CollectPath("a", root+"/home/a", "x", source)
 	mustDo(t, err)
 	if got := field(rows, "status"); !reflect.DeepEqual(got, []string{"error_copy"}) {
 		t.Errorf("statuses %v", got)
@@ -573,10 +572,9 @@ func TestProjectUnderARecreatedLinkLeavesItsSource(t *testing.T) {
 	mustDo(t, err)
 	collector, rows, log := testCollector(t, root, nil)
 	collector.MaxSize = 0
-	ctx := context.Background()
-	mustDo(t, collector.CollectCatalog(ctx, "dot", home,
+	mustDo(t, collector.CollectCatalog("dot", home,
 		[]catalog.Entry{{Agent: "claude-code", Glob: ".claude"}}, ""))
-	mustDo(t, collector.CollectCatalog(ctx, "dot", home+"/.claude/proj",
+	mustDo(t, collector.CollectCatalog("dot", home+"/.claude/proj",
 		[]catalog.Entry{{Agent: "agents-md", Glob: "AGENTS.md"}}, ""))
 	staged := home + "/.claude/proj/AGENTS.md"
 	failed := "copy failed: " + staged + ": "
@@ -608,7 +606,7 @@ func TestProjectUnderARecreatedLinkLeavesItsSource(t *testing.T) {
 func TestNamesWithANewlineOrAQuote(t *testing.T) {
 	base := fixture{files: []string{"m/a\"b", "m/c\nd"}}.build(t)
 	collector, rows, _ := testCollector(t, base, nil)
-	_, err := collector.CollectTree(context.Background(), "u", base, "agent", base+"/m")
+	_, err := collector.CollectTree("u", base, "agent", base+"/m")
 	mustDo(t, err)
 	text := rows.String()
 	for _, want := range []string{`/m/a\"b","archive_path":"fs`, `/m/c\nd","archive_path":"fs`} {
@@ -641,7 +639,7 @@ func TestInventoryRecordsWithoutStaging(t *testing.T) {
 	records := &inventoryRecords{}
 	collector.Inventory, collector.Records = true, records
 	table := []catalog.Entry{{Agent: "tool", Glob: ".tool"}, {Agent: sharedAgent, Glob: ".shared"}}
-	mustDo(t, collector.CollectCatalog(context.Background(), "u", base, table, ""))
+	mustDo(t, collector.CollectCatalog("u", base, table, ""))
 	want := []string{"M|tool|.tool", "F|tool|9"}
 	if !reflect.DeepEqual(records.lines, want) || rows.Len() != 0 {
 		t.Errorf("records %q, rows %q", records.lines, rows.String())
@@ -664,14 +662,31 @@ func TestInventoryCountsOnlyRegularFiles(t *testing.T) {
 	}
 }
 
-func TestCancelledContextStopsTheWalk(t *testing.T) {
-	base := fixture{files: []string{"m/a"}}.build(t)
-	collector, rows, _ := testCollector(t, base, nil)
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	_, err := collector.CollectTree(ctx, "u", base, "agent", base+"/m")
-	if !errors.Is(err, context.Canceled) || rows.Len() != 0 {
-		t.Errorf("err %v, rows %q", err, rows.String())
+// stopAfter returns an opener whose stop is requested from its asked+1-th
+// question on, with the error stop.
+func stopAfter(asked int, stop error) *fsmeta.Opener {
+	return &fsmeta.Opener{Stop: func() error {
+		if asked--; asked < 0 {
+			return stop
+		}
+		return nil
+	}}
+}
+
+func TestAStopRequestEndsAnInventoryWalkBeforeTheNextEntry(t *testing.T) {
+	base := fixture{files: []string{"m/a", "m/b", "m/c", "m/d"}}.build(t)
+	stop := errors.New("stop requested")
+	collector, _, _ := testCollector(t, base, nil)
+	records := &inventoryRecords{}
+	collector.Inventory, collector.Records = true, records
+	// The test of m and its listing's open and read are answered. An
+	// inventory records a file from its lstat, with no open, so only the
+	// ask before each entry ends the walk.
+	collector.Stager.Opener = stopAfter(3, stop)
+	_, err := collector.CollectTree("u", base, "agent", base+"/m")
+	if !errors.Is(err, stop) || len(records.lines) != 0 {
+		t.Errorf("err %v, records %q; want the stop's error and nothing recorded", err,
+			records.lines)
 	}
 }
 
@@ -712,7 +727,7 @@ func walkOutOfRoot(t *testing.T, root string, live bool) (string, []string) {
 	if live {
 		collector.RootCheck = RootCheck{}
 	}
-	err := collector.CollectCatalog(context.Background(), "bob", root+"/home/bob",
+	err := collector.CollectCatalog("bob", root+"/home/bob",
 		outOfRootTable(), "User bob")
 	mustDo(t, err)
 	return rows.String(), log.lines
@@ -783,7 +798,7 @@ func TestADirectorySwappedForALinkOutOfTheRootIsNotOpened(t *testing.T) {
 	found := &treeWalk{start: root + "/home/bob/.tool"}
 	owner := scope{user: "bob", home: root + "/home/bob", agent: "tool", stager: collector.Stager}
 	// The listing saw a directory where the link now is.
-	mustDo(t, collector.visit(context.Background(), owner, found, link, true))
+	mustDo(t, collector.visit(owner, found, link, true))
 	if found.unreadable != 0 || len(log.lines) != 1 ||
 		!strings.HasPrefix(log.lines[0], "read failed: "+link+": ") {
 		t.Errorf("unreadable %d, log %q: want the read failed line alone", found.unreadable, log.lines)
@@ -850,7 +865,7 @@ func TestALinkRowNamesTheAgentsWhoseMatchesCrossIt(t *testing.T) {
 			root := testCase.image.build(t)
 			collector, rows, _ := testCollector(t, root, nil)
 			home := root + "/home/bob"
-			mustDo(t, collector.CollectCatalog(context.Background(), "bob", home, testCase.table, ""))
+			mustDo(t, collector.CollectCatalog("bob", home, testCase.table, ""))
 			if got := linkAgents(rows, home); !reflect.DeepEqual(got, testCase.want) {
 				t.Errorf("link rows %v, want %v\n%s", got, testCase.want, rows)
 			}
@@ -866,11 +881,26 @@ func TestALinkOutOfTheRootIsSharedEvenWhenOneLineReachesIt(t *testing.T) {
 	mustDo(t, os.Symlink(outside, link))
 	collector, rows, log := testCollector(t, root, nil)
 	table := []catalog.Entry{{Agent: "amp", Glob: ".config/amp"}}
-	mustDo(t, collector.CollectCatalog(context.Background(), "bob", root+"/home/bob", table, ""))
+	mustDo(t, collector.CollectCatalog("bob", root+"/home/bob", table, ""))
 	if got := linkAgents(rows, root+"/home/bob"); !reflect.DeepEqual(got, map[string]string{".config": "shared"}) {
 		t.Errorf("link rows %v, want .config shared\n%s", got, rows)
 	}
 	if len(log.lines) != 1 || !strings.HasPrefix(log.lines[0], "  [shared] "+link+":") {
 		t.Errorf("log %q, want one line starting [shared] %s", log.lines, link)
+	}
+}
+
+func TestACatalogExpansionAStopCutShortIsNotUsed(t *testing.T) {
+	base := fixture{files: []string{".agent/settings.json"}}.build(t)
+	collector, _, log := testCollector(t, base, nil)
+	records := &inventoryRecords{}
+	collector.Inventory, collector.Records = true, records
+	stop := errors.New("stop requested")
+	collector.Stager.Opener = &fsmeta.Opener{Stop: func() error { return stop }}
+	table := []catalog.Entry{{Agent: "agent", Glob: ".agent/settings.json"}}
+	err := collector.CollectCatalog("u", base, table, "")
+	if !errors.Is(err, stop) || len(records.lines) != 0 || len(log.lines) != 0 {
+		t.Errorf("err %v, records %q, log %q; want the stop's error and nothing recorded", err,
+			records.lines, log.lines)
 	}
 }

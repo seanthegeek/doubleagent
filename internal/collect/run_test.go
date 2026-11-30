@@ -54,7 +54,7 @@ func TestRun(t *testing.T) {
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
-			code := Run(context.Background(), testCase.options, testCase.action, &stdout, &stderr)
+			code := Run(context.Background(), testCase.options, testCase.action, os.Exit, &stdout, &stderr)
 			if code != testCase.wantCode {
 				t.Errorf("exit code %d, want %d", code, testCase.wantCode)
 			}
@@ -1174,7 +1174,7 @@ func TestReadsWithoutTheHoldAreLoggedOncePerReasonAndCountedOnAnyExit(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer state.cleanup()
+	defer state.cleanup(context.Background())
 	if err := state.openOutputs(); err != nil {
 		t.Fatal(err)
 	}

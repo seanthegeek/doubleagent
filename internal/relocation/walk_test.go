@@ -2,6 +2,7 @@ package relocation
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"testing"
 
@@ -49,11 +50,28 @@ func TestSweepVisitsEntriesInListingOrder(t *testing.T) {
 		}
 	}
 	expect(root)
-	walk := sweepWalk{ctx: context.Background(), pruned: func(string) bool { return false }}
+	walk := sweepWalk{pruned: func(string) bool { return false }}
 	if err := walk.visit(root); err != nil {
 		t.Fatal(err)
 	}
 	if !slices.Equal(walk.files, want) {
 		t.Errorf("files %q, want %q", walk.files, want)
+	}
+}
+
+func TestTheSweepStopsBeforeTheNextPathOnceAStopIsRequested(t *testing.T) {
+	root := syspath.FromNative(t.TempDir())
+	writeTree(t, root, map[string]string{"a": "", "b": "", "c": ""})
+	asked := 0
+	opener := &fsmeta.Opener{Stop: func() error {
+		// The root's own ask and its listing's open and read are answered.
+		if asked++; asked > 3 {
+			return errors.New("stop requested")
+		}
+		return nil
+	}}
+	walk := sweepWalk{opener: opener, pruned: func(string) bool { return false }}
+	if err := walk.visit(root); err == nil || len(walk.files) != 0 {
+		t.Errorf("visit = %v with files %q; want the stop's error and no file", err, walk.files)
 	}
 }

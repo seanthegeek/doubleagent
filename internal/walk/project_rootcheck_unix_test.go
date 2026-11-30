@@ -3,7 +3,6 @@
 package walk
 
 import (
-	"context"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -98,7 +97,7 @@ func TestAClimbingProjectIsWordedAsClimbing(t *testing.T) {
 	collector.Tables = &catalog.Tables{ProjectCatalog: []catalog.Entry{{Agent: "project",
 		Glob: "AGENTS.md"}}}
 	project := root + "/../../tmp/escape"
-	mustDo(t, collector.CollectProject(context.Background(), "alice", "", project))
+	mustDo(t, collector.CollectProject("alice", "", project))
 	native := project
 	want := []string{"Project [alice] " + native + ": " + native +
 		" climbs above the image root with ..; nothing behind it was looked at; not walked"}

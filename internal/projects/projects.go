@@ -1,7 +1,6 @@
 package projects
 
 import (
-	"context"
 	"slices"
 	"strings"
 
@@ -107,8 +106,8 @@ func keepProjectDirs(projects []Project, homes []users.Home, outOfScope RootExit
 // files not to read, by home and relative path; outOfScope (nil live) names
 // paths leaving the image root, behind which nothing is read, each link
 // returned once as a Refusal; opener reads every file; runOutput (nil: none)
-// names the run's own outputs, never read. Only a cancelled ctx is an error.
-func Discover(ctx context.Context, homes []users.Home, root string, extra []string,
+// names the run's own outputs. The one error is a stop, asked around each home.
+func Discover(homes []users.Home, root string, extra []string,
 	dropSecret func(home, relative string) bool, outOfScope RootExit, opener *fsmeta.Opener,
 	reach func(path string) string, runOutput func(path string) bool,
 ) ([]Project, []Refusal, error) {
@@ -117,13 +116,13 @@ func Discover(ctx context.Context, homes []users.Home, root string, extra []stri
 	var found []Project
 	var refused []Refusal
 	for _, home := range homes {
-		if err := ctx.Err(); err != nil {
-			return nil, nil, err
+		if opener.Stopped() != nil {
+			break
 		}
 		if home.Path == "" {
 			continue
 		}
-		scan := &homeScan{ctx: ctx, root: root, user: home.User, home: home.Path, rules: rules,
+		scan := &homeScan{root: root, user: home.User, home: home.Path, rules: rules,
 			dropSecret: dropSecret, outOfScope: outOfScope, opener: opener, runOutput: runOutput}
 		scan.claudeCodeSources()
 		scan.cliSessionSources()
@@ -136,7 +135,7 @@ func Discover(ctx context.Context, homes []users.Home, root string, extra []stri
 		}
 		refused = append(refused, scan.refused...)
 	}
-	if err := ctx.Err(); err != nil {
+	if err := opener.Stopped(); err != nil {
 		return nil, nil, err
 	}
 	for _, path := range extra {

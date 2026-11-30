@@ -103,9 +103,14 @@ mistyped value costs no extraction.
 A run interrupted with Ctrl-C (`SIGINT`) or `SIGTERM` prints `interrupted`
 and exits `130`. It removes the extracted archive whatever
 `--keep-extracted` says; `fleet` stops before its next input file and writes
-no CSV. On Linux and macOS a background job (`&`) of a shell that is not
-interactive ignores Ctrl-C, as that shell starts it with `SIGINT` ignored
-([Signals](internals.md#signals)).
+no CSV. A second interrupt or `SIGTERM` ends the command at once, also
+with `130`, perhaps before it prints `interrupted`. It leaves what it has
+not yet removed of the extracted archive in the `--work-dir` directory or
+the temporary directory, and, when it comes while the command writes its
+outputs, the output file being written cut short, perhaps mid-line: a
+`timeline.jsonl` cut this way is not a whole timeline. On Linux and macOS a background job (`&`) of a
+shell that is not interactive ignores Ctrl-C, as that shell starts it with
+`SIGINT` ignored ([Signals](internals.md#signals)).
 
 When the reader of standard output goes away early, as `head` does in
 `doubleagent detect ARCHIVE | head`, the command prints

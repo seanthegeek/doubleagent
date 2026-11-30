@@ -14,9 +14,9 @@ import (
 
 // openWithin is Opener.OpenRegular, failing the test when the open takes more than a
 // few seconds, as an open that waits on a pipe would.
-func openWithin(t *testing.T, path string) (*os.File, error) {
+func openWithin(t *testing.T, path string) (*SourceFile, error) {
 	type result struct {
-		handle *os.File
+		handle *SourceFile
 		err    error
 	}
 	done := make(chan result, 1)

@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"github.com/seanthegeek/doubleagent/internal/fsmeta"
 )
 
 // expandCase is one pattern expanded inside the fixture tree and the
@@ -177,5 +179,18 @@ func TestExpandOfAnEmptyBaseStartsAtTheRoot(t *testing.T) {
 	if got := expandAll("", "*"); !slices.Contains(got, want) {
 		t.Errorf("expandAll(\"\", \"*\") = %q, want the root's entries as /name, %q among them",
 			got, want)
+	}
+}
+
+func TestExpandFindsNothingOnceAStopIsRequested(t *testing.T) {
+	base := filepath.ToSlash(t.TempDir())
+	if err := os.MkdirAll(base+"/a/b", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// Each listing is refused, so a literal segment would be looked up
+	// with an lstat: only the ask before the pattern finds nothing.
+	stopped := &fsmeta.Opener{Stop: func() error { return errors.New("stop requested") }}
+	if paths, refused := NewExpander(nil, stopped).Expand(base, "a/b"); len(paths)+len(refused) != 0 {
+		t.Errorf("Expand after a stop = %q, %v; want nothing", paths, refused)
 	}
 }

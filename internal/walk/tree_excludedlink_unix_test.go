@@ -3,7 +3,6 @@
 package walk
 
 import (
-	"context"
 	"encoding/json"
 	"os"
 	"strings"
@@ -19,9 +18,9 @@ func excludedLinkRows(t *testing.T, root, home, start string, throughWalk bool,
 	collector, rows, _ := testCollector(t, root, []string{"*ex*"})
 	var err error
 	if throughWalk {
-		_, err = collector.CollectTree(context.Background(), "u", home, "agent", start)
+		_, err = collector.CollectTree("u", home, "agent", start)
 	} else {
-		_, err = collector.CollectPath(context.Background(), "u", home, "agent", start)
+		_, err = collector.CollectPath("u", home, "agent", start)
 	}
 	mustDo(t, err)
 	var parsed []map[string]any

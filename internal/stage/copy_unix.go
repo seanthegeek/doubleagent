@@ -32,7 +32,7 @@ func createDest(tree *Tree, name string) (createdFile, error) {
 // handleIdentity returns the device and inode of the open source, from the
 // stat Copy already took of its handle, in the form fsmeta.Lstat gives a
 // link's (fsmeta.StatIdentity).
-func handleIdentity(_ *os.File, info fs.FileInfo) [2]uint64 {
+func handleIdentity(_ syscall.Conn, info fs.FileInfo) [2]uint64 {
 	return fsmeta.StatIdentity(info)
 }
 

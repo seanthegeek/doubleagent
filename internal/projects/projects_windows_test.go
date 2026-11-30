@@ -1,7 +1,6 @@
 package projects
 
 import (
-	"context"
 	"encoding/binary"
 	"errors"
 	"os"
@@ -29,7 +28,7 @@ func TestDiscoverReadsDrivePathsAndIgnoresCase(t *testing.T) {
 		"home/alice/.codex/worktrees/w")
 	homes := []users.Home{{User: "alice", Path: root + "/home/alice"}}
 	extra := []string{root + "/HOME/alice/INSIDE", root + "/HOME/ALICE/other"}
-	got, _, err := Discover(context.Background(), homes, root, extra, nil, nil, nil, nil, nil)
+	got, _, err := Discover(homes, root, extra, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +49,7 @@ func TestDiscoverTakesADriveURLOnALiveRun(t *testing.T) {
 		"Users/alice/.gemini/config/projects/t.json": "{\n  \"folderUri\":  \"" + url + "\"\n}\n",
 	}, "demo")
 	homes := []users.Home{{User: "alice", Path: root + "/Users/alice"}}
-	got, _, err := Discover(context.Background(), homes, "", nil, nil, nil, nil, nil, nil)
+	got, _, err := Discover(homes, "", nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

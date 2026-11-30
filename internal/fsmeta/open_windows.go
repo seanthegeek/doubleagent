@@ -197,8 +197,11 @@ func accessList(withRight bool) []uint32 {
 // otherwise it is opened again with the right to hold its access time, so a
 // link retargeted between the opens lands on a handle that holds it. The
 // first open reads nothing: SetFileTime's page asks for the hold after the
-// open.
-func (o *Opener) Open(path string) (*os.File, error) {
+// open. After a stop request nothing is opened (Stopped).
+func (o *Opener) Open(path string) (*SourceFile, error) {
+	if err := o.Stopped(); err != nil {
+		return nil, err
+	}
 	name, err := windows.UTF16PtrFromString(syspath.Extended(path))
 	if err != nil {
 		return nil, &fs.PathError{Op: "open", Path: syspath.ToNative(path), Err: err}
@@ -211,7 +214,7 @@ func (o *Opener) Open(path string) (*os.File, error) {
 		}
 		if err == nil {
 			if !holdsAccessTime(false, true, localFileSystem(windows.Handle(handle))) {
-				return os.NewFile(handle, syspath.ToNative(path)), nil
+				return o.source(os.NewFile(handle, syspath.ToNative(path))), nil
 			}
 			windows.CloseHandle(windows.Handle(handle))
 		}
@@ -223,5 +226,5 @@ func (o *Opener) Open(path string) (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	return os.NewFile(handle, syspath.ToNative(path)), nil
+	return o.source(os.NewFile(handle, syspath.ToNative(path))), nil
 }

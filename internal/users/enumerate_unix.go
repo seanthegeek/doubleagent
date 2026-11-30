@@ -127,7 +127,7 @@ func filterHomes(candidates []Home, written []string, filtered bool, names []str
 			report.Homes = append(report.Homes, home)
 		} else {
 			report.Skipped = append(report.Skipped, Skipped{User: home.User, Path: home.Path,
-				Reason: err.Error(), Denied: parentLists(home.Path)})
+				Reason: err.Error(), Denied: parentLists(guard.opener, home.Path)})
 		}
 	}
 	return report

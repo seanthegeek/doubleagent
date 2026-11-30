@@ -129,7 +129,7 @@ func reachedProjects(projects []string, roots walk.RootCheck) []string {
 // collectHomes writes the error_read row of each home its parent lists but
 // the run cannot see, then walks the catalog in every home; --inventory
 // walks them later, in writeInventory, after project discovery.
-func (state *runState) collectHomes(ctx context.Context) error {
+func (state *runState) collectHomes(context.Context) error {
 	if state.options.Inventory {
 		return nil
 	}
@@ -142,17 +142,17 @@ func (state *runState) collectHomes(ctx context.Context) error {
 			return err
 		}
 	}
-	return state.collector.CollectUserHomes(ctx, state.homes)
+	return state.collector.CollectUserHomes(state.homes)
 }
 
 // collectVolumes collects the Docker and Podman volumes unless --no-docker;
 // under --inventory their files go to the run's Docker records.
-func (state *runState) collectVolumes(ctx context.Context) error {
+func (state *runState) collectVolumes(context.Context) error {
 	if state.options.NoDocker {
 		return nil
 	}
 	state.collector.Records = state.dockerRecords
-	counts, err := volumes.Collect(ctx, state.collector, systemBases(state.options.Root),
+	counts, err := volumes.Collect(state.collector, systemBases(state.options.Root),
 		state.homes, &state.notes)
 	state.docker = counts
 	return err
@@ -180,9 +180,9 @@ func enclosingHome(homes []users.Home, path string, same syspath.SameEntry) stri
 
 // collectProject collects one project, resolving its path's links in the
 // first home of any user that holds it.
-func (state *runState) collectProject(ctx context.Context, project projects.Project) error {
+func (state *runState) collectProject(project projects.Project) error {
 	home := enclosingHome(state.homes, project.Path, follow.SameEntry(state.roots.Expansion()))
-	return state.collector.CollectProject(ctx, project.Owner, home, project.Path)
+	return state.collector.CollectProject(project.Owner, home, project.Path)
 }
 
 // rootExit is the run's root check, resolved once, for project discovery.
@@ -266,7 +266,7 @@ func (state *runState) reportMissingProjects() error {
 // collectProjects discovers the projects unless --no-projects, reports the
 // -p values that are not directories and, outside --inventory, collects the
 // project catalog in each project.
-func (state *runState) collectProjects(ctx context.Context) error {
+func (state *runState) collectProjects(context.Context) error {
 	if state.options.NoProjects {
 		return nil
 	}
@@ -280,7 +280,7 @@ func (state *runState) collectProjects(ctx context.Context) error {
 		leavesRoot = state.rootExit
 	}
 	state.options.Projects = reachedProjects(state.options.Projects, state.roots)
-	found, refused, err := projects.Discover(ctx, state.homes, state.options.Root,
+	found, refused, err := projects.Discover(state.homes, state.options.Root,
 		state.options.Projects, dropSecret, leavesRoot, state.opener, state.roots.Reached,
 		state.output().Holds)
 	if err != nil {
@@ -296,10 +296,7 @@ func (state *runState) collectProjects(ctx context.Context) error {
 		return err
 	}
 	for _, project := range found {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		if err := state.collectProject(ctx, project); err != nil {
+		if err := state.collectProject(project); err != nil {
 			return err
 		}
 	}
@@ -350,8 +347,8 @@ func (state *runState) hintFileStagers(base, path string) walk.PathStagers {
 // holds it, a project's where the project physically is; the file is
 // flagged secret. The row takes before, the file's lstat from before the
 // search read it.
-func (state *runState) hintFileCollector(ctx context.Context,
-) func(user, home, path string, before fsmeta.Meta) error {
+func (state *runState) hintFileCollector() func(user, home, path string,
+	before fsmeta.Meta) error {
 	return func(user, home, path string, before fsmeta.Meta) error {
 		if state.manifest.HasPath(path) {
 			return nil
@@ -365,7 +362,7 @@ func (state *runState) hintFileCollector(ctx context.Context,
 			return nil
 		}
 		if len(stagers.Passed) > 0 {
-			err := state.collector.RecordPassedLinks(ctx, user, base, home, sharedAgent,
+			err := state.collector.RecordPassedLinks(user, base, home, sharedAgent,
 				stagers.Base, stagers.Passed)
 			if err != nil {
 				return err
@@ -395,7 +392,7 @@ func (state *runState) searchRelocation(ctx context.Context) error {
 		Projects: projectHomes, EnvScanHome: state.options.EnvScanHome,
 		EnvScanMaxBytes: state.options.EnvScanMaxBytes, Excluded: state.collector.Excluded,
 		RunName: state.name, Plutil: state.plutil, Log: state.log,
-		Claims: state.catalogClaims, Collect: state.hintFileCollector(ctx),
+		Claims: state.catalogClaims, Collect: state.hintFileCollector(),
 		Registry: registryReader(), SystemBase: syspath.SystemBase(state.options.Root),
 		Profiles: state.profiles, Opener: state.opener, Expansion: state.roots.Expansion(),
 	})
@@ -408,21 +405,20 @@ func (state *runState) searchRelocation(ctx context.Context) error {
 // standard output directly and a reader sent both streams (`2>&1`) would
 // otherwise see a progress line among its records. A console that has not
 // taken them by then has stopped reading: the inventory is written anyway,
-// as it is the run's output, and those lines may land among its lines.
-func (state *runState) flushConsole() {
+// as it is the run's output, and those lines may land among its lines. A
+// stop request ends the wait.
+func (state *runState) flushConsole(ctx context.Context) {
 	state.reach(consoleFlushing)
-	state.console.Flush(state.host.waitForConsole())
+	state.console.Flush(ctx, state.host.waitForConsole())
 }
 
 // inventoryHome walks one home's catalog into a fresh aggregator and writes
 // its agent lines to out, with the number of projects the user owns.
-func (state *runState) inventoryHome(ctx context.Context, home users.Home,
-	out *bytes.Buffer,
-) error {
+func (state *runState) inventoryHome(home users.Home, out *bytes.Buffer) error {
 	records := inventory.NewAggregator()
 	state.collector.Records = records
 	header := "User " + home.User + " (" + syspath.ToNative(home.Path) + ")"
-	err := state.collector.CollectCatalog(ctx, home.User, home.Path, state.tables.Catalog, header)
+	err := state.collector.CollectCatalog(home.User, home.Path, state.tables.Catalog, header)
 	if err != nil {
 		return err
 	}
@@ -504,7 +500,7 @@ func (state *runState) writeInventory(ctx context.Context) error {
 		return err
 	}
 	for _, home := range state.homes {
-		if err := state.inventoryHome(ctx, home, &text); err != nil {
+		if err := state.inventoryHome(home, &text); err != nil {
 			return err
 		}
 	}
@@ -515,7 +511,7 @@ func (state *runState) writeInventory(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	state.flushConsole()
+	state.flushConsole(ctx)
 	if err := ctx.Err(); err != nil {
 		return err
 	}

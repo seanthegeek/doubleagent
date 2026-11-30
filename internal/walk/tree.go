@@ -1,7 +1,6 @@
 package walk
 
 import (
-	"context"
 	"io/fs"
 	"strings"
 
@@ -57,7 +56,7 @@ func (collector *Collector) countUnlisted(found *treeWalk, dir string) error {
 // is pruned with one, a directory is listed unless it cannot be listed or
 // entered (which gives an error_read row instead), and anything else is a
 // file.
-func (collector *Collector) visit(ctx context.Context, owner scope, found *treeWalk,
+func (collector *Collector) visit(owner scope, found *treeWalk,
 	path string, isDir bool,
 ) error {
 	if collector.Output.Holds(path) || path != found.start && owner.claims.Has(path) {
@@ -67,7 +66,7 @@ func (collector *Collector) visit(ctx context.Context, owner scope, found *treeW
 		if collector.Inventory {
 			return nil
 		}
-		return collector.writeExcluded(ctx, owner, path)
+		return collector.writeExcluded(owner, path)
 	}
 	if !isDir {
 		return collector.foundFile(owner, path)
@@ -91,27 +90,27 @@ func (collector *Collector) visit(ctx context.Context, owner scope, found *treeW
 		}
 		return collector.countUnlisted(found, path)
 	}
-	return collector.visitEntries(ctx, owner, found, path)
+	return collector.visitEntries(owner, found, path)
 }
 
 // collectTree walks dir in one scope, depth first, each directory before its
 // entries and the entries in the order the directory lists them. Each row is
 // written as the walk reaches its path, so a copy failed: line follows its
 // file's match line.
-func (collector *Collector) collectTree(ctx context.Context, owner scope, dir string,
+func (collector *Collector) collectTree(owner scope, dir string,
 ) (int, error) {
 	found := &treeWalk{start: dir}
-	err := collector.visit(ctx, owner, found, dir, true)
+	err := collector.visit(owner, found, dir, true)
 	return found.unreadable, err
 }
 
 // CollectTree walks dir for user under home, attributed to agent, and writes
 // its rows. It returns how many directories the walk could not list, the
 // count reported for a Docker volume.
-func (collector *Collector) CollectTree(ctx context.Context, user, home, agent, dir string,
+func (collector *Collector) CollectTree(user, home, agent, dir string,
 ) (int, error) {
 	owner := scope{user: user, home: home, agent: agent, stager: collector.Stager}
-	return collector.collectTree(ctx, owner, dir)
+	return collector.collectTree(owner, dir)
 }
 
 // unlisted counts directory as unreadable and writes its error_read row and
@@ -144,12 +143,11 @@ func (collector *Collector) readEntries(directory string) ([]fs.DirEntry, error)
 // visitEntries lists directory and visits each entry in the order the
 // listing returns them. A listing that fails part way gives the directory
 // its error_read row, and the entries read before the failure are visited.
-func (collector *Collector) visitEntries(ctx context.Context, owner scope, found *treeWalk,
+// The opener is asked before each entry (Opener.Stopped), since under
+// --inventory a file is recorded from its lstat alone, with no open.
+func (collector *Collector) visitEntries(owner scope, found *treeWalk,
 	directory string,
 ) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
 	entries, err := collector.readEntries(directory)
 	if _, refused := follow.OutOfRoot(err); refused {
 		// Windows opened it outside the image root: logged once by the
@@ -162,12 +160,15 @@ func (collector *Collector) visitEntries(ctx context.Context, owner scope, found
 		}
 	}
 	for _, entry := range entries {
+		if err := collector.Stager.Opener.Stopped(); err != nil {
+			return err
+		}
 		path := directory + "/" + entry.Name()
 		isDir := descends(entry)
 		if collector.Inventory && !isDir && !entry.Type().IsRegular() {
 			continue
 		}
-		if err := collector.visit(ctx, owner, found, path, isDir); err != nil {
+		if err := collector.visit(owner, found, path, isDir); err != nil {
 			return err
 		}
 	}

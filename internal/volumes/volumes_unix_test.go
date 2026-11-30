@@ -3,7 +3,6 @@
 package volumes
 
 import (
-	"context"
 	"os"
 	"path/filepath"
 	"testing"
@@ -22,7 +21,7 @@ func TestUnreadableVolumeIsNotedAndCounted(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = os.Chmod(volume, 0o755) })
 	var notes []string
-	got, err := Collect(context.Background(), fixture.collector, fixture.bases(), nil, &notes)
+	got, err := Collect(fixture.collector, fixture.bases(), nil, &notes)
 	if err != nil {
 		t.Fatal(err)
 	}

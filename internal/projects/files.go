@@ -111,11 +111,9 @@ func realDirectory(path string) bool {
 
 // walkNamed appends to found the matching paths below dir, for findNamed,
 // passing over the run's own outputs. An unreadable directory gives the
-// entries read before the error; a cancelled context stops at the next one.
+// entries read before the error. The opener is asked before each entry
+// (fsmeta.Opener.Stopped), since an entry is matched and typed with no open.
 func (s *homeScan) walkNamed(dir, pattern string, found *[]string) {
-	if s.ctx.Err() != nil {
-		return
-	}
 	handle, err := fsmeta.OpenDir(s.opener, dir)
 	if err != nil {
 		return
@@ -123,6 +121,9 @@ func (s *homeScan) walkNamed(dir, pattern string, found *[]string) {
 	entries, _ := handle.ReadDir(-1)
 	handle.Close()
 	for _, entry := range entries {
+		if s.opener.Stopped() != nil {
+			return
+		}
 		path := dir + "/" + entry.Name()
 		if s.ownOutput(path) {
 			continue

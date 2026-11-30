@@ -138,7 +138,7 @@ func TestDiscoverEveryReader(t *testing.T) {
 	extra := []string{root + "/srv/extra", root + "/home/alice/inside",
 		root + "/srv/fromstate", root + "/srv/missing"}
 	homes := users.Find(context.Background(), false, root, "", nil, nil, nil, nil).Homes
-	found, _, err := Discover(context.Background(), homes, root, extra, nil, nil, nil, nil, nil)
+	found, _, err := Discover(homes, root, extra, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +159,7 @@ func TestDiscoverFindsAFolderURLWithAnyEscape(t *testing.T) {
 		storage + "y/workspace.json": `{"folder": "file:///home/alice/my%20proj"}`,
 	}, "home/alice/caf\xc3\xa9", "home/alice/my proj")
 	homes := []users.Home{{User: "alice", Path: root + "/home/alice"}}
-	found, _, err := Discover(context.Background(), homes, root, nil, nil, nil, nil, nil, nil)
+	found, _, err := Discover(homes, root, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -246,7 +246,7 @@ func TestDiscoverFindsAProjectWhosePathHasAJSONEscape(t *testing.T) {
 			root := t.TempDir()
 			writeTree(t, root, map[string]string{"home/alice/" + test.source: test.text}, test.project)
 			homes := []users.Home{{User: "alice", Path: root + "/home/alice"}}
-			found, _, err := Discover(context.Background(), homes, root, nil, nil, nil, nil, nil, nil)
+			found, _, err := Discover(homes, root, nil, nil, nil, nil, nil, nil)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -178,10 +178,10 @@ func safeNames() map[string][]string {
 		// Types, kinds, constructors and conversions of metadata already read.
 		// The Opener's and Owners' methods take paths and do not follow their
 		// last component. A Reparse and the two link tags are reparse data
-		// already read.
+		// already read. A SourceFile is a file the Opener already opened.
 		"github.com/seanthegeek/doubleagent/internal/fsmeta": {"AttributesString", "Device", "Dir",
 			"Fifo", "File", "Kind", "Meta", "NewOpener", "NewOwners", "Opener", "Owners", "Reparse",
-			"Socket", "Symlink", "TagMountPoint", "TagSymlink"},
+			"Socket", "SourceFile", "Symlink", "TagMountPoint", "TagSymlink"},
 		// The staging types and text comparisons of paths: Under, and a
 		// RunOutput, whose Holds reads no file. A Tree's methods take names
 		// below the staging directory it holds open.
@@ -306,12 +306,11 @@ func allowedCalls() map[string]allowance {
 				"is that file"},
 		{"internal/runlog/runlog.go", "osfile.CreateNew", 1,
 			"creates the run's log file"},
-		{"internal/users/users.go", "osfile.ReadDir", 1,
-			"lists the parent of a candidate the root check let through"},
 		{"internal/users/users.go", "fsmeta.OnDiskPath", 1,
 			"respells a passwd home below the root, stopping at the first link"},
-		{"internal/users/users.go", "fsmeta.OpenDir", 1,
-			"reads the passwd file the root check let through; the opener checks the handle"},
+		{"internal/users/users.go", "fsmeta.OpenDir", 2,
+			"reads the passwd file the root check let through, and lists the parent of a " +
+				"candidate it let through; the opener checks the handle"},
 		{"internal/walk/project.go", "stage.PhysicalDir", 1,
 			"resolves the image root the operator gave, in NewRootCheck"},
 		{"internal/input/input.go", "osfile.Stat", 1,

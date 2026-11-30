@@ -72,6 +72,9 @@ in `internal/parsers` itself, the tests of the registered parsers together in
 
 ### Files, programs and paths
 
+- **A rule on every access is kept at the access.** A rule that must hold
+  for every access to the source is enforced in the function that makes
+  the access, never by a check at each caller.
 - **File system calls.** Every file under `internal/` that is built for
   Windows opens, lists, stats, creates and removes paths through
   `internal/osfile`, never through `os` directly: on Windows the wrappers
@@ -157,23 +160,42 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   sets. No package has an `init` function. Timestamps come from one
   injectable clock so tests can pin them.
 - **Goroutines.** Every goroutine is bounded by a `context.Context` and
-  waited for; the caller decides output order, never scheduling. Every loop
-  over directories or files checks `ctx.Err()` per directory. The console
+  waited for; the caller decides output order, never scheduling. A stop
+  request reaches the source at the run's `fsmeta.Opener`: every open,
+  listing and read of a source path goes through it or the
+  `fsmeta.SourceFile` it returns, which refuse with the context's error.
+  Code that goes on to its next entry or pattern without such a call asks
+  `Opener.Stopped` first; a loop whose steps turn a refused call into an
+  empty result (a home's project discovery) asks it before each step; and
+  a caller asks it once before using a result built from calls that may
+  have been refused. The console
   writer (`runlog.Console`), ended by its closed queue, and the inventory's
   writer (`collect.writeStopping`), ended by its write, are the goroutines
   not bounded by a `context.Context` and the ones that may be left behind,
   after the console's stated wait or a stop request, because a write blocked
-  on a pipe cannot be interrupted.
+  on a pipe cannot be interrupted. The signal relay of
+  `collect.CatchSignals` is ended and waited for by its release.
 - **Signals.** `SIGINT` and `SIGTERM` cancel a `collect` run: it logs
   `interrupted`, removes its staging directory unless `-k` is given (as a
-  fatal error does), and exits 130. `SIGHUP` and `SIGPIPE` are caught and
-  dropped, since the log file, not the terminal or the reader of the
-  output, is the run's record. Every other signal keeps Go's default. A
+  fatal error does), and exits 130. After the request the log takes only
+  the run's closing lines and the manifest no `error_copy` or `error_read`
+  row, so a refused open is never recorded as the file's failure. A
+  second request ends the process at once with 130, skipping the cleanup,
+  through the exit function `cmd/doubleagent` passes in, except that once
+  the archive's move to its name has begun it waits for the move and its
+  `done:` or `FATAL` line and exits with that outcome's code. After a stop
+  request no wait for the console lasts longer than the console keeps
+  taking lines, with a second's grace between lines. `SIGHUP`
+  and `SIGPIPE` are caught and dropped, since the log file, not the
+  terminal or the reader of the output, is the run's record. Every other
+  signal keeps Go's default. A
   signal the run reacts to is caught, never ignored, unless it was ignored
   when the program started (`signal.Ignored`). The handlers cover a
   collection and an inventory run and are removed when `collect.Run`
   returns; `--list`, `--version` and `--help` set none. The analysis
-  commands set theirs through `collect.CatchSignals` too, and on Linux and
+  commands set theirs through `collect.CatchSignals` too, a second request
+  ending them at once with 130 as it ends `collect`, which can leave an
+  output file part written, and on Linux and
   macOS also catch `SIGPIPE`, so a reader that goes away ends them with
   their own exit code and cleanup. [Signals](../docs/internals.md#signals)
   gives the reasons and decides each other signal; a new handler updates

@@ -3,7 +3,6 @@
 package projects
 
 import (
-	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -24,7 +23,7 @@ func TestDiscoverSkipsAPipeWithoutBlocking(t *testing.T) {
 		t.Fatal(err)
 	}
 	homes := []users.Home{{User: "alice", Path: root + "/home/alice"}}
-	got, _, err := Discover(context.Background(), homes, root, nil, nil, nil, nil, nil, nil)
+	got, _, err := Discover(homes, root, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +57,7 @@ func TestFindNamedAgreesWithFind(t *testing.T) {
 					want = append(want, line)
 				}
 			}
-			got := (&homeScan{ctx: context.Background()}).findNamed(dir, "*.jsonl")
+			got := (&homeScan{}).findNamed(dir, "*.jsonl")
 			if len(got) != len(want) || (len(got) > 0 && !reflect.DeepEqual(got, want)) {
 				t.Errorf("got %q, want %q", got, want)
 			}

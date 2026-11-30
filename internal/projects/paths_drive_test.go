@@ -1,7 +1,6 @@
 package projects
 
 import (
-	"context"
 	"reflect"
 	"strings"
 	"testing"
@@ -29,7 +28,7 @@ func discoverHistory(t *testing.T, root string, check RootExit, values ...string
 	}
 	writeTree(t, root, map[string]string{"Users/alice/.claude/history.jsonl": history.String()})
 	homes := []users.Home{{User: "alice", Path: root + "/Users/alice"}}
-	got, refused, err := Discover(context.Background(), homes, root, nil, nil, check, nil, nil, nil)
+	got, refused, err := Discover(homes, root, nil, nil, check, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +58,7 @@ func TestDiscoverRespellsAProjectAsTheDiskHoldsIt(t *testing.T) {
 			`{"project":"C:\\IMG"}` + "\n",
 	}, "\u00e9mile", "img", "\u0131mg")
 	homes := []users.Home{{User: "alice", Path: root + "/Users/alice"}}
-	got, _, err := Discover(context.Background(), homes, root, nil, nil, nil, nil, nil, nil)
+	got, _, err := Discover(homes, root, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -104,7 +103,7 @@ func TestDiscoverReadsDriveKeysAndStrings(t *testing.T) {
 			writeTree(t, root, map[string]string{"Users/alice/" + testCase.source: testCase.content},
 				testCase.project)
 			homes := []users.Home{{User: "alice", Path: root + "/Users/alice"}}
-			got, _, err := Discover(context.Background(), homes, root, nil, nil, nil, nil, nil, nil)
+			got, _, err := Discover(homes, root, nil, nil, nil, nil, nil, nil)
 			if err != nil {
 				t.Fatal(err)
 			}

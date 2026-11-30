@@ -28,11 +28,26 @@ type Opener struct {
 	NTFSUpdatesOff bool
 	Report         func(path, reason string)
 	Admit          func(path string, handle uintptr) error
+	// Stop, set by a collection, reports a stop request with its error
+	// (Stopped).
+	Stop func() error
 }
 
 // NewOpener returns the opener of a run.
 func NewOpener(readOnly, ntfsUpdatesOff bool) *Opener {
 	return &Opener{ReadOnly: readOnly, NTFSUpdatesOff: ntfsUpdatesOff}
+}
+
+// Stopped returns the stop's error once a stop is requested, nil before
+// then and for an opener with no Stop. Every function here that opens or
+// lists a path returns it before any system call, so after a stop nothing
+// of the source is opened or listed, whichever loop calls them; code that
+// goes on to its next entry without such a call asks it itself.
+func (o *Opener) Stopped() error {
+	if o == nil || o.Stop == nil {
+		return nil
+	}
+	return o.Stop()
 }
 
 // holdsAccessTime reports whether a file on a local volume holding
@@ -139,14 +154,21 @@ func (steps sourceOpen) run(accesses []uint32) (uintptr, error) {
 }
 
 // OpenDir opens the directory path to list it, as os.Open does, and asks
-// opener's Admit about the handle (a nil opener asks nothing). Every listing
-// of an image directory opens through it.
-func OpenDir(opener *Opener, path string) (*os.File, error) {
+// opener's Admit about the handle (a nil opener asks nothing), unless a stop
+// was requested (Stopped). Every listing of an image directory opens
+// through it.
+func OpenDir(opener *Opener, path string) (*SourceFile, error) {
+	if err := opener.Stopped(); err != nil {
+		return nil, err
+	}
 	handle, err := osfile.Open(path)
 	if err != nil {
 		return nil, err
 	}
-	return opener.admitted(path, handle)
+	if handle, err = opener.admitted(path, handle); err != nil {
+		return nil, err
+	}
+	return opener.source(handle), nil
 }
 
 // OpenRegular opens path for reading when it is a regular file. It refuses a
@@ -154,8 +176,11 @@ func OpenDir(opener *Opener, path string) (*os.File, error) {
 // Open, which follows no symlink or reparse point at the last component and
 // waits on no pipe, and checks the open handle again, so a file swapped for
 // a link or a pipe between the lstat and the open is refused too. Every
-// error names path.
-func (o *Opener) OpenRegular(path string) (*os.File, error) {
+// error names path, but a stop's (Stopped), which comes before the lstat.
+func (o *Opener) OpenRegular(path string) (*SourceFile, error) {
+	if err := o.Stopped(); err != nil {
+		return nil, err
+	}
 	info, err := osfile.Lstat(path)
 	if err != nil {
 		return nil, err

@@ -1,7 +1,6 @@
 package projects
 
 import (
-	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -10,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/seanthegeek/doubleagent/internal/follow"
+	"github.com/seanthegeek/doubleagent/internal/fsmeta"
 
 	"github.com/seanthegeek/doubleagent/internal/syspath"
 	"github.com/seanthegeek/doubleagent/internal/users"
@@ -117,7 +117,7 @@ func TestDiscoverKeepsACopiedFileApartFromTheNextValue(t *testing.T) {
 		"home/alice/.gemini/antigravity-cli/history.jsonl": `{"workspace":"/srv/e"}`,
 	}, "srv/a", "srv/b", "srv/c", "srv/d", "srv/e", "srv/a/srv/c")
 	homes := []users.Home{{User: "alice", Path: root + "/home/alice"}}
-	got, _, err := Discover(context.Background(), homes, root, nil, nil, nil, nil, nil, nil)
+	got, _, err := Discover(homes, root, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -143,7 +143,7 @@ func TestDiscoverInventoryReadsNoSecretFile(t *testing.T) {
 	dropSecret := func(_, relative string) bool {
 		return relative == ".claude/history.jsonl" || relative == ".gemini/tmp/x/.project_root"
 	}
-	got, _, err := Discover(context.Background(), homes, root, nil, dropSecret, nil, nil, nil, nil)
+	got, _, err := Discover(homes, root, nil, dropSecret, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -167,7 +167,7 @@ func TestDiscoverReadsNoneOfTheRunsOwnOutputs(t *testing.T) {
 	runOutput := func(path string) bool {
 		return strings.Contains(path, "/.stage-r") || strings.Contains(path, "/r.")
 	}
-	got, _, err := Discover(context.Background(), homes, root, nil, nil, nil, nil, nil, runOutput)
+	got, _, err := Discover(homes, root, nil, nil, nil, nil, nil, runOutput)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -190,7 +190,7 @@ func TestDiscoverMergesAndFilters(t *testing.T) {
 		{User: "bob", Path: root + "/home/bob"}}
 	extra := []string{root + "/srv/given", root + "/home/bob/inside", root + "/srv/bobs",
 		"relative", root + "/srv/missing"}
-	got, _, err := Discover(context.Background(), homes, root+"/", extra, nil, nil, nil, nil, nil)
+	got, _, err := Discover(homes, root+"/", extra, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -257,11 +257,62 @@ func TestProjectOwner(t *testing.T) {
 	}
 }
 
-func TestDiscoverStopsWhenCancelled(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	homes := []users.Home{{User: "alice", Path: t.TempDir()}}
-	if _, _, err := Discover(ctx, homes, "", nil, nil, nil, nil, nil, nil); !errors.Is(err, context.Canceled) {
-		t.Errorf("err = %v, want context.Canceled", err)
+func TestDiscoveryAStopCutShortGivesTheStopsErrorAndNoProject(t *testing.T) {
+	home := t.TempDir()
+	writeTree(t, home, map[string]string{".claude/history.jsonl": `{"project":"/srv/p"}` + "\n"})
+	stop := errors.New("stop requested")
+	opener := &fsmeta.Opener{Stop: func() error { return stop }}
+	homes := []users.Home{{User: "alice", Path: home}}
+	found, _, err := Discover(homes, "", nil, nil, nil, opener, nil, nil)
+	if !errors.Is(err, stop) || len(found) != 0 {
+		t.Errorf("Discover after a stop = %v, %v; want no project and the stop's error", found, err)
+	}
+}
+
+func TestAStopDuringOneHomesScanLooksAtNoLaterHome(t *testing.T) {
+	root := filepath.ToSlash(t.TempDir())
+	var homes []users.Home
+	for _, user := range []string{"alice", "bob", "carol"} {
+		home := root + "/home/" + user
+		writeTree(t, home, map[string]string{".claude/history.jsonl": `{"project":"/srv/p"}` + "\n"})
+		homes = append(homes, users.Home{User: user, Path: home})
+	}
+	// The stop is reported from the first ask after the scan looked at
+	// alice's home; every path looked at from then on is counted.
+	stopped, lookedAt := false, 0
+	opener := &fsmeta.Opener{Stop: func() error {
+		if stopped {
+			return errors.New("stop requested")
+		}
+		return nil
+	}}
+	outOfScope := func(path string) (follow.Refusal, bool) {
+		inFirstHome := strings.HasPrefix(path, homes[0].Path+"/")
+		if stopped && !inFirstHome {
+			lookedAt++
+		}
+		stopped = stopped || inFirstHome
+		return follow.Refusal{}, false
+	}
+	_, _, err := Discover(homes, root, nil, nil, outOfScope, opener, nil, nil)
+	if err == nil || lookedAt != 0 {
+		t.Errorf("Discover looked at %d paths of the later homes after the stop (error %v), want none", lookedAt, err)
+	}
+}
+
+func TestTheNamedWalkStopsBeforeTheNextEntry(t *testing.T) {
+	dir := t.TempDir()
+	writeTree(t, dir, map[string]string{"a.jsonl": "{}\n", "b.jsonl": "{}\n", "c.jsonl": "{}\n"})
+	asked := 0
+	opener := &fsmeta.Opener{Stop: func() error {
+		// The listing's open and its read are answered; then the stop.
+		if asked++; asked > 2 {
+			return errors.New("stop requested")
+		}
+		return nil
+	}}
+	scan := &homeScan{opener: opener}
+	if found := scan.findNamed(filepath.ToSlash(dir), "*.jsonl"); len(found) != 0 {
+		t.Errorf("findNamed after the stop found %q, want nothing", found)
 	}
 }
