@@ -171,12 +171,17 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   writer (`collect.writeStopping`), ended by its write, are the goroutines
   not bounded by a `context.Context` and the ones that may be left behind,
   after the console's stated wait or a stop request, because a write blocked
-  on a pipe cannot be interrupted.
+  on a pipe cannot be interrupted. The signal relay of
+  `collect.CatchSignals` is ended and waited for by its release.
 - **Signals.** `SIGINT` and `SIGTERM` cancel a `collect` run: it logs
   `interrupted`, removes its staging directory unless `-k` is given (as a
   fatal error does), and exits 130. After the request the log takes only
   the run's closing lines and the manifest no `error_copy` or `error_read`
-  row, so a refused open is never recorded as the file's failure. `SIGHUP`
+  row, so a refused open is never recorded as the file's failure. A
+  second request ends the process at once with 130, skipping the cleanup,
+  through the exit function `cmd/doubleagent` passes in, except that once
+  the archive's move to its name has begun it waits for the move and its
+  `done:` or `FATAL` line and exits with that outcome's code. `SIGHUP`
   and `SIGPIPE` are caught and dropped, since the log file, not the
   terminal or the reader of the output, is the run's record. Every other
   signal keeps Go's default. A
@@ -184,7 +189,9 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   when the program started (`signal.Ignored`). The handlers cover a
   collection and an inventory run and are removed when `collect.Run`
   returns; `--list`, `--version` and `--help` set none. The analysis
-  commands set theirs through `collect.CatchSignals` too, and on Linux and
+  commands set theirs through `collect.CatchSignals` too, a second request
+  ending them at once with 130 as it ends `collect`, which can leave an
+  output file part written, and on Linux and
   macOS also catch `SIGPIPE`, so a reader that goes away ends them with
   their own exit code and cleanup. [Signals](../docs/internals.md#signals)
   gives the reasons and decides each other signal; a new handler updates

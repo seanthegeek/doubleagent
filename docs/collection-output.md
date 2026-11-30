@@ -114,11 +114,13 @@ What a run leaves in the output directory depends on how it ended
 | --- | --- |
 | Finished, exit `0` | The archive, its `.sha256` file, the manifest, `collection.json` and the log, ending `done:`. |
 | Told to stop, exit `130` | The log, ending `interrupted`, and the manifest of what the run did until then, with no `error_copy` or `error_read` row for a file or directory the stop left unread; the partial archive, the `.sha256` file and `collection.json` are removed. Under `-k` each copy of a source file in the staging directory is whole and has its row. |
+| Told to stop a second time, exit `130` | What a run ended without cleaning up leaves (the last row): the staging directory, the manifest, whose last row may be cut short, and the log, ending `interrupted` when the second request came during the cleanup and without a closing line before it; when it was archiving, `collection.json`, and perhaps a `.partial` file and a `.sha256` file. A second request once the archive's move to its name has begun waits for the move and its `done:` or `FATAL:` line, then ends the run with exit `0` and the archive, its `.sha256` file and `collection.json` in place, or exit `2` and the archive kept under its `.partial` name; the staging directory may be left. |
 | A fatal error once the log is open, exit `2` | The log, ending `FATAL: ...`, and the manifest. A fatal error while archiving also leaves `collection.json`, which describes an archive that was not written, and no archive or `.partial` file, unless the finished archive could not be moved to its name: then the `.partial` file and its `.sha256` file are left too. |
 | Ended without cleaning up (`SIGKILL`, `SIGQUIT`, or Windows ending the process) | The log without a closing line, the manifest and the staging directory; when it was archiving, `collection.json`, and perhaps a `.partial` file and a `.sha256` file; when it was ended after the archive was moved to its name but before the `done:` line, the archive under its own name with its `.sha256` file, complete. |
 
 The staging directory, where the run copies each file before it packs the
-archive, is removed in every ending but the last, unless `-k` is given.
+archive, is removed in every ending but a second stop request and the
+last, unless `-k` is given.
 
 A `.partial` file with a `.sha256` file beside it is a complete archive
 whose run was ended, or could not move it to its name, after its

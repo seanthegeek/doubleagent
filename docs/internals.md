@@ -160,19 +160,37 @@ had read from a home's files (0.48 s after two seconds of reading a 512 MB histo
 file) and a listing already in flight (0.12 s at 300,000 entries); then, without `-k`,
 the staging directory's removal (0.4 s for 16,000 staged files).
 
+A second stop request ends the process at once with exit `130`, whatever the run is
+doing (cleaning up, waiting for the console, blocked in a write), and skips the cleanup,
+so it leaves what a run ended by `SIGKILL` leaves: the staging directory, a log that may
+lack a closing line and a manifest whose last row may be cut short, and, when the run
+was archiving, `collection.json` and perhaps the partial archive and its `.sha256` file.
+The relay that `collect.CatchSignals` starts cancels the run's context on the first
+`SIGINT` or `SIGTERM` and calls the end it is given on the second. Once the archive's
+move has begun, a second request waits for the move and its `done:` or `FATAL` line,
+then ends the process with exit `0` or `2`, so the archive is never left half moved and
+no run exits `130` with an archive in place (`collect.secondStop`). The process ends
+through the exit function `cmd/doubleagent` passes to `collect.Run` and
+`collect.CatchSignals`, so library code never calls `os.Exit`.
+
 The analysis commands (`detect`, `timeline`, `fleet`, `catalog`) set their handlers
 through the same function: `SIGINT` and `SIGTERM` cancel them, under the same
 exception, and on Linux and macOS `SIGPIPE` is caught and dropped, so a write to a
 pipe whose reader ended (`detect ... | head`) fails instead of ending the program.
 The command then reports `error: the output could not be written: ...`, exits `2`
-and still removes the archive it extracted, which an end by `SIGPIPE` left behind.
+and still removes the archive it extracted, which an end by `SIGPIPE` left behind. A
+second `SIGINT` or `SIGTERM` ends an analysis command at once with exit `130`, perhaps
+before it prints `interrupted`. It leaves what it has not yet removed of the archive it
+extracted and, when the request comes while the command writes its outputs, the output
+file it was writing cut short, perhaps mid-line, as `timeline.jsonl` is when a second
+request comes while `timeline` writes it.
 
 These are the signals whose default action ends a process on Linux or macOS and that
 a program can catch, with what a run does on each:
 
 | Signals | What the run does | Why |
 | --- | --- | --- |
-| `SIGINT`, `SIGTERM` | Caught (a `SIGINT` ignored when the program started stays ignored, and the run continues): before the archive's move to its name begins, the run logs `interrupted`, removes the staging directory unless `-k` is given, and the partial archive, its `.sha256` file and `collection.json`, and exits `130`; once the move has begun, the run finishes as if no request had come. An inventory run ends with exit `130` when the request comes before the run has the result of the inventory's write, its standard output then holding none, part or all of the inventory. | A request to stop. |
+| `SIGINT`, `SIGTERM` | Caught (a `SIGINT` ignored when the program started stays ignored, and the run continues): before the archive's move to its name begins, the run logs `interrupted`, removes the staging directory unless `-k` is given, and the partial archive, its `.sha256` file and `collection.json`, and exits `130`; once the move has begun, the run finishes as if no request had come. A second request ends the process at once with exit `130`, without the cleanup, or, once the move has begun, as soon as the move and its log line are over, with exit `0` or `2`. An inventory run ends with exit `130` when the request comes before the run has the result of the inventory's write, its standard output then holding none, part or all of the inventory. | A request to stop. |
 | `SIGHUP`, `SIGPIPE` | Caught and dropped (a `SIGHUP` ignored when the program started stays ignored): the run continues, and a write to the lost terminal or pipe fails and is dropped (or, under `--inventory`, is fatal when it is standard output that was lost). | The terminal or the reader of the output went away. |
 | `SIGQUIT`, `SIGABRT`, `SIGILL`, `SIGTRAP`, `SIGSYS`, `SIGEMT` (macOS), `SIGSTKFLT` (Linux), and `SIGBUS`, `SIGFPE` or `SIGSEGV` sent by another program | Go's default: a stack dump on standard error and exit `2`, leaving the staging directory and a log with no closing line. | Each is a request for a stack dump or a sign that the program itself is broken; the dump is how a hung run is diagnosed, and a run that is hung could not clean up anyway. The staging directory left behind can be opened by its owner only, as every directory the run creates can (a staged copy inside keeps its source's permission bits), and is removed by hand. |
 | `SIGBUS`, `SIGFPE`, `SIGSEGV` raised by the program's own fault | Go's default: a run-time panic, exit `2`, as above. | A bug in the program. |
@@ -184,8 +202,9 @@ a program can catch, with what a run does on each:
 
 On Windows, Go turns Ctrl+C and Ctrl+Break into `os.Interrupt`, and the console being
 closed (or a logoff or shutdown event, which only services receive) into `SIGTERM`;
-both are requests to stop. Windows ends the process once the handler for a close has
-had its time ([HandlerRoutine callback function](https://learn.microsoft.com/en-us/windows/console/handlerroutine)
+both are requests to stop, and a second one ends the process as on Linux and macOS.
+Windows ends the process once the handler for a close has had its time
+([HandlerRoutine callback function](https://learn.microsoft.com/en-us/windows/console/handlerroutine)
 gives the timeouts), so the cleanup may not finish. A write to a closed pipe or console
 fails without a signal, so no signal needs dropping there.
 

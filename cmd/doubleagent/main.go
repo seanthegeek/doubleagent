@@ -39,15 +39,19 @@ func runCollect(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return collect.ExitUsage
 	}
-	return collect.Run(context.Background(), options, action, stdout, stderr)
+	return collect.Run(context.Background(), options, action, os.Exit, stdout, stderr)
 }
 
+// endInterrupted ends the process with the interrupted exit code, at once.
+func endInterrupted() { os.Exit(analyze.ExitInterrupted) }
+
 // runAnalyze runs the analysis command ARGS[0] with the system's clock and
-// parsers; SIGINT and SIGTERM cancel it, and a closed output's signal is
-// dropped (pipeSignals), so the command's own exit code and its removal of
-// an extracted archive follow a reader that ended (`detect ... | head`).
+// parsers; SIGINT and SIGTERM cancel it, a second one ends the process at
+// once (endInterrupted), and a closed output's signal is dropped
+// (pipeSignals), so the command's own exit code and its removal of an
+// extracted archive follow a reader that ended (`detect ... | head`).
 func runAnalyze(args []string, stdout, stderr io.Writer) int {
-	ctx, stop := collect.CatchSignals(context.Background(), pipeSignals()...)
+	ctx, stop := collect.CatchSignals(context.Background(), endInterrupted, pipeSignals()...)
 	defer stop()
 	return analyze.Run(ctx, args, analyze.System(), stdout, stderr)
 }

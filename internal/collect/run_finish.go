@@ -120,6 +120,7 @@ func (state *runState) buildArchive(ctx context.Context, report *summary.Summary
 		}
 		return state.archiveNotWritten(err)
 	}
+	state.host.stops.hold()
 	state.moving = true
 	return state.placeArchive()
 }
@@ -313,12 +314,21 @@ func (state *runState) stageRunFiles() error {
 	return nil
 }
 
+// movedCode is the exit code of a run whose archive's move ended with err.
+func movedCode(err error) int {
+	if err != nil {
+		return ExitFatal
+	}
+	return ExitOK
+}
+
 // writeArchive writes collection.json, stages it with the manifest and the
 // log, has buildArchive write the archive and move it to its name, then logs
 // `done` and prints the stdout summary. Once the archive has its name nothing
 // looks at ctx or fails, so the run has finished and exits 0 whatever
 // arrives: no run exits 130 with an archive in place, or logs `done:` and
-// then `interrupted`.
+// then `interrupted`. A second stop request waits for the move and its
+// line (secondStop).
 func (state *runState) writeArchive(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -334,10 +344,16 @@ func (state *runState) writeArchive(ctx context.Context) error {
 	if err := state.stageRunFiles(); err != nil {
 		return err
 	}
-	if err := state.buildArchive(ctx, &report); err != nil {
+	err := state.buildArchive(ctx, &report)
+	if err == nil {
+		state.logDone(report)
+	}
+	if state.moving {
+		state.host.stops.settle(movedCode(err))
+	}
+	if err != nil {
 		return err
 	}
-	state.logDone(report)
 	state.reach(doneLogged)
 	// The summary goes through the console, after the lines before it; a
 	// strings.Builder's writes never fail.

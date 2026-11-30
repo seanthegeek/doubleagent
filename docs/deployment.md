@@ -140,7 +140,11 @@ leaves the log and the manifest
 leaves). A `--inventory` run, which writes no files, exits `130` too, also
 while a reader that stopped reading holds its output, and its standard
 output may then not hold the whole inventory
-([Log](collection-output.md#log)). A run started in the background by a
+([Log](collection-output.md#log)). A second request ends the run at once
+without its cleanup, with exit `130` (or, once the archive's move to its
+name has begun, `0` or `2` when the move is over), and leaves the staging
+directory as a run ended without cleaning up does (below). A run started
+in the background by a
 shell that is not interactive, such as the `nohup` line above sent as a
 script, ignores `INT`: stop it with `kill -TERM`. On Windows, a logoff or
 shutdown ends a run started from an interactive session without telling
