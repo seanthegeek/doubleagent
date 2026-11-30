@@ -1174,7 +1174,7 @@ func TestReadsWithoutTheHoldAreLoggedOncePerReasonAndCountedOnAnyExit(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer state.cleanup()
+	defer state.cleanup(context.Background())
 	if err := state.openOutputs(); err != nil {
 		t.Fatal(err)
 	}

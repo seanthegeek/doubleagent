@@ -181,7 +181,9 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   second request ends the process at once with 130, skipping the cleanup,
   through the exit function `cmd/doubleagent` passes in, except that once
   the archive's move to its name has begun it waits for the move and its
-  `done:` or `FATAL` line and exits with that outcome's code. `SIGHUP`
+  `done:` or `FATAL` line and exits with that outcome's code. After a stop
+  request no wait for the console lasts longer than the console keeps
+  taking lines, with a second's grace between lines. `SIGHUP`
   and `SIGPIPE` are caught and dropped, since the log file, not the
   terminal or the reader of the output, is the run's record. Every other
   signal keeps Go's default. A

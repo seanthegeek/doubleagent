@@ -34,7 +34,7 @@ func TestAfterAStopRequestTheOutputsTakeOnlyTheClosingLines(t *testing.T) {
 		t.Errorf("an error_read row after the stop gave %v, want the stop's error", err)
 	}
 	state.line("interrupted")
-	state.cleanup()
+	state.cleanup(ctx)
 	logText, err := os.ReadFile(state.logPath)
 	if err != nil {
 		t.Fatal(err)

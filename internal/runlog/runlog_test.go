@@ -2,6 +2,7 @@ package runlog
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"io"
 	"os"
@@ -42,7 +43,7 @@ func TestLineWritesTheTimedLineToTheFileAndTheBareLineToStderr(t *testing.T) {
 			if want := "2026-03-04T04:06:07Z hello world\n"; string(got) != want {
 				t.Errorf("file %q, want %q", got, want)
 			}
-			console.Finish(time.Minute)
+			console.Finish(context.Background(), time.Minute)
 			if stderr.String() != testCase.wantStderr {
 				t.Errorf("stderr %q, want %q", stderr.String(), testCase.wantStderr)
 			}
@@ -76,7 +77,7 @@ func TestFileLineWritesOnlyTheFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	console.Finish(time.Minute)
+	console.Finish(context.Background(), time.Minute)
 	if want := "2026-03-04T05:06:07Z done: x\n"; string(got) != want || stderr.Len() != 0 {
 		t.Errorf("file %q and stderr %q, want %q and nothing", got, stderr.String(), want)
 	}
@@ -155,7 +156,7 @@ func TestEveryLineIsWrittenPrintable(t *testing.T) {
 	}
 	got, err := os.ReadFile(path)
 	want := "2026-03-04T05:06:07Z copy failed: a\\x0aforged\n2026-03-04T05:06:07Z done: b\\x0d\n"
-	console.Finish(time.Minute)
+	console.Finish(context.Background(), time.Minute)
 	if err != nil || string(got) != want || stderr.String() != "copy failed: a\\x0aforged\n" {
 		t.Errorf("file %q and stderr %q (%v), want %q and the first line", got, stderr.String(), err, want)
 	}
@@ -195,7 +196,7 @@ func TestDiscardWritesOnlyStandardError(t *testing.T) {
 	if err := log.Line("a\nb"); err != nil || log.FileLine("c") != nil || log.Close() != nil {
 		t.Fatalf("a discarding log failed: %v", err)
 	}
-	console.Finish(time.Minute)
+	console.Finish(context.Background(), time.Minute)
 	if stderr.String() != "a\\x0ab\n" {
 		t.Errorf("stderr %q, want the escaped line", stderr.String())
 	}
@@ -236,7 +237,7 @@ func TestAfterAStopLineWritesNothingAndFinalStillWrites(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	console.Finish(time.Minute)
+	console.Finish(context.Background(), time.Minute)
 	want := "2026-03-04T05:06:07Z before\n2026-03-04T05:06:07Z interrupted\n"
 	if string(got) != want || stderr.String() != "before\ninterrupted\n" {
 		t.Errorf("file %q and stderr %q, want %q and the bare lines", got, stderr.String(), want)

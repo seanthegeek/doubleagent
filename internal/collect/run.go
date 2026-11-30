@@ -226,6 +226,8 @@ type environment struct {
 // what is queued: long enough for a slow console that still reads to take
 // the last lines and the summary, short enough that one that has stopped
 // reading adds only this to the run, after its archive and log are complete.
+// A run told to stop waits only while the console keeps taking lines
+// (runlog.Console.Finish).
 const consoleWait = 5 * time.Second
 
 // runSteps runs the steps that read the evidence, stopping at the first
@@ -286,10 +288,10 @@ func runCollection(ctx context.Context, options Options, host environment,
 	state, err := prepareRun(options, host, stdout, console)
 	if err != nil {
 		console.Err(err.Error() + "\n")
-		console.Finish(host.waitForConsole())
+		console.Finish(ctx, host.waitForConsole())
 		return ExitFatal
 	}
-	defer state.cleanup()
+	defer state.cleanup(ctx)
 	err = state.openOutputs()
 	var fatal *fatalError
 	if errors.As(err, &fatal) {

@@ -405,10 +405,11 @@ func (state *runState) searchRelocation(ctx context.Context) error {
 // standard output directly and a reader sent both streams (`2>&1`) would
 // otherwise see a progress line among its records. A console that has not
 // taken them by then has stopped reading: the inventory is written anyway,
-// as it is the run's output, and those lines may land among its lines.
-func (state *runState) flushConsole() {
+// as it is the run's output, and those lines may land among its lines. A
+// stop request ends the wait.
+func (state *runState) flushConsole(ctx context.Context) {
 	state.reach(consoleFlushing)
-	state.console.Flush(state.host.waitForConsole())
+	state.console.Flush(ctx, state.host.waitForConsole())
 }
 
 // inventoryHome walks one home's catalog into a fresh aggregator and writes
@@ -510,7 +511,7 @@ func (state *runState) writeInventory(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	state.flushConsole()
+	state.flushConsole(ctx)
 	if err := ctx.Err(); err != nil {
 		return err
 	}

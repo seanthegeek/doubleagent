@@ -301,6 +301,16 @@ waiting can land among the inventory's lines, even inside one. To keep
 the progress lines out of the inventory, send it to a destination of its
 own or pass `-q`.
 
+A run told to stop (`INT` or `TERM`) does not wait out either five
+seconds. It goes on to the inventory at once, and at its end waits for the
+console only while the console keeps taking lines, giving up once a second
+passes with none taken, and never past the five seconds. A console that
+takes at least a line a second and takes what is waiting within those
+five seconds still shows `interrupted` as its last line, as it would for a
+finished run; one that has stopped reading
+holds the run up for about a second, and the log file then counts the
+lines not shown in its `console:` line.
+
 An `--inventory` run writes its inventory straight to standard output,
 so a reader that keeps the pipe open and stops reading can hold the run
 up until it reads again or goes away. A reader of standard output that

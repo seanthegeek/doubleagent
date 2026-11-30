@@ -183,3 +183,58 @@ func TestASecondStopRequestWaitsOnlyForTheArchivesMove(t *testing.T) {
 		})
 	}
 }
+
+// runStopped runs a collection under ctx and returns its exit code, failing
+// the test when the run has not returned within stopLimit.
+func runStopped(t *testing.T, ctx context.Context, options Options, host environment, stderr stalledConsole) int {
+	t.Helper()
+	codes := make(chan int, 1)
+	go func() { codes <- runCollection(ctx, options, host, &bytes.Buffer{}, stderr) }()
+	select {
+	case code := <-codes:
+		return code
+	case <-time.After(stopLimit):
+		t.Fatalf("the stopped run had not returned after %v: it waits for its console", stopLimit)
+	}
+	return 0
+}
+
+// stopLimit bounds a run stopped over a stalled console, well inside the
+// console wait of stallLimit the run is given.
+const stopLimit = 10 * time.Second
+
+func TestAStopRequestEndsTheRunWithoutWaitingForAStalledConsole(t *testing.T) {
+	cases := []struct {
+		name      string
+		inventory bool
+		stopPoint string
+		wantCode  int
+	}{
+		{"a stop request as archiving starts", false, archiveStarted, ExitInterrupted},
+		{"a stop request once the done line is logged", false, doneLogged, ExitOK},
+		{"a stop request while the inventory waits for the console", true, consoleFlushing, ExitInterrupted},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name+" ends the run without the console's wait", func(t *testing.T) {
+			stalled := stalledConsole{release: make(chan struct{})}
+			defer close(stalled.release)
+			options := testOptions(fixtureImage(t), longTempDir(t))
+			options.Quiet, options.Inventory = false, testCase.inventory
+			if testCase.inventory {
+				options.OutDir = ""
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			host := testHost(t)
+			host.consoleLimit = stallLimit
+			host.reached = func(point string) {
+				if point == testCase.stopPoint {
+					cancel()
+				}
+			}
+			if code := runStopped(t, ctx, options, host, stalled); code != testCase.wantCode {
+				t.Errorf("exit code %d, want %d", code, testCase.wantCode)
+			}
+		})
+	}
+}

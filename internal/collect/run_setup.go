@@ -408,11 +408,12 @@ func (state *runState) logNotHeld() error {
 }
 
 // finishConsole waits a stated time for the console to write what is
-// queued, then, when lines were not shown, says how many in the log file
-// alone, since the console is what stalled, and closes the log. The count
-// tells the responder that the console's copy is short and the log whole.
-func (state *runState) finishConsole() {
-	notShown := state.console.Finish(state.host.waitForConsole())
+// queued, after a stop request in ctx only while the console keeps taking
+// lines, then, when lines were not shown, says how many in the log file
+// alone, since the console is what stalled, and closes the log. The count tells the responder that the console's copy is short
+// and the log whole.
+func (state *runState) finishConsole(ctx context.Context) {
+	notShown := state.console.Finish(ctx, state.host.waitForConsole())
 	if state.log == nil {
 		return
 	}
@@ -427,7 +428,7 @@ func (state *runState) finishConsole() {
 // then its name only when that still names it. A name that holds something
 // else is left, with a log line. Last it finishes the console and closes the
 // log (finishConsole).
-func (state *runState) cleanup() {
+func (state *runState) cleanup(ctx context.Context) {
 	if state.rows != nil {
 		_ = state.rows.Flush()
 	}
@@ -441,7 +442,7 @@ func (state *runState) cleanup() {
 			state.line("staging directory not removed: " + err.Error())
 		}
 	}
-	state.finishConsole()
+	state.finishConsole(ctx)
 }
 
 // nativeErrorWriter passes writes to the manifest file and returns their
