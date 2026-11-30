@@ -80,29 +80,28 @@ type timelineRun struct {
 	out            output
 }
 
-// collectOutput reads every string the run's output will hold for the
+// collectEvidence reads every string the output of a run will hold for the
 // credentials of the URLs in it (secrets.Recorder.Collect): the rows and
-// sessions, which are all in memory, the problems, what detect finds, the
-// match patterns, the output directory, and the project paths of
-// collection.json and of project homes as the input spells them and as
-// inventory.json names them. inventory.json and the summary are made of
-// these.
-func (r *timelineRun) collectOutput() {
-	recorder := r.out.recorder
+// sessions, which are all in memory, the problems, the extra texts the
+// command adds, what detect finds, and the project paths of collection.json
+// and of project homes as the input spells them and as inventory.json names
+// them. Without a recorder it does nothing.
+func collectEvidence(recorder *secrets.Recorder, rows []timeline.Row, sessions []timeline.SessionSummary,
+	problems []string, collection *input.Collection, detected detection, extra ...string) {
 	if recorder == nil {
 		return
 	}
-	for _, row := range r.rows {
+	for _, row := range rows {
 		row.Collect(recorder)
 	}
-	for _, session := range r.sessions {
+	for _, session := range sessions {
 		session.Collect(recorder)
 	}
-	for _, text := range slices.Concat(r.problems, r.options.Match, []string{r.output},
-		collectionProjectTexts(r.collection), collectedProjects(r.collection)) {
+	for _, text := range slices.Concat(problems, extra,
+		collectionProjectTexts(collection), collectedProjects(collection)) {
 		recorder.Collect(text)
 	}
-	r.out.collect(newDetectionJSON(r.detected))
+	output{recorder}.collect(newDetectionJSON(detected))
 }
 
 // unknownAgent returns the first of agents that no parser of registry
@@ -391,7 +390,7 @@ func (r *timelineRun) printHeader(w io.Writer) {
 	for _, note := range r.collection.Notes {
 		fmt.Fprint(w, "note:      "+r.out.shown(note)+"\n")
 	}
-	for _, problem := range r.withheldProblems() {
+	for _, problem := range problemTexts(r.out.recorder, r.problems, r.problemSecrets) {
 		fmt.Fprint(w, "problem:   "+runlog.Printable(problem)+"\n")
 	}
 	filter := r.filter
@@ -487,7 +486,8 @@ func runTimeline(ctx context.Context, options TimelineOptions, env Environment, 
 	// it is written, so a long one is replaced in every output string.
 	run.repositories = projectRepositories(collection.Artifacts, &run.problems)
 	run.detected = detectWith(collection, parserAgents(registry), run.repositories)
-	run.collectOutput()
+	collectEvidence(out.recorder, run.rows, run.sessions, run.problems, collection, run.detected,
+		slices.Concat(options.Match, []string{options.Output})...)
 	if err := run.writeRows(); err != nil {
 		return out.printError(ctx, stderr, err.Error())
 	}
