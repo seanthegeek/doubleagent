@@ -150,11 +150,12 @@ func (state *runState) setOutputNames() {
 	state.summaryPath = base + state.name + ".collection.json"
 }
 
-// line logs text, or, before the log is open, queues it for standard error
-// unless the run is quiet. A failed write has nowhere left to be reported.
+// line logs text, a line that holds whatever the run's outcome (Final), or,
+// before the log is open, queues it for standard error unless the run is
+// quiet. A failed write has nowhere left to be reported.
 func (state *runState) line(text string) {
 	if state.log != nil {
-		_ = state.log.Line(text)
+		_ = state.log.Final(text)
 		return
 	}
 	if !state.options.Quiet {
@@ -291,6 +292,13 @@ func (state *runState) openOutputs() error {
 	return nil
 }
 
+// watchStop has the log and the manifest ask ctx whether a stop was
+// requested, so that once it is no step line and no failure row is
+// recorded, whichever step the stop cut short.
+func (state *runState) watchStop(ctx context.Context) {
+	state.log.Stop, state.manifest.Stop = ctx.Err, ctx.Err
+}
+
 // foldingLine is the log line of a run whose staging directory takes two
 // names that differ in letter case or Unicode form for one.
 func foldingLine(outDir string) string {
@@ -387,12 +395,12 @@ func (state *runState) confine(context.Context) error {
 }
 
 // logNotHeld logs how many distinct files were read without the hold the
-// run wanted, when there were any.
+// run wanted, when there were any, after a stop request too (Final).
 func (state *runState) logNotHeld() error {
 	if len(state.notHeld) == 0 {
 		return nil
 	}
-	return state.log.Line(fmt.Sprintf("access times not held: %d file(s)", len(state.notHeld)))
+	return state.log.Final(fmt.Sprintf("access times not held: %d file(s)", len(state.notHeld)))
 }
 
 // finishConsole waits a stated time for the console to write what is

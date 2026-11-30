@@ -225,6 +225,7 @@ func runCollection(ctx context.Context, options Options, host environment,
 		return ExitFatal
 	}
 	if err == nil {
+		state.watchStop(ctx)
 		err = state.execute(ctx)
 	}
 	return state.exitCode(ctx, err)

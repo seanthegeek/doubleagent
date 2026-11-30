@@ -17,7 +17,11 @@ import (
 const TimeFormat = "2006-01-02T15:04:05Z"
 
 // Log writes log lines. The clock is injected so tests can pin the time.
+// Stop, set once by the run, reports a stop request with its error; from
+// then on Line writes nothing, so a step a stop cut short never logs as if
+// it had failed, and the run's closing lines go through Final.
 type Log struct {
+	Stop    func() error
 	file    *os.File
 	console *Console
 	quiet   bool
@@ -102,13 +106,14 @@ func (log *Log) write(text string) error {
 	return err
 }
 
-// Line appends "<time> <text>\n" to the log file and queues "<text>\n" for
+// Final appends "<time> <text>\n" to the log file and queues "<text>\n" for
 // standard error (Console) unless the log is quiet, text written through
-// Printable, and returns the file's write error. The standard error copy is
-// queued even when the file write fails, so a full disk hides no message; the
-// file is the record, and a console that went away or stopped reading must
-// neither end nor stall the run.
-func (log *Log) Line(text string) error {
+// Printable, and returns the file's write error, whether or not a stop was
+// requested. The standard error copy is queued even when the file write
+// fails, so a full disk hides no message; the file is the record, and a
+// console that went away or stopped reading must neither end nor stall the
+// run.
+func (log *Log) Final(text string) error {
 	text = Printable(text)
 	fileError := log.write(text)
 	if !log.quiet {
@@ -118,6 +123,17 @@ func (log *Log) Line(text string) error {
 		return fmt.Errorf("write log: %w", syspath.NativeErrors(fileError))
 	}
 	return nil
+}
+
+// Line is Final until a stop is requested (Stop), after which it writes
+// nothing and returns the stop's error.
+func (log *Log) Line(text string) error {
+	if log.Stop != nil {
+		if err := log.Stop(); err != nil {
+			return err
+		}
+	}
+	return log.Final(text)
 }
 
 // FileLine appends "<time> <text>\n" to the log file only, for a line the

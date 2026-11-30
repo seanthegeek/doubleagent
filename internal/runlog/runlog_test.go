@@ -200,3 +200,45 @@ func TestDiscardWritesOnlyStandardError(t *testing.T) {
 		t.Errorf("stderr %q, want the escaped line", stderr.String())
 	}
 }
+
+func TestAfterAStopLineWritesNothingAndFinalStillWrites(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "run.log")
+	var stderr bytes.Buffer
+	console := NewConsole(io.Discard, &stderr)
+	pinned := time.Date(2026, 3, 4, 5, 6, 7, 0, time.UTC)
+	log, err := Open(path, false, console, func() time.Time { return pinned })
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stopped error
+	log.Stop = func() error { return stopped }
+	if err := log.Line("before"); err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stopped = errors.New("stop requested")
+	if err := log.Line("copy failed: x"); err != stopped {
+		t.Errorf("Line after the stop returned %v, want the stop's error", err)
+	}
+	if after, err := os.ReadFile(path); err != nil || !bytes.Equal(after, before) {
+		t.Errorf("the refused line changed the file to %q (%v), want %q", after, err, before)
+	}
+	if err := log.Final("interrupted"); err != nil {
+		t.Fatal(err)
+	}
+	if err := log.Close(); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	console.Finish(time.Minute)
+	want := "2026-03-04T05:06:07Z before\n2026-03-04T05:06:07Z interrupted\n"
+	if string(got) != want || stderr.String() != "before\ninterrupted\n" {
+		t.Errorf("file %q and stderr %q, want %q and the bare lines", got, stderr.String(), want)
+	}
+}

@@ -18,8 +18,11 @@ type Counts struct {
 // Writer writes rows to an io.Writer, one write per row, and remembers what
 // the summary needs: the counts, the paths written and the homes that have a
 // row, each path once per file system entry (syspath.Entries). It is not
-// safe for use by several goroutines.
+// safe for use by several goroutines. Stop, set once by the run, reports a
+// stop request with its error; from then on Write refuses a failure row
+// (refusesAfterStop).
 type Writer struct {
+	Stop    func() error
 	counts  Counts
 	paths   *syspath.Entries[struct{}]
 	homes   *syspath.Entries[struct{}]
@@ -36,9 +39,23 @@ func NewWriter(out io.Writer, same syspath.SameEntry) *Writer {
 		paths: syspath.NewEntries[struct{}](same), homes: syspath.NewEntries[struct{}](same)}
 }
 
+// refusesAfterStop reports whether a row of status is refused once a stop is
+// requested: a failure, since the open or read it records may be one the
+// stop itself refused. A collected row means a whole copy, and the other
+// rows come from an lstat, so they stay true.
+func refusesAfterStop(status Status) bool {
+	return status == ErrorCopy || status == ErrorRead
+}
+
 // Write appends row as one line, in one write, and counts it once the write
-// succeeds.
+// succeeds; after a stop request a failure row (refusesAfterStop) is not
+// written and the stop's error is returned.
 func (writer *Writer) Write(row Row) error {
+	if writer.Stop != nil && refusesAfterStop(row.Status) {
+		if err := writer.Stop(); err != nil {
+			return err
+		}
+	}
 	// The canonical forms are the keys; the written forms are native.
 	path, home := row.Path, row.Home
 	ownRow := path == home && row.ArchivePath == "" && row.Type == "dir"
