@@ -269,6 +269,37 @@ func TestDiscoveryAStopCutShortGivesTheStopsErrorAndNoProject(t *testing.T) {
 	}
 }
 
+func TestAStopDuringOneHomesScanLooksAtNoLaterHome(t *testing.T) {
+	root := filepath.ToSlash(t.TempDir())
+	var homes []users.Home
+	for _, user := range []string{"alice", "bob", "carol"} {
+		home := root + "/home/" + user
+		writeTree(t, home, map[string]string{".claude/history.jsonl": `{"project":"/srv/p"}` + "\n"})
+		homes = append(homes, users.Home{User: user, Path: home})
+	}
+	// The stop is reported from the first ask after the scan looked at
+	// alice's home; every path looked at from then on is counted.
+	stopped, lookedAt := false, 0
+	opener := &fsmeta.Opener{Stop: func() error {
+		if stopped {
+			return errors.New("stop requested")
+		}
+		return nil
+	}}
+	outOfScope := func(path string) (follow.Refusal, bool) {
+		inFirstHome := strings.HasPrefix(path, homes[0].Path+"/")
+		if stopped && !inFirstHome {
+			lookedAt++
+		}
+		stopped = stopped || inFirstHome
+		return follow.Refusal{}, false
+	}
+	_, _, err := Discover(homes, root, nil, nil, outOfScope, opener, nil, nil)
+	if err == nil || lookedAt != 0 {
+		t.Errorf("Discover looked at %d paths of the later homes after the stop (error %v), want none", lookedAt, err)
+	}
+}
+
 func TestTheNamedWalkStopsBeforeTheNextEntry(t *testing.T) {
 	dir := t.TempDir()
 	writeTree(t, dir, map[string]string{"a.jsonl": "{}\n", "b.jsonl": "{}\n", "c.jsonl": "{}\n"})

@@ -164,7 +164,8 @@ in `internal/parsers` itself, the tests of the registered parsers together in
   request reaches the source at the run's `fsmeta.Opener`: every open,
   listing and read of a source path goes through it or the
   `fsmeta.SourceFile` it returns, which refuse with the context's error.
-  Code that goes on to its next entry or pattern without such a call asks
+  Code that goes on to its next entry, pattern or home without such a
+  call, or that drops the refusal such a call returns, asks
   `Opener.Stopped` first, and a caller asks it once before using a result
   built from calls that may have been refused. The console
   writer (`runlog.Console`), ended by its closed queue, and the inventory's

@@ -144,8 +144,9 @@ file discovery or the relocation search is reading stops at its next read. The w
 that go on to their next entry with no open of their own (the catalog walk, which
 under `--inventory` records a file from its lstat, the sizing of an excluded
 directory, the `--env-scan-home` sweep and discovery's search for files by name) ask
-the opener before each entry, and the glob expander before each pattern; a step asks
-once before it uses a result that refused calls may have cut short (a table's
+the opener before each entry, the glob expander before each pattern and project
+discovery before each home, since a home's scan drops the refusals of its opens; a step
+asks once before it uses a result that refused calls may have cut short (a table's
 matches, the discovered projects). After the request the log takes only the run's
 closing lines (`interrupted`, the `FATAL:` lines, `staging directory not removed:`,
 `access time not held:` and its count), through `runlog.Log.Final`, and the manifest
