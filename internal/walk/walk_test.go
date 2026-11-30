@@ -664,14 +664,31 @@ func TestInventoryCountsOnlyRegularFiles(t *testing.T) {
 	}
 }
 
-func TestCancelledContextStopsTheWalk(t *testing.T) {
-	base := fixture{files: []string{"m/a"}}.build(t)
-	collector, rows, _ := testCollector(t, base, nil)
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	_, err := collector.CollectTree(ctx, "u", base, "agent", base+"/m")
-	if !errors.Is(err, context.Canceled) || rows.Len() != 0 {
-		t.Errorf("err %v, rows %q", err, rows.String())
+// stopAfter returns an opener whose stop is requested from its asked+1-th
+// question on, with the error stop.
+func stopAfter(asked int, stop error) *fsmeta.Opener {
+	return &fsmeta.Opener{Stop: func() error {
+		if asked--; asked < 0 {
+			return stop
+		}
+		return nil
+	}}
+}
+
+func TestAStopRequestEndsAnInventoryWalkBeforeTheNextEntry(t *testing.T) {
+	base := fixture{files: []string{"m/a", "m/b", "m/c", "m/d"}}.build(t)
+	stop := errors.New("stop requested")
+	collector, _, _ := testCollector(t, base, nil)
+	records := &inventoryRecords{}
+	collector.Inventory, collector.Records = true, records
+	// The test of m and its listing's open and read are answered. An
+	// inventory records a file from its lstat, with no open, so only the
+	// ask before each entry ends the walk.
+	collector.Stager.Opener = stopAfter(3, stop)
+	_, err := collector.CollectTree(context.Background(), "u", base, "agent", base+"/m")
+	if !errors.Is(err, stop) || len(records.lines) != 0 {
+		t.Errorf("err %v, records %q; want the stop's error and nothing recorded", err,
+			records.lines)
 	}
 }
 
@@ -872,5 +889,20 @@ func TestALinkOutOfTheRootIsSharedEvenWhenOneLineReachesIt(t *testing.T) {
 	}
 	if len(log.lines) != 1 || !strings.HasPrefix(log.lines[0], "  [shared] "+link+":") {
 		t.Errorf("log %q, want one line starting [shared] %s", log.lines, link)
+	}
+}
+
+func TestACatalogExpansionAStopCutShortIsNotUsed(t *testing.T) {
+	base := fixture{files: []string{".agent/settings.json"}}.build(t)
+	collector, _, log := testCollector(t, base, nil)
+	records := &inventoryRecords{}
+	collector.Inventory, collector.Records = true, records
+	stop := errors.New("stop requested")
+	collector.Stager.Opener = &fsmeta.Opener{Stop: func() error { return stop }}
+	table := []catalog.Entry{{Agent: "agent", Glob: ".agent/settings.json"}}
+	err := collector.CollectCatalog(context.Background(), "u", base, table, "")
+	if !errors.Is(err, stop) || len(records.lines) != 0 || len(log.lines) != 0 {
+		t.Errorf("err %v, records %q, log %q; want the stop's error and nothing recorded", err,
+			records.lines, log.lines)
 	}
 }

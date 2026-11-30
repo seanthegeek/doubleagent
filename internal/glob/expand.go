@@ -171,7 +171,13 @@ func (run *expansion) matchIn(directory, segment string) []string {
 
 // Expand is the package's Expand under the expander's check and opener,
 // each directory checked and listed at most once for the expander's life.
+// Once a stop is requested (fsmeta.Opener.Stopped) it returns nothing, since
+// a literal segment is looked up with an lstat where a listing was refused;
+// a caller asks the opener before using matches a stop may have cut short.
 func (expander *Expander) Expand(base, pattern string) ([]string, []Refusal) {
+	if expander.opener.Stopped() != nil {
+		return nil, nil
+	}
 	run := &expansion{Expander: expander, pattern: pattern}
 	paths := []string{base}
 	for _, segment := range strings.Split(pattern, "/") {

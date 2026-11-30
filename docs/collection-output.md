@@ -113,7 +113,7 @@ What a run leaves in the output directory depends on how it ended
 | Ending | What is left |
 | --- | --- |
 | Finished, exit `0` | The archive, its `.sha256` file, the manifest, `collection.json` and the log, ending `done:`. |
-| Told to stop, exit `130` | The log, ending `interrupted`, and the manifest of what the run did until then; the partial archive, the `.sha256` file and `collection.json` are removed. |
+| Told to stop, exit `130` | The log, ending `interrupted`, and the manifest of what the run did until then, with no `error_copy` or `error_read` row for a file or directory the stop left unread; the partial archive, the `.sha256` file and `collection.json` are removed. Under `-k` each copy of a source file in the staging directory is whole and has its row. |
 | A fatal error once the log is open, exit `2` | The log, ending `FATAL: ...`, and the manifest. A fatal error while archiving also leaves `collection.json`, which describes an archive that was not written, and no archive or `.partial` file, unless the finished archive could not be moved to its name: then the `.partial` file and its `.sha256` file are left too. |
 | Ended without cleaning up (`SIGKILL`, `SIGQUIT`, or Windows ending the process) | The log without a closing line, the manifest and the staging directory; when it was archiving, `collection.json`, and perhaps a `.partial` file and a `.sha256` file; when it was ended after the archive was moved to its name but before the `done:` line, the archive under its own name with its `.sha256` file, complete. |
 

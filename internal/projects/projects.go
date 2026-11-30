@@ -107,7 +107,7 @@ func keepProjectDirs(projects []Project, homes []users.Home, outOfScope RootExit
 // files not to read, by home and relative path; outOfScope (nil live) names
 // paths leaving the image root, behind which nothing is read, each link
 // returned once as a Refusal; opener reads every file; runOutput (nil: none)
-// names the run's own outputs, never read. Only a cancelled ctx is an error.
+// names the run's own outputs. The one error is a stop, asked after the scan.
 func Discover(ctx context.Context, homes []users.Home, root string, extra []string,
 	dropSecret func(home, relative string) bool, outOfScope RootExit, opener *fsmeta.Opener,
 	reach func(path string) string, runOutput func(path string) bool,
@@ -117,9 +117,6 @@ func Discover(ctx context.Context, homes []users.Home, root string, extra []stri
 	var found []Project
 	var refused []Refusal
 	for _, home := range homes {
-		if err := ctx.Err(); err != nil {
-			return nil, nil, err
-		}
 		if home.Path == "" {
 			continue
 		}
@@ -136,7 +133,7 @@ func Discover(ctx context.Context, homes []users.Home, root string, extra []stri
 		}
 		refused = append(refused, scan.refused...)
 	}
-	if err := ctx.Err(); err != nil {
+	if err := opener.Stopped(); err != nil {
 		return nil, nil, err
 	}
 	for _, path := range extra {

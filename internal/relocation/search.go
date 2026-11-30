@@ -263,9 +263,6 @@ func (run *search) searchFiles(ctx context.Context, user, home, base string, fil
 // searchStartup searches the scope's startup files under base for the hints
 // of user and home (both empty for the system).
 func (run *search) searchStartup(ctx context.Context, user, home, base, scope string) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
 	files, outOfRoot := listStartupFiles(base, scope, run.deps.Tables.StartupFiles,
 		run.deps.Expansion, run.deps.Opener, run.output())
 	if err := run.logOutOfRoot(outOfRoot); err != nil {

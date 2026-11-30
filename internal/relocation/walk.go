@@ -44,7 +44,12 @@ func readEntries(opener *fsmeta.Opener, directory string) []fs.DirEntry {
 // visit lists path if it is a regular file within the limit (0 for none),
 // counts it as skipped if over it, and visits a directory's entries. A
 // directory whose listing fails gives the entries read before the error.
+// The opener is asked before each path (fsmeta.Opener.Stopped), since a
+// file is listed from its lstat alone, with no open.
 func (walk *sweepWalk) visit(path string) error {
+	if err := walk.opener.Stopped(); err != nil {
+		return err
+	}
 	if walk.pruned(path) {
 		return nil
 	}
@@ -58,9 +63,6 @@ func (walk *sweepWalk) visit(path string) error {
 	}
 	if meta.Kind != fsmeta.Dir {
 		return nil
-	}
-	if err := walk.ctx.Err(); err != nil {
-		return err
 	}
 	for _, entry := range readEntries(walk.opener, path) {
 		if err := walk.visit(path + "/" + entry.Name()); err != nil {

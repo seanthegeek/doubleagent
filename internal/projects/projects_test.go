@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/seanthegeek/doubleagent/internal/follow"
+	"github.com/seanthegeek/doubleagent/internal/fsmeta"
 
 	"github.com/seanthegeek/doubleagent/internal/syspath"
 	"github.com/seanthegeek/doubleagent/internal/users"
@@ -257,11 +258,31 @@ func TestProjectOwner(t *testing.T) {
 	}
 }
 
-func TestDiscoverStopsWhenCancelled(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	homes := []users.Home{{User: "alice", Path: t.TempDir()}}
-	if _, _, err := Discover(ctx, homes, "", nil, nil, nil, nil, nil, nil); !errors.Is(err, context.Canceled) {
-		t.Errorf("err = %v, want context.Canceled", err)
+func TestDiscoveryAStopCutShortGivesTheStopsErrorAndNoProject(t *testing.T) {
+	home := t.TempDir()
+	writeTree(t, home, map[string]string{".claude/history.jsonl": `{"project":"/srv/p"}` + "\n"})
+	stop := errors.New("stop requested")
+	opener := &fsmeta.Opener{Stop: func() error { return stop }}
+	homes := []users.Home{{User: "alice", Path: home}}
+	found, _, err := Discover(context.Background(), homes, "", nil, nil, nil, opener, nil, nil)
+	if !errors.Is(err, stop) || len(found) != 0 {
+		t.Errorf("Discover after a stop = %v, %v; want no project and the stop's error", found, err)
+	}
+}
+
+func TestTheNamedWalkStopsBeforeTheNextEntry(t *testing.T) {
+	dir := t.TempDir()
+	writeTree(t, dir, map[string]string{"a.jsonl": "{}\n", "b.jsonl": "{}\n", "c.jsonl": "{}\n"})
+	asked := 0
+	opener := &fsmeta.Opener{Stop: func() error {
+		// The listing's open and its read are answered; then the stop.
+		if asked++; asked > 2 {
+			return errors.New("stop requested")
+		}
+		return nil
+	}}
+	scan := &homeScan{opener: opener}
+	if found := scan.findNamed(filepath.ToSlash(dir), "*.jsonl"); len(found) != 0 {
+		t.Errorf("findNamed after the stop found %q, want nothing", found)
 	}
 }

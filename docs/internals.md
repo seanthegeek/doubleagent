@@ -135,6 +135,31 @@ an inherited ignored state, and `signal.Ignored` reports it, for `SIGHUP` and `S
 only; a `SIGTERM` ignored at start cannot be seen and is caught as usual, so it still
 stops the run.
 
+A stop request reaches the source at the run's one opener (`fsmeta.Opener`): from
+then on every open, listing and read of a source path returns the request's error
+before its system call (`Opener.Stopped`). A file already open is read through the
+opener's `fsmeta.SourceFile`, whose `Read` and `ReadDir` ask too and which has no
+method that copies around `Read`, so a staging copy stops within one 32 KiB read and a
+file discovery or the relocation search is reading stops at its next read. The walks
+that go on to their next entry with no open of their own (the catalog walk, which
+under `--inventory` records a file from its lstat, the sizing of an excluded
+directory, the `--env-scan-home` sweep and discovery's search for files by name) ask
+the opener before each entry, and the glob expander before each pattern; a step asks
+once before it uses a result that refused calls may have cut short (a table's
+matches, the discovered projects). After the request the log takes only the run's
+closing lines (`interrupted`, the `FATAL:` lines, `staging directory not removed:`,
+`access time not held:` and its count), through `runlog.Log.Final`, and the manifest
+no `error_copy` or `error_read` row, so a refused open is never recorded as the
+file's failure; the rows it still takes are of files copied whole and of entries
+described by their own lstat, so under `-k` every staged copy of a source file has its
+row and none is partly copied. What still runs after the request is lstats and work on
+what was already read: in image mode the root check of each discovery source left
+before its open is refused (about 12 µs a path: a request early in the discovery of
+50,000 small files ended the run 0.43 s later), discovery's handling of the values it
+had read from a home's files (0.48 s after two seconds of reading a 512 MB history
+file) and a listing already in flight (0.12 s at 300,000 entries); then, without `-k`,
+the staging directory's removal (0.4 s for 16,000 staged files).
+
 The analysis commands (`detect`, `timeline`, `fleet`, `catalog`) set their handlers
 through the same function: `SIGINT` and `SIGTERM` cancel them, under the same
 exception, and on Linux and macOS `SIGPIPE` is caught and dropped, so a write to a

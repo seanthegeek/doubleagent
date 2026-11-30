@@ -5,16 +5,20 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/seanthegeek/doubleagent/internal/catalog"
 	"github.com/seanthegeek/doubleagent/internal/fsmeta"
 	"github.com/seanthegeek/doubleagent/internal/glob"
 	"github.com/seanthegeek/doubleagent/internal/manifest"
+	"github.com/seanthegeek/doubleagent/internal/runlog"
 	"github.com/seanthegeek/doubleagent/internal/stage"
 	"github.com/seanthegeek/doubleagent/internal/syspath"
 	"github.com/seanthegeek/doubleagent/internal/users"
@@ -371,14 +375,20 @@ func TestGlobSpecificity(t *testing.T) {
 	}
 }
 
-func TestCancelledContextStopsCollection(t *testing.T) {
+func TestAStopRequestStopsCollection(t *testing.T) {
 	fixture := newSetup(t, false)
 	fixture.write(t, "var/lib/docker/volumes/ollama/_data/f", "x")
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
+	stop := errors.New("stop requested")
+	stopped := func() error { return stop }
+	// The run's opener, log and manifest all see the stop.
+	fixture.collector.Stager.Opener = &fsmeta.Opener{Stop: stopped}
+	log := runlog.Discard(true, runlog.NewConsole(io.Discard, io.Discard), time.Now)
+	log.Stop, fixture.collector.Log, fixture.collector.Manifest.Stop = stopped, log, stopped
 	var notes []string
-	if _, err := Collect(ctx, fixture.collector, fixture.bases(), nil, &notes); err == nil {
-		t.Error("a cancelled context gave no error")
+	_, err := Collect(context.Background(), fixture.collector, fixture.bases(), nil, &notes)
+	if !errors.Is(err, stop) || fixture.rows.Len() != 0 {
+		t.Errorf("Collect after a stop = %v, rows %q; want the stop's error and no row", err,
+			fixture.rows.String())
 	}
 }
 

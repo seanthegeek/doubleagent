@@ -315,9 +315,6 @@ func (run *collection) collectVolumeDir(ctx context.Context, base, rel string) e
 	volumes, _ := glob.Expand(dir, "*", run.collector.RootCheck.Expansion(),
 		run.collector.Stager.Opener)
 	for _, volume := range volumes {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
 		meta, err := fsmeta.Lstat(volume)
 		if err != nil || meta.Kind != fsmeta.Dir {
 			continue

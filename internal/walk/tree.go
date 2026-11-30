@@ -144,12 +144,11 @@ func (collector *Collector) readEntries(directory string) ([]fs.DirEntry, error)
 // visitEntries lists directory and visits each entry in the order the
 // listing returns them. A listing that fails part way gives the directory
 // its error_read row, and the entries read before the failure are visited.
+// The opener is asked before each entry (Opener.Stopped), since under
+// --inventory a file is recorded from its lstat alone, with no open.
 func (collector *Collector) visitEntries(ctx context.Context, owner scope, found *treeWalk,
 	directory string,
 ) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
 	entries, err := collector.readEntries(directory)
 	if _, refused := follow.OutOfRoot(err); refused {
 		// Windows opened it outside the image root: logged once by the
@@ -162,6 +161,9 @@ func (collector *Collector) visitEntries(ctx context.Context, owner scope, found
 		}
 	}
 	for _, entry := range entries {
+		if err := collector.Stager.Opener.Stopped(); err != nil {
+			return err
+		}
 		path := directory + "/" + entry.Name()
 		isDir := descends(entry)
 		if collector.Inventory && !isDir && !entry.Type().IsRegular() {

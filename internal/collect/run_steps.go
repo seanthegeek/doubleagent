@@ -296,9 +296,6 @@ func (state *runState) collectProjects(ctx context.Context) error {
 		return err
 	}
 	for _, project := range found {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
 		if err := state.collectProject(ctx, project); err != nil {
 			return err
 		}
