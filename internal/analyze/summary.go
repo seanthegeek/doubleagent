@@ -16,7 +16,7 @@ import (
 func (o output) projects(entries projectObjects) projectObjects {
 	withheld := make(projectObjects, len(entries))
 	for i, entry := range entries {
-		withheld[i] = projectEntryJSON{path: o.text(entry.path), value: o.document(entry.value).(projectValueJSON)}
+		withheld[i] = projectEntryJSON{path: o.text(entry.path), value: withheldDocument(o.recorder, entry.value).(projectValueJSON)}
 	}
 	return withheld
 }
@@ -298,11 +298,11 @@ func (r *timelineRun) inventory(detected detection, agents []agentFiles) invento
 		Homes: r.homesWithMarks(detected.homes), Deduplicated: droppedCounts(r.dropped),
 		CollectedOnly: list(collectedOnly), SyncedSessions: counts[0], RelayedSessions: counts[1],
 		RemoteSessions: counts[2], RecoveredSessions: counts[3]}
-	withheld := r.out.document(document).(inventoryJSON)
+	withheld := withheldDocument(r.out.recorder, document).(inventoryJSON)
 	withheld.Problems = problemTexts(r.out.recorder, r.problems, r.problemSecrets)
 	outside := outsideProjects(entries, marks)
 	withheld.Projects = r.out.projects(projectsWhere(entries, scratch, false))
 	withheld.ScratchDirectories = r.out.projects(projectsWhere(entries, scratch, true))
-	withheld.OutsideProjects = r.out.document(outside.value).(projectValueJSON)
+	withheld.OutsideProjects = withheldDocument(r.out.recorder, outside.value).(projectValueJSON)
 	return withheld
 }

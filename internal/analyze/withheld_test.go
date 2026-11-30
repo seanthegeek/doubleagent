@@ -64,7 +64,7 @@ func TestEveryStringOfAJSONOutputGoesThroughTheReplacement(t *testing.T) {
 			document := reflect.ValueOf(test.document).Elem()
 			fillValue(document, secret)
 			var written bytes.Buffer
-			if err := writeJSON(&written, out.document(document.Interface())); err != nil {
+			if err := writeJSON(&written, withheldDocument(out.recorder, document.Interface())); err != nil {
 				t.Fatal(err)
 			}
 			if strings.Contains(written.String(), secret) || !strings.Contains(written.String(), `"P"`) {
@@ -223,7 +223,7 @@ func TestTheCopyReplacesEveryKindItReaches(t *testing.T) {
 	fillValue(reflect.ValueOf(&value).Elem(), secret)
 	value.Deep = secret
 	var written bytes.Buffer
-	if err := writeJSON(&written, output{recorder}.document(value)); err != nil {
+	if err := writeJSON(&written, withheldDocument(recorder, value)); err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(written.String(), secret) || strings.Count(written.String(), `"P"`) < 8 {

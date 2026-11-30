@@ -101,7 +101,7 @@ func collectEvidence(recorder *secrets.Recorder, rows []timeline.Row, sessions [
 		collectionProjectTexts(collection), collectedProjects(collection)) {
 		recorder.Collect(text)
 	}
-	output{recorder}.collect(newDetectionJSON(detected))
+	collectDocument(recorder, newDetectionJSON(detected))
 }
 
 // unknownAgent returns the first of agents that no parser of registry

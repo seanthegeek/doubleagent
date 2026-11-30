@@ -401,9 +401,9 @@ func runDetect(ctx context.Context, options DetectOptions, env Environment, stdo
 	}
 	// Everything detect prints is in its document with the files listed, so
 	// that is read for URL credentials before anything is printed.
-	out.collect(detectDocument(detected, collection, true))
+	collectDocument(out.recorder, detectDocument(detected, collection, true))
 	if options.JSON {
-		_ = writeJSON(stdout, out.document(detectDocument(detected, collection, options.Files)))
+		_ = writeJSON(stdout, withheldDocument(out.recorder, detectDocument(detected, collection, options.Files)))
 		return ExitFound
 	}
 	return printDetect(stdout, out, detected, collection, parsed, options.Files)
