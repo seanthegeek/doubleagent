@@ -100,12 +100,13 @@ func withheldValue(value reflect.Value, replace func(string) string) reflect.Val
 // withheldDocument returns a copy of document, a value encoding/json writes,
 // with every string in it (a field, an item of a list or array, a key or value
 // of a map, behind a pointer) through the recorder's Text, so no string of a
-// JSON output misses the replacement; without a recorder it returns document.
-// A field encoding/json skips is copied as it is. It cannot reach the fields
+// JSON output misses the replacement; with no recorder it returns document. A
+// field encoding/json skips is copied as it is. It cannot reach the fields
 // behind an embedded pointer of an unexported type, nor what a type's own
-// MarshalJSON or MarshalText writes, nor text written from a byte slice or a
-// ,string field, so an output type holds none of these
-// (TestEveryOutputTypeHoldsOnlyKindsTheCopyReaches), projectObjects excepted.
+// MarshalJSON or MarshalText writes (as a value or a map key), nor text
+// written from a byte slice (base64) or a ,string field, so an output type
+// holds none of these (TestEveryOutputTypeHoldsOnlyKindsTheCopyReaches),
+// projectObjects excepted, which output.projects replaces.
 func withheldDocument(recorder *secrets.Recorder, document any) any {
 	if recorder == nil {
 		return document

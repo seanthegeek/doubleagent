@@ -107,7 +107,7 @@ func writesItself(typ reflect.Type) bool {
 }
 
 // unreachable returns where in typ, a type an output is written from
-// (named place), a string lies that the copy of output.document cannot
+// (named place), a string lies that the copy of withheldDocument cannot
 // reach or that encoding/json writes from other than a string: behind an
 // embedded pointer of an unexported type, inside a type that writes itself
 // (json.Marshaler or encoding.TextMarshaler, as a value or a map key)
