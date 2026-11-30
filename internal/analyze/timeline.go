@@ -75,34 +75,32 @@ type timelineRun struct {
 	// identified; a problem past its end is the command's own.
 	problemSecrets []*secrets.Found
 	sessions       []timeline.SessionSummary
-	repositories   map[string]projectGit
 	detected       detection
 	out            output
 }
 
-// collectOutput reads every string the run's output will hold for the
+// collectEvidence reads every string the output of a run will hold for the
 // credentials of the URLs in it (secrets.Recorder.Collect): the rows and
-// sessions, which are all in memory, the problems, what detect finds, the
-// match patterns, the output directory, and the project paths of
-// collection.json and of project homes as the input spells them and as
-// inventory.json names them. inventory.json and the summary are made of
-// these.
-func (r *timelineRun) collectOutput() {
-	recorder := r.out.recorder
+// sessions, which are all in memory, the problems, the extra texts the
+// command adds, what detect finds, and the project paths of collection.json
+// and of project homes as the input spells them and as inventory.json names
+// them. Without a recorder it does nothing.
+func collectEvidence(recorder *secrets.Recorder, rows []timeline.Row, sessions []timeline.SessionSummary,
+	problems []string, collection *input.Collection, detected detection, extra ...string) {
 	if recorder == nil {
 		return
 	}
-	for _, row := range r.rows {
+	for _, row := range rows {
 		row.Collect(recorder)
 	}
-	for _, session := range r.sessions {
+	for _, session := range sessions {
 		session.Collect(recorder)
 	}
-	for _, text := range slices.Concat(r.problems, r.options.Match, []string{r.output},
-		collectionProjectTexts(r.collection), collectedProjects(r.collection)) {
+	for _, text := range slices.Concat(problems, extra,
+		collectionProjectTexts(collection), collectedProjects(collection)) {
 		recorder.Collect(text)
 	}
-	r.out.collect(newDetectionJSON(r.detected))
+	collectDocument(recorder, newDetectionJSON(detected))
 }
 
 // unknownAgent returns the first of agents that no parser of registry
@@ -209,11 +207,11 @@ func groupedSecondary(rows []dedup.Secondary) bool {
 // attached (timeline.Attach), so deduplication compares only the rows the
 // output shows, and the filter runs for real over the rows as attached.
 // Without a filter, or a group, every group goes with its first parent.
-func (r *timelineRun) choose(result parsers.Result) timeline.Choice {
-	if !r.filter.Active() || !timeline.Grouped(result.Primary) && !groupedSecondary(result.Secondary) {
+func choose(result parsers.Result, filter *rowfilter.RowFilter) timeline.Choice {
+	if !filter.Active() || !timeline.Grouped(result.Primary) && !groupedSecondary(result.Secondary) {
 		return nil
 	}
-	probe := *r.filter
+	probe := *filter
 	given := make([]timeline.Row, 0, len(result.Primary)+len(result.Secondary))
 	given = append(given, result.Primary...)
 	for _, secondary := range result.Secondary {
@@ -238,22 +236,28 @@ func countRows(rows []timeline.Row) map[[2]string]int {
 	return counts
 }
 
-// parse collects the rows of every artifact, settles the parent each group
-// of a repeated id goes with and the rows it shows (timeline.Attach), drops
-// the secondary rows a primary store holds, sorts and filters the rows,
-// writes out the shared texts they name (timeline.Resolve), and summarises
-// the sessions.
-func (r *timelineRun) parse(ctx context.Context) error {
-	result, err := r.registry.Collect(ctx, r.collection,
-		parserkit.Options{IncludeThinking: r.options.IncludeThinking}, r.options.Agents)
-	if err != nil {
-		return err
-	}
-	r.problems, r.problemSecrets = result.Problems, result.ProblemSecrets
+// settled is what settle makes of a parse result: the rows the output
+// shows, their count per agent and turn type, the agents that gave rows
+// before the filter, the duplicates dropped per agent, and the sessions.
+type settled struct {
+	rows     []timeline.Row
+	counts   map[[2]string]int
+	parsed   []string
+	dropped  map[string]int
+	sessions []timeline.SessionSummary
+}
+
+// settle turns the result of a parse into the rows of the output: it settles
+// the parent each group of a repeated id goes with and the rows it shows
+// (timeline.Attach), drops the secondary rows a primary store holds, sorts
+// and filters the rows, writes out the shared texts they name
+// (timeline.Resolve), and summarises the sessions. It reuses the result's
+// secondary slice in place, so the result is not used afterwards.
+func settle(result parsers.Result, filter *rowfilter.RowFilter, registry *parsers.Registry) settled {
 	// Deduplication sees exactly the rows the output will show, with the
 	// attributes they are shown with: a row its group leaves out neither
 	// takes a secondary copy nor, as a secondary row, takes a primary row.
-	choice := r.choose(result)
+	choice := choose(result, filter)
 	primary := timeline.Attach(result.Primary, choice)
 	secondary := result.Secondary[:0]
 	for _, each := range result.Secondary {
@@ -262,22 +266,37 @@ func (r *timelineRun) parse(ctx context.Context) error {
 			secondary = append(secondary, each)
 		}
 	}
-	r.rows, r.dropped = dedup.Deduplicate(primary, secondary, r.registry.Hooks())
-	r.counts = countRows(r.rows)
-	timeline.SortRows(r.rows)
+	var made settled
+	made.rows, made.dropped = dedup.Deduplicate(primary, secondary, registry.Hooks())
+	made.counts = countRows(made.rows)
+	timeline.SortRows(made.rows)
 	parsed := map[string]bool{}
-	for key := range r.counts {
+	for key := range made.counts {
 		parsed[key[0]] = true
 	}
-	r.parsed = sortedKeys(parsed)
-	if r.filter.Active() {
-		r.rows = r.filter.Apply(r.rows)
-		r.counts = countRows(r.rows)
+	made.parsed = sortedKeys(parsed)
+	if filter.Active() {
+		made.rows = filter.Apply(made.rows)
+		made.counts = countRows(made.rows)
 	}
 	// Only now are the rows of the output known, so each shared text is
 	// written in full in the first of them that names it.
-	timeline.Resolve(r.rows)
-	r.sessions = timeline.Summarise(r.rows, r.registry.Marks())
+	timeline.Resolve(made.rows)
+	made.sessions = timeline.Summarise(made.rows, registry.Marks())
+	return made
+}
+
+// parse collects the rows of every artifact and keeps what settle makes of
+// them.
+func (r *timelineRun) parse(ctx context.Context) error {
+	result, err := r.registry.Collect(ctx, r.collection,
+		parserkit.Options{IncludeThinking: r.options.IncludeThinking}, r.options.Agents)
+	if err != nil {
+		return err
+	}
+	r.problems, r.problemSecrets = result.Problems, result.ProblemSecrets
+	made := settle(result, r.filter, r.registry)
+	r.rows, r.counts, r.parsed, r.dropped, r.sessions = made.rows, made.counts, made.parsed, made.dropped, made.sessions
 	return nil
 }
 
@@ -370,7 +389,7 @@ func (r *timelineRun) printHeader(w io.Writer) {
 	for _, note := range r.collection.Notes {
 		fmt.Fprint(w, "note:      "+r.out.shown(note)+"\n")
 	}
-	for _, problem := range r.withheldProblems() {
+	for _, problem := range problemTexts(r.out.recorder, r.problems, r.problemSecrets) {
 		fmt.Fprint(w, "problem:   "+runlog.Printable(problem)+"\n")
 	}
 	filter := r.filter
@@ -464,9 +483,9 @@ func runTimeline(ctx context.Context, options TimelineOptions, env Environment, 
 	}
 	// Everything the output holds is read for URL credentials before any of
 	// it is written, so a long one is replaced in every output string.
-	run.repositories = projectRepositories(collection.Artifacts, &run.problems)
-	run.detected = detectWith(collection, parserAgents(registry), run.repositories)
-	run.collectOutput()
+	run.detected = detect(collection, parserAgents(registry), &run.problems)
+	collectEvidence(out.recorder, run.rows, run.sessions, run.problems, collection, run.detected,
+		slices.Concat(options.Match, []string{options.Output})...)
 	if err := run.writeRows(); err != nil {
 		return out.printError(ctx, stderr, err.Error())
 	}

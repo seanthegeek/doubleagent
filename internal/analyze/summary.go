@@ -16,7 +16,7 @@ import (
 func (o output) projects(entries projectObjects) projectObjects {
 	withheld := make(projectObjects, len(entries))
 	for i, entry := range entries {
-		withheld[i] = projectEntryJSON{path: o.text(entry.path), value: o.document(entry.value).(projectValueJSON)}
+		withheld[i] = projectEntryJSON{path: o.text(entry.path), value: withheldDocument(o.recorder, entry.value).(projectValueJSON)}
 	}
 	return withheld
 }
@@ -196,18 +196,19 @@ func (r *timelineRun) printTotals(w io.Writer, agents []agentFiles) {
 		" (homes, projects, scratch directories, counts per agent, problems)\n")
 }
 
-// withheldProblems returns the problem lines as the output writes them,
-// each with the readers' details of the parse that gave it.
-func (r *timelineRun) withheldProblems() []string {
-	problems := make([]string, len(r.problems))
-	for i, problem := range r.problems {
+// problemTexts returns the problem lines as the output writes them, each
+// with the readers' details of the parse that gave it: problemSecrets holds
+// what each parse identified, and a problem past its end is the command's own.
+func problemTexts(recorder *secrets.Recorder, problems []string, problemSecrets []*secrets.Found) []string {
+	texts := make([]string, len(problems))
+	for i, problem := range problems {
 		var found *secrets.Found
-		if i < len(r.problemSecrets) {
-			found = r.problemSecrets[i]
+		if i < len(problemSecrets) {
+			found = problemSecrets[i]
 		}
-		problems[i] = r.out.recorder.ProblemText(problem, found)
+		texts[i] = recorder.ProblemText(problem, found)
 	}
-	return problems
+	return texts
 }
 
 // homesWithMarks returns the homes array of inventory.json: each agent
@@ -297,11 +298,11 @@ func (r *timelineRun) inventory(detected detection, agents []agentFiles) invento
 		Homes: r.homesWithMarks(detected.homes), Deduplicated: droppedCounts(r.dropped),
 		CollectedOnly: list(collectedOnly), SyncedSessions: counts[0], RelayedSessions: counts[1],
 		RemoteSessions: counts[2], RecoveredSessions: counts[3]}
-	withheld := r.out.document(document).(inventoryJSON)
-	withheld.Problems = r.withheldProblems()
+	withheld := withheldDocument(r.out.recorder, document).(inventoryJSON)
+	withheld.Problems = problemTexts(r.out.recorder, r.problems, r.problemSecrets)
 	outside := outsideProjects(entries, marks)
 	withheld.Projects = r.out.projects(projectsWhere(entries, scratch, false))
 	withheld.ScratchDirectories = r.out.projects(projectsWhere(entries, scratch, true))
-	withheld.OutsideProjects = r.out.document(outside.value).(projectValueJSON)
+	withheld.OutsideProjects = withheldDocument(r.out.recorder, outside.value).(projectValueJSON)
 	return withheld
 }

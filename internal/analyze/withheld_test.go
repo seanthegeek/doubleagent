@@ -64,7 +64,7 @@ func TestEveryStringOfAJSONOutputGoesThroughTheReplacement(t *testing.T) {
 			document := reflect.ValueOf(test.document).Elem()
 			fillValue(document, secret)
 			var written bytes.Buffer
-			if err := writeJSON(&written, out.document(document.Interface())); err != nil {
+			if err := writeJSON(&written, withheldDocument(out.recorder, document.Interface())); err != nil {
 				t.Fatal(err)
 			}
 			if strings.Contains(written.String(), secret) || !strings.Contains(written.String(), `"P"`) {
@@ -107,7 +107,7 @@ func writesItself(typ reflect.Type) bool {
 }
 
 // unreachable returns where in typ, a type an output is written from
-// (named place), a string lies that the copy of output.document cannot
+// (named place), a string lies that the copy of withheldDocument cannot
 // reach or that encoding/json writes from other than a string: behind an
 // embedded pointer of an unexported type, inside a type that writes itself
 // (json.Marshaler or encoding.TextMarshaler, as a value or a map key)
@@ -223,7 +223,7 @@ func TestTheCopyReplacesEveryKindItReaches(t *testing.T) {
 	fillValue(reflect.ValueOf(&value).Elem(), secret)
 	value.Deep = secret
 	var written bytes.Buffer
-	if err := writeJSON(&written, output{recorder}.document(value)); err != nil {
+	if err := writeJSON(&written, withheldDocument(recorder, value)); err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(written.String(), secret) || strings.Count(written.String(), `"P"`) < 8 {

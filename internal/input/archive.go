@@ -31,21 +31,27 @@ func makeExtractionDir(workDir string) (string, error) {
 	return osfile.MkdirTemp(base, pattern)
 }
 
+// sidecarDigest returns the digest a .sha256 file holds, lower case: the
+// first run of characters in its bytes up to ASCII whitespace, or "" when
+// it holds none.
+func sidecarDigest(data []byte) string {
+	whitespace := func(character rune) bool { return strings.ContainsRune(textlines.ASCIIWhitespace, character) }
+	if fields := strings.FieldsFunc(textlines.ValidUTF8(data), whitespace); len(fields) > 0 {
+		return strings.ToLower(fields[0])
+	}
+	return ""
+}
+
 // verifySidecar returns the note for the archive's sha256 file, which a
 // note names as shownSidecar: verified, a warning that the digests differ,
-// or a warning that the file could not be read. The expected digest is the
-// file's first run of characters up to ASCII whitespace. An archive that
-// cannot be read is an error.
+// or a warning that the file could not be read. The expected digest is
+// sidecarDigest of the file. An archive that cannot be read is an error.
 func verifySidecar(archive, sidecar, shownSidecar string) (string, error) {
 	data, err := osfile.ReadFile(sidecar)
 	if err != nil {
 		return "WARNING archive sha256 not checked: " + describeError(shownSidecar, err), nil
 	}
-	expected := ""
-	whitespace := func(character rune) bool { return strings.ContainsRune(textlines.ASCIIWhitespace, character) }
-	if fields := strings.FieldsFunc(textlines.ValidUTF8(data), whitespace); len(fields) > 0 {
-		expected = strings.ToLower(fields[0])
-	}
+	expected := sidecarDigest(data)
 	file, err := osfile.Open(archive)
 	if err != nil {
 		return "", err
