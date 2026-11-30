@@ -1,7 +1,6 @@
 package walk
 
 import (
-	"context"
 	"os"
 	"testing"
 
@@ -35,10 +34,10 @@ func TestExcludedLinkIsASymlinkRowNeverFollowedOnWindows(t *testing.T) {
 				collector, recorder := windowsCollector(t, root, []string{"*excluded*"})
 				var err error
 				if throughWalk {
-					_, err = collector.CollectTree(context.Background(), "u", root+"/home/u",
+					_, err = collector.CollectTree("u", root+"/home/u",
 						"agent", root+"/home/u/.tool")
 				} else {
-					_, err = collector.CollectPath(context.Background(), "u", root+"/home/u",
+					_, err = collector.CollectPath("u", root+"/home/u",
 						"agent", link)
 				}
 				mustDo(t, err)

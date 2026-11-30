@@ -1,7 +1,6 @@
 package walk
 
 import (
-	"context"
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/follow"
@@ -134,7 +133,7 @@ func claimed(path, base string, claims *syspath.Entries[struct{}]) bool {
 // holds for it, or the owner's agent when agents is nil or has none, unless it
 // is no longer a link, is claimed, or already has a manifest row; each is
 // staged where base physically holds it, through the owner's stager.
-func (collector *Collector) recordPassedLinks(ctx context.Context, owner scope, base string,
+func (collector *Collector) recordPassedLinks(owner scope, base string,
 	links []string, seen *syspath.Entries[struct{}], agents *syspath.Entries[string],
 ) error {
 	baseStager, ownerAgent := owner.stager, owner.agent
@@ -152,7 +151,7 @@ func (collector *Collector) recordPassedLinks(ctx context.Context, owner scope, 
 		}
 		found, _ := LinkedParent(base, link, collector.check())
 		owner.stager = throughLinks(baseStager, found.From, found.Into)
-		if _, err := collector.collectPath(ctx, owner, link); err != nil {
+		if _, err := collector.collectPath(owner, link); err != nil {
 			return err
 		}
 	}
@@ -163,9 +162,9 @@ func (collector *Collector) recordPassedLinks(ctx context.Context, owner scope, 
 // under base ran through, as the relocation step does for a startup file: no
 // path is claimed, and each link is considered once in this call. stager is
 // the base's, which a link's own place in base is composed with.
-func (collector *Collector) RecordPassedLinks(ctx context.Context, user, base, home, agent string,
+func (collector *Collector) RecordPassedLinks(user, base, home, agent string,
 	stager stage.Stager, links []string,
 ) error {
 	owner := scope{user: user, home: home, agent: agent, stager: stager}
-	return collector.recordPassedLinks(ctx, owner, base, links, collector.pathSet(), nil)
+	return collector.recordPassedLinks(owner, base, links, collector.pathSet(), nil)
 }

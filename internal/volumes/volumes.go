@@ -1,7 +1,6 @@
 package volumes
 
 import (
-	"context"
 	"fmt"
 	"path"
 	"strconv"
@@ -219,7 +218,7 @@ func (run *collection) volumeUnreadable(volume, data string) (unreadable, refuse
 // when a stop is requested while the volume is being sized. Its other
 // metadata is meta, the _data directory's lstat taken before anything listed
 // it.
-func (run *collection) writeUnmatched(ctx context.Context, data string, meta fsmeta.Meta) error {
+func (run *collection) writeUnmatched(data string, meta fsmeta.Meta) error {
 	size, err := fsmeta.DiskUsageBytes(run.collector.Stager.Opener, data)
 	if err != nil {
 		return err
@@ -232,7 +231,7 @@ func (run *collection) writeUnmatched(ctx context.Context, data string, meta fsm
 
 // collectMatched walks a matched volume as a home of user docker. Directories
 // the walk could not read make the volume count as unreadable.
-func (run *collection) collectMatched(ctx context.Context, name, data string,
+func (run *collection) collectMatched(name, data string,
 	rule catalog.Entry,
 ) error {
 	collector := run.collector
@@ -242,7 +241,7 @@ func (run *collection) collectMatched(ctx context.Context, name, data string,
 	if collector.Inventory {
 		collector.Records.Match(rule.Agent, rule.Glob)
 	}
-	unreadable, err := collector.CollectVolume(ctx, dockerUser, rule.Agent, data)
+	unreadable, err := collector.CollectVolume(dockerUser, rule.Agent, data)
 	if err != nil {
 		return fmt.Errorf("collect volume %s: %w", syspath.ToNative(data), err)
 	}
@@ -260,7 +259,7 @@ func (run *collection) collectMatched(ctx context.Context, name, data string,
 // unmatched or unreadable one. A _data that is a link is skipped on its
 // lstat alone, before anything would follow it, so the outcome never depends
 // on what the link points at.
-func (run *collection) collectVolume(ctx context.Context, volume string) error {
+func (run *collection) collectVolume(volume string) error {
 	name := path.Base(volume)
 	data := volume + "/_data"
 	rule, matched := volumeRule(run.collector.Tables.DockerVolumes, name)
@@ -290,14 +289,14 @@ func (run *collection) collectVolume(ctx context.Context, volume string) error {
 	case !matched && run.collector.Inventory:
 		return nil
 	case !matched:
-		return run.writeUnmatched(ctx, data, meta)
+		return run.writeUnmatched(data, meta)
 	}
-	return run.collectMatched(ctx, name, data, rule)
+	return run.collectMatched(name, data, rule)
 }
 
 // collectVolumeDir collects every volume under base/rel. A volume that is a
 // symlink or not a directory is skipped uncounted.
-func (run *collection) collectVolumeDir(ctx context.Context, base, rel string) error {
+func (run *collection) collectVolumeDir(base, rel string) error {
 	// A link inside rel keeps volumeRoot's note; one at or above base, which
 	// volumeRoot does not look at, is out of the root's reach.
 	if leaves, err := run.leavesRoot(base); leaves || err != nil {
@@ -320,7 +319,7 @@ func (run *collection) collectVolumeDir(ctx context.Context, base, rel string) e
 			continue
 		}
 		run.counts.Found++
-		if err := run.collectVolume(ctx, volume); err != nil {
+		if err := run.collectVolume(volume); err != nil {
 			return err
 		}
 	}
@@ -328,14 +327,14 @@ func (run *collection) collectVolumeDir(ctx context.Context, base, rel string) e
 }
 
 // collectRoots tries the system volume directories, then each home's.
-func (run *collection) collectRoots(ctx context.Context, bases Bases, homes []users.Home) error {
+func (run *collection) collectRoots(bases Bases, homes []users.Home) error {
 	system := []struct{ base, rel string }{
 		{bases.System + "/var/lib", "docker/volumes"},
 		{bases.System + "/var/lib", "containers/storage/volumes"},
 		{bases.ProgramData, "Docker/volumes"},
 	}
 	for _, spec := range system {
-		if err := run.collectVolumeDir(ctx, spec.base, spec.rel); err != nil {
+		if err := run.collectVolumeDir(spec.base, spec.rel); err != nil {
 			return err
 		}
 	}
@@ -344,7 +343,7 @@ func (run *collection) collectRoots(ctx context.Context, bases Bases, homes []us
 			continue
 		}
 		for _, rel := range []string{"docker/volumes", "containers/storage/volumes"} {
-			if err := run.collectVolumeDir(ctx, home.Path+"/.local/share", rel); err != nil {
+			if err := run.collectVolumeDir(home.Path+"/.local/share", rel); err != nil {
 				return err
 			}
 		}
@@ -394,13 +393,13 @@ func (run *collection) noteDesktop(dirs []string) error {
 // data roots under bases and of every home in homes, and notes Docker
 // Desktop data. Notes are appended to notes and logged, with their paths in
 // native form. Under an inventory walk it records each matched volume through
-// collector.Records and writes no row. The error is a cancelled context or a
+// collector.Records and writes no row. The error is a stop request or a
 // failed log or manifest write; the counts are those reached so far.
-func Collect(ctx context.Context, collector *walk.Collector, bases Bases, homes []users.Home,
+func Collect(collector *walk.Collector, bases Bases, homes []users.Home,
 	notes *[]string,
 ) (Counts, error) {
 	run := &collection{collector: collector, notes: notes, outOfRoot: map[string]bool{}}
-	err := run.collectRoots(ctx, bases, homes)
+	err := run.collectRoots(bases, homes)
 	if err != nil {
 		return run.counts, err
 	}

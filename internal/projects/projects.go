@@ -1,7 +1,6 @@
 package projects
 
 import (
-	"context"
 	"slices"
 	"strings"
 
@@ -108,7 +107,7 @@ func keepProjectDirs(projects []Project, homes []users.Home, outOfScope RootExit
 // paths leaving the image root, behind which nothing is read, each link
 // returned once as a Refusal; opener reads every file; runOutput (nil: none)
 // names the run's own outputs. The one error is a stop, asked after the scan.
-func Discover(ctx context.Context, homes []users.Home, root string, extra []string,
+func Discover(homes []users.Home, root string, extra []string,
 	dropSecret func(home, relative string) bool, outOfScope RootExit, opener *fsmeta.Opener,
 	reach func(path string) string, runOutput func(path string) bool,
 ) ([]Project, []Refusal, error) {
@@ -120,7 +119,7 @@ func Discover(ctx context.Context, homes []users.Home, root string, extra []stri
 		if home.Path == "" {
 			continue
 		}
-		scan := &homeScan{ctx: ctx, root: root, user: home.User, home: home.Path, rules: rules,
+		scan := &homeScan{root: root, user: home.User, home: home.Path, rules: rules,
 			dropSecret: dropSecret, outOfScope: outOfScope, opener: opener, runOutput: runOutput}
 		scan.claudeCodeSources()
 		scan.cliSessionSources()

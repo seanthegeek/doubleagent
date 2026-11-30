@@ -50,7 +50,7 @@ func TestSweepVisitsEntriesInListingOrder(t *testing.T) {
 		}
 	}
 	expect(root)
-	walk := sweepWalk{ctx: context.Background(), pruned: func(string) bool { return false }}
+	walk := sweepWalk{pruned: func(string) bool { return false }}
 	if err := walk.visit(root); err != nil {
 		t.Fatal(err)
 	}

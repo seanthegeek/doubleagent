@@ -83,7 +83,7 @@ func (run *search) pruneTest(base string, table []catalog.Entry, scope string) f
 // for their size.
 func (run *search) sweep(ctx context.Context, user, base string, table []catalog.Entry,
 	scope string) error {
-	walk := sweepWalk{ctx: ctx, opener: run.deps.Opener, pruned: run.pruneTest(base, table, scope),
+	walk := sweepWalk{opener: run.deps.Opener, pruned: run.pruneTest(base, table, scope),
 		limit: run.deps.EnvScanMaxBytes}
 	if err := walk.visit(base); err != nil {
 		return err

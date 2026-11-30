@@ -3,7 +3,6 @@
 package volumes
 
 import (
-	"context"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -102,7 +101,7 @@ func TestCollectVolumesOverMixedImage(t *testing.T) {
 	imageFixture(t, fixture)
 	homes := []users.Home{{User: "alice", Path: filepath.Join(fixture.root, "home/alice")}}
 	var notes []string
-	got, err := Collect(context.Background(), fixture.collector, fixture.bases(), homes, &notes)
+	got, err := Collect(fixture.collector, fixture.bases(), homes, &notes)
 	if err != nil {
 		t.Fatal(err)
 	}

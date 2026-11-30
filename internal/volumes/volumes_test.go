@@ -3,7 +3,6 @@ package volumes
 import (
 	"bytes"
 	"cmp"
-	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -197,7 +196,7 @@ func TestCollectVolumes(t *testing.T) {
 			test.build(t, fixture)
 			homes := []users.Home{{User: "alice", Path: fixture.root + "/home/alice"}}
 			var notes []string
-			got, err := Collect(context.Background(), fixture.collector, fixture.bases(), homes, &notes)
+			got, err := Collect(fixture.collector, fixture.bases(), homes, &notes)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -222,7 +221,7 @@ func TestInventoryRecordsMatchedVolumesOnly(t *testing.T) {
 	fixture.write(t, "var/lib/docker/volumes/a0_usr/_data/f", "hi")
 	fixture.write(t, "var/lib/docker/volumes/postgres/_data/f", "hi")
 	var notes []string
-	got, err := Collect(context.Background(), fixture.collector, fixture.bases(), nil, &notes)
+	got, err := Collect(fixture.collector, fixture.bases(), nil, &notes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -385,7 +384,7 @@ func TestAStopRequestStopsCollection(t *testing.T) {
 	log := runlog.Discard(true, runlog.NewConsole(io.Discard, io.Discard), time.Now)
 	log.Stop, fixture.collector.Log, fixture.collector.Manifest.Stop = stopped, log, stopped
 	var notes []string
-	_, err := Collect(context.Background(), fixture.collector, fixture.bases(), nil, &notes)
+	_, err := Collect(fixture.collector, fixture.bases(), nil, &notes)
 	if !errors.Is(err, stop) || fixture.rows.Len() != 0 {
 		t.Errorf("Collect after a stop = %v, rows %q; want the stop's error and no row", err,
 			fixture.rows.String())
@@ -400,7 +399,7 @@ func TestUnmatchedVolumeRow(t *testing.T) {
 		t.Fatal(err)
 	}
 	var notes []string
-	if _, err := Collect(context.Background(), fixture.collector, fixture.bases(), nil, &notes); err != nil {
+	if _, err := Collect(fixture.collector, fixture.bases(), nil, &notes); err != nil {
 		t.Fatal(err)
 	}
 	data := syspath.ToNative(fixture.root + "/var/lib/docker/volumes/postgres/_data")
@@ -429,7 +428,7 @@ func TestBasesPlaceTheSystemVolumeDirectories(t *testing.T) {
 	fixture.write(t, "ProgramData/Docker/volumes/ignored/_data/f", "x")
 	bases := Bases{System: fixture.root + "/sys", ProgramData: fixture.root + "/data"}
 	var notes []string
-	got, err := Collect(context.Background(), fixture.collector, bases, nil, &notes)
+	got, err := Collect(fixture.collector, bases, nil, &notes)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,7 +1,6 @@
 package walk
 
 import (
-	"context"
 	"os"
 	"slices"
 	"strings"
@@ -73,17 +72,17 @@ func TestTheOpenerRefusesWhatWindowsOpensOutsideTheRoot(t *testing.T) {
 	collector.Stager.Opener = &fsmeta.Opener{Admit: confinement.Admit,
 		Report: func(path, reason string) { heldReports = append(heldReports, path) }}
 	before := fileTimes(t, outside+"/secret.txt")
-	home, ctx := root+"/Users/alice", context.Background()
+	home := root + "/Users/alice"
 	for _, path := range []string{home + "/notes.txt", home + "/j/secret.txt",
 		home + "/j/secret.txt"} {
-		_, err := collector.CollectPath(ctx, "alice", home, "agent", path)
+		_, err := collector.CollectPath("alice", home, "agent", path)
 		mustDo(t, err)
 	}
-	_, err = collector.CollectTree(ctx, "alice", home, "agent", home+"/j/dir")
+	_, err = collector.CollectTree("alice", home, "agent", home+"/j/dir")
 	mustDo(t, err)
 	// A directory reached by CollectPath is tested by DirReadError, whose
 	// listing is admitted too.
-	_, err = collector.CollectPath(ctx, "alice", home, "agent", home+"/j/other")
+	_, err = collector.CollectPath("alice", home, "agent", home+"/j/other")
 	mustDo(t, err)
 	if row := recorder.rowOf(t, home+"/notes.txt"); row["status"] != "collected" {
 		t.Errorf("the file inside the root was not collected: %v", row)

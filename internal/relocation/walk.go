@@ -1,7 +1,6 @@
 package relocation
 
 import (
-	"context"
 	"io/fs"
 
 	"github.com/seanthegeek/doubleagent/internal/fsmeta"
@@ -12,7 +11,6 @@ import (
 // never following a symlink or other reparse point (a Windows junction
 // included), and leaves out a pruned path with everything under it.
 type sweepWalk struct {
-	ctx     context.Context
 	opener  *fsmeta.Opener
 	pruned  func(path string) bool
 	limit   int64

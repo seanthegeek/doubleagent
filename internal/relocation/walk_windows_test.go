@@ -1,7 +1,6 @@
 package relocation
 
 import (
-	"context"
 	"slices"
 	"testing"
 
@@ -31,7 +30,7 @@ func TestSweepOrderOnWindows(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			root := syspath.FromNative(t.TempDir())
 			writeTree(t, root, test.files)
-			walk := sweepWalk{ctx: context.Background(), pruned: func(string) bool { return false }}
+			walk := sweepWalk{pruned: func(string) bool { return false }}
 			if err := walk.visit(root); err != nil {
 				t.Fatal(err)
 			}
@@ -50,7 +49,7 @@ func TestSweepOrderKeepsPruningAndSizeOnWindows(t *testing.T) {
 	root := syspath.FromNative(t.TempDir())
 	writeTree(t, root, map[string]string{"a/big": "123456", "a/small": "1", "b/kept": "",
 		"pruned/hidden": "", "top": ""})
-	walk := sweepWalk{ctx: context.Background(), limit: 2,
+	walk := sweepWalk{limit: 2,
 		pruned: func(path string) bool { return syspath.Equal(path, root+"/PRUNED") }}
 	if err := walk.visit(root); err != nil {
 		t.Fatal(err)

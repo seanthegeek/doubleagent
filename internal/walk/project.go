@@ -1,7 +1,6 @@
 package walk
 
 import (
-	"context"
 	"strings"
 
 	"github.com/seanthegeek/doubleagent/internal/follow"
@@ -276,7 +275,7 @@ func projectLine(user, project string, found place) string {
 // under an image root a project whose path leads out of the root, or cannot
 // be verified inside it, is not walked (RootCheck.OutOfRoot). Exception 15
 // says how this staging differs from staging under the recorded path.
-func (collector *Collector) CollectProject(ctx context.Context, user, home, project string) error {
+func (collector *Collector) CollectProject(user, home, project string) error {
 	// The links of the path inside home, the project itself included, get
 	// their rows; one leading out of home gets none. The files keep their
 	// recorded path and are staged where they physically are, never through
@@ -300,13 +299,13 @@ func (collector *Collector) CollectProject(ctx context.Context, user, home, proj
 	}
 	if len(place.links.Passed) > 0 && !collector.Inventory {
 		owner := scope{user: user, home: home, agent: sharedAgent, stager: collector.Stager}
-		err := collector.recordPassedLinks(ctx, owner, home, place.links.Passed,
+		err := collector.recordPassedLinks(owner, home, place.links.Passed,
 			collector.pathSet(), nil)
 		if err != nil {
 			return err
 		}
 	}
-	return collector.collectCatalog(ctx, user, project, collector.Tables.ProjectCatalog, "",
+	return collector.collectCatalog(user, project, collector.Tables.ProjectCatalog, "",
 		place.stager)
 }
 

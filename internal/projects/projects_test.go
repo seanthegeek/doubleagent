@@ -1,7 +1,6 @@
 package projects
 
 import (
-	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -118,7 +117,7 @@ func TestDiscoverKeepsACopiedFileApartFromTheNextValue(t *testing.T) {
 		"home/alice/.gemini/antigravity-cli/history.jsonl": `{"workspace":"/srv/e"}`,
 	}, "srv/a", "srv/b", "srv/c", "srv/d", "srv/e", "srv/a/srv/c")
 	homes := []users.Home{{User: "alice", Path: root + "/home/alice"}}
-	got, _, err := Discover(context.Background(), homes, root, nil, nil, nil, nil, nil, nil)
+	got, _, err := Discover(homes, root, nil, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -144,7 +143,7 @@ func TestDiscoverInventoryReadsNoSecretFile(t *testing.T) {
 	dropSecret := func(_, relative string) bool {
 		return relative == ".claude/history.jsonl" || relative == ".gemini/tmp/x/.project_root"
 	}
-	got, _, err := Discover(context.Background(), homes, root, nil, dropSecret, nil, nil, nil, nil)
+	got, _, err := Discover(homes, root, nil, dropSecret, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,7 +167,7 @@ func TestDiscoverReadsNoneOfTheRunsOwnOutputs(t *testing.T) {
 	runOutput := func(path string) bool {
 		return strings.Contains(path, "/.stage-r") || strings.Contains(path, "/r.")
 	}
-	got, _, err := Discover(context.Background(), homes, root, nil, nil, nil, nil, nil, runOutput)
+	got, _, err := Discover(homes, root, nil, nil, nil, nil, nil, runOutput)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -191,7 +190,7 @@ func TestDiscoverMergesAndFilters(t *testing.T) {
 		{User: "bob", Path: root + "/home/bob"}}
 	extra := []string{root + "/srv/given", root + "/home/bob/inside", root + "/srv/bobs",
 		"relative", root + "/srv/missing"}
-	got, _, err := Discover(context.Background(), homes, root+"/", extra, nil, nil, nil, nil, nil)
+	got, _, err := Discover(homes, root+"/", extra, nil, nil, nil, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -264,7 +263,7 @@ func TestDiscoveryAStopCutShortGivesTheStopsErrorAndNoProject(t *testing.T) {
 	stop := errors.New("stop requested")
 	opener := &fsmeta.Opener{Stop: func() error { return stop }}
 	homes := []users.Home{{User: "alice", Path: home}}
-	found, _, err := Discover(context.Background(), homes, "", nil, nil, nil, opener, nil, nil)
+	found, _, err := Discover(homes, "", nil, nil, nil, opener, nil, nil)
 	if !errors.Is(err, stop) || len(found) != 0 {
 		t.Errorf("Discover after a stop = %v, %v; want no project and the stop's error", found, err)
 	}

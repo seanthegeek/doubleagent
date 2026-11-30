@@ -1,7 +1,6 @@
 package walk
 
 import (
-	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -31,7 +30,7 @@ func TestANestedLineClaimsBothSpellingsACaseSensitiveDirectoryHolds(t *testing.T
 	writeFiles(t, home, "cs/Bar/one.txt", "cs/bar/two.txt")
 	collector, recorder := windowsCollector(t, "", nil)
 	table := []catalog.Entry{{Agent: "outer", Glob: "cs"}, {Agent: "inner", Glob: "cs/Bar"}}
-	mustDo(t, collector.CollectCatalog(context.Background(), "u", home, table, ""))
+	mustDo(t, collector.CollectCatalog("u", home, table, ""))
 	got := rowsByPath(t, recorder)
 	one := got[syspath.ToNative(home+"/cs/Bar/one.txt")]
 	two := got[syspath.ToNative(home+"/cs/bar/two.txt")]
@@ -109,7 +108,7 @@ func stagesBothOrRefuses(t *testing.T, marked bool) {
 	// As a run does: the probe says whether the staging directory folds case.
 	collector.Stager.FoldsCase = collector.Stager.Tree.FoldsCase("fs")
 	table := []catalog.Entry{{Agent: "tool", Glob: "cs"}}
-	mustDo(t, collector.CollectCatalog(context.Background(), "u", home, table, ""))
+	mustDo(t, collector.CollectCatalog("u", home, table, ""))
 	rows := scanStagedRows(t, collector, recorder)
 	seen, members, refused, respelled := rows.seen, rows.members, rows.refused, rows.respelled
 	wantRefused, wantMembers := 5, 7

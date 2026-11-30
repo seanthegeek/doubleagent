@@ -1,7 +1,6 @@
 package walk
 
 import (
-	"context"
 	"errors"
 	"io/fs"
 
@@ -208,7 +207,7 @@ func excludedMeta(path string) (string, fsmeta.Meta, bool) {
 // fsmeta.DiskUsageBytes. The owner is never read. It stops with the stop's
 // error when a stop is requested while a directory is being sized. One of
 // the run's own outputs gets no row.
-func (collector *Collector) writeExcluded(ctx context.Context, owner scope, path string) error {
+func (collector *Collector) writeExcluded(owner scope, path string) error {
 	if collector.Output.Holds(path) {
 		return nil
 	}

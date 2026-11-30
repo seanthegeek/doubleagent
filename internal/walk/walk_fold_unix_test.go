@@ -4,7 +4,6 @@ package walk
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -81,7 +80,7 @@ func TestALinkRefusedForACaseCollisionNamesNoArchivePath(t *testing.T) {
 	}
 	table := []catalog.Entry{{Agent: "claude", Glob: ".claude"}}
 	for i, name := range []string{"one", "two"} {
-		if err := collectors[i].CollectCatalog(context.Background(), "u",
+		if err := collectors[i].CollectCatalog("u",
 			parent+"/"+name+"/home/u", table, ""); err != nil {
 			t.Fatal(err)
 		}
@@ -114,7 +113,7 @@ func TestACopyInADirectorySpelledInAnotherCaseKeepsItsBytes(t *testing.T) {
 	}
 	table := []catalog.Entry{{Agent: "claude", Glob: ".claude"}}
 	for i, name := range []string{"one", "two"} {
-		if err := collectors[i].CollectCatalog(context.Background(), "u",
+		if err := collectors[i].CollectCatalog("u",
 			parent+"/"+name+"/home/u", table, ""); err != nil {
 			t.Fatal(err)
 		}
@@ -180,7 +179,7 @@ func TestALinkOutOfTheStageIsNeverListedThroughAnotherSpelling(t *testing.T) {
 	tables := [][]catalog.Entry{{{Agent: "cursor", Glob: ".config/cursor"}},
 		{{Agent: "cursor", Glob: ".config/Cursor/User"}}}
 	for i, name := range []string{"one", "two"} {
-		if err := collectors[i].CollectCatalog(context.Background(), "u",
+		if err := collectors[i].CollectCatalog("u",
 			parent+"/"+name+"/home/u", tables[i], ""); err != nil {
 			t.Fatal(err)
 		}
@@ -228,7 +227,7 @@ func TestARefusedCopyLooksAtNothingBehindAnotherEntrysLink(t *testing.T) {
 	tables := [][]catalog.Entry{{{Agent: "cursor", Glob: ".config/cursor"}},
 		{{Agent: "cursor", Glob: ".Config/cursor/User"}}}
 	for i, name := range []string{"one", "two"} {
-		if err := collectors[i].CollectCatalog(context.Background(), "u",
+		if err := collectors[i].CollectCatalog("u",
 			parent+"/"+name+"/home/u", tables[i], ""); err != nil {
 			t.Fatal(err)
 		}
@@ -267,7 +266,7 @@ func TestALinkThatCannotBeRecreatedIsRecorded(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = os.Chmod(staged, 0o755) })
 	table := []catalog.Entry{{Agent: "claude", Glob: ".claude"}}
-	if err := collector.CollectCatalog(context.Background(), "u", home, table, ""); err != nil {
+	if err := collector.CollectCatalog("u", home, table, ""); err != nil {
 		t.Fatal(err)
 	}
 	row := rowByPath(t, rows, home+"/.claude/L")
@@ -373,7 +372,7 @@ func TestTheSecretFlagUnderACaseVariantFollowsTheDiskSpelling(t *testing.T) {
 			for _, glob := range test.globs {
 				table = append(table, catalog.Entry{Agent: "agent", Glob: glob})
 			}
-			if err := collector.CollectCatalog(context.Background(), "u", home, table,
+			if err := collector.CollectCatalog("u", home, table,
 				""); err != nil {
 				t.Fatal(err)
 			}
@@ -400,7 +399,7 @@ func collectGoose(t *testing.T, files []string, globs []string) (string, *bytes.
 	for _, glob := range globs {
 		table = append(table, catalog.Entry{Agent: "goose", Glob: glob})
 	}
-	if err := collector.CollectCatalog(context.Background(), "u", home, table, ""); err != nil {
+	if err := collector.CollectCatalog("u", home, table, ""); err != nil {
 		t.Fatal(err)
 	}
 	return home, rows
@@ -456,7 +455,7 @@ func TestANestedLineSpelledOtherwiseThanTheDiskClaimsItsSubtreeOnce(t *testing.T
 	collector, rows, _ := testCollector(t, root, nil)
 	table := []catalog.Entry{{Agent: "antigravity", Glob: ".gemini/antigravity"},
 		{Agent: "gemini-cli", Glob: ".gemini"}}
-	mustDo(t, collector.CollectCatalog(context.Background(), "u", home, table, ""))
+	mustDo(t, collector.CollectCatalog("u", home, table, ""))
 	want := []string{home + "/.gemini/Antigravity/brain.json", home + "/.gemini/settings.json"}
 	if got := field(rows, "path"); !slices.Equal(got, want) {
 		t.Fatalf("rows of %q, want one row per file %q", got, want)
@@ -474,7 +473,7 @@ func TestALineInTheOtherCaseFindsAndFlagsTheFileAWindowsInstallMade(t *testing.T
 	collector.SecretGlobs = []string{"AppData/Roaming/devin/credentials.toml"}
 	collector.MaxSize = 1 << 10
 	table := []catalog.Entry{{Agent: "windsurf", Glob: "AppData/Roaming/devin/credentials.toml"}}
-	mustDo(t, collector.CollectCatalog(context.Background(), "u", home, table, ""))
+	mustDo(t, collector.CollectCatalog("u", home, table, ""))
 	row := rowByPath(t, rows, home+"/"+file)
 	if row == nil || row["secret"] != true || row["archive_path"] != "fs/home/u/"+file {
 		t.Errorf("row %v; want %s collected under the disk's spelling and flagged secret; rows %s",
@@ -522,7 +521,7 @@ func TestSpellingsOfOneEntryBelowADirectoryThatCannotBeListedGiveOneRowEach(t *t
 				"home/u/.config/Cursor/Cookies")
 			collector, rows, _ := testCollector(t, root, nil)
 			collector.SecretGlobs = nil
-			mustDo(t, collector.CollectCatalog(context.Background(), "u", home, test.table, ""))
+			mustDo(t, collector.CollectCatalog("u", home, test.table, ""))
 			var got []string
 			for i, path := range field(rows, "path") {
 				got = append(got, field(rows, "agent")[i]+" "+strings.TrimPrefix(path, home+"/"))
@@ -569,7 +568,7 @@ func TestANameBelowAHomeThatCannotBeListedKeepsTheCatalogsSpelling(t *testing.T)
 	collector.SecretGlobs = nil
 	table := []catalog.Entry{{Agent: "claude-desktop", Glob: "Library/Application Support/Claude"},
 		{Agent: "claude-desktop", Glob: "Library/Logs/Claude"}}
-	mustDo(t, collector.CollectCatalog(context.Background(), "u", home, table, ""))
+	mustDo(t, collector.CollectCatalog("u", home, table, ""))
 	if got := field(rows, "path"); !slices.Equal(got, []string{home + "/" + file}) {
 		t.Errorf("rows of %q, want the file under the catalog's spelling %s", got, file)
 	}

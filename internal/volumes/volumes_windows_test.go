@@ -1,7 +1,6 @@
 package volumes
 
 import (
-	"context"
 	"encoding/binary"
 	"encoding/json"
 	"os"
@@ -21,7 +20,7 @@ func TestUnmatchedVolumeRowCarriesTheDataDirectoryAttributes(t *testing.T) {
 	fixture := newSetup(t, false)
 	fixture.write(t, "var/lib/docker/volumes/postgres/_data/PG_VERSION", "16")
 	var notes []string
-	if _, err := Collect(context.Background(), fixture.collector, fixture.bases(), nil, &notes); err != nil {
+	if _, err := Collect(fixture.collector, fixture.bases(), nil, &notes); err != nil {
 		t.Fatal(err)
 	}
 	meta, err := fsmeta.Lstat(fixture.root + "/var/lib/docker/volumes/postgres/_data")
@@ -150,7 +149,7 @@ func TestDataJunctionOutOfTheRootGivesOneOutcome(t *testing.T) {
 		}
 		makeJunction(t, outside, fixture.root+"/var/lib/docker/volumes/v1/_data")
 		var notes []string
-		if _, err := Collect(context.Background(), fixture.collector, fixture.bases(), nil,
+		if _, err := Collect(fixture.collector, fixture.bases(), nil,
 			&notes); err != nil {
 			t.Fatal(err)
 		}
@@ -183,7 +182,7 @@ func TestAVolumeDirectoryTheOpenerRefusesIsNotCountedUnreadable(t *testing.T) {
 			Refusal: follow.Refusal{Link: path, Kind: follow.OpenedOutside}}
 	}}
 	var notes []string
-	counts, err := Collect(context.Background(), fixture.collector, fixture.bases(), nil, &notes)
+	counts, err := Collect(fixture.collector, fixture.bases(), nil, &notes)
 	if err != nil {
 		t.Fatal(err)
 	}

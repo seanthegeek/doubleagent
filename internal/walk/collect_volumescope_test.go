@@ -3,7 +3,6 @@
 package walk
 
 import (
-	"context"
 	"reflect"
 	"testing"
 )
@@ -15,10 +14,9 @@ func TestVolumeLinesApplyUnderAVolumeAndNotUnderAHome(t *testing.T) {
 	collector, rows, _ := testCollector(t, root, nil)
 	collector.MaxSize, collector.SecretGlobs = 0, nil
 	collector.VolumeExcludes, collector.VolumeSecretGlobs = []string{"models"}, []string{"config"}
-	ctx := context.Background()
-	_, err := collector.CollectPath(ctx, "u", home, "agent", home)
+	_, err := collector.CollectPath("u", home, "agent", home)
 	mustDo(t, err)
-	_, err = collector.CollectVolume(ctx, "docker", "agent", data)
+	_, err = collector.CollectVolume("docker", "agent", data)
 	mustDo(t, err)
 	type outcome struct{ status, secret string }
 	want := map[string]outcome{home + "/config": {"collected", "false"},
@@ -44,10 +42,9 @@ func TestAVolumeLineLeavesAHomesLibraryWhileAHomeLineInAnotherCaseApplies(t *tes
 	collector, rows, _ := testCollector(t, root, nil)
 	collector.MaxSize, collector.SecretGlobs = 0, nil
 	collector.Excludes, collector.VolumeExcludes = []string{"*/cache"}, []string{"library"}
-	ctx := context.Background()
-	_, err := collector.CollectPath(ctx, "u", home, "agent", home)
+	_, err := collector.CollectPath("u", home, "agent", home)
 	mustDo(t, err)
-	_, err = collector.CollectVolume(ctx, "docker", "agent", data)
+	_, err = collector.CollectVolume("docker", "agent", data)
 	mustDo(t, err)
 	want := map[string]string{home + "/Library/notes": "collected",
 		home + "/tool/Cache": "skipped_excluded", data + "/library": "skipped_excluded"}

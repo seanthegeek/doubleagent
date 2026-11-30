@@ -3,7 +3,6 @@
 package inventory
 
 import (
-	"context"
 	"os"
 	"path/filepath"
 	"strings"
@@ -91,7 +90,7 @@ func TestInventoryLinesOfAgentImage(t *testing.T) {
 		MaxSize: 1 << 20, Inventory: true, Records: aggregator,
 	}
 	home := filepath.Join(root, "home/alice")
-	if err := collector.CollectCatalog(context.Background(), "alice", home, tables.Catalog, ""); err != nil {
+	if err := collector.CollectCatalog("alice", home, tables.Catalog, ""); err != nil {
 		t.Fatal(err)
 	}
 	var got strings.Builder

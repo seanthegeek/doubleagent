@@ -145,7 +145,7 @@ func collectHomesWith(t *testing.T, root string, tables *catalog.Tables, setting
 	}
 	homes := users.Find(context.Background(), false, root, "", nil, nil, nil,
 		NewRootCheck(root).Reached).Homes
-	if err := collector.CollectUserHomes(context.Background(), homes); err != nil {
+	if err := collector.CollectUserHomes(homes); err != nil {
 		t.Fatal(err)
 	}
 	return edgeRun{rows: strings.Split(strings.TrimSuffix(rows.String(), "\n"), "\n"),

@@ -4,7 +4,6 @@ package walk
 
 import (
 	"bytes"
-	"context"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -74,7 +73,7 @@ func TestProjectThroughALinkInsideItsHome(t *testing.T) {
 			collector.Tables = &catalog.Tables{ProjectCatalog: []catalog.Entry{
 				{Agent: "project", Glob: "AGENTS.md"}, {Agent: "project", Glob: ".git/HEAD"}}}
 			project := home + "/.claude/proj"
-			mustDo(t, collector.CollectProject(context.Background(), "dot", home, project))
+			mustDo(t, collector.CollectProject("dot", home, project))
 			physical := "fs/home/dot/dotfiles/claude/proj"
 			want := map[string][]string{
 				"path": {home + "/.claude", project + "/AGENTS.md", project + "/.git",
@@ -165,7 +164,7 @@ func TestProjectThroughALinkOutOfItsHome(t *testing.T) {
 			collector.Tables = &catalog.Tables{ProjectCatalog: []catalog.Entry{{Agent: "project",
 				Glob: "AGENTS.md"}}}
 			project := home + "/code/proj"
-			mustDo(t, collector.CollectProject(context.Background(), "dot", home, project))
+			mustDo(t, collector.CollectProject("dot", home, project))
 			requireRows(t, rows, map[string][]string{"path": {project + "/AGENTS.md"},
 				"archive_path": {"fs/data/code/proj/AGENTS.md"}, "status": {"collected"}})
 			want := "Project [dot] " + project + " (through the symlinked directory " + home +
@@ -207,11 +206,11 @@ func TestProjectThatIsItselfALink(t *testing.T) {
 			agent := "shared"
 			if testCase.walkHome {
 				agent = "claude"
-				mustDo(t, collector.CollectCatalog(context.Background(), "dot", home,
+				mustDo(t, collector.CollectCatalog("dot", home,
 					[]catalog.Entry{{Agent: "claude", Glob: ".claude"}}, ""))
 			}
 			project := home + "/.claude/proj"
-			mustDo(t, collector.CollectProject(context.Background(), "dot", home, project))
+			mustDo(t, collector.CollectProject("dot", home, project))
 			requireRows(t, rows, map[string][]string{
 				"path":         {project, project + "/AGENTS.md"},
 				"archive_path": {"fs/home/dot/.claude/proj", "fs/home/dot/dotfiles/proj/AGENTS.md"},
@@ -347,7 +346,7 @@ func (testCase outOfRootCase) run(t *testing.T) {
 		home = root + "/home/dot"
 	}
 	project := root + "/" + testCase.project
-	mustDo(t, collector.CollectProject(context.Background(), "dot", home, project))
+	mustDo(t, collector.CollectProject("dot", home, project))
 	testCase.checkProbes(t, collector.Root, physical, project)
 	if testCase.notWalked == "" {
 		if !hasRow(rows, project+"/AGENTS.md", "collected") {
@@ -433,7 +432,7 @@ func TestProjectUnderNoHomeKeepsItsRecordedPath(t *testing.T) {
 	collector.MaxSize = 1 << 20
 	collector.Tables = &catalog.Tables{ProjectCatalog: []catalog.Entry{{Agent: "project",
 		Glob: "AGENTS.md"}}}
-	mustDo(t, collector.CollectProject(context.Background(), "", "", root+"/srv/link"))
+	mustDo(t, collector.CollectProject("", "", root+"/srv/link"))
 	if got := field(rows, "archive_path"); !reflect.DeepEqual(got, []string{"fs/srv/link/AGENTS.md"}) {
 		t.Errorf("archive paths %q", got)
 	}
@@ -479,7 +478,7 @@ func TestProjectOutsideTheRootAsGivenSaysSo(t *testing.T) {
 	collector.Tables = &catalog.Tables{ProjectCatalog: []catalog.Entry{{Agent: "project",
 		Glob: "AGENTS.md"}}}
 	project := outside + "/proj"
-	mustDo(t, collector.CollectProject(context.Background(), "", "", project))
+	mustDo(t, collector.CollectProject("", "", project))
 	want := []string{"Project " + project + ": is outside the image root; not walked"}
 	if !reflect.DeepEqual(log.lines, want) {
 		t.Errorf("log %q, want %q", log.lines, want)

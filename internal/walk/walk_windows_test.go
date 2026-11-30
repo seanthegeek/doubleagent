@@ -1,7 +1,6 @@
 package walk
 
 import (
-	"context"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
@@ -219,7 +218,7 @@ func TestRowsFollowTheWalkOnWindows(t *testing.T) {
 	writeFiles(t, home, "a/1.txt", "a/2.locked", "a/3cache/f", "a/4.txt", "a/sub/5.txt")
 	holdExclusively(t, home+"/a/2.locked")
 	collector, recorder := windowsCollector(t, "", []string{"a/3cache"})
-	_, err := collector.CollectPath(context.Background(), "u", home, "agent", home+"/a")
+	_, err := collector.CollectPath("u", home, "agent", home+"/a")
 	mustDo(t, err)
 	want := []string{
 		`row a\1.txt collected`,
@@ -240,7 +239,7 @@ func TestWalkVisitsEntriesInListingOrderOnWindows(t *testing.T) {
 		"home/u/.tool/e.txt", "home/u/elsewhere/secret.txt")
 	makeJunction(t, root+"/home/u/elsewhere", root+"/home/u/.tool/d")
 	collector, recorder := windowsCollector(t, root, nil)
-	_, err := collector.CollectPath(context.Background(), "u", root+"/home/u", "agent",
+	_, err := collector.CollectPath("u", root+"/home/u", "agent",
 		root+"/home/u/.tool")
 	mustDo(t, err)
 	var got []string
@@ -271,7 +270,7 @@ func TestClaimsAreFoldedOnWindows(t *testing.T) {
 			owner := scope{user: "u", home: home, agent: "agent", stager: collector.Stager,
 				claims: collector.pathSet()}
 			owner.claims.Put(testCase.claim, struct{}{})
-			_, err := collector.collectTree(context.Background(), owner, home+"/.tool")
+			_, err := collector.collectTree(owner, home+"/.tool")
 			mustDo(t, err)
 			want := []string{`row .tool\a.txt collected`}
 			if got := recorder.summary(t, home); !slices.Equal(got, want) {
@@ -296,7 +295,7 @@ func TestNamesNTFSKeepsApartAreTwoEntriesOnWindows(t *testing.T) {
 	collector, recorder := windowsCollector(t, "", nil)
 	table := []catalog.Entry{{Agent: "plain", Glob: ".tool/img"}, {Agent: "dotless", Glob: ".tool/\u0131mg"},
 		{Agent: "plain", Glob: ".tool/.secret"}, {Agent: "longs", Glob: ".tool/.\u017fecret"}}
-	mustDo(t, collector.CollectCatalog(context.Background(), "u", home, table, ""))
+	mustDo(t, collector.CollectCatalog("u", home, table, ""))
 	got := map[string]string{}
 	for _, row := range recorder.rows(t) {
 		got[row["path"].(string)] = row["agent"].(string) + " " + row["status"].(string)
@@ -318,7 +317,7 @@ func TestNestedLineInOtherCaseIsCollectedOnce(t *testing.T) {
 	collector, recorder := windowsCollector(t, "", nil)
 	table := []catalog.Entry{{Agent: "outer", Glob: ".tool"},
 		{Agent: "inner", Glob: ".TOOL/NESTED"}}
-	mustDo(t, collector.CollectCatalog(context.Background(), "u", home, table, ""))
+	mustDo(t, collector.CollectCatalog("u", home, table, ""))
 	agents := map[string]string{}
 	for _, row := range recorder.rows(t) {
 		agents[row["path"].(string)] += row["agent"].(string) + " "
@@ -338,7 +337,7 @@ func TestCaseVariantLinesGiveOneRowOnWindows(t *testing.T) {
 	collector, recorder := windowsCollector(t, "", nil)
 	table := []catalog.Entry{{Agent: "first", Glob: ".tool/f.txt"},
 		{Agent: "second", Glob: ".TOOL/F.TXT"}}
-	mustDo(t, collector.CollectCatalog(context.Background(), "u", home, table, ""))
+	mustDo(t, collector.CollectCatalog("u", home, table, ""))
 	native := syspath.ToNative(home + "/.tool/f.txt")
 	want := []string{
 		"log   [first] " + native,
@@ -390,7 +389,7 @@ func TestLinkNotRecreatedOnWindows(t *testing.T) {
 	collector, recorder := windowsCollector(t, root, nil)
 	// The staged link's directory is a file, so the link cannot be made.
 	writeFiles(t, collector.Stager.Dir, "fs/home/u/.tool")
-	_, err := collector.CollectPath(context.Background(), "u", root+"/home/u", "agent", link)
+	_, err := collector.CollectPath("u", root+"/home/u", "agent", link)
 	mustDo(t, err)
 	target, err := os.Readlink(link)
 	mustDo(t, err)
@@ -412,7 +411,7 @@ func TestJunctionIsASymlinkRowNeverDescended(t *testing.T) {
 	link := root + "/home/u/.tool/j"
 	makeJunction(t, root+"/home/u/elsewhere", link)
 	collector, recorder := windowsCollector(t, root, nil)
-	_, err := collector.CollectPath(context.Background(), "u", root+"/home/u", "agent",
+	_, err := collector.CollectPath("u", root+"/home/u", "agent",
 		root+"/home/u/.tool")
 	mustDo(t, err)
 	if rows := recorder.rows(t); len(rows) != 2 {
@@ -457,7 +456,7 @@ func TestSocketIsSkippedAsOtherOnWindows(t *testing.T) {
 	home := physicalTemp(t)
 	listenUnix(t, home, "s")
 	collector, recorder := windowsCollector(t, "", nil)
-	_, err := collector.CollectPath(context.Background(), "u", home, "agent", home+"/s")
+	_, err := collector.CollectPath("u", home, "agent", home+"/s")
 	mustDo(t, err)
 	row := recorder.rowOf(t, home+"/s")
 	if row["status"] != "skipped_special" || row["type"] != "other" || row["archive_path"] != "" {
@@ -484,7 +483,7 @@ func TestOwnerAndAttributesPerRowKind(t *testing.T) {
 	mustDo(t, err)
 	mustDo(t, windows.SetFileAttributes(hidden, windows.FILE_ATTRIBUTE_HIDDEN))
 	collector, recorder := windowsCollector(t, "", []string{".tool/cache"})
-	_, err = collector.CollectPath(context.Background(), "u", home, "agent", home+"/.tool")
+	_, err = collector.CollectPath("u", home, "agent", home+"/.tool")
 	mustDo(t, err)
 	mustDo(t, collector.WriteReadError("u", home, home+"/.tool", "denied"))
 	mustDo(t, collector.WriteReadError("u", home, home+"/plain.txt", "not a directory"))
@@ -515,7 +514,7 @@ func TestCollectedRowsOnWindows(t *testing.T) {
 	home := physicalTemp(t)
 	writeFiles(t, home, ".tool/file.txt")
 	collector, recorder := windowsCollector(t, "", nil)
-	_, err := collector.CollectPath(context.Background(), "u", home, "agent", home+"/.tool/file.txt")
+	_, err := collector.CollectPath("u", home, "agent", home+"/.tool/file.txt")
 	mustDo(t, err)
 	row := recorder.rowOf(t, home+"/.tool/file.txt")
 	meta, err := fsmeta.Lstat(home + "/.tool/file.txt")
@@ -547,7 +546,7 @@ func TestProjectsThroughJunctionsOnWindows(t *testing.T) {
 	collector, recorder := windowsCollector(t, root, nil)
 	collector.Tables.ProjectCatalog = []catalog.Entry{{Agent: "agents", Glob: "AGENTS.md"}}
 	project := root + "/home/dot/.claude/proj"
-	mustDo(t, collector.CollectProject(context.Background(), "dot", root+"/home/dot", project))
+	mustDo(t, collector.CollectProject("dot", root+"/home/dot", project))
 	row := recorder.rowOf(t, project+"/AGENTS.md")
 	if row["archive_path"] != "fs/home/dot/dotfiles/claude/proj/AGENTS.md" {
 		t.Errorf("row %v, want it staged where the home holds it", row)
@@ -628,7 +627,7 @@ func TestOtherReparsePointsAreLinksNeverEntered(t *testing.T) {
 			links, outside)
 	}
 	collector, recorder := windowsCollector(t, "", nil)
-	_, err := collector.CollectPath(context.Background(), "u", home, "agent", home+"/.tool")
+	_, err := collector.CollectPath("u", home, "agent", home+"/.tool")
 	mustDo(t, err)
 	want := []string{`row .tool\a.txt collected`, `row .tool\placeholder skipped_special`,
 		`row .tool\placeholder.txt skipped_special`}
@@ -638,7 +637,7 @@ func TestOtherReparsePointsAreLinksNeverEntered(t *testing.T) {
 	inventory, _ := windowsCollector(t, "", nil)
 	records := &fileRecords{}
 	inventory.Inventory, inventory.Records = true, records
-	_, err = inventory.CollectPath(context.Background(), "u", home, "agent", home+"/.tool")
+	_, err = inventory.CollectPath("u", home, "agent", home+"/.tool")
 	mustDo(t, err)
 	if !slices.Equal(records.sizes, []int64{int64(len(".tool/a.txt"))}) {
 		t.Errorf("inventory sizes %v, want a.txt only", records.sizes)
@@ -693,7 +692,7 @@ func TestInventoryLogsADirectoryItCannotList(t *testing.T) {
 	collector, recorder := windowsCollector(t, "", nil)
 	records := &fileRecords{}
 	collector.Inventory, collector.Records = true, records
-	_, err := collector.CollectPath(context.Background(), "u", home, "agent", home+"/.tool")
+	_, err := collector.CollectPath("u", home, "agent", home+"/.tool")
 	mustDo(t, err)
 	var readFailures []string
 	for _, event := range recorder.written {
@@ -731,7 +730,7 @@ func TestNamesEndingInADotOrASpaceAreTheirOwnEntries(t *testing.T) {
 		writeExtended(t, home+"/"+relative, content)
 	}
 	collector, recorder := windowsCollector(t, "", nil)
-	_, err := collector.CollectPath(context.Background(), "u", home, "agent", home+"/t")
+	_, err := collector.CollectPath("u", home, "agent", home+"/t")
 	mustDo(t, err)
 	rows := recorder.rows(t)
 	if len(rows) != len(contents) {
@@ -824,7 +823,7 @@ func walkThroughJunction(t *testing.T, root string) []string {
 	collector.RootCheck = NewRootCheck(root)
 	table := []catalog.Entry{{Agent: "vscode", Glob: ".config/Code/User"},
 		{Agent: "editors", Glob: ".config/*/User"}}
-	mustDo(t, collector.CollectCatalog(context.Background(), "u", root+"/home/u", table, "User u"))
+	mustDo(t, collector.CollectCatalog("u", root+"/home/u", table, "User u"))
 	return recorder.written
 }
 
@@ -872,7 +871,7 @@ func TestAJunctionRowNamesTheAgentsWhoseMatchesCrossIt(t *testing.T) {
 			makeJunction(t, root+"/home/u/dot", link)
 			collector, recorder := windowsCollector(t, root, nil)
 			collector.RootCheck = NewRootCheck(root)
-			mustDo(t, collector.CollectCatalog(context.Background(), "u", root+"/home/u",
+			mustDo(t, collector.CollectCatalog("u", root+"/home/u",
 				testCase.table, ""))
 			var agents []any
 			for _, row := range recorder.rows(t) {
