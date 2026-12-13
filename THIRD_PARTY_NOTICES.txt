@@ -11,7 +11,7 @@ Every binary is built with the build tags noasm and nounsafe, so the packages
 named under each module are the ones linked, for every release target.
 
 ================================================================================
-Toolchain: go1.27.4 (the Go runtime and standard library)
+Toolchain: go1.27.5 (the Go runtime and standard library)
 Licence: BSD-3-Clause, with the Go project's patent grant
 Linked: the runtime and the standard library packages the program imports, including the golang.org/x packages the standard library carries under src/vendor, which the same licence covers
 --------------------------------------------------------------------------------
