@@ -537,8 +537,17 @@ A `--format service` build passes the name compiled into it to the service dispa
 ([implant/sliver/runner/runner.go:121-122](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/implant/sliver/runner/runner.go#L121-L122),
 [client/command/generate/commands.go:373](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/client/command/generate/commands.go#L373)).
 For a service installed as own-process, Microsoft says that name "is ignored, but cannot be NULL"
-([SERVICE_TABLE_ENTRYW](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_table_entryw), 2026-12-13),
-so the installed service need not carry it (inference).
+([SERVICE_TABLE_ENTRYW](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_table_entryw), 2026-12-13).
+Go's `svc` package also passes the name to `RegisterServiceCtrlHandlerEx`
+([service.go:212](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/implant/vendor/golang.org/x/sys/windows/svc/service.go#L212)),
+and that function's page gives no own-process exception: it says only "This is the service name
+that the service control program specified in the CreateService function"
+([RegisterServiceCtrlHandlerExA](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-registerservicectrlhandlerexa), 2026-12-13).
+The older `RegisterServiceCtrlHandler` page says that for an own-process service the function "does
+not verify that the specified name is valid"
+([RegisterServiceCtrlHandlerA](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-registerservicectrlhandlera), 2026-12-13),
+so the installed service probably need not carry the compiled name, but Microsoft does not say so
+for the call Sliver makes (inference).
 No Run key, scheduled task, WMI subscription (a Windows Management Instrumentation event trigger),
 cron job, systemd unit or launchd plist code was found in the implant or the `exec` commands.
 

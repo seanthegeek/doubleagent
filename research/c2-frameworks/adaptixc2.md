@@ -205,12 +205,18 @@ was not traced.
 Neither implant installs persistence. `git grep -i` for `schtasks`, `crontab`, `LaunchAgent`,
 `CurrentVersion\Run`, `OpenSCManager`, `CreateService` and `autorun` under
 `AdaptixServer/extenders` finds no persistence code. The Beacon's Service Exe format is a program
-that can run as a Windows service, compiled with the dispatch-table name `AgentService` from the
-build form ([ax_config.axs:333-335](https://github.com/Adaptix-Framework/AdaptixC2/blob/e99535c9ef4642190f7ea125c2983d1611f1a3f3/AdaptixServer/extenders/beacon_agent/ax_config.axs#L333-L335),
+that can run as a Windows service, compiled with the service name `AgentService` from the build
+form ([ax_config.axs:333-335](https://github.com/Adaptix-Framework/AdaptixC2/blob/e99535c9ef4642190f7ea125c2983d1611f1a3f3/AdaptixServer/extenders/beacon_agent/ax_config.axs#L333-L335),
 [pl_main.go:611-618](https://github.com/Adaptix-Framework/AdaptixC2/blob/e99535c9ef4642190f7ea125c2983d1611f1a3f3/AdaptixServer/extenders/beacon_agent/pl_main.go#L611-L618)); the
-operator installs it. For a service installed as own-process, Microsoft says that name "is ignored,
-but cannot be NULL"
-([SERVICE_TABLE_ENTRYW](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_table_entryw), 2026-12-13),
+operator installs it. The Beacon passes that name to `StartServiceCtrlDispatcherA` and
+`RegisterServiceCtrlHandlerA`
+([main.cpp:23](https://github.com/Adaptix-Framework/AdaptixC2/blob/e99535c9ef4642190f7ea125c2983d1611f1a3f3/AdaptixServer/extenders/beacon_agent/src_beacon/beacon/main.cpp#L23),
+[main.cpp:58-66](https://github.com/Adaptix-Framework/AdaptixC2/blob/e99535c9ef4642190f7ea125c2983d1611f1a3f3/AdaptixServer/extenders/beacon_agent/src_beacon/beacon/main.cpp#L58-L66)).
+For a service installed as own-process, Microsoft says the dispatch-table name "is ignored, but
+cannot be NULL"
+([SERVICE_TABLE_ENTRYW](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_table_entryw), 2026-12-13)
+and that `RegisterServiceCtrlHandler` "does not verify that the specified name is valid"
+([RegisterServiceCtrlHandlerA](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-registerservicectrlhandlera), 2026-12-13),
 so the installed service need not be named `AgentService` (inference).
 
 Extension-Kit's lateral-movement BOFs leave service entries on the target:
