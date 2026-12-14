@@ -5,13 +5,13 @@
 +    "no_secrets": true,
 @@ after
    "counts": {
--    "collected": 1208,
+-    "collected": 1211,
 +    "collected": 447,
 @@ after
      "skipped_size": 1,
 -    "skipped_secret": 0,
-+    "skipped_secret": 761,
++    "skipped_secret": 764,
 @@ after
      "error_read": 0,
--    "collected_bytes": 29498
-+    "collected_bytes": 10003
+-    "collected_bytes": 30164
++    "collected_bytes": 10143

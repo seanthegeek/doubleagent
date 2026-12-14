@@ -92,9 +92,10 @@ the Windows installer uses `%USERPROFILE%\.decepticon`
 ([`install.ps1:113-114`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/scripts/install.ps1#L113-L114))
 and the Unix one `~/.decepticon`
 ([`install.sh:503-504`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/scripts/install.sh#L503-L504)).
-The `cli` container mounts the same folder at `/decepticon-home` and sets its home there
-([`docker-compose.yml:589`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L589),
-[`docker-compose.yml:595`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L595)),
+The `cli` container mounts the same folder at `/decepticon-home`
+([`docker-compose.yml:595`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L595))
+and sets its home there
+([`docker-compose.yml:589`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L589)),
 so what the terminal client writes lands in the host's home. Files the Python package writes under
 `Path.home()` land in the `langgraph` container's own `/root/.decepticon`, not on the host, except
 the telemetry folder, which is mounted
@@ -114,17 +115,30 @@ the telemetry folder, which is mounted
 | `.decepticon/docker-compose.yml`, `.decepticon/config/litellm.yaml` | The Compose file and the model proxy's configuration the launcher installs ([`updater.go:357-358`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/updater/updater.go#L357-L358)) |
 | `.decepticon/docker-compose.opscontrol.yml` | The Compose overlay of the operations daemon, rewritten at each start ([`supervisor.go:57-60`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/infracontrol/supervisor.go#L57-L60)) |
 | `.decepticon/.desktop-browser-*.yml`, `.desktop-compose-*.yml`, `.desktop-terminal-*.yml` | Compose overrides of the desktop runtime ([`desktop_browser.go:98`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L98), [`desktop_runtime.go:172`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_runtime.go#L172), [`desktop_terminal.go:75`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_terminal.go#L75)) |
-| `.decepticon/openshell-gateway.toml`, `.decepticon/openshell/` | Under Podman only: the OpenShell gateway's settings and data folder, with `tls/` holding its keys ([`openshell.go:61-70`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/openshell/openshell.go#L61-L70), [`openshell.go:89-94`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/openshell/openshell.go#L89-L94)) |
+| `.decepticon/openshell-gateway.toml` | The OpenShell gateway's settings, mode 0600, written under either container engine at every `decepticon start` and `decepticon serve` ([`openshell.go:89-94`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/openshell/openshell.go#L89-L94), called at [`start.go:477`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L477)); OpenShell is the service that creates the agents' sandbox containers. It names the gateway's data folder and holds no key ([`gateway.podman.toml.tmpl:18-22`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/openshell/gateway.podman.toml.tmpl#L18-L22)) |
+| `.decepticon/openshell/` | Under Podman only, the gateway's data folder, made with `tls/` inside it ([`openshell.go:61-70`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/openshell/openshell.go#L61-L70)); under Docker, the default engine, the data folder is `/var/lib/openshell` outside the home ([`openshell.go:77-87`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/openshell/openshell.go#L77-L87); [Credentials](#credentials)). It holds `tls/jwt/signing.pem`, `tls/jwt/public.pem` and `tls/jwt/kid`, the keys with which the gateway signs the tokens it gives sandbox supervisors ([`gateway.podman.toml.tmpl:18-22`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/openshell/gateway.podman.toml.tmpl#L18-L22)), written into `tls/` by the gateway image's `generate-certs` ([`docker-compose.yml:329-333`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L329-L333)); the gateway's SQLite database `gateway.db` ([`docker-compose.yml:366-368`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L366-L368)), whose tables were not read; and the supervisor binary the gateway extracts there ([`docker-compose.yml:325-328`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L325-L328)). The folder is also the gateway's home and data home ([`docker-compose.yml:371-372`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L371-L372)). The gateway image is not in this repository, so the binary's file name, and anything else the gateway writes there, is not known, and no exclusion names the binary |
 | `.decepticon/run/` | The operations daemon's folder, mode 0700 ([Run folder](#run-folder)) |
 | `.decepticon/bin/` | Windows only: the launcher, `decepticon.exe` ([`install.ps1:114`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/scripts/install.ps1#L114)); on Linux and macOS the launcher is `~/.local/bin/decepticon` ([`install.sh:504`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/scripts/install.sh#L504)) |
 | `.decepticon/langgraph/` | Made with mode 0700 at each start ([`start.go:295-297`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L295-L297)); nothing in the tree writes into it |
 | `.decepticon/telemetry/` | `install_id`, `mode` and `opt_out` ([`config.py:60-143`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/telemetry/config.py#L60-L143)), shared with the `langgraph` container |
 | `.decepticon/composer/<sha256>.json` | The terminal client's prompt history and unsent draft per engagement, mode 0600, written through `<name>.<pid>.tmp` ([`composerStorage.ts:11-35`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/cli/src/components/composerStorage.ts#L11-L35); [Composer history](#composer-history)) |
 | `.decepticon/blue-cursors/<sha256>.json` | `after` and `acknowledged`, the read position in the defensive ("Blue") event feed, written the same way ([`blueCursor.ts:7-26`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/cli/src/utils/blueCursor.ts#L7-L26)) |
+| `.decepticon/blue/<engagement>/blue.json` | The defensive ("Blue") sensor's settings for one engagement: `version`, `targets` (each an `id`, a local `upstream` URL that may carry no user name or password, log folders and `enabled`), `rules_file` and `watch` ([`2026-10-26-blue-engagement-configuration-design.md:87-121`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/design/2026-10-26-blue-engagement-configuration-design.md#L87-L121)); not a credential. The terminal client reads it at this path, or in the folder `DECEPTICON_BLUE_WORKSPACE` names ([`blue.ts:117-122`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/cli/src/commands/blue.ts#L117-L122)), and `decepticon-cli blue-engagement create` writes it through the AutoBot package, which is not in this repository ([`blue_engagement.py:18-28`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/cli/blue_engagement.py#L18-L28), [`blue_engagement.py:117-119`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/cli/blue_engagement.py#L117-L119)). In the default stack the client runs in the `cli` container as root, whose home is not the host's ([`cli.Dockerfile:80`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/containers/cli.Dockerfile#L80)), so the file is in that container unless the client runs on the host |
 | `.decepticon/workspace/<engagement>/` | One folder per engagement ([Engagement folders](#engagement-folders)) |
 | `.decepticon/mcp-servers.json` | MCP servers the agents may call, with their headers and environment, read and never written by the Python package ([`registry.py:27-46`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/mcp/registry.py#L27-L46)); the operator writes it, and in the default stack the package reads the container's copy, so a host file matters only when the package runs on the host |
 | `.decepticon/references/<slug>/`, `.decepticon/cache/cve.json` | Fetched reference repositories and a CVE cache, written by the Python package ([`fetch.py:26-30`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/references/fetch.py#L26-L30), [`cve.py:58-61`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/research/cve.py#L58-L61)), so in a container unless the package runs on the host |
-| `.decepticon/telemetry-deploy.env` | Keys of the project's own telemetry service, sourced by its maintainers' scripts ([`build_dashboard.py:13`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/telemetry-gateway/build_dashboard.py#L13)) |
+
+`.decepticon/telemetry-deploy.env` has no line. No code in the repository writes or reads it: it is
+named only in the docstrings of the project's own telemetry scripts, which tell their maintainers to
+load it into a shell by hand
+([`build_dashboard.py:13`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/telemetry-gateway/build_dashboard.py#L13),
+[`export_corpus.py:20-21`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/telemetry-gateway/export_corpus.py#L20-L21),
+[`redact_corpus.py:34-35`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/telemetry-gateway/redact_corpus.py#L34-L35)),
+and those scripts are not among the files the installers download
+([`install.sh:223-258`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/scripts/install.sh#L223-L258),
+[`install.ps1:124-127`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/scripts/install.ps1#L124-L127))
+or the launcher updates
+([`updater.go:350-359`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/updater/updater.go#L350-L359)).
 
 #### Run folder
 
@@ -140,42 +154,57 @@ engagement, rewritten at each start
 ([`docker_compose_backend.go:89-118`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/infracontrol/docker_compose_backend.go#L89-L118),
 called at
 [`start.go:396`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L396)),
-and `run/browser-runs/` the desktop browser's registrations
-([`desktop_browser.go:115`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L115)): one
-`<run UUID>/` folder per agent run that drives the operator's own browser, holding the browser's
-socket `browser.sock` and its descriptor `browser.json`, written through a temporary
-`browser.pending` and renamed into place. The host binds the socket; `run_with_native_browser`
-in `native_run.py` writes the descriptor and its temporary file
-([`native_run.py:64-92`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/browser/native_run.py#L64-L92)); nothing in this repository calls it
-except its tests, and the design note names an external desktop host as the caller
-([`owned-browser-v1.md:59-67`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/design/owned-browser-v1.md#L59-L67)). The descriptor
-holds `bootstrap_token`, which the function accepts only when it expires 60 seconds or less after
-it is written ([`native_run.py:84`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/browser/native_run.py#L84)), and the function removes the descriptor and its
-temporary file when the run ends
-([`native_run.py:98-109`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/browser/native_run.py#L98-L109)); a run killed before then
-leaves them. With no production caller, the descriptor is recorded as never written and gets no
-secret glob, a known gap ([Credentials](#credentials)). The other mode,
+and `run/browser-runs/` the registrations of the operator's own browser, which an agent run can
+drive. `decepticon serve --browser-registrations <path>`
+([`serve.go:37`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/serve.go#L37))
+accepts only `<home>/run/browser-runs` itself, as a private folder, and mounts it read-only into the
+`langgraph` container
+([`desktop_browser.go:111-139`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L111-L139),
+called at
+[`start.go:455-461`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L455-L461));
+the path is built from the home, not from `DECEPTICON_OPSCONTROL_RUN_DIR`, and the launcher refuses
+both browser modes on Windows
+([`desktop_browser.go:28-30`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L28-L30),
+[`desktop_browser.go:112-114`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L112-L114)).
+The design note gives that folder as the one the trusted host program passes to
+`run_with_native_browser`
+([`owned-browser-v1.md:52-67`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/design/owned-browser-v1.md#L52-L67),
+[`owned-browser-v1.md:94-114`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/design/owned-browser-v1.md#L94-L114)).
+That function makes one `<run UUID>/` folder per run, writes the descriptor as `browser.pending` and
+renames it to `browser.json`, beside the socket `browser.sock` the host binds
+([`native_run.py:64-92`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/browser/native_run.py#L64-L92)),
+and the package in the container reads `<run UUID>/browser.json` from the mount
+([`native_startup.py:43-80`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/browser/native_startup.py#L43-L80)).
+The descriptor holds `bootstrap_token` ([Credentials](#credentials)), which the function accepts
+only when it expires 60 seconds or less after it is written
+([`native_run.py:84`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/browser/native_run.py#L84)),
+and the function removes both files when the run ends
+([`native_run.py:98-109`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/browser/native_run.py#L98-L109));
+a run killed before then leaves them. The host program that calls the function is not in this
+repository, which calls it only from its tests. The other mode,
 `decepticon serve --browser-descriptor <path>`
 ([`serve.go:36`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/serve.go#L36),
-[`start.go:447-454`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L447-L454)), takes a single
-descriptor the caller has already written, in the same format with the same `bootstrap_token`,
-under a name the caller chooses; the launcher accepts it only as a private regular file directly
-in `run/`, beside a socket `run/browser.sock`, and only while its expiry is 60 seconds or less
-away ([`desktop_browser.go:35-78`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L35-L78)). Nothing in this repository
-writes that file or removes it: the launcher only reads it and mounts it into the `langgraph`
-container ([`desktop_browser.go:88-97`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L88-L97)), the design note says
-only that a trusted host supplies it
-([`owned-browser-v1.md:35-48`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/design/owned-browser-v1.md#L35-L48)), and how long it stays
-on disk is the host's choice. Its path is written into the Compose override
+[`start.go:447-454`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L447-L454)),
+takes a single descriptor the caller has already written, in the same format with the same
+`bootstrap_token`, under a name the caller chooses: the launcher requires only a private regular
+file of at most 16384 bytes directly in `run/`, beside a socket `run/browser.sock`, whose expiry is
+60 seconds or less away
+([`desktop_browser.go:35-78`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L35-L78)).
+It reads the file and mounts it into the `langgraph` container
+([`desktop_browser.go:88-97`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L88-L97));
+nothing in this repository writes or removes it, the design note says only that a trusted host
+supplies it
+([`owned-browser-v1.md:35-48`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/design/owned-browser-v1.md#L35-L48)),
+and how long it stays on disk is the host's choice. Its path is written into the Compose override
 `.desktop-browser-<random>.yml` in the home, removed when the command returns
-([`desktop_browser.go:98-107`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L98-L107), [`start.go:452`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L452)).
-On macOS, when the daemon runs as a launch agent,
-launchd writes its output to `run/opscontrol[.<stack>].out.log` and its errors to
-`run/opscontrol[.<stack>].err.log`, a path built from the home and not from
-`DECEPTICON_OPSCONTROL_RUN_DIR`
+([`desktop_browser.go:98-107`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L98-L107),
+[`start.go:452`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L452)).
+On macOS, when the daemon runs as a launch agent, launchd writes its output to
+`run/opscontrol[.<stack>].out.log` and its errors to `run/opscontrol[.<stack>].err.log`, a path
+built from the home and not from `DECEPTICON_OPSCONTROL_RUN_DIR`
 ([`launchd.go:156-199`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/infracontrol/launchd.go#L156-L199)).
-The folder is collected: the engagement map and the daemon's logs are evidence, and the sockets
-are not regular files.
+The folder is collected: the engagement map and the daemon's logs are evidence, and the sockets are
+not regular files.
 
 #### Engagement folders
 
@@ -261,12 +290,14 @@ whose tables were not read.
 Not collected: `decepticon_neo4j_logs` and `decepticon_bhce_neo4j_logs` (the Neo4j servers' logs);
 `decepticon_sliver_data` (a Sliver C2 server's state, with the `c2-sliver` profile,
 [`docker-compose.yml:631`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L631))
-and `havoc-data` from `docker-compose.havoc.yml` (a Havoc C2 server's state), described in the
-pages of those frameworks under [C2 frameworks](c2-frameworks.md); and every volume of a stack
-whose Compose project is not named `decepticon*`, as when another project is named or the stack is
-started with `docker compose` from a checkout in a folder with another name. Such a stack is found
-by listing volumes that hold `.langgraph_ops.pckl`. The containers' own writable layers are not
-collected either: the sandbox's `/tmp`, `/root` and `/conversation_history`, the `langgraph`
+and `decepticon_havoc-data`, the Compose key `havoc-data` in `docker-compose.havoc.yml` (a Havoc C2
+server's state,
+[`docker-compose.havoc.yml:30-31`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.havoc.yml#L30-L31)),
+described in the pages of those frameworks under [C2 frameworks](c2-frameworks.md); and every volume
+of a stack whose Compose project is not named `decepticon*`, as when another project is named or the
+stack is started with `docker compose` from a checkout in a folder with another name. Such a stack
+is found by listing volumes that hold `.langgraph_ops.pckl`. The containers' own writable layers are
+not collected either: the sandbox's `/tmp`, `/root` and `/conversation_history`, the `langgraph`
 container's `/root/.decepticon` (its `mcp-servers.json`, `references/` and `cache/`), and every
 container's `json-file` log, capped at three 10 MB files
 ([`docker-compose.yml:6-10`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L6-L10)).
@@ -317,9 +348,12 @@ More lines collect what the launcher writes in the home outside `.decepticon`:
   ([`launchd.go:83-117`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/infracontrol/launchd.go#L83-L117)),
   from the same callers as the systemd unit.
 
-`decepticon remove` does not uninstall the service, so the unit or plist outlives the home it
-names ([Persistence](#persistence)). Neither file holds a key: the unit loads the home's `.env`
-by path and names only the launcher, the home and the stack.
+`decepticon remove` does not uninstall the service, so the unit or plist outlives the home it names
+([Persistence](#persistence)). Neither file holds a key. Both name the launcher, the home, the stack
+when one is set, and the run folder when `DECEPTICON_OPSCONTROL_RUN_DIR` is set
+([`systemd.go:273-319`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/infracontrol/systemd.go#L273-L319),
+[`launchd.go:156-199`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/infracontrol/launchd.go#L156-L199));
+the plist also names its two log files, and only the unit loads the home's `.env`, by path.
 
 #### Other files outside `.decepticon`
 
@@ -368,17 +402,22 @@ volumes through the Compose project name
 ([`paths.go:120-156`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/infracontrol/paths.go#L120-L156)),
 and the stack name also suffixes the run folder's files and the service's name
 ([`paths.go:49-55`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/infracontrol/paths.go#L49-L55));
-`DECEPTICON_COMPOSE_ENV_FILE` names the settings file the terminal client reads, which the
-launcher still writes in the home
+`DECEPTICON_COMPOSE_ENV_FILE` names the settings file the terminal client reads, which the launcher
+still writes in the home
 ([`docker-compose.yml:591`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L591));
 `DECEPTICON_ENGAGEMENT_WORKSPACE` is set by the launcher on each start
 ([`start.go:383-387`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L383-L387)),
-so a value in a startup file moves nothing the launcher starts; `OPENSHELL_DATA_DIR` is a path
-inside a container
-([`docker-compose.yml:333`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L333));
+so a value in a startup file moves nothing the launcher starts; nor does one of
+`OPENSHELL_DATA_DIR`, the OpenShell gateway's data folder on the host, which the launcher sets on
+every start
+([`openshell.go:101-113`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/openshell/openshell.go#L101-L113));
 `SKILLOGY_STIX_BUNDLE` names one file of a container; and `LANGGRAPH_DISABLE_FILE_PERSISTENCE` set
-to `true` turns the volume's pickle files off rather than moving them
-(`_persistence.py @454`, `LANGGRAPH_DISABLE_FILE_PERSISTENCE`).
+to `true` turns the volume's pickle files off rather than moving them (`_persistence.py @454`,
+`LANGGRAPH_DISABLE_FILE_PERSISTENCE`). `DECEPTICON_BLUE_WORKSPACE`, read by the terminal client,
+puts one engagement's `blue.json` in the folder it names in place of `.decepticon/blue/<engagement>`
+([`blue.ts:117-122`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/cli/src/commands/blue.ts#L117-L122)),
+so its value stands for one engagement's folder rather than a fixed path under the home, and it has
+no table line; the Compose file does not pass it to the `cli` container.
 
 ### Credentials
 
@@ -386,14 +425,14 @@ to `true` turns the volume's pickle files off rather than moving them
 | --- | --- | --- |
 | `.decepticon/.env` | Model provider keys; the proxy's master and salt keys; the PostgreSQL and Neo4j passwords, generated at onboarding ([`secrets.go:20-42`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/config/secrets.go#L20-L42)); `LANGSMITH_API_KEY` when tracing is set up ([`onboard.go:1129-1133`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/onboard.go#L1129-L1133)) | `.decepticon/.env*` |
 | `.decepticon/.env.tmp-<random>` | The copy every save writes beside `.env` and renames over it; a failed save removes it, so only a process killed during a save leaves it ([`config.go:164-190`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/config/config.go#L164-L190)) | `.decepticon/.env*` |
-| `.decepticon/.env.bak` | A one-time copy of `.env` made before the launcher first appends missing keys to it ([`config.go:714-719`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/config/config.go#L714-L719)) | `.decepticon/.env*` |
+| `.decepticon/.env.bak` | A copy of `.env`, written by whichever of two steps of a start first changes `.env`, and never overwritten: the step that turns active `COMPOSE_PROFILES` lines into comments saves the `.env` from before it ([`config.go:829-837`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/config/config.go#L829-L837), called on every start at [`start.go:215`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L215)), and the step that appends keys missing from the template saves it before its first append ([`config.go:714-719`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/config/config.go#L714-L719), through the `env-backfill` step [`steps.go:40-56`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/migrate/steps.go#L40-L56), run on every start at [`start.go:237`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L237)) | `.decepticon/.env*` |
 | `.decepticon/.env.before-credential-migration` | A copy of `.env` with the old default passwords, made when an upgrade replaces them and never removed ([`legacy_credentials.go:236-246`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/legacy_credentials.go#L236-L246), called from [`start.go:308`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L308)) | `.decepticon/.env*` |
-| `.decepticon/.credential-migration.json` | `{"updates": {...}}`, the new `POSTGRES_PASSWORD`, `NEO4J_PASSWORD` and `LITELLM_MASTER_KEY` values, mode 0600; removed when the upgrade completes, so it is left only by an interrupted one ([`legacy_credentials.go:195-234`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/legacy_credentials.go#L195-L234), [`legacy_credentials.go:150-152`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/legacy_credentials.go#L150-L152)) | `.decepticon/.credential-migration.json` |
+| `.decepticon/.credential-migration.json` | `{"updates": {...}}`, mode 0600: the new `LITELLM_MASTER_KEY`, `POSTGRES_PASSWORD` and `NEO4J_PASSWORD` values for each of them that still held an old default, and, when `LITELLM_SALT_KEY` held one, `DECEPTICON_LEGACY_LITELLM_SALT` set to `true` with `LITELLM_SALT_KEY` set to the default `sk-decepticon-salt-change-me` when it was empty ([`legacy_credentials.go:205-225`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/legacy_credentials.go#L205-L225)); removed when the upgrade completes, so it is left only by an interrupted one ([`legacy_credentials.go:195-234`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/legacy_credentials.go#L195-L234), [`legacy_credentials.go:150-152`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/legacy_credentials.go#L150-L152)) | `.decepticon/.credential-migration.json` |
 | `.decepticon/mcp-servers.json` | MCP servers' `headers` and `env`, which can hold tokens | `.decepticon/mcp-servers.json` |
-| `.decepticon/telemetry-deploy.env` | The telemetry service's deployment keys | `.decepticon/telemetry-deploy.env` |
-| `.decepticon/openshell/tls/` | The OpenShell gateway's keys | `.decepticon/openshell/tls/*` |
-| `browser.json` and `browser.pending` in each `.decepticon/run/browser-runs/<run UUID>/` folder | The owned browser's descriptor, with `bootstrap_token`, valid for 60 seconds or less; `run_with_native_browser` removes it when the run ends, so only a run killed partway leaves it ([Run folder](#run-folder)). A known gap: nothing in this repository calls that function except its tests, so the file is recorded as never written and gets no secret glob; if a host outside the repository calls it, the file is collected under `.decepticon`, since `run/` is not excluded, without the secret flag | none |
-| `.decepticon/run/<name chosen by the caller>` | The single descriptor `decepticon serve --browser-descriptor` reads, with the same short-lived `bootstrap_token` ([Run folder](#run-folder)); the host that writes it decides when it is removed. A known gap: the name is the caller's, with no fixed name or extension, so no secret glob can name it, and it is collected with `run/` without the secret flag. The `.desktop-browser-*.yml` override, while it exists, names its path | none |
+| `.decepticon/openshell/tls/jwt/signing.pem` | Under Podman: the private key the OpenShell gateway signs its sandbox supervisors' tokens with, beside `public.pem` and `kid`, written by the gateway's `generate-certs`, which can write more files under `tls/` ([`docker-compose.yml:329-333`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L329-L333), [`gateway.podman.toml.tmpl:18-22`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/openshell/gateway.podman.toml.tmpl#L18-L22)) | `.decepticon/openshell/tls/*` |
+| `.decepticon/run/browser-runs/<run UUID>/browser.json` | The owned browser's descriptor, with `bootstrap_token`, valid for 60 seconds or less after it is written; `run_with_native_browser` removes it when the run ends, so a run killed partway leaves it ([Run folder](#run-folder)) | `.decepticon/run/browser-runs/*/browser.json` |
+| `.decepticon/run/browser-runs/<run UUID>/browser.pending` | The same descriptor before it is renamed to `browser.json`, left by a run killed between the write and the rename ([Run folder](#run-folder)) | `.decepticon/run/browser-runs/*/browser.pending` |
+| `.decepticon/run/<name chosen by the caller>` | The single descriptor `decepticon serve --browser-descriptor` reads, with the same short-lived `bootstrap_token` ([Run folder](#run-folder)); the host that writes it decides when it is removed, and the `.desktop-browser-*.yml` override names its path while that override exists. A known gap: the launcher's reader requires only a private regular file directly in `run/` and leaves the name, with no fixed part or extension, to the caller ([`desktop_browser.go:35-50`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L35-L50)), so no glob can name it. It is collected under `.decepticon`, and no glob can mark it as a secret | none |
 
 `.decepticon/.env*` also flags `.env.example`, a template with placeholder values. The database
 and pickle volumes and `events.jsonl` mix secrets with evidence and are listed in
@@ -402,9 +441,17 @@ sent with telemetry
 ([`config.py:124-143`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/telemetry/config.py#L124-L143)).
 No keychain is used.
 
+Under Docker, the default engine, the OpenShell gateway's data folder is `/var/lib/openshell` on the
+host, mounted at the same path in the gateway's containers
+([`openshell.go:77-87`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/openshell/openshell.go#L77-L87),
+[`docker-compose.yml:325-343`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L325-L343)),
+so its private signing key is `/var/lib/openshell/tls/jwt/signing.pem`. It is outside every home, no
+catalog line reaches it, and it is not collected ([`docs/coverage.md`](../docs/coverage.md)).
+
 Not collected: the subscription token files the operator creates for the subscription sign-in
 methods (Gemini, Copilot, Grok and Perplexity), which the launcher looks for as
-`~/.config/<service>/tokens.json` ([`config.go:580-602`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/config/config.go#L580-L602)):
+`~/.config/<service>/tokens.json`
+([`config.go:580-602`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/config/config.go#L580-L602)):
 
 - `~/.config/gemini/tokens.json`
   ([`setup-guide.md:594`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/setup-guide.md#L594))
@@ -518,7 +565,7 @@ The files, all in the volume's root:
 | `.langgraph_checkpoint.1.pckl` | Checkpoints ([Checkpoints](#checkpoints)) |
 | `.langgraph_checkpoint.2.pckl` | Pending writes |
 | `.langgraph_checkpoint.3.pckl` | Channel values: the messages and every other channel |
-| `store.pckl`, `store.vectors.pckl` | LangGraph's key-value store and its vectors (`store.py` lines `_STORE_FILE` and `_VECTOR_FILE`); what Decepticon keeps there was not read |
+| `store.pckl`, `store.vectors.pckl` | LangGraph's key-value store and its vectors (`store.py @2850`, `_STORE_FILE = os.path.join(".langgraph_api", "store.pckl")`; `store.py @2909`, `_VECTOR_FILE = os.path.join(".langgraph_api", "store.vectors.pckl")`); what Decepticon keeps there was not read |
 
 The checkpointer's stores are made in the order storage, writes, blobs
 ([`memory/__init__.py:93-95`](https://github.com/langchain-ai/langgraph/blob/b7d053b256157ac6b8e8ff5a0783f8a446a9c89e/libs/checkpoint/langgraph/checkpoint/memory/__init__.py#L93-L95))
@@ -1224,8 +1271,10 @@ a target would come from a C2 framework ([C2 frameworks](c2-frameworks.md)).
   [`SKILL.md:72-74`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/skills/shared/opsec/SKILL.md#L72-L74)),
   so a run that follows it sends neither the scanners' own User-Agents nor any fixed Decepticon
   string.
-- Pace: each sub-agent has a step limit, not a delay (recon and exploit 1000, post-exploitation
-  400,
+- Pace: each agent role has a step limit, not a delay, by default from 150 to 2000 steps by role,
+  for example 1000 for recon and 400 for post-exploitation
+  ([`finding_reporter.py:26`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/agents/standard/finding_reporter.py#L26),
+  [`exploiter.py:94`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/agents/plugins/exploiter.py#L94),
   [`recon.py:84`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/agents/standard/recon.py#L84),
   [`postexploit.py:82`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/agents/standard/postexploit.py#L82)),
   and the recon prompt asks the model to respect rate limits and back off when throttled
@@ -1282,7 +1331,9 @@ a target's logs to Decepticon are on the operator's side, in the threads' comman
   so the file is in that container unless it maps the path into `/workspace`.
 - Not determined: what `store.pckl` holds; the proxy's spend-log schema; the shapes of
   `findings/`, `report/` and `graph.json`; the quantum overlay's tables; whether the token
-  write-back reaches the host file; `httpx` 0.28.1's default User-Agent.
+  write-back reaches the host file; `httpx` 0.28.1's default User-Agent; what the OpenShell
+  gateway image writes in its data folder besides the files its settings name, including the
+  supervisor binary's name and `gateway.db`'s tables.
 - Not determined: the hosted Decepticon service and its dashboard, which are not in this
   repository
   ([`decepticon-threat-model.md:124-126`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/security/decepticon-threat-model.md#L124-L126)).

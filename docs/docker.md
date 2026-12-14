@@ -47,7 +47,8 @@ same pattern also takes BloodHound's `decepticon_bhce_neo4j_data`). Their
 files are copied one by one from a running database, so the copy is not
 guaranteed consistent; files over 256 MiB are skipped unless
 `--max-file-size 0` is given; and the analysis commands cannot read either
-database. Its `decepticon_neo4j_logs` volume is not matched
+database. Its `decepticon_neo4j_logs` and `decepticon_bhce_neo4j_logs`
+volumes are not matched
 ([Agent frameworks and self-hosted platforms](coverage.md#agent-frameworks-and-self-hosted-platforms)).
 
 ## Where volumes are found

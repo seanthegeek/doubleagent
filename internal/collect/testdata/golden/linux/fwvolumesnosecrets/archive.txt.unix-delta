@@ -50,7 +50,7 @@
 +"./fs/home/alice/.config/systemd/user/cai-cops-run_0123456789ab.service" 13ed7325c115ea36287374f5e47faa310289daee6257d68d7d289750b9ad9d9d
 @@ after
  "./fs/home/alice/.config/systemd/user/clawdbot-gateway.service" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
-+"./fs/home/alice/.config/systemd/user/decepticon-opscontrol.service" c14d63d23b84207cafe2bfb8173c3913da07c2e22bfa7c876a1ae211f9debe0d
++"./fs/home/alice/.config/systemd/user/decepticon-opscontrol.service" d2887b7c2802aed3157a89014f6d3b3a0ccff499f916d0a4842ed8235dc8bff2
 @@ after
  "./fs/home/alice/.crewai/model_catalog_cache.json" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/home/alice/.decepticon/" type 5

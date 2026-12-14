@@ -1398,8 +1398,9 @@ Python pickle files), and `decepticon*_postgres_data` and
 `decepticon*_neo4j_data`, each a whole database cluster
 ([docker.md](docker.md)). Flagged `secret: true`: `.decepticon/.env*`,
 `.decepticon/.credential-migration.json`, `.decepticon/mcp-servers.json`,
-`.decepticon/telemetry-deploy.env` and the OpenShell gateway's keys under
-`.decepticon/openshell/tls/`. Excluded: the Windows launcher in
+the OpenShell gateway's keys under `.decepticon/openshell/tls/`, and the
+browser descriptors `browser.json` and `browser.pending` under
+`.decepticon/run/browser-runs/`. Excluded: the Windows launcher in
 `.decepticon/bin`, the fetched reference repositories in
 `.decepticon/references` and the CVE cache in `.decepticon/cache`.
 `DECEPTICON_HOME`, `DECEPTICON_STATE_DIR`, `DECEPTICON_OPSCONTROL_RUN_DIR`,

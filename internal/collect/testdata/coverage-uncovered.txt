@@ -839,6 +839,8 @@ unix-only SECRET_GLOBS --no-secrets .config/zed/settings.json
 unix-only SECRET_GLOBS --no-secrets .config/zed/settings.json.bak
 unix-only SECRET_GLOBS --no-secrets .cursor/projects/*/mcp-auth.json
 unix-only SECRET_GLOBS --no-secrets .decepticon/openshell/tls/*
+unix-only SECRET_GLOBS --no-secrets .decepticon/run/browser-runs/*/browser.json
+unix-only SECRET_GLOBS --no-secrets .decepticon/run/browser-runs/*/browser.pending
 unix-only SECRET_GLOBS --no-secrets .xalgorix.env*
 unix-only SECRET_GLOBS --no-secrets .xalgorix/data/auth-profiles.json*
 unix-only SECRET_GLOBS --no-secrets .xalgorix/data/llm_keys.json*
@@ -859,6 +861,8 @@ unix-only SECRET_GLOBS .config/zed/settings.json
 unix-only SECRET_GLOBS .config/zed/settings.json.bak
 unix-only SECRET_GLOBS .cursor/projects/*/mcp-auth.json
 unix-only SECRET_GLOBS .decepticon/openshell/tls/*
+unix-only SECRET_GLOBS .decepticon/run/browser-runs/*/browser.json
+unix-only SECRET_GLOBS .decepticon/run/browser-runs/*/browser.pending
 unix-only SECRET_GLOBS .xalgorix.env*
 unix-only SECRET_GLOBS .xalgorix/data/auth-profiles.json*
 unix-only SECRET_GLOBS .xalgorix/data/llm_keys.json*

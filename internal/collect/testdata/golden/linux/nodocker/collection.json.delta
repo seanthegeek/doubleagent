@@ -5,8 +5,8 @@
 +    "no_docker": true,
 @@ after
    "counts": {
--    "collected": 1208,
-+    "collected": 1152,
+-    "collected": 1211,
++    "collected": 1155,
 @@ after
      "symlink": 18,
 -    "skipped_excluded": 446,
@@ -17,8 +17,8 @@
 +    "skipped_unmatched_volume": 0,
 @@ after
      "error_read": 0,
--    "collected_bytes": 29498
-+    "collected_bytes": 28761
+-    "collected_bytes": 30164
++    "collected_bytes": 29427
 @@ after
    "docker": {
 -    "volumes_found": 9,

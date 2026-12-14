@@ -96,7 +96,7 @@
 +"./fs/home/alice/.config/systemd/user/cai-cops-run_0123456789ab.service" 13ed7325c115ea36287374f5e47faa310289daee6257d68d7d289750b9ad9d9d
 @@ after
  "./fs/home/alice/.config/systemd/user/clawdbot-gateway.service" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
-+"./fs/home/alice/.config/systemd/user/decepticon-opscontrol.service" c14d63d23b84207cafe2bfb8173c3913da07c2e22bfa7c876a1ae211f9debe0d
++"./fs/home/alice/.config/systemd/user/decepticon-opscontrol.service" d2887b7c2802aed3157a89014f6d3b3a0ccff499f916d0a4842ed8235dc8bff2
 @@ after
  "./fs/home/alice/.continue/" type 5
 +"./fs/home/alice/.continue/config.yaml.bak" 699c6fcae5f64d87849ec4c6d6cff7c3741a1cfaa4006653cdaae9084cdec21d
@@ -123,14 +123,20 @@
 +"./fs/home/alice/.decepticon/mcp-servers.json" 32519e4d909bd7efcf52e3d749ace7ee6d1a6d3857f2e8ffce8864dca6f37e7f
 +"./fs/home/alice/.decepticon/openshell/" type 5
 +"./fs/home/alice/.decepticon/openshell/tls/" type 5
-+"./fs/home/alice/.decepticon/openshell/tls/server.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/.decepticon/openshell/tls/jwt/" type 5
++"./fs/home/alice/.decepticon/openshell/tls/jwt/kid" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/.decepticon/openshell/tls/jwt/public.pem" f1a8ee952e7a27549b65c5405d748cf2b36931686506b3370e4b9508584e07d0
++"./fs/home/alice/.decepticon/openshell/tls/jwt/signing.pem" cd51ef7ec1f3de3b6cee008f0c0f856cc03ff889b6b5f81c3573a543f0e15289
 +"./fs/home/alice/.decepticon/openshell-gateway.toml" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/home/alice/.decepticon/run/" type 5
++"./fs/home/alice/.decepticon/run/browser-runs/" type 5
++"./fs/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/" type 5
++"./fs/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/browser.json" 0d8628fa06c60a6e5fd1282cc6410eb1e36651b4f1afb825b87ae27ad16cfcf1
++"./fs/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/browser.pending" 0d8628fa06c60a6e5fd1282cc6410eb1e36651b4f1afb825b87ae27ad16cfcf1
 +"./fs/home/alice/.decepticon/run/opscontrol.pid" 859f0b154fdb2d630f45e1ecae4a862915435e663248bb8461d914696fc047cd
 +"./fs/home/alice/.decepticon/run/opscontrol.pid.log" eff64b343dcb2b1dc113648e7089b9ce9f8a7f6c7808a03a2cffb4ad7302f606
 +"./fs/home/alice/.decepticon/telemetry/" type 5
 +"./fs/home/alice/.decepticon/telemetry/install_id" 529fd7be6186b5592eabadca866d5a035db94b3595f0cc4de166861d7e797f94
-+"./fs/home/alice/.decepticon/telemetry-deploy.env" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/home/alice/.decepticon/workspace/" type 5
 +"./fs/home/alice/.decepticon/workspace/acme-q4/" type 5
 +"./fs/home/alice/.decepticon/workspace/acme-q4/events.jsonl" 746e8cac2da154fef5933f04c10a9a73f5036ab3908ff829f0042166291fa74f

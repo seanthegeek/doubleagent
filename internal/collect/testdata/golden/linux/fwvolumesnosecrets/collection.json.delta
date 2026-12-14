@@ -5,7 +5,7 @@
 +    "no_secrets": true,
 @@ after
    "counts": {
--    "collected": 1208,
+-    "collected": 1211,
 +    "collected": 455,
 @@ after
      "symlink": 18,
@@ -14,11 +14,11 @@
 @@ after
      "skipped_size": 1,
 -    "skipped_secret": 0,
-+    "skipped_secret": 878,
++    "skipped_secret": 881,
 @@ after
      "error_read": 0,
--    "collected_bytes": 29498
-+    "collected_bytes": 10031
+-    "collected_bytes": 30164
++    "collected_bytes": 10171
 @@ after
    "docker": {
 -    "volumes_found": 9,

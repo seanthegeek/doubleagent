@@ -6,7 +6,7 @@
 @@ after
    "counts": {
 -    "collected": 1077,
-+    "collected": 1208,
++    "collected": 1211,
 @@ after
      "symlink": 18,
 -    "skipped_excluded": 432,
@@ -18,7 +18,7 @@
 @@ after
      "error_read": 0,
 -    "collected_bytes": 26017
-+    "collected_bytes": 29498
++    "collected_bytes": 30164
 @@ after
    "docker": {
 -    "volumes_found": 4,

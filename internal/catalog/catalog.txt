@@ -1651,7 +1651,8 @@ volume|workdir/*/node_modules
 .decepticon/.env*
 .decepticon/mcp-servers.json
 .decepticon/openshell/tls/*
-.decepticon/telemetry-deploy.env
+.decepticon/run/browser-runs/*/browser.json
+.decepticon/run/browser-runs/*/browser.pending
 .factory/auth.encrypted
 .factory/auth.json
 .factory/auth.v2.*

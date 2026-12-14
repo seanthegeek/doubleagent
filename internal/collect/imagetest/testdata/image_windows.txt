@@ -441,7 +441,7 @@
 "root/Users/alice/.decepticon/.credential-migration-0123456789abcdef.complete" file "complete\n"
 "root/Users/alice/.decepticon/.credential-migration.json" file "{\"updates\":{\"POSTGRES_PASSWORD\":\"x\"}}\n"
 "root/Users/alice/.decepticon/.empty-credential" file ""
-"root/Users/alice/.decepticon/.env" file "ANTHROPIC_API_KEY=x\nDECEPTICON_HOME=/home/alice/.decepticon\n"
+"root/Users/alice/.decepticon/.env" file "ANTHROPIC_API_KEY=x\nDECEPTICON_HOME=C:\\Users\\alice\\.decepticon\n"
 "root/Users/alice/.decepticon/.env.bak" file "ANTHROPIC_API_KEY=x\n"
 "root/Users/alice/.decepticon/.env.before-credential-migration" file "POSTGRES_PASSWORD=x\n"
 "root/Users/alice/.decepticon/.env.example" file "ANTHROPIC_API_KEY=\n"
@@ -465,7 +465,6 @@
 "root/Users/alice/.decepticon/run/opscontrol.pid" file "4242\n"
 "root/Users/alice/.decepticon/run/opscontrol.pid.log" file "started\n"
 "root/Users/alice/.decepticon/telemetry" dir
-"root/Users/alice/.decepticon/telemetry-deploy.env" file "x\n"
 "root/Users/alice/.decepticon/telemetry/install_id" file "0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b\n"
 "root/Users/alice/.decepticon/workspace" dir
 "root/Users/alice/.decepticon/workspace/acme-q4" dir
