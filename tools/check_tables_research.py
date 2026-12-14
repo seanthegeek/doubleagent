@@ -9,7 +9,8 @@
 - `credential-unflagged`: a file a Credentials section names (`credential_paths`) that no
   secret glob flags on its base or a sibling base (`sibling_bases`), unless a Secrets span
   names it (`secrets_store`) or says it is not a credential (`denies_credential`).
-- `secret-under-exclusion`: a secret glob an exclusion always prunes, unless its comment names `--full`.
+- `secret-under-exclusion`: a secret glob an exclusion always prunes, unless its comment has the
+  line `flagged only with --full`; `secret-full-marker-stale`: that line where nothing prunes.
 - `exclusion-unowned`, `secret-unowned`: a glob no entry reaches, no volume document claims.
 - `volume-glob-unnamed`: a glob a docker-volume agent's document owns that no code span of its
   volume subsections (`is_volume_section`) names, once per such owner.
@@ -61,6 +62,8 @@ SHARED_DOCUMENT = "shared.md"
 SHARED_AGENTS = ("shared", "project")
 # Agents the agents page lists no row for, since `project` is not an agent.
 ROWLESS_AGENTS = frozenset({"project"})
+# The comment line that marks a secret glob kept for `--full`, which an exclusion otherwise prunes.
+FULL_ONLY = "flagged only with --full"
 WORDING_PHRASES = ("not flagged", "collected unflagged", "may embed", "can embed", "left unflagged")
 # Extensions that make a one-segment code span a file name rather than a key.
 FILE_EXTENSIONS = frozenset(
@@ -722,19 +725,27 @@ def secrets_under_exclusions(repository: Repository) -> Iterator[Finding]:
     """Yield `secret-under-exclusion` for each secret glob an exclusion always prunes.
 
     A `volume|` exclusion prunes only below a volume, so it hides only `volume|` secret globs.
-    A glob whose comment says `--full` is meant for that run, which turns exclusions off, and
-    is left out.
+    A glob with a comment line that is exactly `flagged only with --full` is meant for `--full`,
+    which turns exclusions off, and is left out; one so marked that no exclusion prunes is
+    `secret-full-marker-stale`.
     """
     for line in repository.tables.secret:
-        if any("--full" in text for text in line.comment):
-            continue
         exclusions = [
             exclusion.glob
             for exclusion in repository.tables.exclude
             if is_volume_relative(line) or not is_volume_relative(exclusion)
         ]
-        if all(excluded(sample, exclusions) for sample in secret_samples(line.glob)):
-            agent = line_agent(repository, line)
+        pruned = all(excluded(sample, exclusions) for sample in secret_samples(line.glob))
+        agent = line_agent(repository, line)
+        if FULL_ONLY in line.comment:
+            if not pruned:
+                message = (
+                    "no exclusion prunes this glob, so the %r marker is not needed" % FULL_ONLY
+                )
+                yield Finding(
+                    agent, "secret-full-marker-stale", line.glob, CATALOG_PATH, line.line, message
+                )
+        elif pruned:
             message = "an exclusion matches every path of this secret glob, so it is never flagged"
             yield Finding(
                 agent, "secret-under-exclusion", line.glob, CATALOG_PATH, line.line, message

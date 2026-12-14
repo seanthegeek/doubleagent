@@ -76,9 +76,10 @@ below; the others are the reviewer's.
   match, the exclusion wins and the directory's `skipped_excluded` is the
   subtree's only row; a credential inside needs a narrower exclusion
   (`hermes-agent/[!.]*` keeps `.env`).
-  A secret glob kept for `--full` alone, which turns exclusions off, says so
-  in its comment (`--full`), so `tools/check_tables_research.py` does not report
-  it as hidden.
+  A secret glob kept for `--full` alone, which turns exclusions off, has the
+  comment line `flagged only with --full` (the whole line), so
+  `tools/check_tables_research.py` does not report it as hidden; the marker on a
+  glob no exclusion prunes is a finding.
 - **Case.** Every glob ignores ASCII case on every platform, and a match
   is spelled as its directory lists it, so a path is listed once, in the
   spelling its research document gives for the platform the agent writes

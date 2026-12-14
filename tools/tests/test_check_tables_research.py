@@ -753,12 +753,25 @@ def test_a_volume_exclusion_hides_only_volume_secret_globs(tmp_path):
     assert findings(root, "secret-under-exclusion") == [("-", "models/key")]
 
 
-def test_a_secret_glob_commented_as_for_full_runs_is_not_hidden(tmp_path):
-    catalog = CATALOG.replace(
-        ".alpha/auth.json\n",
-        ".alpha/auth.json\n# Kept only by --full, which turns exclusions off\n.alpha/cache/*.key\n",
-    )
-    root = repository(tmp_path, catalog=catalog)
+def marked(comment: str, glob: str = ".alpha/cache/*.key") -> str:
+    """Return the catalog with a secret `glob` under `comment`."""
+    return CATALOG.replace(".alpha/auth.json\n", ".alpha/auth.json\n%s\n%s\n" % (comment, glob))
+
+
+def test_the_exact_full_marker_exempts_a_secret_glob_an_exclusion_prunes(tmp_path):
+    root = repository(tmp_path, catalog=marked("# flagged only with --full"))
+    assert findings(root, "secret-under-exclusion") == []
+    assert findings(root, "secret-full-marker-stale") == []
+
+
+def test_a_comment_that_only_mentions_full_does_not_exempt(tmp_path):
+    root = repository(tmp_path, catalog=marked("# Kept by --full, which turns exclusions off"))
+    assert findings(root, "secret-under-exclusion") == [("alpha", ".alpha/cache/*.key")]
+
+
+def test_a_full_marker_on_a_glob_no_exclusion_prunes_is_stale(tmp_path):
+    root = repository(tmp_path, catalog=marked("# flagged only with --full", ".alpha/token"))
+    assert findings(root, "secret-full-marker-stale") == [("alpha", ".alpha/token")]
     assert findings(root, "secret-under-exclusion") == []
 
 
