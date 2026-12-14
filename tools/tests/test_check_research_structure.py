@@ -897,6 +897,23 @@ def test_setting_names_outside_the_victim_host_section_pass(tmp_path, capsys):
     assert (status, kinds(output)) == (0, []), output
 
 
+def test_victim_host_name_on_the_section_last_line_is_reported(tmp_path, capsys):
+    head, _ = VICTIM_HOST.rsplit("None found.\n\n", 1)
+    write_document(tmp_path, with_victim_host(head + "It reads `FOO_BAR`.\n"))
+    assert "`FOO_BAR`.\n## Confidence" in (tmp_path / "research" / "alpha.md").read_text("utf-8")
+    status, output = run(tmp_path, capsys)
+    assert (status, setting_details(tmp_path)) == (1, ["FOO_BAR"]), output
+
+
+def test_names_and_flags_in_the_section_after_victim_host_pass(tmp_path, capsys):
+    after = "## Confidence\n\nIt reads `FOO_BAR` and `--dry-run`.\n"
+    text = with_victim_host().replace("## Confidence\n", after, 1)
+    write_document(tmp_path, text)
+    assert "`FOO_BAR` and `--dry-run`" in (tmp_path / "research" / "alpha.md").read_text("utf-8")
+    status, output = run(tmp_path, capsys)
+    assert (status, kinds(output)) == (0, []), output
+
+
 def test_a_baselined_victim_setting_passes(tmp_path, capsys):
     write_document(tmp_path, victim_files("It sets `FOO_BAR`."))
     assert run(tmp_path, capsys)[0] == 1

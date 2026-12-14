@@ -20,7 +20,7 @@ function's docstring giving its rule (the first bullet's three skip a "No real i
 - `earlier-program-name`: a listed name or word of the earlier programs (`earlier_name_findings`).
 - `not-observed-without-install`: a Parsing sentence marked unobserved in a document whose Observed
   section has a `No real install` entry and no bold platform label (`not_observed_findings`).
-- `victim-setting-name`: in a Victim host section, a setting name (`victim_setting_findings`).
+- `victim-setting-name`: in Victim host, a setting name or a code span that starts with a flag.
 
 `--before DIR` prints each URL, code span, fenced line, number, bold label, Observed label and
 key-table row (`key_table_rows`) of the earlier copy (`DIR/<name>`, else `DIR/collectors/<name>`
@@ -113,8 +113,8 @@ SPLIT_PHRASE = re.compile(
     r"|\bcollector (?:concern|class)\b",
     re.I,
 )
-# A setting name: any underscores, a capital, then runs of capitals and digits joined by single
-# underscores, at least one (`S3_BUCKET`, `_JAVA_OPTIONS`), not starting `HKEY_`. No letter,
+# A setting name: any underscores, an ASCII capital, then ASCII capitals and digits, joined by one
+# or more single underscores (`S3_BUCKET`, `_JAVA_OPTIONS`), not starting `HKEY_`. No letter,
 # digit, `_`, `\`, `/`, `.` or `-` stands before it, and none after it but a `.` that no letter,
 # digit or `_` follows, so path parts, file names, dotted names and hyphenated words pass.
 ENV_NAME = re.compile(r"(?<![\w\\/.-])(?!HKEY_)_*[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?![\w\\/-]|\.\w)")
@@ -122,8 +122,9 @@ ENV_NAME = re.compile(r"(?<![\w\\/.-])(?!HKEY_)_*[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?
 # letter, then letters, digits, `_` and `-`, up to its end, `=`, a space or a comma (`--dry-run`,
 # `-sV -T4 -Pn`, `-Wl,-z`). Matched whole.
 FLAG_SPAN = re.compile(r"--?[A-Za-z][\w-]*(?:[= ,].*)?")
-# A regular file's mode as `ls -l` prints it (`-rw-r--r--`), the first word of a flag span that is
-# not a flag. Matched whole; a flag span starts with `-`, so no other file type can reach it.
+# Any ten characters of the mode alphabet: `-`, then nine of `-rwxsStT` (`-rw-r--r--`, as `ls -l`
+# prints it, but also strings that are no valid mode). Matched whole against the first word of a
+# flag span; a flag span starts with `-`, so no other file type can reach it.
 FILE_MODE = re.compile(r"-[-rwxsStT]{9}")
 # Names of the earlier collector scripts and Python analyzer, which none of the Go code holds:
 # their functions, modules, attributes, classes and test builders. Each is matched as a whole
@@ -839,12 +840,12 @@ def not_observed_findings(lines: list[str], spans: list[Span]) -> list[tuple[str
 
 
 def victim_setting_findings(lines: list[str], spans: list[Span]) -> list[tuple[str, str, int, str]]:
-    """Return (kind, detail, line, message) of each setting name in the Victim host section.
+    """Return (kind, detail, line, message) per setting name or code span that starts with a flag.
 
-    Reported once per distinct text, in `lines` whose fenced blocks are blanked: each `ENV_NAME`
-    name outside link targets and URLs, and each code span that `FLAG_SPAN` matches unless its
-    first word is a `FILE_MODE`. Everything else passes; that fenced text is evidence is the
-    writer's claim.
+    In the Victim host section, once per distinct text, in `lines` whose fenced blocks are blanked:
+    each `ENV_NAME` name outside link targets and URLs, and each code span that `FLAG_SPAN`
+    matches unless its first word is a `FILE_MODE`. Everything else passes; that fenced text is
+    evidence is the writer's claim.
     """
     victim = span_of(spans, VICTIM_SECTION)
     if victim is None:

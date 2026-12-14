@@ -328,8 +328,8 @@ the page has one.
    hyphens, an ASCII letter, then letters, digits, `_` and `-`, up to the
    span's end, `=`, a space or a comma) unless its first word is a regular
    file's mode such as `-rw-r--r--`, and, outside link targets and URLs too,
-   each setting name: any underscores, a capital, then runs of capitals and
-   digits joined by single underscores, at least one (`S3_BUCKET`,
+   each setting name: any underscores, an ASCII capital, then ASCII capitals
+   and digits, joined by one or more single underscores (`S3_BUCKET`,
    `_JAVA_OPTIONS`), not starting `HKEY_`, with no letter, digit, `_`, `\`,
    `/`, `.` or `-` before it and none after it but a `.` that no letter,
    digit or `_` follows, so path parts, file names, dotted names and

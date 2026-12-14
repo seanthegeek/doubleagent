@@ -86,14 +86,21 @@ theme:
 # GitHub's (lower case, digits kept, hyphens not collapsed); hooks.py gives
 # repeated headings GitHub's -1, -2 suffixes.
 #
-# Python-Markdown nests a list, or a list item's later paragraphs and code
-# blocks, only under four spaces; GitHub takes the width of the item's marker,
-# two spaces under `- ` and three under `1. `. mdx_truly_sane_lists with
-# nested_indent 2 nests them under two spaces or more, as GitHub does, and
-# truly_sane false keeps a list whose items are separated by blank lines one
-# list. One difference stays: a list item that follows a paragraph inside the
-# item before it needs a blank line before it, or Python-Markdown reads it as
-# text of that paragraph.
+# Stock Python-Markdown nests a list, or a list item's later paragraphs and
+# code blocks, only under four spaces; GitHub takes the width of the item's
+# marker, two spaces under `- ` and three under `1. `. mdx_truly_sane_lists
+# with nested_indent 2 nests them under two or three spaces, as GitHub does;
+# at four or more a sublist becomes text of the parent item. truly_sane false
+# keeps a list whose items are separated by blank lines one list. Differences
+# from GitHub that stay:
+# - an item placed directly after an indented paragraph, with no blank line,
+#   is read as text of that paragraph;
+# - a wrapped line inside an item that starts with a number and a period
+#   (`532.`) becomes a nested numbered list;
+# - an ordered list loses its start number (`3.` renders as 1);
+# - a list directly after a paragraph, with no blank line, is not a list;
+# - under `10.` and later GitHub needs four spaces to nest content, which
+#   this site shows as text, and two or three spaces nest here but not there.
 markdown_extensions:
   - tables
   - attr_list
