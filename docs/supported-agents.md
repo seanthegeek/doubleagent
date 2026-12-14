@@ -1323,7 +1323,8 @@ server's `api_auth.json`, its key `api_auth.json.key` and an interrupted
 save's `api_auth.json.tmp`. Nothing is excluded. `CAI_WORKSPACE_DIR` and
 `CAI_UNATTRIBUTED_LOG` move the workspace and the warning log, and
 `CAI_CTR_OUTPUT_DIR` moves the output of the `/ctr` analysis command,
-which by default is under the system temporary folder, not the home.
+which by default is under the system temporary folder; on Windows that
+folder is `AppData\Local\Temp` in the profile, and no line collects it.
 Releases up to 0.5.10 write their transcripts to `logs/` in the start
 folder, which is not collected.
 
@@ -1540,13 +1541,16 @@ Files collected: on Linux and macOS, `~/.xalgorix` with the data folder
 `data/` (one folder per scan with its `events.jsonl`, `scan.json` and
 `token-usage.jsonl`, the scan queue, schedules, saved scans, uploaded
 context and report logos), the settings file `~/.xalgorix.env` with the
-temporary copy a save killed partway leaves, and `~/xalgorix-data`, the data folder of
-earlier builds; and the Docker volume `xalgorix-data` (Compose names it
-`<project>_xalgorix-data`), which holds the same data folder and settings
-file. Flagged `secret: true`, in the home and in the volume:
-`.xalgorix.env`, and `llm_keys.json` and `auth-profiles.json` with the
-copies and lock files beside them; in the home also the settings file's
-temporary copy, which a container makes in `/root`, off the volume.
+temporary copy a save killed partway leaves, and `~/xalgorix-data`, the
+data folder of earlier builds; and the Docker volume `xalgorix-data`
+(Compose names it `<project>_xalgorix-data`), which holds the same data
+folder and the settings file as it was when the container started. A
+save from the Settings page in a container writes `/root/.xalgorix.env`
+in the container's own layer, which is not collected, so the volume's
+copy lacks settings saved since then. Flagged `secret: true`, in the
+home and in the volume: `.xalgorix.env` with the temporary copy beside
+it in the home, and `llm_keys.json` and `auth-profiles.json` with the
+copies and lock files beside them.
 Excluded: the downloaded Chromium build in `.xalgorix/browser`, the
 source a white-box scan cloned into a scan folder's `source/`, and the
 uploaded sources under `sources/`. `XALGORIX_DATA_DIR`, or the deprecated

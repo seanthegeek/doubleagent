@@ -51,7 +51,7 @@ so the layout is the same on Linux and macOS. The update marker alone reads `$HO
 | `~/.xalgorix/data/` | The data folder: every scan and the dashboard's state, made with mode 0700 ([`config.go:851-866`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L851-L866)); moved by `XALGORIX_DATA_DIR` ([Relocation variables](#relocation-variables)) |
 | `~/.xalgorix/browser/` | The browser cache: a Chromium build downloaded only when no system browser is found ([`browser.go:364-383`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/tools/browser/browser.go#L364-L383)), and `extension/`, the files of the built-in browser extension written out on each launch ([`browser.go:36-41`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/tools/browser/browser.go#L36-L41)) |
 | `~/.xalgorix/last_update_check` | Empty marker whose modification time is the last update check, made every 6 hours unless `XALGORIX_NO_AUTO_UPDATE` is set ([`main.go:852-865`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/cmd/xalgorix/main.go#L852-L865), [`main.go:892`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/cmd/xalgorix/main.go#L892)) |
-| `~/.xalgorix.env` | The settings file: `KEY=value` lines the dashboard's Settings page writes and every start reads ([`envfile.go:72-80`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/envfile.go#L72-L80), [`config.go:538`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L538)); collected with the temporary copy a save makes beside it by `xalgorix\|.xalgorix.env*` and flagged ([Credentials](#credentials)) |
+| `~/.xalgorix.env` | The settings file: `KEY=value` lines the dashboard's Settings page writes and every start reads ([`envfile.go:72-80`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/envfile.go#L72-L80), [`config.go:538`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L538)); collected with the temporary copy a save killed partway leaves beside it by `xalgorix\|.xalgorix.env*` and flagged ([Credentials](#credentials)) |
 | `~/xalgorix-data/` | The data folder of earlier builds: `_saved/`, `logos/`, `queue_state.json` and one `<target>/<date>/<scan id>/` folder per scan ([`README.md:812-826`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/README.md#L812-L826)); a later build copies its scans into the data folder once and leaves it in place ([Format versions](#format-versions)); collected whole by `xalgorix\|xalgorix-data` |
 
 `~/.xalgorix/skills` is configured as `SkillsDir`
@@ -129,6 +129,8 @@ The Helm chart keeps the same folder on a persistent volume claim at `/data`
 
 Not collected, each outside any home or volume:
 
+- `/root/.xalgorix.env` in a container's own layer: after a save from the Settings page, the
+  settings with every key saved since the container started ([Docker volume](#docker-volume)).
 - `/etc/systemd/system/xalgorix.service`, written by `xalgorix --start`
   ([Persistence](#persistence)).
 - `/tmp/xalgorix.log`, the output of a dashboard started in the background when systemd is absent

@@ -112,7 +112,7 @@ files are not collected.
 #### Scratch directories
 
 These are under the system temporary directory (`tempfile.gettempdir()`), outside the home on
-Linux and macOS, and are not collected:
+Linux and macOS and in the profile's `AppData\Local\Temp` on Windows, and are not collected:
 
 - `<tmp>/cai_parallel_<random>/`: a parallel run's `mcp_bootstrap.json`, the active MCP servers
   (MCP, the Model Context Protocol, connects outside tool servers) with their settings, and one
@@ -137,7 +137,7 @@ Linux and macOS, and are not collected:
 | Variable | Moves | Replaces | Table agent |
 | --- | --- | --- | --- |
 | `CAI_WORKSPACE_DIR` | the host workspace, the working directory of host commands, made absolute and created ([`container.py:46-69`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/container.py#L46-L69)); also the bind-mount source of `/virtualization` containers | `.cai/workspace` | `cai` |
-| `CAI_CTR_OUTPUT_DIR` | the output of the `/ctr` analysis command, in place of `<tmp>/cai/ctr` under the system temporary directory ([`paths.py:16-34`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/ctr/paths.py#L16-L34)); it has no default under the home | | `cai` |
+| `CAI_CTR_OUTPUT_DIR` | the output of the `/ctr` analysis command, in place of `<tmp>/cai/ctr` under the system temporary directory ([`paths.py:16-34`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/ctr/paths.py#L16-L34)), which no line collects (on Windows it is `AppData\Local\Temp` in the profile) | | `cai` |
 | `CAI_UNATTRIBUTED_LOG` | the unattributed-cost log file ([`pricing.py:392`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/util/pricing.py#L392)) | `.cai_unattributed.log` | `cai` |
 
 Nothing CAI-specific moves `~/.cai` itself: `get_config_dir()` is `Path.home() / ".cai"`
