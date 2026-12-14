@@ -66,6 +66,7 @@ links the research document and the open issues.
 | [`crewai`](#crewai) | backlog | Source, appdirs source | [research](../research/crewai.md); [issue 140](https://github.com/seanthegeek/doubleagent/issues/140); `latest_kickoff_task_outputs.db` holds every task's output with its messages |
 | [`crush`](#crush) | parsed | source; fixture only | [research](../research/crush.md) |
 | [`cursor`](#cursor) | parsed | real installs: macOS IDE and CLI, Linux and Windows IDE (October 2026) | [research](../research/cursor.md); [issue 235](https://github.com/seanthegeek/doubleagent/issues/235); [issue 236](https://github.com/seanthegeek/doubleagent/issues/236); the Agent CLI's own chat store is not parsed yet |
+| [`decepticon`](#decepticon) | backlog | Source | [research](../research/decepticon.md); [issue 819](https://github.com/seanthegeek/doubleagent/issues/819); every conversation as Python pickle files in the `decepticon*_langgraph_data` Docker volume, and each engagement's `events.jsonl` under `.decepticon/workspace` |
 | [`dify`](#dify) | backlog | Source | [research](../research/dify.md); [issue 142](https://github.com/seanthegeek/doubleagent/issues/142); sandbox `shellctl.db` and job logs hold shell jobs; chats in PostgreSQL |
 | [`factory-droid`](#factory-droid) | backlog | Shipped binary strings, docs | [research](../research/factory-droid.md); [issue 54](https://github.com/seanthegeek/doubleagent/issues/54); JSONL session transcripts under `.factory/sessions` and a prompt history |
 | [`flowise`](#flowise) | backlog | Source | [research](../research/flowise.md); [issue 68](https://github.com/seanthegeek/doubleagent/issues/68); `database.sqlite` with `chat_message` (tool use and agent reasoning) and `execution` |
@@ -82,6 +83,7 @@ links the research document and the open issues.
 | [`muse-code`](#muse-code) | parsed | binary strings and real install: Linux (October 2026) | [research](../research/muse-code.md) |
 | [`n8n`](#n8n) | backlog | Source | [research](../research/n8n.md); [issue 67](https://github.com/seanthegeek/doubleagent/issues/67); `database.sqlite` executions and chats, and the gateway's tool-call log |
 | [`nanobot`](#nanobot) | parsed | source; fixture only | [research](../research/nanobot.md) |
+| [`nebula`](#nebula) | backlog | Source | [research](../research/nebula.md); [issue 818](https://github.com/seanthegeek/doubleagent/issues/818); chats, tool calls, approvals and command receipts in the SQLite `nebula.db`, and the supervisor audit log `butler-supervisor-audit.jsonl` |
 | [`ollama`](#ollama) | parsed | source; fixture only | [research](../research/ollama.md) |
 | [`open-interpreter`](#open-interpreter) | parsed | source; fixture only | [research](../research/open-interpreter.md); [issue 70](https://github.com/seanthegeek/doubleagent/issues/70); the legacy Python tool's `conversations/*.json` files are collected but not parsed yet |
 | [`openclaw`](#openclaw) | parsed | source; fixture only | [research](../research/openclaw.md) |
@@ -89,6 +91,7 @@ links the research document and the open issues.
 | [`openhands`](#openhands) | parsed | source; fixture only | [research](../research/openhands.md); [issue 205](https://github.com/seanthegeek/doubleagent/issues/205); Agent Canvas browser storage (cloud origin, archive) needs a LevelDB reader |
 | [`pearai`](#pearai) | parsed | source; fixture only | [research](../research/pearai.md) |
 | [`pentest-swarm-ai`](#pentest-swarm-ai) | backlog | Source | [research](../research/pentest-swarm-ai.md); [issue 804](https://github.com/seanthegeek/doubleagent/issues/804); `authorization.log` and `memory.json`; each scan's `audit.jsonl` is in its output folder and not collected |
+| [`pentestgpt`](#pentestgpt) | backlog | Source | [research](../research/pentestgpt.md); [issue 820](https://github.com/seanthegeek/doubleagent/issues/820); v1.0.0 session files under `.pentestgpt/sessions`; the conversations are the Claude Code or Codex transcripts it drives, in a home or in its Docker volumes; the default branch's run folders are not collected |
 | [`pi`](#pi) | parsed | source; fixture only | [research](../research/pi.md) |
 | [`pydantic-clai`](#pydantic-clai) | backlog | Source, PyPI wheel | [research](../research/pydantic-clai.md); [issue 66](https://github.com/seanthegeek/doubleagent/issues/66); CLAI 2.0 `sessions.db` conversations and the prompt histories |
 | [`qwen-code`](#qwen-code) | parsed | source; fixture only | [research](../research/qwen-code.md); the managed local mode's H2 database is not parsed ([issue 411](https://github.com/seanthegeek/doubleagent/issues/411)) |
@@ -1380,6 +1383,34 @@ service, and the `crewai eval` state).
 
 Validated against: Source, appdirs source.
 
+### `decepticon`
+
+Files collected: `~/.decepticon` whole on every platform: the stack's
+settings `.env` and its copies, the Compose file and model proxy settings
+the launcher installs, the operations daemon's `run/` folder, the terminal
+client's prompt history under `composer/`, `telemetry/`, `mcp-servers.json`
+and one folder per engagement under `workspace/` (the plan, findings,
+reports, approvals and the event log `events.jsonl`);
+`~/decepticon-workspace-backup`, where `decepticon remove` can move the
+engagements; the operations daemon's systemd user unit
+`.config/systemd/user/decepticon-opscontrol*.service` on Linux and launch
+agent `Library/LaunchAgents/red.decepticon.opscontrol*.plist` on macOS; and
+the Docker volumes `decepticon*_langgraph_data` (every conversation, as
+Python pickle files), `decepticon*_postgres_data` and
+`decepticon*_neo4j_data`, the last two whole database clusters
+([docker.md](docker.md)). Flagged `secret: true`: `.decepticon/.env*`,
+`.decepticon/.credential-migration.json`, `.decepticon/mcp-servers.json`,
+`.decepticon/telemetry-deploy.env` and the OpenShell gateway's keys under
+`.decepticon/openshell/tls/`. Excluded: the Windows launcher in
+`.decepticon/bin`, the fetched reference repositories in
+`.decepticon/references` and the CVE cache in `.decepticon/cache`.
+`DECEPTICON_HOME`, `DECEPTICON_STATE_DIR`, `DECEPTICON_OPSCONTROL_RUN_DIR`,
+`DECEPTICON_REFERENCES_ROOT` and `DECEPTICON_CVE_CACHE` move the home and
+its folders. The Claude Code and Codex sign-in files it mounts into its
+containers, and the skill it installs, are collected under those agents.
+
+Validated against: Source.
+
 ### `dify`
 
 Files collected: The `difyctl` CLI client's `config.yml`, `login.yml`,
@@ -1455,6 +1486,35 @@ its Assistant), `.n8n-gateway/settings.json`, and the Docker volumes
 
 Validated against: Source.
 
+### `nebula`
+
+Files collected: the Core data root `.local/share/nebula/v3` on every
+platform and the desktop app's folder `io.nebula.security`
+(`.local/share`, `Library/Application Support`, `AppData/Roaming`), whose
+`core/` is the desktop's data root, each whole: the SQLite `nebula.db` with
+every chat, turn, tool call, approval, harness turn and command receipt,
+the mission checkpoint databases, the content-addressed `artifacts/`, the
+diagnostic logs, the supervisor audit log `butler-supervisor-audit.jsonl`
+and the assistant's memory; the terminal client's pairings
+`.config/nebula/chat.json`; and the Docker volume `*nebula-data`, laid out
+as a data root ([docker.md](docker.md)). Flagged `secret: true`, at each
+data root and in the volume: `credentials/*`, `runtime/operator-token`,
+`runtime/.private-*`, `runtime/browser-bridge.json`,
+`runtime/credentials/*`, `runtime/payloads/*`, `search/*` and the headless
+browser's `*-browser/profiles/*` and `*-browser/proxies/*`; in each desktop
+folder, `browser-profiles/*` and the interception CA's key
+`browser-ca/*/nebula-browser-ca-key.pem*`; and `.config/nebula/chat.json`.
+Excluded, at each data root and in the volume: `knowledge-models`,
+`notebooks/envs`, `notebooks/runtimes` and `runtime/releases`. Nine
+`NEBULA_` variables move the data root, the database, the artifacts, the
+logs, the knowledge stores, the audit log and the terminal client's file.
+Only the Linux desktop build is released; the macOS and Windows folders
+come from the source. The harness agents it drives (Claude Code, Codex,
+Grok) keep their transcripts in their own stores, collected under their
+own names.
+
+Validated against: Source.
+
 ### `pentest-swarm-ai`
 
 Files collected: `~/.pentestswarm` whole on every platform: the settings
@@ -1472,6 +1532,26 @@ folder and are not collected. Its `mcp setup` command copies other agents'
 MCP settings files to a `.bak` file before it edits them; where the other
 agent's catalog lines collect the copy, it is flagged `secret: true` like
 the original.
+
+Validated against: Source.
+
+### `pentestgpt`
+
+Files collected: `~/.pentestgpt` whole on every platform: the v1.0.0
+session files `sessions/<session_id>.json` and the telemetry id `user_id`;
+and the Docker volume `pentestgpt*_ccr-config`, Claude Code Router's
+folder, whose `config.json` holds the OpenRouter key. PentestGPT's Claude
+Code and Codex volumes (`pentestgpt*_claude-config`, `pentestgpt-claude`
+and `pentestgpt-codex`) are collected under `claude-code` and `codex-cli`,
+whose state they hold ([docker.md](docker.md)); each volume's root is the
+config home itself, so `volume|` lines flag Claude Code's and Codex's
+credential files there, PentestGPT's `oauth_token` among them. `detect`
+lists those files under `claude-code` and `codex-cli`, but `timeline`
+reads no row from them yet: those parsers look for `.claude/` and
+`.codex/` below a home, a level these volumes do not have. The
+default branch's `pentestgpt-agent` run folders, the v1.0.0 working folder
+and `pentestgpt-legacy`'s logs are relative to the folder the command
+started in and are not collected. Nothing is excluded.
 
 Validated against: Source.
 

@@ -5,6 +5,8 @@
 +"./fs/home/alice/backup/Library/" type 5
 +"./fs/home/alice/backup/Library/LaunchDaemons/" type 5
 +"./fs/home/alice/backup/Library/LaunchDaemons/com.example.swept.plist" b8f7fe1e7d9e8885f3d1e22b704d66c216674af8e176e0db2245d57889622166
+@@ after
+ "./fs/home/alice/decepticon-workspace-backup/acme-q3/events.jsonl" f4451df78563cbaa131f8f34e573c7035247d39b45cf8c473620b53614b86262
 +"./fs/home/alice/nested/" type 5
 +"./fs/home/alice/nested/deep/" type 5
 +"./fs/home/alice/nested/deep/helper.sh" 81084b642d8a0141acd898c12eca54699fdb8e64af89f015dd712ac5dd33b75f

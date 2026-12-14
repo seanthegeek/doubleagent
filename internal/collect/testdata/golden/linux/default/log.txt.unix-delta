@@ -12,9 +12,20 @@
    [claude-code] {WORK}/root/home/alice/.claude.json.backup
 +  [claude-code] {WORK}/root/home/alice/.claude.json.bak
 @@ after
+   [cursor] {WORK}/root/home/alice/.local/state/cursor/agent-stores
++  [decepticon] {WORK}/root/home/alice/.config/systemd/user/decepticon-opscontrol.service
++  [decepticon] {WORK}/root/home/alice/.decepticon
++  [decepticon] {WORK}/root/home/alice/decepticon-workspace-backup
+@@ after
+   [nanobot] {WORK}/root/home/alice/.nanobot-work
++  [nebula] {WORK}/root/home/alice/.config/nebula/chat.json
++  [nebula] {WORK}/root/home/alice/.local/share/io.nebula.security
++  [nebula] {WORK}/root/home/alice/.local/share/nebula/v3
+@@ after
    [pearai] {WORK}/root/home/alice/.pearai
 +  [pentest-swarm-ai] {WORK}/root/home/alice/.config/pentestswarm
 +  [pentest-swarm-ai] {WORK}/root/home/alice/.pentestswarm
++  [pentestgpt] {WORK}/root/home/alice/.pentestgpt
 @@ after
    [shellgpt] {WORK}/root/home/alice/.config/shell_gpt
 +  [strix] {WORK}/root/home/alice/.strix
@@ -37,8 +48,19 @@
    [claude-desktop] {WORK}/root/Users/bob/Library/Application Support/Claude
 +  [cline] {WORK}/root/Users/bob/Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev
 @@ after
+   [cursor] {WORK}/root/Users/bob/Library/Application Support/Cursor/update-supervisor
++  [decepticon] {WORK}/root/Users/bob/.decepticon
++  [decepticon] {WORK}/root/Users/bob/Library/LaunchAgents/red.decepticon.opscontrol.plist
++  [decepticon] {WORK}/root/Users/bob/decepticon-workspace-backup
+@@ after
+   [nanobot] {WORK}/root/Users/bob/Library/LaunchAgents/ai.nanobot.gateway.plist
++  [nebula] {WORK}/root/Users/bob/.config/nebula/chat.json
++  [nebula] {WORK}/root/Users/bob/.local/share/nebula/v3
++  [nebula] {WORK}/root/Users/bob/Library/Application Support/io.nebula.security
+@@ after
    [openhands] {WORK}/root/Users/bob/Library/Application Support/OpenHands Agent Canvas
 +  [pentest-swarm-ai] {WORK}/root/Users/bob/Library/Application Support/pentestswarm
++  [pentestgpt] {WORK}/root/Users/bob/.pentestgpt
 @@ after
    [pi] {WORK}/root/Users/bob/.pi
 +  [strix] {WORK}/root/Users/bob/.strix
@@ -47,10 +69,27 @@
 +  [xalgorix] {WORK}/root/Users/bob/.xalgorix
 +  [xalgorix] {WORK}/root/Users/bob/.xalgorix.env
 @@ after
+   [crush] {WORK}/root/Users/heidi/AppData/Local/crush
++  [decepticon] {WORK}/root/Users/heidi/.decepticon
+@@ after
+   [nanobot] {WORK}/root/Users/heidi/AppData/Local/oauth-cli-kit/auth
++  [nebula] {WORK}/root/Users/heidi/AppData/Roaming/io.nebula.security
+@@ after
    [opencode] {WORK}/root/Users/heidi/AppData/Roaming/ai.opencode.desktop
 +  [pentest-swarm-ai] {WORK}/root/Users/heidi/AppData/Roaming/pentestswarm
 @@ after
+   [agent-zero] {WORK}/root/var/lib/docker/volumes/a0_usr/_data
++  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_langgraph_data/_data
++  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_neo4j_data/_data
++  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_postgres_data/_data
++  [letta] {WORK}/root/var/lib/docker/volumes/letta-data/_data
++  [nebula] {WORK}/root/var/lib/docker/volumes/nebula_nebula-data/_data
+@@ after
    [claude-code] {WORK}/root/var/lib/docker/volumes/openclaw_home/_data
++  [claude-code] {WORK}/root/var/lib/docker/volumes/pentestgpt-claude/_data
++  [codex-cli] {WORK}/root/var/lib/docker/volumes/pentestgpt-codex/_data
++  [pentestgpt] {WORK}/root/var/lib/docker/volumes/pentestgpt_ccr-config/_data
++  [claude-code] {WORK}/root/var/lib/docker/volumes/pentestgpt_claude-config/_data
 +  [xalgorix] {WORK}/root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data
 @@ after
    [roo-code] {WORK}/root/srv/proj/.roo
@@ -74,16 +113,17 @@
 -relocation hint: {WORK}/root/Users/bob/.bashrc:107 names INTERPRETER_HOME (open-interpreter)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:108 names OPEN_INTERPRETER_HOME (open-interpreter)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:109 names OPENCLAW_CONFIG_PATH (openclaw)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:100 names MUSE_AUTH_PATH (muse-code)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:101 names MUSE_PROJECTS_HOME (muse-code)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:102 names DB_SQLITE_DATABASE (n8n)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:103 names N8N_BINARY_DATA_STORAGE_PATH (n8n)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:104 names N8N_EVENTBUS_LOGWRITER_LOGFULLPATH (n8n)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:105 names N8N_STORAGE_PATH (n8n)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:106 names N8N_USER_FOLDER (n8n)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:107 names NANOBOT_AGENTS__DEFAULTS__WORKSPACE (nanobot)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:108 names OAUTH_CLI_KIT_TOKEN_PATH (nanobot)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:109 names OLLAMA_MODELS (ollama)
++relocation hint: {WORK}/root/Users/bob/.bashrc:100 names LITTLE_CODER_EXTENSIONS_DIR (little-coder)
++relocation hint: {WORK}/root/Users/bob/.bashrc:101 names LITTLE_CODER_MODELS_FILE (little-coder)
++relocation hint: {WORK}/root/Users/bob/.bashrc:102 names PI_CODING_AGENT_DIR (little-coder)
++relocation hint: {WORK}/root/Users/bob/.bashrc:102 names PI_CODING_AGENT_DIR (pi)
++relocation hint: {WORK}/root/Users/bob/.bashrc:103 names LDR_DATA_DIR (local-deep-research)
++relocation hint: {WORK}/root/Users/bob/.bashrc:104 names METAGPT_PROJECT_ROOT (metagpt)
++relocation hint: {WORK}/root/Users/bob/.bashrc:105 names MUSE_AUTH_PATH (muse-code)
++relocation hint: {WORK}/root/Users/bob/.bashrc:106 names MUSE_PROJECTS_HOME (muse-code)
++relocation hint: {WORK}/root/Users/bob/.bashrc:107 names DB_SQLITE_DATABASE (n8n)
++relocation hint: {WORK}/root/Users/bob/.bashrc:108 names N8N_BINARY_DATA_STORAGE_PATH (n8n)
++relocation hint: {WORK}/root/Users/bob/.bashrc:109 names N8N_EVENTBUS_LOGWRITER_LOGFULLPATH (n8n)
 @@ after
  relocation hint: {WORK}/root/Users/bob/.bashrc:11 names ATLARIX_SKILLS_DIR (atlarix)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:110 names OPENCLAW_HOME (openclaw)
@@ -96,16 +136,16 @@
 -relocation hint: {WORK}/root/Users/bob/.bashrc:117 names AUTOMATION_WORKSPACE_BASE (openhands)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:118 names FILE_STORE_PATH (openhands)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:119 names LOG_DIR (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:110 names INTERPRETER_HOME (open-interpreter)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:111 names OPEN_INTERPRETER_HOME (open-interpreter)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:112 names OPENCLAW_CONFIG_PATH (openclaw)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:113 names OPENCLAW_HOME (openclaw)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:114 names OPENCLAW_OAUTH_DIR (openclaw)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:115 names OPENCLAW_PROFILE (openclaw)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:116 names OPENCLAW_STATE_DIR (openclaw)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:117 names OPENCLAW_WORKSPACE_DIR (openclaw)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:118 names OPENCODE_CONFIG_DIR (opencode)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:119 names OPENCODE_DB (opencode)
++relocation hint: {WORK}/root/Users/bob/.bashrc:110 names N8N_STORAGE_PATH (n8n)
++relocation hint: {WORK}/root/Users/bob/.bashrc:111 names N8N_USER_FOLDER (n8n)
++relocation hint: {WORK}/root/Users/bob/.bashrc:112 names NANOBOT_AGENTS__DEFAULTS__WORKSPACE (nanobot)
++relocation hint: {WORK}/root/Users/bob/.bashrc:113 names OAUTH_CLI_KIT_TOKEN_PATH (nanobot)
++relocation hint: {WORK}/root/Users/bob/.bashrc:114 names NEBULA_BUTLER_SUPERVISOR_AUDIT_LOG (nebula)
++relocation hint: {WORK}/root/Users/bob/.bashrc:115 names NEBULA_CHAT_CONFIG (nebula)
++relocation hint: {WORK}/root/Users/bob/.bashrc:116 names NEBULA_V3_ARTIFACT_DIR (nebula)
++relocation hint: {WORK}/root/Users/bob/.bashrc:117 names NEBULA_V3_DATABASE_URL (nebula)
++relocation hint: {WORK}/root/Users/bob/.bashrc:118 names NEBULA_V3_DATA_DIR (nebula)
++relocation hint: {WORK}/root/Users/bob/.bashrc:119 names NEBULA_V3_DIAGNOSTICS_SETTINGS (nebula)
 @@ after
  relocation hint: {WORK}/root/Users/bob/.bashrc:12 names ATLARIX_USER_DATA_DIR (atlarix)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:120 names OH_BASH_EVENTS_DIR (openhands)
@@ -118,16 +158,16 @@
 -relocation hint: {WORK}/root/Users/bob/.bashrc:127 names OPENHANDS_CONVERSATIONS_DIR (openhands)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:128 names OPENHANDS_PERSISTENCE_DIR (openhands)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:129 names VITE_WORKING_DIR (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:120 names AUTOMATION_WORKSPACE_BASE (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:121 names FILE_STORE_PATH (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:122 names LOG_DIR (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:123 names OH_BASH_EVENTS_DIR (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:124 names OH_CANVAS_SAFE_STATE_DIR (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:125 names OH_CONVERSATIONS_PATH (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:126 names OH_CONVERSATION_WORKTREE_ROOT (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:127 names OH_PERSISTENCE_DIR (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:128 names OH_SECRET_KEY_PATH (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:129 names OH_SESSION_API_KEY_PATH (openhands)
++relocation hint: {WORK}/root/Users/bob/.bashrc:120 names NEBULA_V3_KNOWLEDGE_INDEX_DIR (nebula)
++relocation hint: {WORK}/root/Users/bob/.bashrc:121 names NEBULA_V3_KNOWLEDGE_MODELS_DIR (nebula)
++relocation hint: {WORK}/root/Users/bob/.bashrc:122 names NEBULA_V3_LOG_DIR (nebula)
++relocation hint: {WORK}/root/Users/bob/.bashrc:123 names OLLAMA_MODELS (ollama)
++relocation hint: {WORK}/root/Users/bob/.bashrc:124 names INTERPRETER_HOME (open-interpreter)
++relocation hint: {WORK}/root/Users/bob/.bashrc:125 names OPEN_INTERPRETER_HOME (open-interpreter)
++relocation hint: {WORK}/root/Users/bob/.bashrc:126 names OPENCLAW_CONFIG_PATH (openclaw)
++relocation hint: {WORK}/root/Users/bob/.bashrc:127 names OPENCLAW_HOME (openclaw)
++relocation hint: {WORK}/root/Users/bob/.bashrc:128 names OPENCLAW_OAUTH_DIR (openclaw)
++relocation hint: {WORK}/root/Users/bob/.bashrc:129 names OPENCLAW_PROFILE (openclaw)
 @@ after
  relocation hint: {WORK}/root/Users/bob/.bashrc:13 names AUGMENT_VFS_DIR (augment)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:130 names VSCODE_APPDATA (pearai)
@@ -143,19 +183,16 @@
 -relocation hint: {WORK}/root/Users/bob/.bashrc:137 names QWEN_RUNTIME_DIR (qwen-code)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:138 names WEIXIN_STATE_DIR (qwen-code)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:139 names QWEN_LIVE_DATA_DIR (qwen-live)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:130 names OPENHANDS_CONVERSATIONS_DIR (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:131 names OPENHANDS_PERSISTENCE_DIR (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:132 names VITE_WORKING_DIR (openhands)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:133 names VSCODE_APPDATA (pearai)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:133 names VSCODE_APPDATA (vscode)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:134 names VSCODE_EXTENSIONS (pearai)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:134 names VSCODE_EXTENSIONS (vscode)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:135 names VSCODE_PORTABLE (pearai)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:135 names VSCODE_PORTABLE (vscode)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:136 names PI_CODING_AGENT_SESSION_DIR (pi)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:137 names QWEN_CODE_MCP_APPROVALS_PATH (qwen-code)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:138 names QWEN_CODE_TRUSTED_FOLDERS_PATH (qwen-code)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:139 names QWEN_HOME (qwen-code)
++relocation hint: {WORK}/root/Users/bob/.bashrc:130 names OPENCLAW_STATE_DIR (openclaw)
++relocation hint: {WORK}/root/Users/bob/.bashrc:131 names OPENCLAW_WORKSPACE_DIR (openclaw)
++relocation hint: {WORK}/root/Users/bob/.bashrc:132 names OPENCODE_CONFIG_DIR (opencode)
++relocation hint: {WORK}/root/Users/bob/.bashrc:133 names OPENCODE_DB (opencode)
++relocation hint: {WORK}/root/Users/bob/.bashrc:134 names AUTOMATION_WORKSPACE_BASE (openhands)
++relocation hint: {WORK}/root/Users/bob/.bashrc:135 names FILE_STORE_PATH (openhands)
++relocation hint: {WORK}/root/Users/bob/.bashrc:136 names LOG_DIR (openhands)
++relocation hint: {WORK}/root/Users/bob/.bashrc:137 names OH_BASH_EVENTS_DIR (openhands)
++relocation hint: {WORK}/root/Users/bob/.bashrc:138 names OH_CANVAS_SAFE_STATE_DIR (openhands)
++relocation hint: {WORK}/root/Users/bob/.bashrc:139 names OH_CONVERSATIONS_PATH (openhands)
 @@ after
  relocation hint: {WORK}/root/Users/bob/.bashrc:14 names AUTOGENSTUDIO_APPDIR (autogen-studio)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:140 names QWEN_LIVE_DISCOVERY_DIR (qwen-live)
@@ -168,16 +205,19 @@
 -relocation hint: {WORK}/root/Users/bob/.bashrc:147 names TWINNY_NODE_DIR (twinny)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:148 names VSCODE_AGENT_FOLDER (vscode)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:149 names BASH_ENV (shared)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:140 names QWEN_RUNTIME_DIR (qwen-code)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:141 names WEIXIN_STATE_DIR (qwen-code)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:142 names QWEN_LIVE_DATA_DIR (qwen-live)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:143 names QWEN_LIVE_DISCOVERY_DIR (qwen-live)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:144 names CACHE_PATH (shellgpt)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:145 names CHAT_CACHE_PATH (shellgpt)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:146 names OPENAI_FUNCTIONS_PATH (shellgpt)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:147 names ROLE_STORAGE_PATH (shellgpt)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:148 names STRIX_MCP_CONFIG (strix)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:149 names TABBY_MODEL_CACHE_ROOT (tabby)
++relocation hint: {WORK}/root/Users/bob/.bashrc:140 names OH_CONVERSATION_WORKTREE_ROOT (openhands)
++relocation hint: {WORK}/root/Users/bob/.bashrc:141 names OH_PERSISTENCE_DIR (openhands)
++relocation hint: {WORK}/root/Users/bob/.bashrc:142 names OH_SECRET_KEY_PATH (openhands)
++relocation hint: {WORK}/root/Users/bob/.bashrc:143 names OH_SESSION_API_KEY_PATH (openhands)
++relocation hint: {WORK}/root/Users/bob/.bashrc:144 names OPENHANDS_CONVERSATIONS_DIR (openhands)
++relocation hint: {WORK}/root/Users/bob/.bashrc:145 names OPENHANDS_PERSISTENCE_DIR (openhands)
++relocation hint: {WORK}/root/Users/bob/.bashrc:146 names VITE_WORKING_DIR (openhands)
++relocation hint: {WORK}/root/Users/bob/.bashrc:147 names VSCODE_APPDATA (pearai)
++relocation hint: {WORK}/root/Users/bob/.bashrc:147 names VSCODE_APPDATA (vscode)
++relocation hint: {WORK}/root/Users/bob/.bashrc:148 names VSCODE_EXTENSIONS (pearai)
++relocation hint: {WORK}/root/Users/bob/.bashrc:148 names VSCODE_EXTENSIONS (vscode)
++relocation hint: {WORK}/root/Users/bob/.bashrc:149 names VSCODE_PORTABLE (pearai)
++relocation hint: {WORK}/root/Users/bob/.bashrc:149 names VSCODE_PORTABLE (vscode)
 @@ after
  relocation hint: {WORK}/root/Users/bob/.bashrc:15 names AUTOGENSTUDIO_DATABASE_URI (autogen-studio)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:150 names BASH_IT_CUSTOM (shared)
@@ -193,23 +233,37 @@
 -relocation hint: {WORK}/root/Users/bob/.bashrc:17 names CAMEL_WORKDIR (camel-ai)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:18 names CLAUDE_CODE_TMPDIR (claude-code)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:19 names CLAUDE_CONFIG_DIR (claude-code)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:150 names TABBY_ROOT (tabby)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:151 names TWINNY_NODE_DIR (twinny)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:152 names VSCODE_AGENT_FOLDER (vscode)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:153 names XALGORIX_DATA_DIR (xalgorix)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:154 names XALGORIX_WORKSPACE (xalgorix)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:155 names BASH_ENV (shared)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:156 names BASH_IT_CUSTOM (shared)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:157 names ENV (shared)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:158 names OMF_CONFIG (shared)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:159 names XDG_CACHE_HOME (shared)
++relocation hint: {WORK}/root/Users/bob/.bashrc:150 names PI_CODING_AGENT_SESSION_DIR (pi)
++relocation hint: {WORK}/root/Users/bob/.bashrc:151 names QWEN_CODE_MCP_APPROVALS_PATH (qwen-code)
++relocation hint: {WORK}/root/Users/bob/.bashrc:152 names QWEN_CODE_TRUSTED_FOLDERS_PATH (qwen-code)
++relocation hint: {WORK}/root/Users/bob/.bashrc:153 names QWEN_HOME (qwen-code)
++relocation hint: {WORK}/root/Users/bob/.bashrc:154 names QWEN_RUNTIME_DIR (qwen-code)
++relocation hint: {WORK}/root/Users/bob/.bashrc:155 names WEIXIN_STATE_DIR (qwen-code)
++relocation hint: {WORK}/root/Users/bob/.bashrc:156 names QWEN_LIVE_DATA_DIR (qwen-live)
++relocation hint: {WORK}/root/Users/bob/.bashrc:157 names QWEN_LIVE_DISCOVERY_DIR (qwen-live)
++relocation hint: {WORK}/root/Users/bob/.bashrc:158 names CACHE_PATH (shellgpt)
++relocation hint: {WORK}/root/Users/bob/.bashrc:159 names CHAT_CACHE_PATH (shellgpt)
 +relocation hint: {WORK}/root/Users/bob/.bashrc:16 names CAI_CTR_OUTPUT_DIR (cai)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:160 names XDG_CONFIG_HOME (shared)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:161 names XDG_DATA_HOME (shared)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:162 names XDG_STATE_HOME (shared)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:163 names ZDOTDIR (shared)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:164 names ZSH_CUSTOM (shared)
++relocation hint: {WORK}/root/Users/bob/.bashrc:160 names OPENAI_FUNCTIONS_PATH (shellgpt)
++relocation hint: {WORK}/root/Users/bob/.bashrc:161 names ROLE_STORAGE_PATH (shellgpt)
++relocation hint: {WORK}/root/Users/bob/.bashrc:162 names STRIX_MCP_CONFIG (strix)
++relocation hint: {WORK}/root/Users/bob/.bashrc:163 names TABBY_MODEL_CACHE_ROOT (tabby)
++relocation hint: {WORK}/root/Users/bob/.bashrc:164 names TABBY_ROOT (tabby)
++relocation hint: {WORK}/root/Users/bob/.bashrc:165 names TWINNY_NODE_DIR (twinny)
++relocation hint: {WORK}/root/Users/bob/.bashrc:166 names VSCODE_AGENT_FOLDER (vscode)
++relocation hint: {WORK}/root/Users/bob/.bashrc:167 names XALGORIX_DATA_DIR (xalgorix)
++relocation hint: {WORK}/root/Users/bob/.bashrc:168 names XALGORIX_WORKSPACE (xalgorix)
++relocation hint: {WORK}/root/Users/bob/.bashrc:169 names BASH_ENV (shared)
 +relocation hint: {WORK}/root/Users/bob/.bashrc:17 names CAI_UNATTRIBUTED_LOG (cai)
++relocation hint: {WORK}/root/Users/bob/.bashrc:170 names BASH_IT_CUSTOM (shared)
++relocation hint: {WORK}/root/Users/bob/.bashrc:171 names ENV (shared)
++relocation hint: {WORK}/root/Users/bob/.bashrc:172 names OMF_CONFIG (shared)
++relocation hint: {WORK}/root/Users/bob/.bashrc:173 names XDG_CACHE_HOME (shared)
++relocation hint: {WORK}/root/Users/bob/.bashrc:174 names XDG_CONFIG_HOME (shared)
++relocation hint: {WORK}/root/Users/bob/.bashrc:175 names XDG_DATA_HOME (shared)
++relocation hint: {WORK}/root/Users/bob/.bashrc:176 names XDG_STATE_HOME (shared)
++relocation hint: {WORK}/root/Users/bob/.bashrc:177 names ZDOTDIR (shared)
++relocation hint: {WORK}/root/Users/bob/.bashrc:178 names ZSH_CUSTOM (shared)
 +relocation hint: {WORK}/root/Users/bob/.bashrc:18 names CAI_WORKSPACE_DIR (cai)
 +relocation hint: {WORK}/root/Users/bob/.bashrc:19 names CAMEL_LOG_DIR (camel-ai)
 @@ after
@@ -306,8 +360,8 @@
 +relocation hint: {WORK}/root/Users/bob/.bashrc:55 names CURSOR_DATA_DIR (cursor)
 +relocation hint: {WORK}/root/Users/bob/.bashrc:56 names CURSOR_SANDBOX_POLICY_DIR (cursor)
 +relocation hint: {WORK}/root/Users/bob/.bashrc:57 names CURSOR_WORKTREES_ROOT (cursor)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:58 names DIFY_CONFIG_DIR (dify)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:59 names FACTORY_HOME_OVERRIDE (factory-droid)
++relocation hint: {WORK}/root/Users/bob/.bashrc:58 names DECEPTICON_CVE_CACHE (decepticon)
++relocation hint: {WORK}/root/Users/bob/.bashrc:59 names DECEPTICON_HOME (decepticon)
 @@ after
  relocation hint: {WORK}/root/Users/bob/.bashrc:6 names AMP_HOME (amp)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:60 names LOG_PATH (flowise)
@@ -320,16 +374,16 @@
 -relocation hint: {WORK}/root/Users/bob/.bashrc:67 names GEMINI_WRITE_SYSTEM_MD (gemini-cli)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:68 names GOOSE_ADDITIONAL_CONFIG_FILES (goose)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:69 names GOOSE_PATH_ROOT (goose)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:60 names FACTORY_LOG_FILE (factory-droid)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:61 names BLOB_STORAGE_PATH (flowise)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:62 names DATABASE_PATH (flowise)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:63 names LOG_PATH (flowise)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:64 names SECRETKEY_PATH (flowise)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:65 names GEMINI_CLI_ACTIVITY_LOG_TARGET (gemini-cli)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:66 names GEMINI_CLI_HOME (gemini-cli)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:67 names GEMINI_CLI_TRUSTED_FOLDERS_PATH (gemini-cli)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:68 names GEMINI_CONTEXT_TRACE_DIR (gemini-cli)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:69 names GEMINI_DEBUG_LOG_FILE (gemini-cli)
++relocation hint: {WORK}/root/Users/bob/.bashrc:60 names DECEPTICON_OPSCONTROL_RUN_DIR (decepticon)
++relocation hint: {WORK}/root/Users/bob/.bashrc:61 names DECEPTICON_REFERENCES_ROOT (decepticon)
++relocation hint: {WORK}/root/Users/bob/.bashrc:62 names DECEPTICON_STATE_DIR (decepticon)
++relocation hint: {WORK}/root/Users/bob/.bashrc:63 names DIFY_CONFIG_DIR (dify)
++relocation hint: {WORK}/root/Users/bob/.bashrc:64 names FACTORY_HOME_OVERRIDE (factory-droid)
++relocation hint: {WORK}/root/Users/bob/.bashrc:65 names FACTORY_LOG_FILE (factory-droid)
++relocation hint: {WORK}/root/Users/bob/.bashrc:66 names BLOB_STORAGE_PATH (flowise)
++relocation hint: {WORK}/root/Users/bob/.bashrc:67 names DATABASE_PATH (flowise)
++relocation hint: {WORK}/root/Users/bob/.bashrc:68 names LOG_PATH (flowise)
++relocation hint: {WORK}/root/Users/bob/.bashrc:69 names SECRETKEY_PATH (flowise)
 @@ after
  relocation hint: {WORK}/root/Users/bob/.bashrc:7 names ATLARIX_CLI_STATE_FILE (atlarix)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:70 names GOOSE_RECIPE_PATH (goose)
@@ -342,16 +396,16 @@
 -relocation hint: {WORK}/root/Users/bob/.bashrc:77 names KILO_DB (kilo-code)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:78 names KIRO_HOME (kiro)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:79 names LANGFLOW_CONFIG_DIR (langflow)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:70 names GEMINI_WRITE_SYSTEM_MD (gemini-cli)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:71 names GOOSE_ADDITIONAL_CONFIG_FILES (goose)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:72 names GOOSE_PATH_ROOT (goose)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:73 names GOOSE_RECIPE_PATH (goose)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:74 names HERMES_DATA_DIR_SUFFIX (hermes)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:75 names HERMES_DESKTOP_USER_DATA_DIR (hermes)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:76 names HERMES_HOME (hermes)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:77 names TERMINAL_SANDBOX_DIR (hermes)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:78 names KILO_CONFIG (kilo-code)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:79 names KILO_CONFIG_DIR (kilo-code)
++relocation hint: {WORK}/root/Users/bob/.bashrc:70 names GEMINI_CLI_ACTIVITY_LOG_TARGET (gemini-cli)
++relocation hint: {WORK}/root/Users/bob/.bashrc:71 names GEMINI_CLI_HOME (gemini-cli)
++relocation hint: {WORK}/root/Users/bob/.bashrc:72 names GEMINI_CLI_TRUSTED_FOLDERS_PATH (gemini-cli)
++relocation hint: {WORK}/root/Users/bob/.bashrc:73 names GEMINI_CONTEXT_TRACE_DIR (gemini-cli)
++relocation hint: {WORK}/root/Users/bob/.bashrc:74 names GEMINI_DEBUG_LOG_FILE (gemini-cli)
++relocation hint: {WORK}/root/Users/bob/.bashrc:75 names GEMINI_WRITE_SYSTEM_MD (gemini-cli)
++relocation hint: {WORK}/root/Users/bob/.bashrc:76 names GOOSE_ADDITIONAL_CONFIG_FILES (goose)
++relocation hint: {WORK}/root/Users/bob/.bashrc:77 names GOOSE_PATH_ROOT (goose)
++relocation hint: {WORK}/root/Users/bob/.bashrc:78 names GOOSE_RECIPE_PATH (goose)
++relocation hint: {WORK}/root/Users/bob/.bashrc:79 names HERMES_DATA_DIR_SUFFIX (hermes)
 @@ after
  relocation hint: {WORK}/root/Users/bob/.bashrc:8 names ATLARIX_HEADLESS_OUTPUT_FILE (atlarix)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:80 names LANGFLOW_FS_TOOL_BASE_DIR (langflow)
@@ -364,16 +418,16 @@
 -relocation hint: {WORK}/root/Users/bob/.bashrc:87 names LETTA_HOME (letta)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:88 names LETTA_LOCAL_BACKEND_DIR (letta)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:89 names LETTA_MODS_DIR (letta)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:80 names KILO_DB (kilo-code)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:81 names KIRO_HOME (kiro)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:82 names LANGFLOW_CONFIG_DIR (langflow)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:83 names LANGFLOW_FS_TOOL_BASE_DIR (langflow)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:84 names LANGFLOW_KNOWLEDGE_BASES_DIR (langflow)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:85 names LANGFLOW_LOG_FILE (langflow)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:86 names LETTA_ARTIFACTS_DIR (letta)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:87 names LETTA_DEBUG_FILE (letta)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:88 names LETTA_DIR (letta)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:89 names LETTA_EXTENSIONS_DIR (letta)
++relocation hint: {WORK}/root/Users/bob/.bashrc:80 names HERMES_DESKTOP_USER_DATA_DIR (hermes)
++relocation hint: {WORK}/root/Users/bob/.bashrc:81 names HERMES_HOME (hermes)
++relocation hint: {WORK}/root/Users/bob/.bashrc:82 names TERMINAL_SANDBOX_DIR (hermes)
++relocation hint: {WORK}/root/Users/bob/.bashrc:83 names KILO_CONFIG (kilo-code)
++relocation hint: {WORK}/root/Users/bob/.bashrc:84 names KILO_CONFIG_DIR (kilo-code)
++relocation hint: {WORK}/root/Users/bob/.bashrc:85 names KILO_DB (kilo-code)
++relocation hint: {WORK}/root/Users/bob/.bashrc:86 names KIRO_HOME (kiro)
++relocation hint: {WORK}/root/Users/bob/.bashrc:87 names LANGFLOW_CONFIG_DIR (langflow)
++relocation hint: {WORK}/root/Users/bob/.bashrc:88 names LANGFLOW_FS_TOOL_BASE_DIR (langflow)
++relocation hint: {WORK}/root/Users/bob/.bashrc:89 names LANGFLOW_KNOWLEDGE_BASES_DIR (langflow)
 @@ after
  relocation hint: {WORK}/root/Users/bob/.bashrc:9 names ATLARIX_HEADLESS_TRAJECTORY_FILE (atlarix)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:90 names LETTA_TRANSCRIPT_ROOT (letta)
@@ -387,17 +441,16 @@
 -relocation hint: {WORK}/root/Users/bob/.bashrc:97 names MUSE_AUTH_PATH (muse-code)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:98 names MUSE_PROJECTS_HOME (muse-code)
 -relocation hint: {WORK}/root/Users/bob/.bashrc:99 names DB_SQLITE_DATABASE (n8n)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:90 names LETTA_HOME (letta)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:91 names LETTA_LOCAL_BACKEND_DIR (letta)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:92 names LETTA_MODS_DIR (letta)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:93 names LETTA_TRANSCRIPT_ROOT (letta)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:94 names MEMGPT_CONFIG_PATH (letta)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:95 names LITTLE_CODER_EXTENSIONS_DIR (little-coder)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:96 names LITTLE_CODER_MODELS_FILE (little-coder)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:97 names PI_CODING_AGENT_DIR (little-coder)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:97 names PI_CODING_AGENT_DIR (pi)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:98 names LDR_DATA_DIR (local-deep-research)
-+relocation hint: {WORK}/root/Users/bob/.bashrc:99 names METAGPT_PROJECT_ROOT (metagpt)
++relocation hint: {WORK}/root/Users/bob/.bashrc:90 names LANGFLOW_LOG_FILE (langflow)
++relocation hint: {WORK}/root/Users/bob/.bashrc:91 names LETTA_ARTIFACTS_DIR (letta)
++relocation hint: {WORK}/root/Users/bob/.bashrc:92 names LETTA_DEBUG_FILE (letta)
++relocation hint: {WORK}/root/Users/bob/.bashrc:93 names LETTA_DIR (letta)
++relocation hint: {WORK}/root/Users/bob/.bashrc:94 names LETTA_EXTENSIONS_DIR (letta)
++relocation hint: {WORK}/root/Users/bob/.bashrc:95 names LETTA_HOME (letta)
++relocation hint: {WORK}/root/Users/bob/.bashrc:96 names LETTA_LOCAL_BACKEND_DIR (letta)
++relocation hint: {WORK}/root/Users/bob/.bashrc:97 names LETTA_MODS_DIR (letta)
++relocation hint: {WORK}/root/Users/bob/.bashrc:98 names LETTA_TRANSCRIPT_ROOT (letta)
++relocation hint: {WORK}/root/Users/bob/.bashrc:99 names MEMGPT_CONFIG_PATH (letta)
 @@ after
  relocation hint: {WORK}/root/Users/bob/Library/Application Support/nushell/login.nu:1 names CODEX_HOME (codex-cli)
 -relocation hint: {WORK}/root/Users/bob/Library/LaunchAgents/ai.openclaw.gateway.plist names OPENCLAW_STATE_DIR (openclaw) = {WORK}/root/opt/x

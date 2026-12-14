@@ -168,6 +168,7 @@ nav:
       - research/crewai.md
       - research/crush.md
       - research/cursor.md
+      - research/decepticon.md
       - research/dify.md
       - research/factory-droid.md
       - research/flowise.md
@@ -184,6 +185,7 @@ nav:
       - research/muse-code.md
       - research/n8n.md
       - research/nanobot.md
+      - research/nebula.md
       - research/ollama.md
       - research/open-interpreter.md
       - research/openclaw.md
@@ -191,6 +193,7 @@ nav:
       - research/openhands.md
       - research/pearai.md
       - research/pentest-swarm-ai.md
+      - research/pentestgpt.md
       - research/pi.md
       - research/pydantic-clai.md
       - research/qwen-code.md

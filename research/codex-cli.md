@@ -596,6 +596,15 @@ sizes only.
   `computer-use`, `visualizations`, `vendor_imports`, `plugins/.plugin-appserver`, `.tmp`,
   `cap_sid`, `node_repl` or `.sandbox*`.
 
+#### Docker volume of PentestGPT's setup
+
+PentestGPT's default-branch Docker setup keeps the container user's Codex home,
+`/home/pentester/.codex`, in the named volume `pentestgpt-codex`, so the volume's root is the Codex
+home itself, with no `.codex/` level. The `codex-cli|pentestgpt-codex` line takes it. What it
+holds, which `volume|` lines flag or exclude in it, and why this agent's parser does not read it
+are in [Docker volumes in `pentestgpt.md`](pentestgpt.md#docker-volumes) and
+[Parser plan in `pentestgpt.md`](pentestgpt.md#parser-plan).
+
 ### Credentials
 
 - `auth.json` with `OPENAI_API_KEY` and OAuth tokens

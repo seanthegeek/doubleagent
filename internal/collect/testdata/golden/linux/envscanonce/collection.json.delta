@@ -9,12 +9,12 @@
 +    "nested",
 @@ after
    "counts": {
--    "collected": 1153,
-+    "collected": 1161,
+-    "collected": 1385,
++    "collected": 1393,
 @@ after
      "error_read": 0,
--    "collected_bytes": 28412
-+    "collected_bytes": 28950
+-    "collected_bytes": 32621
++    "collected_bytes": 33159
 @@ after
          "source": "{WORK}/root/home/alice/.bashrc.d/agents",
          "line": 1,
@@ -115,7 +115,7 @@
 +      {
 @@ after
      },
--    "files_searched": 156,
+-    "files_searched": 157,
 -    "files_skipped_size": 0
-+    "files_searched": 195,
++    "files_searched": 196,
 +    "files_skipped_size": 1

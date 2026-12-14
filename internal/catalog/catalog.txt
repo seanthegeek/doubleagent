@@ -277,6 +277,13 @@ cursor|Library/Application Support/Cursor/AgentStores
 cursor|Library/Application Support/Cursor/User
 cursor|Library/Application Support/Cursor/logs
 cursor|Library/Application Support/Cursor/update-supervisor
+# Decepticon (~/.decepticon on every OS; ~/decepticon-workspace-backup is the workspace
+# decepticon remove keeps; the operations daemon's systemd user unit on Linux and launch
+# agent on macOS; the transcripts are in its langgraph_data Docker volume)
+decepticon|.config/systemd/user/decepticon-opscontrol*.service
+decepticon|.decepticon
+decepticon|Library/LaunchAgents/red.decepticon.opscontrol*.plist
+decepticon|decepticon-workspace-backup
 # Dify (server state is in bind mounts beside the compose file; difyctl client config)
 dify|.config/difyctl
 dify|AppData/Local/difyctl
@@ -406,6 +413,14 @@ nanobot|AppData/Local/oauth-cli-kit/auth
 nanobot|Library/Application Support/nanobot/auth
 nanobot|Library/Application Support/oauth-cli-kit/auth
 nanobot|Library/LaunchAgents/ai.nanobot.*
+# Nebula (Beryllium Security; Core's data root .local/share/nebula/v3 and the terminal
+# client's chat.json on every OS, and the desktop app's io.nebula.security folder, whose
+# core/ is the data root the desktop starts Core with)
+nebula|.config/nebula/chat.json
+nebula|.local/share/io.nebula.security
+nebula|.local/share/nebula/v3
+nebula|AppData/Roaming/io.nebula.security
+nebula|Library/Application Support/io.nebula.security
 ollama|.ollama
 ollama|AppData/Local/Ollama
 ollama|Library/Application Support/Ollama
@@ -459,6 +474,10 @@ pentest-swarm-ai|.config/pentestswarm
 pentest-swarm-ai|.pentestswarm
 pentest-swarm-ai|AppData/Roaming/pentestswarm
 pentest-swarm-ai|Library/Application Support/pentestswarm
+# PentestGPT (~/.pentestgpt of the v1.0.0 pentestgpt command on every OS; later builds
+# write run folders under the start folder, and the Claude Code or Codex sessions it
+# drives are those agents' own)
+pentestgpt|.pentestgpt
 # pi (same path on every OS)
 pi|.pi
 # Pydantic AI CLIs: clai prompt history and the CLAI 2.0 coding agent (~/.config and
@@ -970,6 +989,9 @@ zed|.zed
 .cursor/projects/*/canvases/node_modules
 .cursor/statsig-cache.json
 .cursor/worktrees
+.decepticon/bin
+.decepticon/cache
+.decepticon/references
 .devin/extensions
 .factory/bin
 .factory/cache/sounds
@@ -1041,6 +1063,10 @@ zed|.zed
 .local/share/com.github.githubapp/app-skills
 .local/share/goose/model_catalog
 .local/share/goose/models
+.local/share/io.nebula.security/core/knowledge-models
+.local/share/io.nebula.security/core/notebooks/envs
+.local/share/io.nebula.security/core/notebooks/runtimes
+.local/share/io.nebula.security/core/runtime/releases
 .local/share/kilo/repos
 .local/share/kilo/snapshot
 .local/share/kilo/state/indexing
@@ -1053,6 +1079,10 @@ zed|.zed
 .local/share/muse/plugins/cache/builtin
 .local/share/muse/plugins/marketplaces
 .local/share/muse/skills/bundled
+.local/share/nebula/v3/knowledge-models
+.local/share/nebula/v3/notebooks/envs
+.local/share/nebula/v3/notebooks/runtimes
+.local/share/nebula/v3/runtime/releases
 .local/share/opencode/bin
 .local/share/opencode/repos
 .local/share/opencode/snapshot
@@ -1284,6 +1314,10 @@ AppData/Roaming/ai.opencode.desktop*/cli
 AppData/Roaming/ai.opencode.desktop*/compile-cache
 AppData/Roaming/com.LangflowDesktop/knowledge_bases
 AppData/Roaming/com.github.githubapp/app-skills
+AppData/Roaming/io.nebula.security/core/knowledge-models
+AppData/Roaming/io.nebula.security/core/notebooks/envs
+AppData/Roaming/io.nebula.security/core/notebooks/runtimes
+AppData/Roaming/io.nebula.security/core/runtime/releases
 AppData/Roaming/pentestswarm/tools
 Desktop/agent-zero*/.conda
 Desktop/agent-zero*/.git
@@ -1331,6 +1365,10 @@ Library/Application Support/ai.opencode.desktop*/compile-cache
 Library/Application Support/com.LangflowDesktop/python_env
 Library/Application Support/com.LangflowDesktop/venv
 Library/Application Support/com.github.githubapp/app-skills
+Library/Application Support/io.nebula.security/core/knowledge-models
+Library/Application Support/io.nebula.security/core/notebooks/envs
+Library/Application Support/io.nebula.security/core/notebooks/runtimes
+Library/Application Support/io.nebula.security/core/runtime/releases
 Library/Application Support/local-deep-research/cache
 Library/Application Support/local-deep-research/journal_data
 Library/Application Support/local-deep-research/library
@@ -1371,6 +1409,7 @@ volume|hermes-agent/[!.]*
 volume|index
 volume|installs
 volume|journal_data
+volume|knowledge-models
 volume|library
 volume|mod-cache
 volume|models
@@ -1378,10 +1417,13 @@ volume|n8n-sdk-templates
 volume|node
 volume|node-definitions
 volume|nodes/node_modules
+volume|notebooks/envs
+volume|notebooks/runtimes
 volume|plugins/*/.venv
 volume|plugins/*/node_modules
 volume|profile_pictures
 volume|repositories
+volume|runtime/releases
 volume|runtimes
 volume|sandboxes
 volume|sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*
@@ -1596,6 +1638,7 @@ volume|workdir/*/node_modules
 .config/little-coder/models.json
 .config/muse/auth.json
 .config/muse/settings.json
+.config/nebula/chat.json
 .config/open-interpreter/profiles/*
 .config/openclaw/gateway.env
 .config/opencode/cli.json*
@@ -1637,6 +1680,11 @@ volume|workdir/*/node_modules
 # The copy Pentest Swarm AI's mcp setup makes before it adds its server
 .cursor/mcp.json.bak
 .cursor/projects/*/mcp-auth.json
+.decepticon/.credential-migration.json
+.decepticon/.env*
+.decepticon/mcp-servers.json
+.decepticon/openshell/tls/*
+.decepticon/telemetry-deploy.env
 .factory/auth.encrypted
 .factory/auth.json
 .factory/auth.v2.*
@@ -1728,12 +1776,32 @@ volume|workdir/*/node_modules
 .local/share/crewai/credentials/*
 .local/share/crush/crush.json
 .local/share/devin/credentials.toml
+.local/share/io.nebula.security/browser-ca/*/nebula-browser-ca-key.pem*
+.local/share/io.nebula.security/browser-profiles/*
+.local/share/io.nebula.security/core/*-browser/profiles/*
+.local/share/io.nebula.security/core/*-browser/proxies/*
+.local/share/io.nebula.security/core/credentials/*
+.local/share/io.nebula.security/core/runtime/.private-*
+.local/share/io.nebula.security/core/runtime/browser-bridge.json
+.local/share/io.nebula.security/core/runtime/credentials/*
+.local/share/io.nebula.security/core/runtime/operator-token
+.local/share/io.nebula.security/core/runtime/payloads/*
+.local/share/io.nebula.security/core/search/*
 .local/share/kilo/auth.json
 .local/share/kilo/kilo*.db*
 .local/share/kilo/mcp-auth.json
 .local/share/kilo/opencode*.db*
 .local/share/local-deep-research/.secret_key
 .local/share/nanobot/auth/*
+.local/share/nebula/v3/*-browser/profiles/*
+.local/share/nebula/v3/*-browser/proxies/*
+.local/share/nebula/v3/credentials/*
+.local/share/nebula/v3/runtime/.private-*
+.local/share/nebula/v3/runtime/browser-bridge.json
+.local/share/nebula/v3/runtime/credentials/*
+.local/share/nebula/v3/runtime/operator-token
+.local/share/nebula/v3/runtime/payloads/*
+.local/share/nebula/v3/search/*
 .local/share/oauth-cli-kit/auth/*
 .local/share/opencode/auth.json
 .local/share/opencode/mcp-auth.json
@@ -1994,6 +2062,17 @@ AppData/Roaming/devin/credentials.toml
 AppData/Roaming/devin/mcp_config.json
 AppData/Roaming/difyctl/login-pending.yml
 AppData/Roaming/difyctl/tokens.yml
+AppData/Roaming/io.nebula.security/browser-ca/*/nebula-browser-ca-key.pem*
+AppData/Roaming/io.nebula.security/browser-profiles/*
+AppData/Roaming/io.nebula.security/core/*-browser/profiles/*
+AppData/Roaming/io.nebula.security/core/*-browser/proxies/*
+AppData/Roaming/io.nebula.security/core/credentials/*
+AppData/Roaming/io.nebula.security/core/runtime/.private-*
+AppData/Roaming/io.nebula.security/core/runtime/browser-bridge.json
+AppData/Roaming/io.nebula.security/core/runtime/credentials/*
+AppData/Roaming/io.nebula.security/core/runtime/operator-token
+AppData/Roaming/io.nebula.security/core/runtime/payloads/*
+AppData/Roaming/io.nebula.security/core/search/*
 AppData/Roaming/pentestswarm/workspaces/*.yaml
 Desktop/agent-zero*/.env
 Desktop/agent-zero*/tmp/secrets.env
@@ -2029,6 +2108,17 @@ Library/Application Support/Open Interpreter*/config.yaml
 Library/Application Support/OpenHands Agent Canvas/mars-credentials.json
 Library/Application Support/antigravity/plugin-secrets.json
 Library/Application Support/crewai/credentials/*
+Library/Application Support/io.nebula.security/browser-ca/*/nebula-browser-ca-key.pem*
+Library/Application Support/io.nebula.security/browser-profiles/*
+Library/Application Support/io.nebula.security/core/*-browser/profiles/*
+Library/Application Support/io.nebula.security/core/*-browser/proxies/*
+Library/Application Support/io.nebula.security/core/credentials/*
+Library/Application Support/io.nebula.security/core/runtime/.private-*
+Library/Application Support/io.nebula.security/core/runtime/browser-bridge.json
+Library/Application Support/io.nebula.security/core/runtime/credentials/*
+Library/Application Support/io.nebula.security/core/runtime/operator-token
+Library/Application Support/io.nebula.security/core/runtime/payloads/*
+Library/Application Support/io.nebula.security/core/search/*
 Library/Application Support/local-deep-research/.secret_key
 Library/Application Support/nanobot/auth/*
 Library/Application Support/oauth-cli-kit/auth/*
@@ -2058,14 +2148,19 @@ kilo.json*
 opencode.json*
 xalgorix-data/auth-profiles.json*
 xalgorix-data/llm_keys.json*
+volume|*-browser/profiles/*
+volume|*-browser/proxies/*
 volume|.anthropic_oauth.json
 volume|.aws/cli/cache/*.json
 volume|.aws/config
 volume|.aws/credentials
 volume|.azure/*
+volume|.codex-global-state.json*
 volume|.config/gcloud/*
 volume|.config/gh/*
 volume|.copilot_jwt.json
+volume|.credentials.json
+volume|.device-keys.json
 volume|.docker/*
 volume|.env
 volume|.env.bak*
@@ -2075,7 +2170,9 @@ volume|.jwt_secret
 volume|.keys
 volume|.kube/*
 volume|.op.env
+volume|.sandbox-secrets/*
 volume|.secret_key
+volume|.session_ingress_token
 volume|.ssh/*
 volume|.xalgorix.env*
 volume|[0-9a-f]*-*-*-*-*/_mcp_servers_*.json
@@ -2091,6 +2188,7 @@ volume|auth.json.*
 volume|auth/*
 volume|backup/*
 volume|bot-desktop/*
+volume|bridge-spawn/*/mcp.json
 volume|browser_auth/*
 volume|cache/bws_cache*.json
 volume|cache_secret_key
@@ -2100,16 +2198,23 @@ volume|cloud/*
 volume|config
 volume|config.json
 volume|config.toml
+volume|config.toml.bak
 volume|config.yaml
 volume|config.yaml.*
 volume|conversations/*/acp/codex/auth.json
 volume|credentials
+volume|credentials/*
+volume|daemon/control.key
+volume|daemon/pipe.key
+volume|daemon/roster.json
 volume|feishu_comment_pairing.json
 volume|google_*.json
 volume|google_chat_user_tokens/*
+volume|hfi-auth.json
 volume|home/*
 volume|honcho.json
 volume|id_ed25519
+volume|ide/*.lock
 volume|launch/muse-config/muse/settings.json
 volume|lc-local-backend/providers/auth.json
 volume|llm_keys.json*
@@ -2119,6 +2224,7 @@ volume|mcp-tokens/*
 volume|mcp.json
 volume|mem0.json
 volume|npmrc
+volume|oauth_token
 volume|pairing/*
 volume|pg_uri
 volume|platforms/matrix/store/*
@@ -2182,12 +2288,24 @@ volume|profiles/tmp*.tmp
 volume|projects/*/.a0proj/secrets.env
 volume|provider-connections/*
 volume|proxy/*
+volume|remote/.api_key
+volume|remote/.oauth_token
 volume|runtime-control/*
+volume|runtime/.private-*
+volume|runtime/browser-bridge.json
+volume|runtime/credentials/*
+volume|runtime/operator-token
+volume|runtime/payloads/*
 volume|runtime/photon-sidecar.json
+volume|search/*
 volume|secret_key
 volume|secrets.env
 volume|secrets.json
+volume|secrets/*
+volume|sessions/*.key
 volume|settings.json
+volume|settings.local.json
+volume|shell_snapshots/*
 volume|slack_tokens.json
 volume|ssh/*
 volume|state-snapshots/*/.env
@@ -2231,6 +2349,21 @@ agent-zero|a0-launcher-*-usr
 # The OpenClaw Docker setup: OPENCLAW_HOME_VOLUME (openclaw_home in its guide), mounted at
 # /home/node, the home of a Claude Code install made in the container
 claude-code|*openclaw_home
+# PentestGPT's Docker setup: claude-config in its docker-compose.yml, mounted at
+# /home/pentester/.claude, the config home itself; Compose prefixes it in v1.0.0
+# (pentestgpt_claude-config) and the default branch names it pentestgpt-claude
+claude-code|pentestgpt*_claude-config
+claude-code|pentestgpt-claude
+# PentestGPT's Docker setup: codex-config in the default branch's docker-compose.yml,
+# named pentestgpt-codex and mounted at /home/pentester/.codex, the Codex home itself
+codex-cli|pentestgpt-codex
+# Decepticon: langgraph_data (the pickled transcripts), postgres_data and neo4j_data in
+# its docker-compose.yml, which Compose prefixes with the project the launcher names,
+# decepticon or decepticon-<stack>; postgres_data and neo4j_data are whole database
+# clusters, mounted at /var/lib/postgresql/data and /data
+decepticon|decepticon*_langgraph_data
+decepticon|decepticon*_neo4j_data
+decepticon|decepticon*_postgres_data
 # Dify: dify_agent_local_sandbox_home at /home/dify (shellctl job database and output logs
 # under .local/share/shellctl) and dify_agent_local_sandbox_workspace at /workspace in
 # docker/docker-compose.yaml; Compose prefixes them (docker_)
@@ -2257,6 +2390,9 @@ n8n|*n8n_data
 # Inferred name: the tool's documentation bind-mounts the home directory instead of a
 # named volume; a volume replacing it has the same layout
 nanobot|*nanobot*
+# Nebula: nebula-data in compose.v3.yaml (Compose prefixes it as <project>_nebula-data),
+# mounted at /data, the Core data root; other software also uses the name Nebula
+nebula|*nebula-data
 # Ollama: ollama in docs/docker.mdx, ollama_data in the Local Deep Research compose file;
 # mounted at /root/.ollama
 ollama|*ollama*
@@ -2265,6 +2401,9 @@ ollama|ollama
 # Inferred name: the tool's documentation bind-mounts the home directory instead of a
 # named volume; a volume replacing it has the same layout
 openhands|*openhands*
+# PentestGPT: ccr-config in docker-compose.yml (Compose prefixes it as
+# <project>_ccr-config), Claude Code Router's folder /home/pentester/.claude-code-router
+pentestgpt|pentestgpt*_ccr-config
 # Inferred name: the tool's documentation bind-mounts the home directory instead of a
 # named volume; a volume replacing it has the same layout (~/.tabby at /data)
 tabby|*tabby*
@@ -2337,6 +2476,11 @@ cursor|CURSOR_CONFIG_DIR|.cursor
 cursor|CURSOR_DATA_DIR|.cursor
 cursor|CURSOR_SANDBOX_POLICY_DIR|.cursor/sandbox-policies
 cursor|CURSOR_WORKTREES_ROOT|.cursor/worktrees
+decepticon|DECEPTICON_CVE_CACHE|.decepticon/cache/cve.json
+decepticon|DECEPTICON_HOME|.decepticon
+decepticon|DECEPTICON_OPSCONTROL_RUN_DIR|.decepticon/run
+decepticon|DECEPTICON_REFERENCES_ROOT|.decepticon/references
+decepticon|DECEPTICON_STATE_DIR|.decepticon
 dify|DIFY_CONFIG_DIR|.config/difyctl
 factory-droid|FACTORY_HOME_OVERRIDE|.
 factory-droid|FACTORY_LOG_FILE|.factory/logs/droid-log-single.log
@@ -2388,6 +2532,15 @@ n8n|N8N_STORAGE_PATH|.n8n/storage
 n8n|N8N_USER_FOLDER|.
 nanobot|NANOBOT_AGENTS__DEFAULTS__WORKSPACE|.nanobot/workspace
 nanobot|OAUTH_CLI_KIT_TOKEN_PATH|.local/share/nanobot/auth/github-copilot.json
+nebula|NEBULA_BUTLER_SUPERVISOR_AUDIT_LOG|.local/share/nebula/v3/butler-supervisor-audit.jsonl
+nebula|NEBULA_CHAT_CONFIG|.config/nebula/chat.json
+nebula|NEBULA_V3_ARTIFACT_DIR|.local/share/nebula/v3/artifacts
+nebula|NEBULA_V3_DATABASE_URL|.local/share/nebula/v3/nebula.db
+nebula|NEBULA_V3_DATA_DIR|.local/share/nebula/v3
+nebula|NEBULA_V3_DIAGNOSTICS_SETTINGS|.local/share/nebula/v3/diagnostics-settings.json
+nebula|NEBULA_V3_KNOWLEDGE_INDEX_DIR|.local/share/nebula/v3/knowledge-index
+nebula|NEBULA_V3_KNOWLEDGE_MODELS_DIR|.local/share/nebula/v3/knowledge-models
+nebula|NEBULA_V3_LOG_DIR|.local/share/nebula/v3/logs
 ollama|OLLAMA_MODELS|.ollama/models
 open-interpreter|CODEX_ROLLOUT_TRACE_ROOT|
 open-interpreter|CODEX_SQLITE_HOME|.openinterpreter

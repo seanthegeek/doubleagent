@@ -6,8 +6,8 @@ summary:    {WORK}/root/Users/bob/out [1]/{NAME}.collection.json
 log:        {WORK}/root/Users/bob/out [1]/{NAME}.log
 users:      13
 projects:   59
-collected:  1159 files, 28900 bytes (28.2 KiB)
-skipped:    443 excluded, 1 too large, 0 secret, 2 special
+collected:  1391 files, 33109 bytes (32.3 KiB)
+skipped:    468 excluded, 1 too large, 0 secret, 2 special
 errors:     0 (0 error_copy, 0 error_read)
-relocation: 374 hints in 193 files searched, 1 skipped for size, 20 resolved; see docs/relocation.md
-docker:     5 volumes found, 4 collected, 0 unreadable
+relocation: 388 hints in 194 files searched, 1 skipped for size, 20 resolved; see docs/relocation.md
+docker:     15 volumes found, 13 collected, 0 unreadable

@@ -9,12 +9,12 @@
 +    "nested",
 @@ after
    "counts": {
--    "collected": 1153,
-+    "collected": 1159,
+-    "collected": 1385,
++    "collected": 1391,
 @@ after
      "error_read": 0,
--    "collected_bytes": 28412
-+    "collected_bytes": 28900
+-    "collected_bytes": 32621
++    "collected_bytes": 33109
 @@ after
          "source": "{WORK}/root/home/alice/.zshrc",
          "line": 1,
@@ -90,7 +90,7 @@
 +      {
 @@ after
      },
--    "files_searched": 156,
+-    "files_searched": 157,
 -    "files_skipped_size": 0
-+    "files_searched": 193,
++    "files_searched": 194,
 +    "files_skipped_size": 1

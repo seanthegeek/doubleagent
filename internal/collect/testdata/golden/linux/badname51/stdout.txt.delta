@@ -1,5 +1,5 @@
 # the base file with these changes: each hunk follows the lines it quotes
 @@ after
  projects:   59
--collected:  1153 files, 28412 bytes (27.7 KiB)
-+collected:  1154 files, 28428 bytes (27.8 KiB)
+-collected:  1385 files, 32621 bytes (31.9 KiB)
++collected:  1386 files, 32637 bytes (31.9 KiB)

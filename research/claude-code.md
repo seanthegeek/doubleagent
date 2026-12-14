@@ -852,6 +852,18 @@ made inside the container survives image upgrades; the volume then holds that in
 [`docs/install/docker/networking-and-storage.md:44-52`](https://github.com/openclaw/openclaw/blob/fc3490aa24e624f0182ae5e29482611fee5736fb/docs/install/docker/networking-and-storage.md#L44-L52),
 [`:100`](https://github.com/openclaw/openclaw/blob/fc3490aa24e624f0182ae5e29482611fee5736fb/docs/install/docker/networking-and-storage.md#L100)).
 
+#### Docker volumes of PentestGPT's setup
+
+PentestGPT's Docker setup keeps the container user's config home, `/home/pentester/.claude`, in a
+named volume, so the volume's root is the config home itself, with no `.claude/` level. The
+`claude-code|pentestgpt-claude` line takes the default branch's volume, `pentestgpt-claude`, and
+`claude-code|pentestgpt*_claude-config` the `v1.0.0` release's, `pentestgpt*_claude-config`,
+which Docker Compose prefixes with the project name. What the volumes hold, which `volume|` lines
+flag or exclude in them, and why this
+agent's parser does not read them are in
+[Docker volumes in `pentestgpt.md`](pentestgpt.md#docker-volumes) and
+[Parser plan in `pentestgpt.md`](pentestgpt.md#parser-plan).
+
 #### Used by other agents
 
 Other agents read this agent's config home or drive the CLI (from source; none seen on a real

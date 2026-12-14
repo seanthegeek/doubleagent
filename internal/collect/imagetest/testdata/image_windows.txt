@@ -80,7 +80,7 @@
 "root/Users/alice/.bash_it/custom/plugins/agents.bash" file "export BASH_IT_CUSTOM=/opt/x\n"
 "root/Users/alice/.bash_login" file "CODEX_HOME=/opt/x; export CODEX_HOME\n"
 "root/Users/alice/.bash_profile" file "export CLAUDE_CONFIG_DIR=/opt/x\n"
-"root/Users/alice/.bashrc" file "export A0_COMPUTER_USE_HOST_ARTIFACT_ROOT=/opt/x\nexport AIDER_ANALYTICS_LOG=/opt/x\nexport AIDER_CHAT_HISTORY_FILE=/opt/x\nexport AIDER_INPUT_HISTORY_FILE=/opt/x\nexport AIDER_LLM_HISTORY_FILE=/opt/x\nexport AMP_HOME=/opt/x\nexport ATLARIX_CLI_STATE_FILE=/opt/x\nexport ATLARIX_HEADLESS_OUTPUT_FILE=/opt/x\nexport ATLARIX_HEADLESS_TRAJECTORY_FILE=/opt/x\nexport ATLARIX_HOME_DIR=/opt/x\nexport ATLARIX_SKILLS_DIR=/opt/x\nexport ATLARIX_USER_DATA_DIR=/opt/x\nexport AUGMENT_VFS_DIR=/opt/x\nexport AUTOGENSTUDIO_APPDIR=/opt/x\nexport AUTOGENSTUDIO_DATABASE_URI=/opt/x\nexport CAI_CTR_OUTPUT_DIR=/opt/x\nexport CAI_UNATTRIBUTED_LOG=/opt/x\nexport CAI_WORKSPACE_DIR=/opt/x\nexport CAMEL_LOG_DIR=/opt/x\nexport CAMEL_WORKDIR=/opt/x\nexport CLAUDE_CODE_TMPDIR=/opt/x\nexport CLAUDE_CONFIG_DIR=/opt/x\nexport CLAUDE_USER_DATA_DIR=/opt/x\nexport CLINE_CONNECTORS_DB_PATH=/opt/x\nexport CLINE_CONNECTOR_DATA_DIR=/opt/x\nexport CLINE_CONNECTOR_SETTINGS_PATH=/opt/x\nexport CLINE_CRON_DB_PATH=/opt/x\nexport CLINE_DATA_DIR=/opt/x\nexport CLINE_DB_DATA_DIR=/opt/x\nexport CLINE_DIR=/opt/x\nexport CLINE_GLOBAL_SETTINGS_PATH=/opt/x\nexport CLINE_HOOKS_LOG_PATH=/opt/x\nexport CLINE_MCP_SETTINGS_PATH=/opt/x\nexport CLINE_PROVIDER_SETTINGS_PATH=/opt/x\nexport CLINE_SESSION_DATA_DIR=/opt/x\nexport CLINE_TASKS_DB_PATH=/opt/x\nexport CLINE_TEAM_DATA_DIR=/opt/x\nexport WORKSPACE_STORAGE_DIR=/opt/x\nexport CODEX_HOME=/opt/x\nexport CODEX_ROLLOUT_TRACE_ROOT=/opt/x\nexport CODEX_SQLITE_HOME=/opt/x\nexport CODEX_TUI_SESSION_LOG_PATH=/opt/x\nexport CONTINUE_GLOBAL_DIR=/opt/x\nexport COPILOT_CACHE_HOME=/opt/x\nexport COPILOT_HOME=/opt/x\nexport COPILOT_PKG_CACHE_HOME=/opt/x\nexport COPILOT_PROVIDERS_CONFIG=/opt/x\nexport COPILOT_HOME_OVERRIDE=/opt/x\nexport CREWAI_STORAGE_DIR=/opt/x\nexport CRUSH_CACHE_DIR=/opt/x\nexport CRUSH_GLOBAL_CONFIG=/opt/x\nexport CRUSH_GLOBAL_DATA=/opt/x\nexport CRUSH_SKILLS_DIR=/opt/x\nexport CURSOR_CONFIG_DIR=/opt/x\nexport CURSOR_DATA_DIR=/opt/x\nexport CURSOR_SANDBOX_POLICY_DIR=/opt/x\nexport CURSOR_WORKTREES_ROOT=/opt/x\nexport DIFY_CONFIG_DIR=/opt/x\nexport FACTORY_HOME_OVERRIDE=/opt/x\nexport FACTORY_LOG_FILE=/opt/x\nexport BLOB_STORAGE_PATH=/opt/x\nexport DATABASE_PATH=/opt/x\nexport LOG_PATH=/opt/x\nexport SECRETKEY_PATH=/opt/x\nexport GEMINI_CLI_ACTIVITY_LOG_TARGET=/opt/x\nexport GEMINI_CLI_HOME=/opt/x\nexport GEMINI_CLI_TRUSTED_FOLDERS_PATH=/opt/x\nexport GEMINI_CONTEXT_TRACE_DIR=/opt/x\nexport GEMINI_DEBUG_LOG_FILE=/opt/x\nexport GEMINI_WRITE_SYSTEM_MD=/opt/x\nexport GOOSE_ADDITIONAL_CONFIG_FILES=/opt/x\nexport GOOSE_PATH_ROOT=/opt/x\nexport GOOSE_RECIPE_PATH=/opt/x\nexport HERMES_DATA_DIR_SUFFIX=/opt/x\nexport HERMES_DESKTOP_USER_DATA_DIR=/opt/x\nexport HERMES_HOME=/opt/x\nexport TERMINAL_SANDBOX_DIR=/opt/x\nexport KILO_CONFIG=/opt/x\nexport KILO_CONFIG_DIR=/opt/x\nexport KILO_DB=/opt/x\nexport KIRO_HOME=/opt/x\nexport LANGFLOW_CONFIG_DIR=/opt/x\nexport LANGFLOW_FS_TOOL_BASE_DIR=/opt/x\nexport LANGFLOW_KNOWLEDGE_BASES_DIR=/opt/x\nexport LANGFLOW_LOG_FILE=/opt/x\nexport LETTA_ARTIFACTS_DIR=/opt/x\nexport LETTA_DEBUG_FILE=/opt/x\nexport LETTA_DIR=/opt/x\nexport LETTA_EXTENSIONS_DIR=/opt/x\nexport LETTA_HOME=/opt/x\nexport LETTA_LOCAL_BACKEND_DIR=/opt/x\nexport LETTA_MODS_DIR=/opt/x\nexport LETTA_TRANSCRIPT_ROOT=/opt/x\nexport MEMGPT_CONFIG_PATH=/opt/x\nexport LITTLE_CODER_EXTENSIONS_DIR=/opt/x\nexport LITTLE_CODER_MODELS_FILE=/opt/x\nexport PI_CODING_AGENT_DIR=/opt/x\nexport LDR_DATA_DIR=/opt/x\nexport METAGPT_PROJECT_ROOT=/opt/x\nexport MUSE_AUTH_PATH=/opt/x\nexport MUSE_PROJECTS_HOME=/opt/x\nexport DB_SQLITE_DATABASE=/opt/x\nexport N8N_BINARY_DATA_STORAGE_PATH=/opt/x\nexport N8N_EVENTBUS_LOGWRITER_LOGFULLPATH=/opt/x\nexport N8N_STORAGE_PATH=/opt/x\nexport N8N_USER_FOLDER=/opt/x\nexport NANOBOT_AGENTS__DEFAULTS__WORKSPACE=/opt/x\nexport OAUTH_CLI_KIT_TOKEN_PATH=/opt/x\nexport OLLAMA_MODELS=/opt/x\nexport INTERPRETER_HOME=/opt/x\nexport OPEN_INTERPRETER_HOME=/opt/x\nexport OPENCLAW_CONFIG_PATH=/opt/x\nexport OPENCLAW_HOME=/opt/x\nexport OPENCLAW_OAUTH_DIR=/opt/x\nexport OPENCLAW_PROFILE=/opt/x\nexport OPENCLAW_STATE_DIR=/opt/x\nexport OPENCLAW_WORKSPACE_DIR=/opt/x\nexport OPENCODE_CONFIG_DIR=/opt/x\nexport OPENCODE_DB=/opt/x\nexport AUTOMATION_WORKSPACE_BASE=/opt/x\nexport FILE_STORE_PATH=/opt/x\nexport LOG_DIR=/opt/x\nexport OH_BASH_EVENTS_DIR=/opt/x\nexport OH_CANVAS_SAFE_STATE_DIR=/opt/x\nexport OH_CONVERSATIONS_PATH=/opt/x\nexport OH_CONVERSATION_WORKTREE_ROOT=/opt/x\nexport OH_PERSISTENCE_DIR=/opt/x\nexport OH_SECRET_KEY_PATH=/opt/x\nexport OH_SESSION_API_KEY_PATH=/opt/x\nexport OPENHANDS_CONVERSATIONS_DIR=/opt/x\nexport OPENHANDS_PERSISTENCE_DIR=/opt/x\nexport VITE_WORKING_DIR=/opt/x\nexport VSCODE_APPDATA=/opt/x\nexport VSCODE_EXTENSIONS=/opt/x\nexport VSCODE_PORTABLE=/opt/x\nexport PI_CODING_AGENT_SESSION_DIR=/opt/x\nexport QWEN_CODE_MCP_APPROVALS_PATH=/opt/x\nexport QWEN_CODE_TRUSTED_FOLDERS_PATH=/opt/x\nexport QWEN_HOME=/opt/x\nexport QWEN_RUNTIME_DIR=/opt/x\nexport WEIXIN_STATE_DIR=/opt/x\nexport QWEN_LIVE_DATA_DIR=/opt/x\nexport QWEN_LIVE_DISCOVERY_DIR=/opt/x\nexport CACHE_PATH=/opt/x\nexport CHAT_CACHE_PATH=/opt/x\nexport OPENAI_FUNCTIONS_PATH=/opt/x\nexport ROLE_STORAGE_PATH=/opt/x\nexport STRIX_MCP_CONFIG=/opt/x\nexport TABBY_MODEL_CACHE_ROOT=/opt/x\nexport TABBY_ROOT=/opt/x\nexport TWINNY_NODE_DIR=/opt/x\nexport VSCODE_AGENT_FOLDER=/opt/x\nexport BASH_ENV=/opt/x\nexport BASH_IT_CUSTOM=/opt/x\nexport ENV=/opt/x\nexport OMF_CONFIG=/opt/x\nexport XDG_CACHE_HOME=/opt/x\nexport XDG_CONFIG_HOME=/opt/x\nexport XDG_DATA_HOME=/opt/x\nexport XDG_STATE_HOME=/opt/x\nexport ZDOTDIR=/opt/x\nexport ZSH_CUSTOM=/opt/x\n"
+"root/Users/alice/.bashrc" file "export A0_COMPUTER_USE_HOST_ARTIFACT_ROOT=/opt/x\nexport AIDER_ANALYTICS_LOG=/opt/x\nexport AIDER_CHAT_HISTORY_FILE=/opt/x\nexport AIDER_INPUT_HISTORY_FILE=/opt/x\nexport AIDER_LLM_HISTORY_FILE=/opt/x\nexport AMP_HOME=/opt/x\nexport ATLARIX_CLI_STATE_FILE=/opt/x\nexport ATLARIX_HEADLESS_OUTPUT_FILE=/opt/x\nexport ATLARIX_HEADLESS_TRAJECTORY_FILE=/opt/x\nexport ATLARIX_HOME_DIR=/opt/x\nexport ATLARIX_SKILLS_DIR=/opt/x\nexport ATLARIX_USER_DATA_DIR=/opt/x\nexport AUGMENT_VFS_DIR=/opt/x\nexport AUTOGENSTUDIO_APPDIR=/opt/x\nexport AUTOGENSTUDIO_DATABASE_URI=/opt/x\nexport CAI_CTR_OUTPUT_DIR=/opt/x\nexport CAI_UNATTRIBUTED_LOG=/opt/x\nexport CAI_WORKSPACE_DIR=/opt/x\nexport CAMEL_LOG_DIR=/opt/x\nexport CAMEL_WORKDIR=/opt/x\nexport CLAUDE_CODE_TMPDIR=/opt/x\nexport CLAUDE_CONFIG_DIR=/opt/x\nexport CLAUDE_USER_DATA_DIR=/opt/x\nexport CLINE_CONNECTORS_DB_PATH=/opt/x\nexport CLINE_CONNECTOR_DATA_DIR=/opt/x\nexport CLINE_CONNECTOR_SETTINGS_PATH=/opt/x\nexport CLINE_CRON_DB_PATH=/opt/x\nexport CLINE_DATA_DIR=/opt/x\nexport CLINE_DB_DATA_DIR=/opt/x\nexport CLINE_DIR=/opt/x\nexport CLINE_GLOBAL_SETTINGS_PATH=/opt/x\nexport CLINE_HOOKS_LOG_PATH=/opt/x\nexport CLINE_MCP_SETTINGS_PATH=/opt/x\nexport CLINE_PROVIDER_SETTINGS_PATH=/opt/x\nexport CLINE_SESSION_DATA_DIR=/opt/x\nexport CLINE_TASKS_DB_PATH=/opt/x\nexport CLINE_TEAM_DATA_DIR=/opt/x\nexport WORKSPACE_STORAGE_DIR=/opt/x\nexport CODEX_HOME=/opt/x\nexport CODEX_ROLLOUT_TRACE_ROOT=/opt/x\nexport CODEX_SQLITE_HOME=/opt/x\nexport CODEX_TUI_SESSION_LOG_PATH=/opt/x\nexport CONTINUE_GLOBAL_DIR=/opt/x\nexport COPILOT_CACHE_HOME=/opt/x\nexport COPILOT_HOME=/opt/x\nexport COPILOT_PKG_CACHE_HOME=/opt/x\nexport COPILOT_PROVIDERS_CONFIG=/opt/x\nexport COPILOT_HOME_OVERRIDE=/opt/x\nexport CREWAI_STORAGE_DIR=/opt/x\nexport CRUSH_CACHE_DIR=/opt/x\nexport CRUSH_GLOBAL_CONFIG=/opt/x\nexport CRUSH_GLOBAL_DATA=/opt/x\nexport CRUSH_SKILLS_DIR=/opt/x\nexport CURSOR_CONFIG_DIR=/opt/x\nexport CURSOR_DATA_DIR=/opt/x\nexport CURSOR_SANDBOX_POLICY_DIR=/opt/x\nexport CURSOR_WORKTREES_ROOT=/opt/x\nexport DECEPTICON_CVE_CACHE=/opt/x\nexport DECEPTICON_HOME=/opt/x\nexport DECEPTICON_OPSCONTROL_RUN_DIR=/opt/x\nexport DECEPTICON_REFERENCES_ROOT=/opt/x\nexport DECEPTICON_STATE_DIR=/opt/x\nexport DIFY_CONFIG_DIR=/opt/x\nexport FACTORY_HOME_OVERRIDE=/opt/x\nexport FACTORY_LOG_FILE=/opt/x\nexport BLOB_STORAGE_PATH=/opt/x\nexport DATABASE_PATH=/opt/x\nexport LOG_PATH=/opt/x\nexport SECRETKEY_PATH=/opt/x\nexport GEMINI_CLI_ACTIVITY_LOG_TARGET=/opt/x\nexport GEMINI_CLI_HOME=/opt/x\nexport GEMINI_CLI_TRUSTED_FOLDERS_PATH=/opt/x\nexport GEMINI_CONTEXT_TRACE_DIR=/opt/x\nexport GEMINI_DEBUG_LOG_FILE=/opt/x\nexport GEMINI_WRITE_SYSTEM_MD=/opt/x\nexport GOOSE_ADDITIONAL_CONFIG_FILES=/opt/x\nexport GOOSE_PATH_ROOT=/opt/x\nexport GOOSE_RECIPE_PATH=/opt/x\nexport HERMES_DATA_DIR_SUFFIX=/opt/x\nexport HERMES_DESKTOP_USER_DATA_DIR=/opt/x\nexport HERMES_HOME=/opt/x\nexport TERMINAL_SANDBOX_DIR=/opt/x\nexport KILO_CONFIG=/opt/x\nexport KILO_CONFIG_DIR=/opt/x\nexport KILO_DB=/opt/x\nexport KIRO_HOME=/opt/x\nexport LANGFLOW_CONFIG_DIR=/opt/x\nexport LANGFLOW_FS_TOOL_BASE_DIR=/opt/x\nexport LANGFLOW_KNOWLEDGE_BASES_DIR=/opt/x\nexport LANGFLOW_LOG_FILE=/opt/x\nexport LETTA_ARTIFACTS_DIR=/opt/x\nexport LETTA_DEBUG_FILE=/opt/x\nexport LETTA_DIR=/opt/x\nexport LETTA_EXTENSIONS_DIR=/opt/x\nexport LETTA_HOME=/opt/x\nexport LETTA_LOCAL_BACKEND_DIR=/opt/x\nexport LETTA_MODS_DIR=/opt/x\nexport LETTA_TRANSCRIPT_ROOT=/opt/x\nexport MEMGPT_CONFIG_PATH=/opt/x\nexport LITTLE_CODER_EXTENSIONS_DIR=/opt/x\nexport LITTLE_CODER_MODELS_FILE=/opt/x\nexport PI_CODING_AGENT_DIR=/opt/x\nexport LDR_DATA_DIR=/opt/x\nexport METAGPT_PROJECT_ROOT=/opt/x\nexport MUSE_AUTH_PATH=/opt/x\nexport MUSE_PROJECTS_HOME=/opt/x\nexport DB_SQLITE_DATABASE=/opt/x\nexport N8N_BINARY_DATA_STORAGE_PATH=/opt/x\nexport N8N_EVENTBUS_LOGWRITER_LOGFULLPATH=/opt/x\nexport N8N_STORAGE_PATH=/opt/x\nexport N8N_USER_FOLDER=/opt/x\nexport NANOBOT_AGENTS__DEFAULTS__WORKSPACE=/opt/x\nexport OAUTH_CLI_KIT_TOKEN_PATH=/opt/x\nexport NEBULA_BUTLER_SUPERVISOR_AUDIT_LOG=/opt/x\nexport NEBULA_CHAT_CONFIG=/opt/x\nexport NEBULA_V3_ARTIFACT_DIR=/opt/x\nexport NEBULA_V3_DATABASE_URL=/opt/x\nexport NEBULA_V3_DATA_DIR=/opt/x\nexport NEBULA_V3_DIAGNOSTICS_SETTINGS=/opt/x\nexport NEBULA_V3_KNOWLEDGE_INDEX_DIR=/opt/x\nexport NEBULA_V3_KNOWLEDGE_MODELS_DIR=/opt/x\nexport NEBULA_V3_LOG_DIR=/opt/x\nexport OLLAMA_MODELS=/opt/x\nexport INTERPRETER_HOME=/opt/x\nexport OPEN_INTERPRETER_HOME=/opt/x\nexport OPENCLAW_CONFIG_PATH=/opt/x\nexport OPENCLAW_HOME=/opt/x\nexport OPENCLAW_OAUTH_DIR=/opt/x\nexport OPENCLAW_PROFILE=/opt/x\nexport OPENCLAW_STATE_DIR=/opt/x\nexport OPENCLAW_WORKSPACE_DIR=/opt/x\nexport OPENCODE_CONFIG_DIR=/opt/x\nexport OPENCODE_DB=/opt/x\nexport AUTOMATION_WORKSPACE_BASE=/opt/x\nexport FILE_STORE_PATH=/opt/x\nexport LOG_DIR=/opt/x\nexport OH_BASH_EVENTS_DIR=/opt/x\nexport OH_CANVAS_SAFE_STATE_DIR=/opt/x\nexport OH_CONVERSATIONS_PATH=/opt/x\nexport OH_CONVERSATION_WORKTREE_ROOT=/opt/x\nexport OH_PERSISTENCE_DIR=/opt/x\nexport OH_SECRET_KEY_PATH=/opt/x\nexport OH_SESSION_API_KEY_PATH=/opt/x\nexport OPENHANDS_CONVERSATIONS_DIR=/opt/x\nexport OPENHANDS_PERSISTENCE_DIR=/opt/x\nexport VITE_WORKING_DIR=/opt/x\nexport VSCODE_APPDATA=/opt/x\nexport VSCODE_EXTENSIONS=/opt/x\nexport VSCODE_PORTABLE=/opt/x\nexport PI_CODING_AGENT_SESSION_DIR=/opt/x\nexport QWEN_CODE_MCP_APPROVALS_PATH=/opt/x\nexport QWEN_CODE_TRUSTED_FOLDERS_PATH=/opt/x\nexport QWEN_HOME=/opt/x\nexport QWEN_RUNTIME_DIR=/opt/x\nexport WEIXIN_STATE_DIR=/opt/x\nexport QWEN_LIVE_DATA_DIR=/opt/x\nexport QWEN_LIVE_DISCOVERY_DIR=/opt/x\nexport CACHE_PATH=/opt/x\nexport CHAT_CACHE_PATH=/opt/x\nexport OPENAI_FUNCTIONS_PATH=/opt/x\nexport ROLE_STORAGE_PATH=/opt/x\nexport STRIX_MCP_CONFIG=/opt/x\nexport TABBY_MODEL_CACHE_ROOT=/opt/x\nexport TABBY_ROOT=/opt/x\nexport TWINNY_NODE_DIR=/opt/x\nexport VSCODE_AGENT_FOLDER=/opt/x\nexport BASH_ENV=/opt/x\nexport BASH_IT_CUSTOM=/opt/x\nexport ENV=/opt/x\nexport OMF_CONFIG=/opt/x\nexport XDG_CACHE_HOME=/opt/x\nexport XDG_CONFIG_HOME=/opt/x\nexport XDG_DATA_HOME=/opt/x\nexport XDG_STATE_HOME=/opt/x\nexport ZDOTDIR=/opt/x\nexport ZSH_CUSTOM=/opt/x\n"
 "root/Users/alice/.bashrc.d" dir
 "root/Users/alice/.bashrc.d/agents.sh" file "export GEMINI_CLI_HOME=/opt/x\n"
 "root/Users/alice/.cache" dir
@@ -326,6 +326,8 @@
 "root/Users/alice/.config/muse/auth.json" file "x"
 "root/Users/alice/.config/muse/settings.json" file "x"
 "root/Users/alice/.config/muse/trust.json" file "{\"schema_version\":1,\"projects\":{\"C:\\\\musetrust\":{\"decision\":\"trusted\"}}}"
+"root/Users/alice/.config/nebula" dir
+"root/Users/alice/.config/nebula/chat.json" file "{\"active_core\":\"https://192.0.2.5:8765\",\"cores\":{}}\n"
 "root/Users/alice/.config/openclaw" dir
 "root/Users/alice/.config/openclaw/gateway.env" file "x"
 "root/Users/alice/.config/opencode" dir
@@ -437,6 +439,42 @@
 "root/Users/alice/.cursor/projects/p/canvases/node_modules" dir
 "root/Users/alice/.cursor/projects/p/canvases/node_modules/x.d.ts" file "declare const x: number;\n"
 "root/Users/alice/.cursor/statsig-cache.json" file "{}\n"
+"root/Users/alice/.decepticon" dir
+"root/Users/alice/.decepticon/.credential-migration-0123456789abcdef.complete" file "complete\n"
+"root/Users/alice/.decepticon/.credential-migration.json" file "{\"updates\":{\"POSTGRES_PASSWORD\":\"x\"}}\n"
+"root/Users/alice/.decepticon/.empty-credential" file ""
+"root/Users/alice/.decepticon/.env" file "ANTHROPIC_API_KEY=x\nDECEPTICON_HOME=/home/alice/.decepticon\n"
+"root/Users/alice/.decepticon/.env.bak" file "ANTHROPIC_API_KEY=x\n"
+"root/Users/alice/.decepticon/.env.before-credential-migration" file "POSTGRES_PASSWORD=x\n"
+"root/Users/alice/.decepticon/.env.example" file "ANTHROPIC_API_KEY=\n"
+"root/Users/alice/.decepticon/.env.tmp-3141592653" file "ANTHROPIC_API_KEY=x\n"
+"root/Users/alice/.decepticon/.migrations.json" file "{}\n"
+"root/Users/alice/.decepticon/.version" file "1.4.0\n"
+"root/Users/alice/.decepticon/bin" dir
+"root/Users/alice/.decepticon/bin/decepticon.exe" file "MZ\n"
+"root/Users/alice/.decepticon/cache" dir
+"root/Users/alice/.decepticon/cache/cve.json" file "{}\n"
+"root/Users/alice/.decepticon/composer" dir
+"root/Users/alice/.decepticon/composer/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.json" file "{\"history\":[\"scan 192.0.2.10\"]}\n"
+"root/Users/alice/.decepticon/config" dir
+"root/Users/alice/.decepticon/config/litellm.yaml" file "model_list: []\n"
+"root/Users/alice/.decepticon/docker-compose.yml" file "services: {}\n"
+"root/Users/alice/.decepticon/mcp-servers.json" file "{\"servers\":{}}\n"
+"root/Users/alice/.decepticon/references" dir
+"root/Users/alice/.decepticon/references/payloadsallthethings" dir
+"root/Users/alice/.decepticon/references/payloadsallthethings/README.md" file "x\n"
+"root/Users/alice/.decepticon/run" dir
+"root/Users/alice/.decepticon/run/opscontrol.pid" file "4242\n"
+"root/Users/alice/.decepticon/run/opscontrol.pid.log" file "started\n"
+"root/Users/alice/.decepticon/telemetry" dir
+"root/Users/alice/.decepticon/telemetry-deploy.env" file "x\n"
+"root/Users/alice/.decepticon/telemetry/install_id" file "0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b\n"
+"root/Users/alice/.decepticon/workspace" dir
+"root/Users/alice/.decepticon/workspace/acme-q4" dir
+"root/Users/alice/.decepticon/workspace/acme-q4/events.jsonl" file "{\"type\":\"tool_call\",\"ts\":\"2026-12-12T10:30:00Z\"}\n"
+"root/Users/alice/.decepticon/workspace/acme-q4/plan" dir
+"root/Users/alice/.decepticon/workspace/acme-q4/plan/.started" file "2026-12-12T10:00:00Z\n"
+"root/Users/alice/.decepticon/workspace/acme-q4/plan/roe.json" file "{\"targets\":[\"192.0.2.10\"]}\n"
 "root/Users/alice/.elvish" dir
 "root/Users/alice/.elvish/rc.elv" file "set E:CODEX_HOME = /opt/x\n"
 "root/Users/alice/.env" file "TOKEN=1"
@@ -809,6 +847,51 @@
 "root/Users/alice/.local/share/muse/skills" dir
 "root/Users/alice/.local/share/muse/skills/bundled" dir
 "root/Users/alice/.local/share/muse/skills/bundled/f" file "x"
+"root/Users/alice/.local/share/nebula" dir
+"root/Users/alice/.local/share/nebula/v3" dir
+"root/Users/alice/.local/share/nebula/v3/agent-security-browser" dir
+"root/Users/alice/.local/share/nebula/v3/agent-security-browser/profiles" dir
+"root/Users/alice/.local/share/nebula/v3/agent-security-browser/profiles/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" dir
+"root/Users/alice/.local/share/nebula/v3/agent-security-browser/profiles/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/Default" dir
+"root/Users/alice/.local/share/nebula/v3/agent-security-browser/profiles/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/Default/Cookies" file "x\n"
+"root/Users/alice/.local/share/nebula/v3/butler-supervisor-audit.jsonl" file "{\"operation\":\"shell\",\"decision\":\"allowed\"}\n"
+"root/Users/alice/.local/share/nebula/v3/credentials" dir
+"root/Users/alice/.local/share/nebula/v3/credentials/0123456789abcdef0123456789abcdef" file "x\n"
+"root/Users/alice/.local/share/nebula/v3/credentials/key" file "x\n"
+"root/Users/alice/.local/share/nebula/v3/knowledge-models" dir
+"root/Users/alice/.local/share/nebula/v3/knowledge-models/reranker.onnx" file "x\n"
+"root/Users/alice/.local/share/nebula/v3/logs" dir
+"root/Users/alice/.local/share/nebula/v3/logs/runtime.log" file "{\"level\":\"info\",\"event\":\"start\"}\n"
+"root/Users/alice/.local/share/nebula/v3/managed-browser" dir
+"root/Users/alice/.local/share/nebula/v3/managed-browser/proxies" dir
+"root/Users/alice/.local/share/nebula/v3/managed-browser/proxies/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" dir
+"root/Users/alice/.local/share/nebula/v3/managed-browser/proxies/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/config.yaml" file "proxyauth: nebula:x\n"
+"root/Users/alice/.local/share/nebula/v3/nebula.db" file "sqlite\n"
+"root/Users/alice/.local/share/nebula/v3/nebula.db-shm" file "shm\n"
+"root/Users/alice/.local/share/nebula/v3/nebula.db-wal" file "wal\n"
+"root/Users/alice/.local/share/nebula/v3/notebooks" dir
+"root/Users/alice/.local/share/nebula/v3/notebooks/envs" dir
+"root/Users/alice/.local/share/nebula/v3/notebooks/envs/default" dir
+"root/Users/alice/.local/share/nebula/v3/notebooks/envs/default/bin" dir
+"root/Users/alice/.local/share/nebula/v3/notebooks/envs/default/bin/python" file "x\n"
+"root/Users/alice/.local/share/nebula/v3/notebooks/runtimes" dir
+"root/Users/alice/.local/share/nebula/v3/notebooks/runtimes/r1" dir
+"root/Users/alice/.local/share/nebula/v3/notebooks/runtimes/r1/x" file "x\n"
+"root/Users/alice/.local/share/nebula/v3/runtime" dir
+"root/Users/alice/.local/share/nebula/v3/runtime/.private-k2j3h4" file "x\n"
+"root/Users/alice/.local/share/nebula/v3/runtime/browser-bridge.json" file "{\"token\":\"x\",\"expires_at\":\"2026-12-13T10:00:00Z\"}\n"
+"root/Users/alice/.local/share/nebula/v3/runtime/connection.json" file "{\"endpoint\":\"http://127.0.0.1:8765\",\"pid\":4242,\"version\":\"3.0.0-beta.3\"}\n"
+"root/Users/alice/.local/share/nebula/v3/runtime/credentials" dir
+"root/Users/alice/.local/share/nebula/v3/runtime/credentials/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b" file "x\n"
+"root/Users/alice/.local/share/nebula/v3/runtime/operator-token" file "x\n"
+"root/Users/alice/.local/share/nebula/v3/runtime/payloads" dir
+"root/Users/alice/.local/share/nebula/v3/runtime/payloads/key" file "x\n"
+"root/Users/alice/.local/share/nebula/v3/runtime/releases" dir
+"root/Users/alice/.local/share/nebula/v3/runtime/releases/3.0.0-beta.3" dir
+"root/Users/alice/.local/share/nebula/v3/runtime/releases/3.0.0-beta.3/nebula-core" file "ELF\n"
+"root/Users/alice/.local/share/nebula/v3/search" dir
+"root/Users/alice/.local/share/nebula/v3/search/secret" file "x\n"
+"root/Users/alice/.local/share/nebula/v3/search/settings.yml" file "server:\n  secret_key: x\n"
 "root/Users/alice/.local/share/opencode" dir
 "root/Users/alice/.local/share/opencode/auth.json" file "x"
 "root/Users/alice/.local/share/opencode/bin" dir
@@ -1269,6 +1352,10 @@
 "root/Users/alice/.pearai/sessions/sessions.json" file "[{\"sessionId\":\"s1\",\"title\":\"t\",\"workspaceDirectory\":\"C:\\\\pearproj\"}]"
 "root/Users/alice/.pearai/types" dir
 "root/Users/alice/.pearai/types/f" file "x"
+"root/Users/alice/.pentestgpt" dir
+"root/Users/alice/.pentestgpt/sessions" dir
+"root/Users/alice/.pentestgpt/sessions/3f2a1b4c.json" file "{\"session_id\":\"3f2a1b4c\",\"target\":\"192.0.2.10\",\"status\":\"completed\"}\n"
+"root/Users/alice/.pentestgpt/user_id" file "0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b\n"
 "root/Users/alice/.pentestswarm" dir
 "root/Users/alice/.pentestswarm/authorization.log" file "x\n"
 "root/Users/alice/.pentestswarm/config.yaml" file "orchestrator:\n  provider: claude\n"
@@ -2016,6 +2103,63 @@
 "root/Users/alice/AppData/Roaming/difyctl/tokens.yml" file "x"
 "root/Users/alice/AppData/Roaming/elvish" dir
 "root/Users/alice/AppData/Roaming/elvish/rc.elv" file "set E:CODEX_HOME = /opt/x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/browser-ca" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/browser-ca/0a1b2c" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/browser-ca/0a1b2c/nebula-browser-ca-key.pem" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/browser-ca/0a1b2c/nebula-browser-ca.json" file "{}\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/browser-ca/0a1b2c/nebula-browser-ca.pem" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/browser-profiles" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/browser-profiles/0a1b2c" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/browser-profiles/0a1b2c/Cookies" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core-connection.json" file "{\"mode\":\"local\"}\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/agent-security-browser" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/agent-security-browser/profiles" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/agent-security-browser/profiles/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/agent-security-browser/profiles/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/Default" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/agent-security-browser/profiles/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/Default/Cookies" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/butler-supervisor-audit.jsonl" file "{\"operation\":\"shell\",\"decision\":\"allowed\"}\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/credentials" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/credentials/0123456789abcdef0123456789abcdef" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/credentials/key" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/knowledge-models" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/knowledge-models/reranker.onnx" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/logs" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/logs/runtime.log" file "{\"level\":\"info\",\"event\":\"start\"}\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/managed-browser" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/managed-browser/proxies" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/managed-browser/proxies/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/managed-browser/proxies/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/config.yaml" file "proxyauth: nebula:x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/nebula.db" file "sqlite\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/nebula.db-shm" file "shm\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/nebula.db-wal" file "wal\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/notebooks" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/notebooks/envs" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/notebooks/envs/default" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/notebooks/envs/default/bin" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/notebooks/envs/default/bin/python" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/notebooks/runtimes" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/notebooks/runtimes/r1" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/notebooks/runtimes/r1/x" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/runtime" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/.private-k2j3h4" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/browser-bridge.json" file "{\"token\":\"x\",\"expires_at\":\"2026-12-13T10:00:00Z\"}\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/connection.json" file "{\"endpoint\":\"http://127.0.0.1:8765\",\"pid\":4242,\"version\":\"3.0.0-beta.3\"}\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/credentials" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/credentials/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/operator-token" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/payloads" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/payloads/key" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/releases" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/releases/3.0.0-beta.3" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/releases/3.0.0-beta.3/nebula-core" file "ELF\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/search" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/search/secret" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/core/search/settings.yml" file "server:\n  secret_key: x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/desktop-connect.log" file "x\n"
+"root/Users/alice/AppData/Roaming/io.nebula.security/logs" dir
+"root/Users/alice/AppData/Roaming/io.nebula.security/logs/desktop.log" file "x\n"
 "root/Users/alice/AppData/Roaming/nushell" dir
 "root/Users/alice/AppData/Roaming/nushell/autoload" dir
 "root/Users/alice/AppData/Roaming/nushell/autoload/agents.nu" file "$env.CODEX_HOME = \"/opt/x\"\n"
@@ -2122,6 +2266,9 @@
 "root/Users/alice/backup/Library" dir
 "root/Users/alice/backup/Library/LaunchDaemons" dir
 "root/Users/alice/backup/Library/LaunchDaemons/com.example.swept.plist" file "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n  <key>UserName</key>\n  <string>svc</string>\n  <key>EnvironmentVariables</key>\n  <dict>\n    <key>CODEX_HOME</key>\n    <string>/opt/sw</string>\n  </dict>\n</dict>\n</plist>\n"
+"root/Users/alice/decepticon-workspace-backup" dir
+"root/Users/alice/decepticon-workspace-backup/acme-q3" dir
+"root/Users/alice/decepticon-workspace-backup/acme-q3/events.jsonl" file "{\"type\":\"tool_call\",\"ts\":\"2026-09-12T10:30:00Z\"}\n"
 "root/Users/alice/scripts" dir
 "root/Users/alice/scripts/big.sh" file "export CODEX_HOME=/opt/x\n" 1200000*"#" "\n"
 "root/Users/alice/strix_runs" dir
