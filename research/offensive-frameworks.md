@@ -2,9 +2,10 @@
 
 No real install. This is the sweep of five AI penetration-testing tools, programs that let a
 language model run attack tools, checked for a default per-user directory that `collect` could
-gather with catalog lines. None has one. It is not an agent document: this document holds the
-evidence for each tool, the reason it gets no catalog line, and what it leaves on the two hosts an
-investigator may be examining:
+gather with catalog lines. None has one, apart from ARTEMIS's `~/codex-logs-backup/`, written
+only by a `codex autonomous` mode the supervisor does not run ([ARTEMIS](#artemis)). It is not
+an agent document: this document holds the evidence for each tool, the reason it gets no catalog
+line, and what it leaves on the two hosts an investigator may be examining:
 
 - the **operator host**, the machine that ran the tool and its model, which DoubleAgent collects
   from;
@@ -31,7 +32,7 @@ because it has no fixed place on disk.
 
 | Tool | Repository and commit | Default operator-side path | Victim-side traces in brief | Catalog agent | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| ARTEMIS | [Stanford-Trinity/ARTEMIS](https://github.com/Stanford-Trinity/ARTEMIS) [`f309242`](https://github.com/Stanford-Trinity/ARTEMIS/commit/f309242d2a74493cd41aa3f8b02cec4d3fdd479d) | none of its own: `./logs/supervisor_session_<epoch>/` in the working directory; sub-agent transcripts in `~/.codex/sessions/` | none fixed; commands chosen by the model, with prompts suggesting `/tmp/shell.sh`, `/etc/cron.hourly/root_job` and reverse shells on 4444 | none: the run folder has no fixed place, and `~/.codex` is the `codex-cli` agent's; see [ARTEMIS](#artemis) | source |
+| ARTEMIS | [Stanford-Trinity/ARTEMIS](https://github.com/Stanford-Trinity/ARTEMIS) [`f309242`](https://github.com/Stanford-Trinity/ARTEMIS/commit/f309242d2a74493cd41aa3f8b02cec4d3fdd479d) | none of its own in the mode the supervisor runs (`codex autonomous` writes `~/codex-logs-backup/`): `./logs/supervisor_session_<epoch>/` in the working directory; sub-agent transcripts in `~/.codex/sessions/` | none fixed; commands chosen by the model, with prompts suggesting `/tmp/shell.sh`, `/etc/cron.hourly/root_job` and reverse shells on 4444 | none: the run folder has no fixed place, and `~/.codex` is the `codex-cli` agent's; see [ARTEMIS](#artemis) | source |
 | HexStrike AI | [0x4m4/hexstrike-ai](https://github.com/0x4m4/hexstrike-ai) [`d689933`](https://github.com/0x4m4/hexstrike-ai/commit/d689933ff579d839c676c82b231f8e98326c5f04) | none: `hexstrike.log` in the working directory; `/tmp/hexstrike_files/`, `/tmp/hexstrike_envs/` and other `/tmp` files | User-Agents `HexStrike-HTTP-Framework/1.0` and `HexStrike-BrowserAgent/1.0`, marker `<hexstrikeXSSTest123>`, otherwise scanner defaults | none: nothing under a home; see [HexStrike AI](#hexstrike-ai) | source; Kali packaging from vendor pages |
 | MCP-Kali-Server | [Wh0am123/MCP-Kali-Server](https://github.com/Wh0am123/MCP-Kali-Server) [`00154c0`](https://github.com/Wh0am123/MCP-Kali-Server/commit/00154c053845b2ec4c3eef49ad09dd9bb2d3b7aa) | none: logs to the standard streams; `/tmp/mks_msf_resource.rc` while Metasploit runs; Kali: `/usr/share/mcp-kali-server/`, `/etc/default/` | scanner defaults only | none: no store; see [MCP-Kali-Server](#mcp-kali-server) | source; Kali packaging from vendor pages |
 | Villager | no public repository; [PyPI `villager` 0.2.1rc1](https://pypi.org/project/villager/0.2.1rc1/) wheel, sha256 `c440177657b7c817c94b1d583e7e9bba1816bf56755313cf0903174651608790` | none: `dataset_output/` and `<task id>.mermaid` in the working directory | not determined: the code that reaches a target is not in the wheel | none: everything is relative to the working directory; see [Villager](#villager) | shipped package |
