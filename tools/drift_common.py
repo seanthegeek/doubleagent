@@ -49,10 +49,19 @@ UNATTRIBUTED = "unattributed"
 CATALOG_TEXT = pathlib.PurePosixPath("internal/catalog/catalog.txt")
 AGENTS_PAGE = pathlib.PurePosixPath("docs/supported-agents.md")
 RESEARCH_INDEX = pathlib.PurePosixPath("research/README.md")
-# Files under research/ that are not one catalog agent's document: the index, the framework
-# sweep, the shared lines' document and the rules files for researchers.
+# Files under research/ that are not one catalog agent's document: the index, the sweeps
+# (frameworks and the offensive tools), the C2 landing page, the shared lines' document and the
+# rules files for researchers.
 NOT_AGENT_DOCUMENTS = frozenset(
-    {"README.md", "frameworks.md", "shared.md", "AGENTS.md", "CLAUDE.md"}
+    {
+        "README.md",
+        "frameworks.md",
+        "c2-frameworks.md",
+        "offensive-frameworks.md",
+        "shared.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+    }
 )
 # The tables of paths and globs the catalog walk reads, then the relocation hint tables.
 GLOB_TABLES = ("home", "project", "exclude", "secret", "docker")

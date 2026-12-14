@@ -853,6 +853,23 @@ def test_a_listing_without_hint_tables_heads_neither(tmp_path):
 def test_the_rules_files_beside_the_documents_are_no_agent_documents(tmp_path):
     research = tmp_path / "research"
     research.mkdir()
-    for name in ("AGENTS.md", "CLAUDE.md", "README.md", "frameworks.md", "shared.md", "zed.md"):
+    for name in (
+        "AGENTS.md",
+        "CLAUDE.md",
+        "README.md",
+        "frameworks.md",
+        "c2-frameworks.md",
+        "offensive-frameworks.md",
+        "shared.md",
+        "zed.md",
+    ):
         (research / name).write_text("# %s\n" % name, encoding="utf-8")
+    assert list(drift_common.agent_documents(tmp_path)) == ["zed"]
+
+
+def test_the_c2_pages_in_the_subfolder_are_no_agent_documents(tmp_path):
+    research = tmp_path / "research"
+    (research / "c2-frameworks").mkdir(parents=True)
+    (research / "c2-frameworks" / "sliver.md").write_text("# sliver\n", encoding="utf-8")
+    (research / "zed.md").write_text("# zed\n", encoding="utf-8")
     assert list(drift_common.agent_documents(tmp_path)) == ["zed"]

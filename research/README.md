@@ -154,6 +154,27 @@ framework that got a catalog agent (`autogen-studio`, `camel-ai`, `crewai`,
 document like any other agent, and the legacy Open Interpreter paths were
 added to [open-interpreter.md](open-interpreter.md).
 
+AI penetration-testing tools, programs that let a language model run
+attack tools, were swept the same way. The sweep is one document,
+[offensive-frameworks.md](offensive-frameworks.md), with no row in the
+table: for each tool (ARTEMIS, HexStrike AI, MCP-Kali-Server, Villager and
+CyberStrikeAI) it holds the evidence, the reason for no catalog line, and
+what the tool leaves on the operator host that ran it and on the victim
+host it attacked. It closes with shared sections on the scanners the
+tools drive and on where Linux, macOS and Windows record the traces they
+leave.
+
+C2 (command-and-control) frameworks, the servers and implants attackers
+use to control compromised hosts, have pages written for investigators
+under `c2-frameworks/`, listed on the landing page
+[c2-frameworks.md](c2-frameworks.md), with no row in the table: AdaptixC2,
+ApeX C2, Brute Ratel C4, C3, Cobalt Strike, Covenant, Empire, Havoc,
+Merlin, Metasploit, Mythic, Nighthawk, NimPlant, Outflank Security
+Tooling, PoshC2, Sliver and Villain. They are not catalog agents and get
+no catalog lines or parsers. Each records what the framework keeps on the
+operator host and what its implants leave on a victim host, from source at
+a cited commit or from the vendor's documentation, with no real install.
+
 ## Findings across agents
 
 Collection, from the October 2026 round:

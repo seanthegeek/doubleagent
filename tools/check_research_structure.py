@@ -42,8 +42,16 @@ from dataclasses import dataclass
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESEARCH = ROOT / "research"
-# The research index, the framework sweep and the rules files for researchers.
-SKIP = {"README.md", "frameworks.md", "AGENTS.md", "CLAUDE.md"}
+# The research index, the sweeps (frameworks and the offensive tools), the C2 landing page and the
+# rules files for researchers.
+SKIP = {
+    "README.md",
+    "frameworks.md",
+    "c2-frameworks.md",
+    "offensive-frameworks.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+}
 CHECKER = "check_research_structure"
 
 SECTIONS = ("Source and evidence", "Collection", "Parsing", "Confidence")
