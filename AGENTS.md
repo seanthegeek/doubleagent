@@ -627,6 +627,7 @@ The `make` targets pass the build tags; a `go` command run directly needs
 
   The count must stay under the limit. In the other direction, every issue
   a `([#<n>])` line of the pending section cites is closed.
+
 - A release requires zero open Dependabot alerts, which CI cannot check.
   Before tagging, run
   `gh api "repos/$(gh repo view --json nameWithOwner -q .nameWithOwner)/dependabot/alerts?state=open" -q length`

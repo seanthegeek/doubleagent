@@ -85,11 +85,23 @@ theme:
 # Plain GitHub Markdown: no smart quotes, no admonitions. Heading ids are
 # GitHub's (lower case, digits kept, hyphens not collapsed); hooks.py gives
 # repeated headings GitHub's -1, -2 suffixes.
+#
+# Python-Markdown nests a list, or a list item's later paragraphs and code
+# blocks, only under four spaces; GitHub takes the width of the item's marker,
+# two spaces under `- ` and three under `1. `. mdx_truly_sane_lists with
+# nested_indent 2 nests them under two spaces or more, as GitHub does, and
+# truly_sane false keeps a list whose items are separated by blank lines one
+# list. One difference stays: a list item that follows a paragraph inside the
+# item before it needs a blank line before it, or Python-Markdown reads it as
+# text of that paragraph.
 markdown_extensions:
   - tables
   - attr_list
   - md_in_html
   - pymdownx.superfences
+  - mdx_truly_sane_lists:
+      nested_indent: 2
+      truly_sane: false
   - toc:
       permalink: true
       slugify: !!python/object/apply:pymdownx.slugs.slugify
