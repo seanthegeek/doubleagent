@@ -1325,6 +1325,9 @@ save's `api_auth.json.tmp`. Nothing is excluded. `CAI_WORKSPACE_DIR` and
 `CAI_CTR_OUTPUT_DIR` moves the output of the `/ctr` analysis command,
 which by default is under the system temporary folder; on Windows that
 folder is `AppData\Local\Temp` in the profile, and no line collects it.
+A continuous-ops run loads its own `.env` and `.cai/.env` into its
+environment before its workers start, so both are read as startup files:
+one that names any of these variables gives a relocation hint.
 Releases up to 0.5.10 write their transcripts to `logs/` in the start
 folder, which is not collected.
 

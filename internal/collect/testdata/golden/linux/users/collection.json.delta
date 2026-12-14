@@ -128,7 +128,7 @@
 +    "skipped_special": 0,
 @@ after
      "error_read": 0,
--    "collected_bytes": 28323
+-    "collected_bytes": 28412
 +    "collected_bytes": 12027
 @@ after
    "docker": {
@@ -189,6 +189,22 @@
 -        "line": 1,
 -        "variable": "CODEX_HOME",
 -        "agent": "codex-cli",
+-        "value": ""
+-      },
+-      {
+-        "user": "alice",
+-        "source": "{WORK}/root/home/alice/.cai/.env",
+-        "line": 2,
+-        "variable": "CAI_WORKSPACE_DIR",
+-        "agent": "cai",
+-        "value": ""
+-      },
+-      {
+-        "user": "alice",
+-        "source": "{WORK}/root/home/alice/.cai/continuous_ops/run_0123456789ab/.env",
+-        "line": 2,
+-        "variable": "CAI_UNATTRIBUTED_LOG",
+-        "agent": "cai",
 -        "value": ""
 -      },
 -      {
@@ -720,5 +736,5 @@
 -        "value": ""
 @@ after
      },
--    "files_searched": 154,
+-    "files_searched": 156,
 +    "files_searched": 83,

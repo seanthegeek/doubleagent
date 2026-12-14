@@ -149,6 +149,24 @@ file of prompts the REPL reads
 ([`queue.py:92-96`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/repl/commands/queue.py#L92-L96)). No command-line flag moves a store, and no
 `XDG_*`, `APPDATA` or `platformdirs` lookup exists in `src/cai`.
 
+All three are also read from the environment files a continuous-ops run loads. The run's
+`run_loop.py`, or its systemd unit, calls `loop_runner.main()` with the run folder
+`~/.cai/continuous_ops/run_<12 hex>/`, which loads the run folder's `.env` and then `~/.cai/.env`
+into the environment before its workers start; a variable already set is not replaced
+([`loop_runner.py:511-516`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L511-L516),
+[`loop_runner.py:148-168`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L148-L168),
+[`scriptgen.py:62-72`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/scriptgen.py#L62-L72),
+[`systemd_unit.py:68`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/systemd_unit.py#L68),
+[`loop_runner.py:675-680`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L675-L680),
+[`wizard.py:853`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/wizard.py#L853)). So the startup file lines `home|.cai/.env`
+and `home|.cai/continuous_ops/*/.env` have `collect` search both files for the variable names,
+and a file that names one gives a relocation hint
+([Startup and environment files in `research/shared.md`](shared.md#startup-and-environment-files)).
+Both files are already collected by `cai|.cai` and flagged ([Credentials](#credentials)). The
+`cai` command's own startup loads `.env` in the folder it was started from, not `~/.cai/.env`
+([`cli_setup.py:19-22`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/cli_setup.py#L19-L22)), which the `project|.env` line reads in a
+discovered project.
+
 ### Credentials
 
 - `.cai/.env` and a run's `.cai/continuous_ops/run_<12 hex>/.env`: environment files a

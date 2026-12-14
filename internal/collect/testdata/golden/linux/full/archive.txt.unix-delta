@@ -50,13 +50,13 @@
 @@ after
  "./fs/home/alice/.cache/open-interpreter/telemetry_user_id" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/home/alice/.cai/" type 5
-+"./fs/home/alice/.cai/.env" 4a7ef42d26ab6d09a716521de8e954975122aa8d26a198cad0e84b2a9575c3a4
++"./fs/home/alice/.cai/.env" f72f80ecb060af250fc84daca2c9c903c02bc95bfe5cf19fc59da77f1308ca5b
 +"./fs/home/alice/.cai/api_auth.json" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/home/alice/.cai/api_auth.json.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/home/alice/.cai/api_auth.json.tmp" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/home/alice/.cai/continuous_ops/" type 5
 +"./fs/home/alice/.cai/continuous_ops/run_0123456789ab/" type 5
-+"./fs/home/alice/.cai/continuous_ops/run_0123456789ab/.env" 4a7ef42d26ab6d09a716521de8e954975122aa8d26a198cad0e84b2a9575c3a4
++"./fs/home/alice/.cai/continuous_ops/run_0123456789ab/.env" 7d0001dab9e79025d2d59b09e63691acccdb1309cab46cd4b4d1bf38c1ae2836
 +"./fs/home/alice/.cai/history.txt" d0898cf4d27343e4da574cd37d7007703ae0e240d9c535ce1dfdf0a3e7c1c39e
 +"./fs/home/alice/.cai/logs/" type 5
 +"./fs/home/alice/.cai/logs/cai_0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b_20261002_140001_alice_linux_6.8.0_203_0_113_7.jsonl" 4a70007d61fa2b8efa9da49e1b13f2bc3644a25ea740c6ef9437bbd5e11485e7

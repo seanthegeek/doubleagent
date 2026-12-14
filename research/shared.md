@@ -168,6 +168,7 @@ Agents that load a settings file into their own environment:
 
 | Shell or mechanism | Files searched | Scope | Source |
 | --- | --- | --- | --- |
+| CAI continuous ops | `.cai/.env`, `.cai/continuous_ops/*/.env` | `home` | [`loop_runner.py:511-516`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L511-L516), [`loop_runner.py:148-168`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L148-L168), [`wizard.py:853`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/wizard.py#L853) |
 | Xalgorix | `.xalgorix.env` | `home` | [`config.go:530-538`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L530-L538) |
 | Xalgorix | `/etc/xalgorix.env` | `system` | [`config.go:527-528`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L527-L528) |
 

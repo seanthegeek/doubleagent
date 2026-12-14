@@ -13,8 +13,8 @@
 +    "collected": 1159,
 @@ after
      "error_read": 0,
--    "collected_bytes": 28323
-+    "collected_bytes": 28811
+-    "collected_bytes": 28412
++    "collected_bytes": 28900
 @@ after
          "source": "{WORK}/root/home/alice/.zshrc",
          "line": 1,
@@ -90,7 +90,7 @@
 +      {
 @@ after
      },
--    "files_searched": 154,
+-    "files_searched": 156,
 -    "files_skipped_size": 0
-+    "files_searched": 191,
++    "files_searched": 193,
 +    "files_skipped_size": 1

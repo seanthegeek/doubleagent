@@ -1071,13 +1071,13 @@
 "root/home/alice/.cache/open-interpreter" dir
 "root/home/alice/.cache/open-interpreter/telemetry_user_id" file "x\n"
 "root/home/alice/.cai" dir
-"root/home/alice/.cai/.env" file "OPENAI_API_KEY=x\n"
+"root/home/alice/.cai/.env" file "OPENAI_API_KEY=x\nCAI_WORKSPACE_DIR=/home/alice/engagements\n"
 "root/home/alice/.cai/api_auth.json" file "x\n"
 "root/home/alice/.cai/api_auth.json.key" file "x\n"
 "root/home/alice/.cai/api_auth.json.tmp" file "x\n"
 "root/home/alice/.cai/continuous_ops" dir
 "root/home/alice/.cai/continuous_ops/run_0123456789ab" dir
-"root/home/alice/.cai/continuous_ops/run_0123456789ab/.env" file "OPENAI_API_KEY=x\n"
+"root/home/alice/.cai/continuous_ops/run_0123456789ab/.env" file "OPENAI_API_KEY=x\nCAI_UNATTRIBUTED_LOG=/home/alice/cai-costs.log\n"
 "root/home/alice/.cai/history.txt" file "\n# 2026-10-02 14:00:20.401233\n+Scan 192.0.2.10 for open services\n"
 "root/home/alice/.cai/logs" dir
 "root/home/alice/.cai/logs/cai_0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b_20261002_140001_alice_linux_6.8.0_203_0_113_7.jsonl" file "{\"event\": \"session_start\", \"timestamp\": \"2026-10-02T14:00:01.123456+02:00\", \"session_id\": \"0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b\", \"alias_api_key\": \"sk-REDACTED\"}\n"

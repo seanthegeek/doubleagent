@@ -56,6 +56,10 @@
    [roo-code] {WORK}/root/srv/proj/.roo
 +  [strix] {WORK}/root/srv/proj/strix_runs
 @@ after
+ relocation hint: {WORK}/root/home/alice/.bashrc:1 names CODEX_HOME (codex-cli)
++relocation hint: {WORK}/root/home/alice/.cai/.env:2 names CAI_WORKSPACE_DIR (cai)
++relocation hint: {WORK}/root/home/alice/.cai/continuous_ops/run_0123456789ab/.env:2 names CAI_UNATTRIBUTED_LOG (cai)
+@@ after
  relocation hint: {WORK}/root/home/alice/.tcshrc:1 names CODEX_HOME (codex-cli)
 +relocation hint: {WORK}/root/home/alice/.xalgorix.env:2 names XALGORIX_DATA_DIR (xalgorix)
 @@ after

@@ -178,7 +178,8 @@ which no file in the repository sets. At the end of a run Strix kills the contai
 and the SDK's `delete` then removes it
 ([docker.py:1500-1529](https://github.com/openai/openai-agents-python/blob/a2d82707d94bfcf2ffbcc62ea9746c5fb183804f/src/agents/sandbox/sandboxes/docker.py#L1500-L1529)),
 so after a normal end its writable layer and its log are gone. The Caido proxy that records the
-agents' HTTP traffic runs inside that container
+agents' HTTP traffic that passes through it (not all of their traffic,
+[Network defaults](#network-defaults)) runs inside that container
 ([caido_bootstrap.py:3-7](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/runtime/caido_bootstrap.py#L3-L7)),
 so its history goes with the container. None of the container's files is collected.
 
@@ -844,12 +845,17 @@ with the Caido proxy listening on port 48080 inside it
   `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0
   Safari/537.36`, and a `Host` header from the URL
   ([caido_api.py:190-196](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/tools/proxy/caido_api.py#L190-L196)).
-- Every request from the container passes the local Caido proxy (`http_proxy`, `https_proxy`,
-  `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` set to `127.0.0.1:48080`)
-  ([docker-entrypoint.sh:86-97](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/containers/docker-entrypoint.sh#L86-L97)),
+- The container points its clients at the local Caido proxy through environment variables
+  (`http_proxy`, `https_proxy`, `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` set to
+  `127.0.0.1:48080`, with `NO_PROXY=localhost,127.0.0.1`) in `/etc/profile.d/proxy.sh`,
+  `/etc/environment`, `/etc/wgetrc` and the shells' startup files
+  ([docker-entrypoint.sh:86-120](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/containers/docker-entrypoint.sh#L86-L120)),
   unless the operator turns the proxy off
-  ([docker-entrypoint.sh:20](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/containers/docker-entrypoint.sh#L20));
-  the target sees the forwarded request.
+  ([docker-entrypoint.sh:20](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/containers/docker-entrypoint.sh#L20)).
+  A client that honors those variables goes through Caido, and the target sees the forwarded
+  request. A scanner that sends its own packets, such as `nmap`, a client that ignores the
+  variables, and any request to `localhost` or `127.0.0.1` do not, so Caido's history is not a
+  complete record of the container's traffic.
 - Python and `curl` requests carry their libraries' own User-Agents. The prompt tells the model
   not to put identifying names or markers in requests, payloads or User-Agents
   ([system_prompt.jinja:26](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/agents/prompts/system_prompt.jinja#L26)),

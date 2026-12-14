@@ -463,6 +463,8 @@
 -relocation hint: {WORK}/root/home/alice/.bash_profile:1 names CODEX_HOME (codex-cli)
 -relocation hint: {WORK}/root/home/alice/.bashrc.d/agents:1 names CODEX_HOME (codex-cli)
 -relocation hint: {WORK}/root/home/alice/.bashrc:1 names CODEX_HOME (codex-cli)
+-relocation hint: {WORK}/root/home/alice/.cai/.env:2 names CAI_WORKSPACE_DIR (cai)
+-relocation hint: {WORK}/root/home/alice/.cai/continuous_ops/run_0123456789ab/.env:2 names CAI_UNATTRIBUTED_LOG (cai)
 -relocation hint: {WORK}/root/home/alice/.config/direnv/direnv.toml:2 names CODEX_HOME (codex-cli)
 -relocation hint: {WORK}/root/home/alice/.config/direnv/direnvrc:1 names CODEX_HOME (codex-cli)
 -relocation hint: {WORK}/root/home/alice/.config/direnv/lib/agents.sh:1 names CODEX_HOME (codex-cli)

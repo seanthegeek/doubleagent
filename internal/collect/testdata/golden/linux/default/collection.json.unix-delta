@@ -14,7 +14,7 @@
 @@ after
      "error_read": 0,
 -    "collected_bytes": 26017
-+    "collected_bytes": 28323
++    "collected_bytes": 28412
 @@ after
    "docker": {
 -    "volumes_found": 4,
@@ -128,6 +128,31 @@
 +      },
 +      {
 +        "user": "",
+@@ after
+         "source": "{WORK}/root/home/alice/.bashrc.d/agents",
+         "line": 1,
+         "variable": "CODEX_HOME",
+         "agent": "codex-cli",
+         "value": ""
+       },
+       {
+         "user": "alice",
++        "source": "{WORK}/root/home/alice/.cai/.env",
++        "line": 2,
++        "variable": "CAI_WORKSPACE_DIR",
++        "agent": "cai",
++        "value": ""
++      },
++      {
++        "user": "alice",
++        "source": "{WORK}/root/home/alice/.cai/continuous_ops/run_0123456789ab/.env",
++        "line": 2,
++        "variable": "CAI_UNATTRIBUTED_LOG",
++        "agent": "cai",
++        "value": ""
++      },
++      {
++        "user": "alice",
 @@ after
          "source": "{WORK}/root/home/alice/.tcshrc",
          "line": 1,
@@ -1084,4 +1109,4 @@
 @@ after
      },
 -    "files_searched": 151,
-+    "files_searched": 154,
++    "files_searched": 156,
