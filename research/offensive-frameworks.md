@@ -600,10 +600,8 @@ choice; a search of the repository for `interactsh`, `oast`, `collaborator`, `we
 
 Nothing a target sees names the tool: every trace is a scanner default, the same as a person
 running the scanner by hand, and the same defaults as HexStrike AI's routes (`dirb/common.txt`,
-`sqlmap --batch`, `hydra -t 4`). One weak sign of the MCP client path (inference from two defaults):
-a target that logs Nmap's version probes but no scripting-engine HTTP requests is consistent with
-the client's `-sV`. Signs of an agent without naming one: several different scanners from one
-address inside one 180-second window. On the operator host, the stdout line
+`sqlmap --batch`, `hydra -t 4`). Signs of an agent without naming one: several different
+scanners from one address inside one 180-second window. On the operator host, the stdout line
 `Executing command: <command>`, the file `/tmp/mks_msf_resource.rc` (HexStrike's is
 `/tmp/mcp_msf_resource.rc`), the `_mcp-kali` account and its units name the tool.
 
@@ -1006,14 +1004,15 @@ rustscan, httpx, katana, feroxbuster and dirsearch.
 - **Victim host.** HTTP requests sent by Nmap's scripts carry
   `Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)`
   ([http.lua:160](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/nselib/http.lua#L160)). The scripts run with `-sC`, `-A` or `--script`
-  ([nmap.cc:1316-1318](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/nmap.cc#L1316-L1318)). The default ones ask for `/`, `/robots.txt`,
-  `favicon.ico`, `.git/HEAD`, an `OPTIONS` request followed by one with a random four-letter
-  method, and an `OPTIONS /` with `Origin: example.com`
+  ([nmap.cc:1316-1318](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/nmap.cc#L1316-L1318)),
+  and the version-category ones also with `-sV` (below). The default ones ask for `/`,
+  `/robots.txt`, `favicon.ico`, `.git/HEAD`, an `OPTIONS` request followed by one with a random
+  four-letter method, and an `OPTIONS /` with `Origin: example.com`
   ([http-title.nse:39](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/scripts/http-title.nse#L39),
   [http-robots.txt.nse:75](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/scripts/http-robots.txt.nse#L75),
   [http-git.nse:99](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/scripts/http-git.nse#L99),
   [http-methods.nse:177](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/scripts/http-methods.nse#L177)).
-  Version detection (`-sV`) sends raw probes with no User-Agent, among them
+  Version detection (`-sV`) sends raw probes, among them
   `GET /nice%20ports%2C/Tri%6Eity.txt%2ebak HTTP/1.0`, a path only Nmap uses
   ([nmap-service-probes:14603](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/nmap-service-probes#L14603)).
   It also runs the version-category scripts, such as `http-trane-info.nse`, which requests
@@ -1365,11 +1364,12 @@ signal action. ([Debian man: nginx.8.en](https://manpages.debian.org/testing/ngi
   `/run/log/journal`, and that "auto" behaves like "persistent" if the `/var/log/journal` directory
   exists, and "volatile" otherwise.
   ([freedesktop.org: journald.conf](https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html))
-  "persistent" stores data below `/var/log/journal` "(which is created if needed)", and the
-  setting "Defaults to "persistent" in the default journal namespace (this value is determined at
-  compilation time)". So a missing `/var/log/journal` means memory-only storage, gone after
-  reboot, only when the effective setting is "auto" or "volatile"; check the configured `Storage=`
-  value before concluding the journal was lost.
+  The default changed between versions. The systemd 258 page says "Defaults to "auto" in the
+  default journal namespace"
+  ([freedesktop.org: journald.conf, systemd 258](https://www.freedesktop.org/software/systemd/man/258/journald.conf.html)),
+  and the systemd 259 page says "Defaults to "persistent" in the default journal namespace (this
+  value is determined at compilation time)"
+  ([freedesktop.org: journald.conf, systemd 259](https://www.freedesktop.org/software/systemd/man/259/journald.conf.html)).
 - journal fields useful for logon records ([freedesktop.org: systemd.journal-fields](https://www.freedesktop.org/software/systemd/man/latest/systemd.journal-fields.html)): `MESSAGE=`, `PRIORITY=`, `SYSLOG_FACILITY=`,
   `SYSLOG_IDENTIFIER=`, `SYSLOG_PID=`, `_PID=`, `_UID=`, `_GID=`, `_COMM=`, `_EXE=`, `_CMDLINE=`,
   `_BOOT_ID=`, and `__REALTIME_TIMESTAMP=` ("microseconds since the epoch UTC").
