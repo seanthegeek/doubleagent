@@ -185,10 +185,10 @@ Observed bullet rules (label, build and earlier-builds sentence), the
 unobserved-marker rule and the version, duplication and documentation-link
 rules below, each name of the earlier programs that its lists hold
 (`EARLIER_IDENTIFIERS` and `EARLIER_SCHEMA` in a code span, `EARLIER_WORDS`
-in prose), and, in a Victim host section, each upper-case name with an
-underscore and each code span that is only a flag; with `--before <dir>`
-holding the previous copies it lists every citation, code span, fenced line,
-number, label, Observed label and key-table row a rewrite dropped.
+in prose), and, in a Victim host section, the setting names and flags that
+the outline's `## Victim host` item below defines; with `--before <dir>`
+holding the previous copies it lists every citation, code span, fenced
+line, number, label, Observed label and key-table row a rewrite dropped.
 
 The document opens with `# <agent>` (the catalog name) and one unheaded
 intro paragraph: what the agent is, its surfaces, its lineage and the
@@ -324,13 +324,20 @@ the page has one.
    [`research/offensive-frameworks.md`](offensive-frameworks.md) on where the
    operating system records traces, and its scanner sections, rather than
    copying them. The section describes defaults and what they leave, never
-   how to change a default to avoid detection. The checker reports any
-   all-capitals token with an underscore as a setting name, wherever it stands
-   outside a fence, a link target or a URL, and any code span that is only a
-   flag:
+   how to change a default to avoid detection. Outside fenced blocks, the
+   checker reports each code span that starts with a flag (one or two
+   hyphens, an ASCII letter, then letters, digits, `_` and `-`, up to the
+   span's end, `=`, a space or a comma) unless its first word is a regular
+   file's mode such as `-rw-r--r--`, and, outside link targets and URLs too,
+   each setting name: any underscores, a capital, then runs of capitals and
+   digits joined by single underscores, at least one (`S3_BUCKET`,
+   `_JAVA_OPTIONS`), not starting `HKEY_`, with no letter, digit, `_`, `\`,
+   `/`, `.` or `-` before it and none after it but a `.` that no letter,
+   digit or `_` follows, so path parts, file names, dotted names and
+   hyphenated words pass. Everything else passes.
    - A fixed command line is written whole, program first
-     (`nmap -sV ...`, `xalgorix --stop`); its flags pass, but a name in it
-     such as `<SSH_USER>` is reported.
+     (`nmap -sV ...`, `xalgorix --stop`); its flags pass, but a setting name
+     in it such as `<SSH_USER>` is reported.
    - Evidence text that names a variable, flag or constant goes in a fenced
      block, language `text`: a unit file, an environment-file line, a payload,
      a program's argument list, a log field, or an upper-case record or type

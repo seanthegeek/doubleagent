@@ -13,14 +13,14 @@ function's docstring giving its rule (the first bullet's three skip a "No real i
 - `observed-label-missing`, `observed-cell-duplicate`, `latest-version-missing`: an Observed
   bullet without a cell label (`observed_label`), with another's label, or with no version.
 - `earlier-builds-malformed`: an "Earlier builds observed" sentence `earlier_builds` refuses.
-- `version-without-change`: a version (`version_phrases`) not in Format versions, no link near.
+- `version-without-change`: a version phrase (`version_phrases`) in Collection or Parsing outside
+  Format versions, whose version Format versions does not name, no inline link near (`link_near`).
 - `duplicate-fact`: one sentence key (`sentence_key`) and code span in two `###` sections.
 - `bare-doc-reference`: a sentence naming documentation (`documentation_reference`), unlinked.
 - `earlier-program-name`: a listed name or word of the earlier programs (`earlier_name_findings`).
 - `not-observed-without-install`: a Parsing sentence marked unobserved in a document whose Observed
   section has a `No real install` entry and no bold platform label (`not_observed_findings`).
-- `victim-setting-name`: a setting name in a Victim host section (`victim_setting_findings`).
-Where a detail is a sentence, its code spans are kept as text.
+- `victim-setting-name`: in a Victim host section, a setting name (`victim_setting_findings`).
 
 `--before DIR` prints each URL, code span, fenced line, number, bold label, Observed label and
 key-table row (`key_table_rows`) of the earlier copy (`DIR/<name>`, else `DIR/collectors/<name>`
@@ -113,12 +113,18 @@ SPLIT_PHRASE = re.compile(
     r"|\bcollector (?:concern|class)\b",
     re.I,
 )
-# An environment-variable name: capitals, digits and at least one underscore, standing alone.
-ENV_NAME = re.compile(r"(?<![\w\\/.-])(?!HKEY_)[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?![\w\\/-]|\.\w)")
-# The text of a code span that is a flag and nothing before it: `--dry-run`, `-sV -T4 -Pn`.
-FLAG_SPAN = re.compile(r"^--?[A-Za-z][\w-]*(?:[= ,].*)?$", re.S)
-# A file mode as `ls -l` prints it (`-rw-------`, `drwxr-xr-x`, `-rwsr-xr-x.`), not a flag.
-FILE_MODE = re.compile(r"^[-dlbcps][-rwxsStT]{9}[.+@]?$")
+# A setting name: any underscores, a capital, then runs of capitals and digits joined by single
+# underscores, at least one (`S3_BUCKET`, `_JAVA_OPTIONS`), not starting `HKEY_`. No letter,
+# digit, `_`, `\`, `/`, `.` or `-` stands before it, and none after it but a `.` that no letter,
+# digit or `_` follows, so path parts, file names, dotted names and hyphenated words pass.
+ENV_NAME = re.compile(r"(?<![\w\\/.-])(?!HKEY_)_*[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?![\w\\/-]|\.\w)")
+# A code span, its white space collapsed, that starts with a flag: one or two hyphens, an ASCII
+# letter, then letters, digits, `_` and `-`, up to its end, `=`, a space or a comma (`--dry-run`,
+# `-sV -T4 -Pn`, `-Wl,-z`). Matched whole.
+FLAG_SPAN = re.compile(r"--?[A-Za-z][\w-]*(?:[= ,].*)?")
+# A regular file's mode as `ls -l` prints it (`-rw-r--r--`), the first word of a flag span that is
+# not a flag. Matched whole; a flag span starts with `-`, so no other file type can reach it.
+FILE_MODE = re.compile(r"-[-rwxsStT]{9}")
 # Names of the earlier collector scripts and Python analyzer, which none of the Go code holds:
 # their functions, modules, attributes, classes and test builders. Each is matched as a whole
 # word inside a code span; agent keys of the same shape (`file_mtime`, `session_dir`) are left out.
@@ -835,12 +841,10 @@ def not_observed_findings(lines: list[str], spans: list[Span]) -> list[tuple[str
 def victim_setting_findings(lines: list[str], spans: list[Span]) -> list[tuple[str, str, int, str]]:
     """Return (kind, detail, line, message) of each setting name in the Victim host section.
 
-    Found, once per distinct name or span: an upper-case name with an underscore (`ENV_NAME`)
-    wherever it stands outside a fence, link target or URL, and a code span that is only a flag
-    (`FLAG_SPAN`, not a file mode, white space collapsed). Fenced text is not checked; that it is
-    evidence is the writer's claim. Gaps: lower-case names, names with no underscore (`PATH`), a
-    flag inside a command line that starts with its program, a Windows `/flag`, a flag in prose
-    outside a code span, and names after `/` (`A_B/C_D`) or `.` (`env.A_B`, `A_B.Set`).
+    Reported once per distinct text, in `lines` whose fenced blocks are blanked: each `ENV_NAME`
+    name outside link targets and URLs, and each code span that `FLAG_SPAN` matches unless its
+    first word is a `FILE_MODE`. Everything else passes; that fenced text is evidence is the
+    writer's claim.
     """
     victim = span_of(spans, VICTIM_SECTION)
     if victim is None:
@@ -849,7 +853,7 @@ def victim_setting_findings(lines: list[str], spans: list[Span]) -> list[tuple[s
     found: dict[tuple[str, str], tuple[int, str]] = {}
     for match in CODE_SPAN.finditer(body):
         text = " ".join(match.group(2).split())
-        if FLAG_SPAN.match(text) and not FILE_MODE.match(text.split(" ")[0]):
+        if FLAG_SPAN.fullmatch(text) and not FILE_MODE.fullmatch(text.split(" ")[0]):
             number = victim.start + body.count("\n", 0, match.start())
             message = "a flag on its own; write the command line whole, program first, or fence it"
             found.setdefault(("victim-setting-name", text), (number, message))
@@ -858,7 +862,7 @@ def victim_setting_findings(lines: list[str], spans: list[Span]) -> list[tuple[s
         prose = pattern.sub(lambda match: re.sub(r"[^\n]", " ", match.group(0)), prose)
     for match in ENV_NAME.finditer(prose):
         number = victim.start + prose.count("\n", 0, match.start())
-        message = "an upper-case name with an underscore; use words, or fence it if it is evidence"
+        message = "a setting name; use words, or fence it if it is evidence"
         found.setdefault(("victim-setting-name", match.group(0)), (number, message))
     return [(kind, detail, number, message) for (kind, detail), (number, message) in found.items()]
 
