@@ -91,8 +91,7 @@ before any install.
    review, its report (the subagent's report or the commit body) lists each
    claim with the sources checked and the result (for a file the agent
    writes, the production caller of its writer, as file and line), and
-   answers each bullet of
-   step 3 of [Adding a parser](../internal/parsers/AGENTS.md#adding-a-parser)
+   answers each bullet of step 3 of [Adding a parser](../internal/parsers/AGENTS.md#adding-a-parser)
    and each step of
    [Adding an agent to the catalog](../internal/catalog/AGENTS.md#adding-an-agent-to-the-catalog)
    the change touches, with the file and line that satisfies it or the reason
@@ -459,8 +458,9 @@ checkers, `make check` and the catalog coverage test.
   `### Credentials` item says.
 - For each file that holds keys, the Credentials section names the file and
   each copy the agent makes of it, and each gets a secret glob. Clones and
-  copied source are excluded, not flagged. Find the copies with the copy grep
-  terms of step 2. The copies are:
+  copied source are excluded, not flagged. Find the copies with the terms
+  for copies in [Validating catalog entries from source](#validating-catalog-entries-from-source).
+  The copies are:
   - a temporary file from an atomic save (write, then rename);
   - a `.bak` or dated backup;
   - a `.corrupted`, rotated or snapshot copy;

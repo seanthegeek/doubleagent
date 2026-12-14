@@ -822,13 +822,16 @@ and runs privileged in Compose ([`docker-compose.yml:27`](https://github.com/xal
 self-hosted callback listener is off by default; when the operator turns it on, it listens on
 every address ([`server.go:10-15`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/oob/server.go#L10-L15)).
 Commands run as children of `xalgorix` with `HOME` set to the scan folder; the browser is a
-headless Chromium started with these arguments
-([`browser.go:501-517`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/tools/browser/browser.go#L501-L517)):
+headless Chromium started with arguments that include these, which Xalgorix sets
+([`browser.go:501-509`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/tools/browser/browser.go#L501-L509)):
 
 ```text
 --no-sandbox
+--disable-dev-shm-usage
+--disable-gpu
 --disable-web-security
 --allow-running-insecure-content
+--window-size=1920,1080
 ```
 
 None found for named pipes: a search for `mkfifo` and `Mkfifo` in the Go source found none.
