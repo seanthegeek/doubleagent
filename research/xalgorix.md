@@ -810,7 +810,7 @@ back to `sudo tee`, then runs `systemctl daemon-reload`, `enable` and `start`
 `Restart=always` and `OOMScoreAdjust=-500`
 ([`main.go:605-625`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/cmd/xalgorix/main.go#L605-L625)). Without systemd it starts the dashboard
 in the background with its output in `/tmp/xalgorix.log`
-([`main.go:668-688`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/cmd/xalgorix/main.go#L668-L688)); `--stop` and `--restart` use
+([`main.go:668-688`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/cmd/xalgorix/main.go#L668-L688)); `xalgorix --stop` and `xalgorix --restart` use
 `sudo systemctl` ([`main.go:705-721`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/cmd/xalgorix/main.go#L705-L721)).
 
 ### Services, named pipes and processes
@@ -822,8 +822,15 @@ and runs privileged in Compose ([`docker-compose.yml:27`](https://github.com/xal
 self-hosted callback listener is off by default; when the operator turns it on, it listens on
 every address ([`server.go:10-15`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/oob/server.go#L10-L15)).
 Commands run as children of `xalgorix` with `HOME` set to the scan folder; the browser is a
-headless Chromium with `--no-sandbox`, `--disable-web-security` and
-`--allow-running-insecure-content` ([`browser.go:501-517`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/tools/browser/browser.go#L501-L517)).
+headless Chromium started with these arguments
+([`browser.go:501-517`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/tools/browser/browser.go#L501-L517)):
+
+```text
+--no-sandbox
+--disable-web-security
+--allow-running-insecure-content
+```
+
 None found for named pipes: a search for `mkfifo` and `Mkfifo` in the Go source found none.
 
 ### Network defaults

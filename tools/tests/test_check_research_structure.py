@@ -700,6 +700,106 @@ def test_not_observed_marker_passes_beside_an_observed_cell(tmp_path, capsys):
         assert (status, kinds(output)) == (0, []), case
 
 
+# --- Setting names in a Victim host section ----------------------------------------------------
+
+
+def victim_files(body: str) -> str:
+    """Return the clean document whose Victim host `Files written` text is `body`."""
+    host = VICTIM_HOST.replace("### Files written\n\nNone found.", "### Files written\n\n" + body)
+    assert host != VICTIM_HOST
+    return with_victim_host(host)
+
+
+def setting_details(root: pathlib.Path) -> list[str]:
+    """Return the details of the `victim-setting-name` findings of `alpha`, in order."""
+    return details(root, "victim-setting-name")
+
+
+def test_victim_host_names_an_environment_variable_in_a_code_span_or_prose(tmp_path, capsys):
+    for body in ("The unit sets `FOO_BAR` for the service.", "The unit sets FOO_BAR for it."):
+        write_document(tmp_path, victim_files(body))
+        status, output = run(tmp_path, capsys)
+        assert (status, kinds(output)) == (1, ["victim-setting-name"]), body
+        assert setting_details(tmp_path) == ["FOO_BAR"], body
+
+
+def test_victim_host_names_an_assignment_or_a_name_inside_a_command_line(tmp_path, capsys):
+    cases = {
+        "It writes `STRIX_DISABLE_PROXY=1` to a file.": ["STRIX_DISABLE_PROXY"],
+        "It runs `ssh <SSH_USER>@<SSH_HOST>` by hand.": ["SSH_HOST", "SSH_USER"],
+    }
+    for body, wanted in cases.items():
+        write_document(tmp_path, victim_files(body))
+        assert sorted(setting_details(tmp_path)) == sorted(wanted), body
+        assert run(tmp_path, capsys)[0] == 1, body
+
+
+def test_victim_host_names_a_flags_only_code_span(tmp_path, capsys):
+    for flags in ("--dry-run", "-sV -T4 -Pn", "--output=/tmp/x", "-p 80,443"):
+        write_document(tmp_path, victim_files("The scan adds `%s` to it." % flags))
+        status, output = run(tmp_path, capsys)
+        assert (status, kinds(output)) == (1, ["victim-setting-name"]), flags
+        assert setting_details(tmp_path) == [flags], flags
+
+
+def test_victim_host_setting_is_reported_on_its_line(tmp_path, capsys):
+    write_document(tmp_path, victim_files("First line.\nSecond line with `--dry-run` in it."))
+    _, output = run(tmp_path, capsys)
+    line = next(line for line in output.splitlines() if "victim-setting-name" in line)
+    assert line.startswith("research/alpha.md:")
+    number = int(line.split(":")[1])
+    text = (tmp_path / "research" / "alpha.md").read_text(encoding="utf-8").split("\n")
+    assert "Second line" in text[number - 1]
+
+
+def test_victim_host_setting_is_reported_once_for_each_name(tmp_path, capsys):
+    write_document(
+        tmp_path, victim_files("Sets `FOO_BAR`.\n\nSets FOO_BAR again, and `--dry-run`.")
+    )
+    status, output = run(tmp_path, capsys, "--update-baseline")
+    assert status == 0, output
+    lines = baseline(tmp_path).read_text(encoding="utf-8").splitlines()
+    assert lines == [
+        "check_research_structure|victim-setting-name|--dry-run",
+        "check_research_structure|victim-setting-name|FOO_BAR",
+    ]
+
+
+def test_victim_host_allows_text_that_is_not_a_setting_name(tmp_path, capsys):
+    cases = {
+        "program first": "Stopped with `xalgorix --stop` and `nmap -sV -T4 -Pn`.",
+        "fenced": "Starts with:\n\n```text\n--no-sandbox\nSTRIX_DISABLE_PROXY=1\n```",
+        "link target": "See [the page](https://example.com/FOO_BAR/x.md) and [doc](FOO_BAR.md).",
+        "url": "See https://example.com/path?FOO_BAR=1 for it.",
+        "registry": "Writes `HKEY_LOCAL_MACHINE\\SOFTWARE\\x` and HKEY_CURRENT_USER keys.",
+        "file and header names": "Adds to `authorized_keys`, sends POST with `User-Agent`.",
+        "payload": "The shell reads `$_GET['cmd']` from the request.",
+        "path component": "Writes `/opt/FOO_BAR/x` and FOO_BAR.md.",
+    }
+    for name, body in cases.items():
+        write_document(tmp_path, victim_files(body))
+        status, output = run(tmp_path, capsys)
+        assert (status, kinds(output)) == (0, []), (name, output)
+
+
+def test_setting_names_outside_the_victim_host_section_pass(tmp_path, capsys):
+    clean = document(storage="The home holds `.alpha`, read through `FOO_BAR` and `--dry-run`.")
+    write_document(tmp_path, clean)
+    assert run(tmp_path, capsys)[0] == 0
+    storage = "The home holds `.alpha`, read through `FOO_BAR`."
+    write_document(tmp_path, with_victim_host().replace("The home holds `.alpha`.", storage))
+    assert "FOO_BAR" in (tmp_path / "research" / "alpha.md").read_text(encoding="utf-8")
+    status, output = run(tmp_path, capsys)
+    assert (status, kinds(output)) == (0, []), output
+
+
+def test_a_baselined_victim_setting_passes(tmp_path, capsys):
+    write_document(tmp_path, victim_files("It sets `FOO_BAR`."))
+    assert run(tmp_path, capsys)[0] == 1
+    assert run(tmp_path, capsys, "--update-baseline")[0] == 0
+    assert run(tmp_path, capsys)[0] == 0
+
+
 # --- The baseline ------------------------------------------------------------------------------
 
 

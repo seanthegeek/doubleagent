@@ -19,7 +19,8 @@ function's docstring giving its rule (the first bullet's three skip a "No real i
 - `bare-doc-reference`: a sentence naming documentation (`documentation_reference`), unlinked.
 - `earlier-program-name`: a listed name or word of the earlier programs (`earlier_name_findings`).
 - `not-observed-without-install`: a Parsing sentence marked unobserved in a document whose Observed
-  section has a `No real install` entry and no bold platform label (`not_observed_findings`).
+  section has only a `No real install` entry, no bold platform label (`not_observed_findings`).
+- `victim-setting-name`: a variable name or flag-only span, Victim host (`victim_setting_findings`).
 Where a detail is a sentence, its code spans are kept as text.
 
 `--before DIR` prints each URL, code span, fenced line, number, bold label, Observed label and
@@ -27,7 +28,6 @@ key-table row (`key_table_rows`) of the earlier copy (`DIR/<name>`, else `DIR/co
 and `DIR/analyzer/<name>`) that the document lacks, as `path: lost <kind>: <text>`. A hard
 failure prints as `path[:line]: message`. Exit 1 on one, a new finding, or a stale or malformed
 baseline line, else 0; `--update-baseline` takes no FILE and keeps hard failures.
-
 Usage: tools/check_research_structure.py [--before DIR] [--width N] [--update-baseline] [FILE...]
 """
 
@@ -113,6 +113,10 @@ SPLIT_PHRASE = re.compile(
     r"|\bcollector (?:concern|class)\b",
     re.I,
 )
+# An environment-variable name: capitals, digits and at least one underscore, standing alone.
+ENV_NAME = re.compile(r"(?<![\w\\/.-])(?!HKEY_)[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?![\w\\/-]|\.\w)")
+# The text of a code span that is a flag and nothing before it: `--dry-run`, `-sV -T4 -Pn`.
+FLAG_SPAN = re.compile(r"^--?[A-Za-z][\w-]*(?:[= ,].*)?$", re.S)
 # Names of the earlier collector scripts and Python analyzer, which none of the Go code holds:
 # their functions, modules, attributes, classes and test builders. Each is matched as a whole
 # word inside a code span; agent keys of the same shape (`file_mtime`, `session_dir`) are left out.
@@ -826,6 +830,38 @@ def not_observed_findings(lines: list[str], spans: list[Span]) -> list[tuple[str
     return found
 
 
+def victim_setting_findings(lines: list[str], spans: list[Span]) -> list[tuple[str, str, int, str]]:
+    """Return (kind, detail, line, message) of each setting name in the Victim host section.
+
+    A Victim host section names no setting. Found, once per distinct name or span: an environment-
+    variable name (`ENV_NAME`) in prose or a code span, link targets and URLs blanked first, and a
+    code span that is only a flag (`FLAG_SPAN`, white space collapsed); the detail is the name or
+    span. `lines` has fenced blocks blanked, where target-side text may name either: the writer's
+    claim, not a proof. Gaps: a lower-case name, a name with no underscore (`PATH`, which would
+    also match `POST`), a flag inside a command line that starts with its program, and a Windows
+    `/flag` are not found.
+    """
+    victim = span_of(spans, VICTIM_SECTION)
+    if victim is None:
+        return []
+    body = "\n".join(lines[victim.start - 1 : victim.end])
+    found: dict[tuple[str, str], tuple[int, str]] = {}
+    for match in CODE_SPAN.finditer(body):
+        text = " ".join(match.group(2).split())
+        if FLAG_SPAN.match(text):
+            number = victim.start + body.count("\n", 0, match.start())
+            message = "a flag on its own; write the command line whole, program first, or fence it"
+            found.setdefault(("victim-setting-name", text), (number, message))
+    prose = body
+    for pattern in (LINK_TARGET, URL):
+        prose = pattern.sub(lambda match: re.sub(r"[^\n]", " ", match.group(0)), prose)
+    for match in ENV_NAME.finditer(prose):
+        number = victim.start + prose.count("\n", 0, match.start())
+        message = "an environment-variable name; describe the default in words, or fence the text"
+        found.setdefault(("victim-setting-name", match.group(0)), (number, message))
+    return [(kind, detail, number, message) for (kind, detail), (number, message) in found.items()]
+
+
 def convention_findings(path: pathlib.Path, text: str, link_check, root: pathlib.Path) -> list:
     """Return the `drift_common.Finding`s of the convention rules for one research document."""
     import drift_common  # imported here: drift_common imports this module
@@ -837,6 +873,7 @@ def convention_findings(path: pathlib.Path, text: str, link_check, root: pathlib
     found = observed_findings(lines, spans) + version_findings(lines, spans)
     found += duplicate_findings(lines, spans) + reference_findings(lines)
     found += earlier_name_findings(lines) + not_observed_findings(lines, spans)
+    found += victim_setting_findings(lines, spans)
     agent = path.stem if drift_common.AGENT_NAME.match(path.stem) else "-"
     rel = relative(path, root).as_posix()
     return [
