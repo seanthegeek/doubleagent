@@ -7,5 +7,5 @@
 +collected:  1095 files, 27181 bytes (26.5 KiB)
 @@ after
  errors:     0 (0 error_copy, 0 error_read)
--relocation: 365 hints in 152 files searched, 20 resolved; see docs/relocation.md
-+relocation: 371 hints in 189 files searched, 1 skipped for size, 20 resolved; see docs/relocation.md
+-relocation: 365 hints in 154 files searched, 20 resolved; see docs/relocation.md
++relocation: 371 hints in 191 files searched, 1 skipped for size, 20 resolved; see docs/relocation.md

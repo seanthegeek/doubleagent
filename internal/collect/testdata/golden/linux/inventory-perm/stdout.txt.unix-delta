@@ -1,5 +1,0 @@
-# the base file with these changes: each hunk follows the lines it quotes
-@@ after
- {"type":"agent","host":"{HOST}","user":"alice","agent":"autogen-studio","files":3,"bytes":6,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".autogenstudio"}
--{"type":"agent","host":"{HOST}","user":"alice","agent":"cai","files":9,"bytes":331,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".cai,.cai_unattributed.log,.config/systemd/user/cai-cops-*.service"}
-+{"type":"agent","host":"{HOST}","user":"alice","agent":"cai","files":9,"bytes":420,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".cai,.cai_unattributed.log,.config/systemd/user/cai-cops-*.service"}
