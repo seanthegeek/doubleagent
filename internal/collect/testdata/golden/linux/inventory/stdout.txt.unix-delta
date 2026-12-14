@@ -1,0 +1,16 @@
+# the base file with these changes: each hunk follows the lines it quotes
+@@ at start
+-{"type":"host","host":"{HOST}","collector":"{VERSION}","mode":"image","at":"{TIME}","users_scanned":15,"users_unreadable":0,"docker_volumes":5}
++{"type":"host","host":"{HOST}","collector":"{VERSION}","mode":"image","at":"{TIME}","users_scanned":15,"users_unreadable":0,"docker_volumes":9}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"alice","agent":"cursor","files":6,"bytes":133,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/cursor,.cursor,.local/state/cursor/agent-stores"}
++{"type":"agent","host":"{HOST}","user":"alice","agent":"decepticon","files":24,"bytes":603,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/systemd/user/decepticon-opscontrol*.service,.decepticon,decepticon-workspace-backup"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"bob","agent":"cursor","files":9,"bytes":2100182,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".cursor,Library/Application Support/Cursor/AgentStores,Library/Application Support/Cursor/User,Library/Application Support/Cursor/update-supervisor"}
++{"type":"agent","host":"{HOST}","user":"bob","agent":"decepticon","files":4,"bytes":205,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".decepticon,Library/LaunchAgents/red.decepticon.opscontrol*.plist,decepticon-workspace-backup"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"heidi","agent":"crush","files":1,"bytes":74,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":"AppData/Local/crush"}
++{"type":"agent","host":"{HOST}","user":"heidi","agent":"decepticon","files":1,"bytes":0,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".decepticon"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"docker","agent":"agent-zero","files":9,"bytes":210,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*a0_usr"}
++{"type":"agent","host":"{HOST}","user":"docker","agent":"decepticon","files":26,"bytes":93,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"decepticon*_langgraph_data,decepticon*_neo4j_data,decepticon*_postgres_data"}

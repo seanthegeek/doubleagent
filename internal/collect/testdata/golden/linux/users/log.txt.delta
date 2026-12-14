@@ -79,6 +79,9 @@
 -  [cursor] {WORK}/root/home/alice/.config/cursor
 -  [cursor] {WORK}/root/home/alice/.cursor
 -  [cursor] {WORK}/root/home/alice/.local/state/cursor/agent-stores
+-  [decepticon] {WORK}/root/home/alice/.config/systemd/user/decepticon-opscontrol.service
+-  [decepticon] {WORK}/root/home/alice/.decepticon
+-  [decepticon] {WORK}/root/home/alice/decepticon-workspace-backup
 -  [dify] {WORK}/root/home/alice/.config/difyctl
 -  [factory-droid] {WORK}/root/home/alice/.factory
 -  [flowise] {WORK}/root/home/alice/.flowise
@@ -241,6 +244,7 @@
 -  [copilot-desktop] {WORK}/root/Users/heidi/AppData/Local/com.github.githubapp
 -  [crewai] {WORK}/root/Users/heidi/AppData/Local/CrewAI
 -  [crush] {WORK}/root/Users/heidi/AppData/Local/crush
+-  [decepticon] {WORK}/root/Users/heidi/.decepticon
 -  [dify] {WORK}/root/Users/heidi/AppData/Local/difyctl
 -  [dify] {WORK}/root/Users/heidi/AppData/Roaming/difyctl
 -  [goose] {WORK}/root/Users/heidi/AppData/Local/Block/goose/cache/computer_controller

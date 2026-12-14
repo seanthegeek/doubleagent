@@ -780,6 +780,8 @@ unix-only CATALOG cai|.config/systemd/user/cai-cops-*.service
 unix-only CATALOG claude-desktop|Library/Application Support/Claude
 unix-only CATALOG cline|Library/Application Support/*/User/globalStorage/saoudrizwan.claude-dev
 unix-only CATALOG cody|.config/JetBrains/*/options/cody*.xml
+unix-only CATALOG decepticon|.config/systemd/user/decepticon-opscontrol*.service
+unix-only CATALOG decepticon|Library/LaunchAgents/red.decepticon.opscontrol*.plist
 unix-only CATALOG ollama|Library/Application Support/Ollama
 unix-only CATALOG pentest-swarm-ai|.config/pentestswarm
 unix-only CATALOG pentest-swarm-ai|Library/Application Support/pentestswarm
@@ -792,6 +794,9 @@ unix-only CATALOG xalgorix|.xalgorix.env*
 unix-only CATALOG xalgorix|xalgorix-data
 unix-only CATALOG zed|.config/zed
 unix-only CATALOG zed|Library/Application Support/Zed
+unix-only DOCKER_VOLUMES decepticon|decepticon*_langgraph_data
+unix-only DOCKER_VOLUMES decepticon|decepticon*_neo4j_data
+unix-only DOCKER_VOLUMES decepticon|decepticon*_postgres_data
 unix-only DOCKER_VOLUMES xalgorix|*xalgorix-data
 unix-only EXCLUDES */Zed/extensions
 unix-only EXCLUDES .claude/image-cache
@@ -833,6 +838,7 @@ unix-only SECRET_GLOBS --no-secrets .config/pentestswarm/workspaces/*.yaml
 unix-only SECRET_GLOBS --no-secrets .config/zed/settings.json
 unix-only SECRET_GLOBS --no-secrets .config/zed/settings.json.bak
 unix-only SECRET_GLOBS --no-secrets .cursor/projects/*/mcp-auth.json
+unix-only SECRET_GLOBS --no-secrets .decepticon/openshell/tls/*
 unix-only SECRET_GLOBS --no-secrets .xalgorix.env*
 unix-only SECRET_GLOBS --no-secrets .xalgorix/data/auth-profiles.json*
 unix-only SECRET_GLOBS --no-secrets .xalgorix/data/llm_keys.json*
@@ -852,6 +858,7 @@ unix-only SECRET_GLOBS .config/pentestswarm/workspaces/*.yaml
 unix-only SECRET_GLOBS .config/zed/settings.json
 unix-only SECRET_GLOBS .config/zed/settings.json.bak
 unix-only SECRET_GLOBS .cursor/projects/*/mcp-auth.json
+unix-only SECRET_GLOBS .decepticon/openshell/tls/*
 unix-only SECRET_GLOBS .xalgorix.env*
 unix-only SECRET_GLOBS .xalgorix/data/auth-profiles.json*
 unix-only SECRET_GLOBS .xalgorix/data/llm_keys.json*

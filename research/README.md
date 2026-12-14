@@ -105,6 +105,7 @@ Notes end with the transcript store, where the agent has one.
 | `crewai` | [crewai.md](crewai.md) | source, appdirs source | no, backlog | run database in a data dir named after the project folder, collected by file name; opt-in memory stores beside it are not |
 | `crush` | [crush.md](crush.md) | source | yes | sessions only in each project's `.crush/crush.db`. Store: per-project SQLite (WAL), parts as a JSON array |
 | `cursor` | [cursor.md](cursor.md) | real installs: macOS (IDE 3.26.13 and Agent CLI 2026.10.19-6bbf2c4, 2026-10-20), Linux (IDE 3.25.9 deb, 2026-10-20), Windows (IDE 3.26.13 per-user installer, arm64, 2026-10-21); bundle for the CLI elsewhere; docs, forum, write-ups | yes | secret globs on the CLI's `auth.json` (three paths), `.cursor/mcp.json` and the per-project `mcp-auth.json`; the IDE's tokens sit in `state.vscdb` beside the chats, collected unflagged; the IDE embeds a 608 MB copy of the Agent CLI on macOS, and downloads it on Linux and Windows when a cloud feature is used (on Windows arm64 it fails to start); excluded, as is the marketplace copy of each installed plugin (`.cursor/plugins/cache`). Store: `state.vscdb` `cursorDiskKV` rows per composer and bubble (SQLite, WAL), with a JSONL copy per conversation under `~/.cursor/projects`; the Agent CLI's sessions in `~/.cursor/chats/<md5>/<id>/store.db`, JSON messages and protobuf nodes as blobs, not parsed |
+| `decepticon` | [decepticon.md](decepticon.md) | source | no, backlog | autonomous red-team agent; `~/.decepticon` on every OS, `~/decepticon-workspace-backup`, the operations daemon's systemd unit or launch agent, and the Compose volumes `decepticon*_langgraph_data`, `decepticon*_postgres_data` and `decepticon*_neo4j_data` (the PostgreSQL and Neo4j volumes are whole database clusters). Store: LangGraph threads, runs and checkpoints as Python pickle files in the `langgraph_data` volume; each engagement's `events.jsonl` |
 | `dify` | [dify.md](dify.md) | source | no, backlog | server state in bind mounts beside its compose file (manual step); agent sandbox named volumes and `difyctl` config collected |
 | `factory-droid` | [factory-droid.md](factory-droid.md) | shipped binary strings, docs | no, backlog | `.factory/cache` holds the session index |
 | `flowise` | [flowise.md](flowise.md) | source | no, backlog | `~/.flowise` on every OS; `encryption.key` decrypts the credentials in `database.sqlite` |
@@ -166,8 +167,9 @@ table: for each tool (ARTEMIS, HexStrike AI, MCP-Kali-Server, Villager and
 CyberStrikeAI) it holds the evidence, the reason for no catalog line, and
 what the tool leaves on the operator host that ran it and on the victim
 host it attacked. Each such tool that got a catalog agent (`cai`, `cairn`,
-`pentest-swarm-ai`, `strix`, `xalgorix`) has its own document like any
-other agent, with a "Victim host" section for the same traces.
+`decepticon`, `pentest-swarm-ai`, `strix`, `xalgorix`) has its own
+document like any other agent, with a "Victim host" section for the same
+traces.
 The sweep closes with shared sections on the scanners the tools drive and
 on where Linux, macOS and Windows record the traces they leave.
 

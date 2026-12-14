@@ -1,9 +1,9 @@
 # the base file with these changes: each hunk follows the lines it quotes
 @@ after
    "counts": {
--    "collected": 1153,
-+    "collected": 1154,
+-    "collected": 1208,
++    "collected": 1209,
 @@ after
      "error_read": 0,
--    "collected_bytes": 28412
-+    "collected_bytes": 28428
+-    "collected_bytes": 29498
++    "collected_bytes": 29514

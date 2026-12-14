@@ -277,6 +277,13 @@ cursor|Library/Application Support/Cursor/AgentStores
 cursor|Library/Application Support/Cursor/User
 cursor|Library/Application Support/Cursor/logs
 cursor|Library/Application Support/Cursor/update-supervisor
+# Decepticon (~/.decepticon on every OS; ~/decepticon-workspace-backup is the workspace
+# decepticon remove keeps; the operations daemon's systemd user unit on Linux and launch
+# agent on macOS; the transcripts are in its langgraph_data Docker volume)
+decepticon|.config/systemd/user/decepticon-opscontrol*.service
+decepticon|.decepticon
+decepticon|Library/LaunchAgents/red.decepticon.opscontrol*.plist
+decepticon|decepticon-workspace-backup
 # Dify (server state is in bind mounts beside the compose file; difyctl client config)
 dify|.config/difyctl
 dify|AppData/Local/difyctl
@@ -970,6 +977,9 @@ zed|.zed
 .cursor/projects/*/canvases/node_modules
 .cursor/statsig-cache.json
 .cursor/worktrees
+.decepticon/bin
+.decepticon/cache
+.decepticon/references
 .devin/extensions
 .factory/bin
 .factory/cache/sounds
@@ -1637,6 +1647,11 @@ volume|workdir/*/node_modules
 # The copy Pentest Swarm AI's mcp setup makes before it adds its server
 .cursor/mcp.json.bak
 .cursor/projects/*/mcp-auth.json
+.decepticon/.credential-migration.json
+.decepticon/.env*
+.decepticon/mcp-servers.json
+.decepticon/openshell/tls/*
+.decepticon/telemetry-deploy.env
 .factory/auth.encrypted
 .factory/auth.json
 .factory/auth.v2.*
@@ -2231,6 +2246,13 @@ agent-zero|a0-launcher-*-usr
 # The OpenClaw Docker setup: OPENCLAW_HOME_VOLUME (openclaw_home in its guide), mounted at
 # /home/node, the home of a Claude Code install made in the container
 claude-code|*openclaw_home
+# Decepticon: langgraph_data (the pickled transcripts), postgres_data and neo4j_data in
+# its docker-compose.yml, which Compose prefixes with the project the launcher names,
+# decepticon or decepticon-<stack>; postgres_data and neo4j_data are whole database
+# clusters, mounted at /var/lib/postgresql/data and /data
+decepticon|decepticon*_langgraph_data
+decepticon|decepticon*_neo4j_data
+decepticon|decepticon*_postgres_data
 # Dify: dify_agent_local_sandbox_home at /home/dify (shellctl job database and output logs
 # under .local/share/shellctl) and dify_agent_local_sandbox_workspace at /workspace in
 # docker/docker-compose.yaml; Compose prefixes them (docker_)
@@ -2337,6 +2359,11 @@ cursor|CURSOR_CONFIG_DIR|.cursor
 cursor|CURSOR_DATA_DIR|.cursor
 cursor|CURSOR_SANDBOX_POLICY_DIR|.cursor/sandbox-policies
 cursor|CURSOR_WORKTREES_ROOT|.cursor/worktrees
+decepticon|DECEPTICON_CVE_CACHE|.decepticon/cache/cve.json
+decepticon|DECEPTICON_HOME|.decepticon
+decepticon|DECEPTICON_OPSCONTROL_RUN_DIR|.decepticon/run
+decepticon|DECEPTICON_REFERENCES_ROOT|.decepticon/references
+decepticon|DECEPTICON_STATE_DIR|.decepticon
 dify|DIFY_CONFIG_DIR|.config/difyctl
 factory-droid|FACTORY_HOME_OVERRIDE|.
 factory-droid|FACTORY_LOG_FILE|.factory/logs/droid-log-single.log
