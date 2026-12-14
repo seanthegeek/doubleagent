@@ -4,4 +4,4 @@
 +{"type":"agent","host":"{HOST}","user":"bob","agent":"decepticon","files":4,"bytes":205,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".decepticon,Library/LaunchAgents/red.decepticon.opscontrol*.plist,decepticon-workspace-backup"}
 @@ after
  {"type":"agent","host":"{HOST}","user":"bob","agent":"nanobot","files":3,"bytes":6,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":"Library/Application Support/nanobot/auth,Library/Application Support/oauth-cli-kit/auth,Library/LaunchAgents/ai.nanobot.*"}
-+{"type":"agent","host":"{HOST}","user":"bob","agent":"nebula","files":25,"bytes":361,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".config/nebula/chat.json,.local/share/nebula/v3,Library/Application Support/io.nebula.security"}
++{"type":"agent","host":"{HOST}","user":"bob","agent":"nebula","files":29,"bytes":389,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".config/nebula/chat.json,.local/share/nebula/v3,Library/Application Support/io.nebula.security"}

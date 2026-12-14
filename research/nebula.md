@@ -108,10 +108,10 @@ Docker volume's root ([Docker volume](#docker-volume)).
 | `logs/<feature>.log`, with rotations `.1` and `.2` | diagnostics as JSON lines ([Diagnostic logs](#diagnostic-logs)); the desktop writes them to its own `logs/` instead | [`cli.py:199`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/cli.py#L199), [`diagnostics.py:56-88`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/diagnostics.py#L56-L88) |
 | `diagnostics-settings.json`, `diagnostic-details/` | log levels; error details kept apart from the logs, encrypted under a key held in the OS keyring | [`diagnostics.py:441-443`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/diagnostics.py#L441-L443), [`diagnostics.py:684-687`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/diagnostics.py#L684-L687) |
 | `credentials/` | the encrypted credential files and their key ([Credentials](#credentials)) | [`credential_file_store.py:37-40`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/credential_file_store.py#L37-L40) |
-| `runtime/` | `operator-token`, `browser-bridge.json`, `credentials/` and `payloads/` ([Credentials](#credentials)); `connection.json` (the endpoint, process id and version, no secret); `releases/`, installed copies of Core; `supervisor.log`; `workers/<runtime id>/`, each worker's controller folder | [`runtime_launcher.py:40-41`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_launcher.py#L40-L41), [`runtime_launcher.py:193`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_launcher.py#L193), [`runtime_launcher.py:248`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_launcher.py#L248), [`runtime_service.py:423-432`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_service.py#L423-L432), [`execution_worker.py:104`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/execution_worker.py#L104) |
+| `runtime/` | `operator-token`, `browser-bridge.json`, `credentials/`, `payloads/` and `index-payloads/` ([Credentials](#credentials)); `connection.json` (the endpoint, process id and version, no secret); `releases/`, installed copies of Core; `supervisor.log`; `workers/<runtime id>/`, each worker's controller folder | [`runtime_launcher.py:40-41`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_launcher.py#L40-L41), [`runtime_launcher.py:193`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_launcher.py#L193), [`runtime_launcher.py:248`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_launcher.py#L248), [`runtime_service.py:423-432`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_service.py#L423-L432), [`execution_worker.py:104`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/execution_worker.py#L104) |
 | `agent-security-browser/`, `managed-browser/`, in `runtime/workers/<runtime id>/` or the data root | the headless browser's `profiles/` and its interception proxy's `proxies/` ([Credentials](#credentials)) | [`execution_kernel.py:1965-1987`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/execution_kernel.py#L1965-L1987) |
 | `engagement-workspaces/<sha256 of project id>/` | the working folder of a project that names no folder of its own; harness agents run here | [`runtime_platform.py:435-437`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_platform.py#L435-L437), [`runtime_platform.py:698-716`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_platform.py#L698-L716) |
-| `engagement-workspaces/<hash>.settings-home/` | a Grok home Nebula plans itself: `config.toml`, and `auth.json`, a symbolic link to the Grok account's `auth.json` | [`harnesses.py:8757-8800`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/harnesses.py#L8757-L8800) |
+| `engagement-workspaces/<hash>.settings-home/` | a Grok home Nebula plans itself: `config.toml`, and `auth.json`, a symbolic link to the Grok account's `auth.json` that Grok itself may replace with a copy ([Credentials](#credentials)) | [`harnesses.py:8757-8800`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/harnesses.py#L8757-L8800) |
 | `parser-workspaces/`, `execution-spool/`, `automation-runtime/captures/` | scratch for parsers, queued executions and packet captures | [`runtime_platform.py:438`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_platform.py#L438), [`executions.py:209`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/executions.py#L209), [`automation_runtime.py:1301`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/automation_runtime.py#L1301) |
 | `kali-runtime.json` | metadata of the prepared Kali tool image | [`runtime_platform.py:444`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_platform.py#L444) |
 | `butler-memory.sqlite3`, `butler-memory-index/` | the assistant's memory items and their Chroma index | [`execution_kernel.py:2138-2147`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/execution_kernel.py#L2138-L2147) |
@@ -183,8 +183,9 @@ exclusion or secret glob, and no unprefixed home line, matches a root child of t
 [probe](#exclusions) checked each name the table above lists). The nearest, the existing secret
 glob `volume|credentials`, matches only a file named `credentials` at the root, not the files in
 Nebula's `credentials/` folder, so `volume|credentials/*` is added. The volume's secret globs, each
-a `volume|` line, are `credentials/*`, `runtime/operator-token`, `runtime/.private-*`,
-`runtime/browser-bridge.json`, `runtime/credentials/*`, `runtime/payloads/*`, `search/*`,
+a `volume|` line, are `credentials/*`, `runtime/operator-token`, `runtime/*.private-*`,
+`runtime/*/key`, `runtime/*/.payload-*`, `runtime/browser-bridge.json`, `runtime/credentials/*`,
+`runtime/payloads/*`, `search/*`, `engagement-workspaces/*.settings-home/auth.json*`,
 `*-browser/profiles/*` and `*-browser/proxies/*`, and its exclusions `knowledge-models`,
 `notebooks/envs`, `notebooks/runtimes` and `runtime/releases`. The supervisor audit log goes to
 `/data` too, through the variable the image sets. The container's home, where a harness agent's
@@ -289,22 +290,57 @@ Every file below is flagged at each base the catalog collects from: `.local/shar
 `Library/Application Support/io.nebula.security/core/`,
 `AppData/Roaming/io.nebula.security/core/`) and, as a `volume|` line, the volume's root. Paths are
 relative to the data root. In a desktop folder each glob gains the `core/` level:
-`core/credentials/*`, `core/runtime/operator-token`, `core/runtime/.private-*`,
-`core/runtime/browser-bridge.json`, `core/runtime/credentials/*`, `core/runtime/payloads/*`,
-`core/search/*`, `core/*-browser/profiles/*` and `core/*-browser/proxies/*`.
+`core/credentials/*`, `core/runtime/operator-token`, `core/runtime/*.private-*`,
+`core/runtime/*/key`, `core/runtime/*/.payload-*`, `core/runtime/browser-bridge.json`,
+`core/runtime/credentials/*`, `core/runtime/payloads/*`, `core/search/*`,
+`core/engagement-workspaces/*.settings-home/auth.json*`, `core/*-browser/profiles/*` and
+`core/*-browser/proxies/*`.
+
+The stores were found by a search of the source at this commit, not by reading folders:
+`git grep -n 'RuntimeVault('`, `git grep -n 'write_private('` and
+`git grep -n -E 'secrets\.token_|os\.urandom|Fernet|generate_key'`, with every hit outside
+`tests/` traced to a production caller. Every store the search found that writes a key or token
+file under the data root is a row of the table below, with its glob: the credential store
+(`credentials/`), the operator token, `write_private` and its temporary copies, the runtime
+credentials, the vaults, the web search secret and the proxy folders, and, in the desktop
+table, the interception CA key, which the desktop's own `write_private` saves. The other hits
+keep their value in memory, in the database as a hash (paired devices and storage sources), or
+in the OS keyring (the diagnostic details key, [`diagnostic_sensitive.py:153-177`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/diagnostic_sensitive.py#L153-L177));
+those under `scripts/` are benchmarks, not part of a run.
+
+The globs of the kinds of store that more than one folder uses are written on the files'
+names, not on the folders. `RuntimeVault` is built for `runtime/payloads/` by the API worker,
+the execution worker, the recovery runner, the host settings service and the legacy chat
+recovery ([`runtime_worker.py:277`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_worker.py#L277), [`execution_worker.py:693-697`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/execution_worker.py#L693-L697),
+[`runtime_recovery_controls.py:191`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_recovery_controls.py#L191), [`runtime_host_settings.py:201-206`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_host_settings.py#L201-L206),
+[`runtime_auto_admission.py:1572-1574`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_auto_admission.py#L1572-L1574)), and for `runtime/index-payloads/` by the knowledge
+index on each side of the worker connection ([`remote_knowledge.py:45-47`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/remote_knowledge.py#L45-L47), built at
+[`execution_worker.py:142`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/execution_worker.py#L142); [`shared_knowledge_rpc.py:76-79`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/shared_knowledge_rpc.py#L76-L79), built by the host services
+that [`runtime_service.py:335`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_service.py#L335) starts). Each vault folder holds the same names: `key`, the
+`.payload-<random>` temporary file of each save, and one ciphertext per item named by its 64-hex
+reference ([`runtime_vault.py:101-113`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_vault.py#L101-L113)). So `runtime/*/key` and `runtime/*/.payload-*` flag a
+vault in any folder under `runtime/`, one a later release adds included, without listing the
+folder. In the same way `runtime/*.private-*` flags the temporary copy `write_private` makes in
+`runtime/` or in any folder below it; its callers today all write in `runtime/` itself
+(`connection.json`, `browser-bridge.json` and `offline-adoption.json`:
+[`runtime_service.py:432`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_service.py#L432), [`runtime_browser_bridge.py:201-206`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_browser_bridge.py#L201-L206),
+[`cli.py:1690-1697`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/cli.py#L1690-L1697)). A store of either kind added later is covered by these name-based
+globs; a store of another kind needs its own line, which the search above finds.
 
 | File | What it holds | Flagged by |
 | --- | --- | --- |
 | `credentials/key`, `credentials/<32 hex>` | the file credential store: each `store:` secret encrypted with AES-256-GCM under `key`, 32 random bytes kept beside the files, so the folder holds both the ciphertext and its key ([`credential_file_store.py:1-11`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/credential_file_store.py#L1-L11), [`credential_file_store.py:68-73`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/credential_file_store.py#L68-L73), [`credential_file_store.py:135`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/credential_file_store.py#L135)); written when a provider key, MCP secret or harness key is saved to the store ([`credentials.py:159`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/credentials.py#L159), [`credentials.py:220-222`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/credentials.py#L220-L222)) | `credentials/*` |
 | `credentials/.credential-<random>` | the temporary copy each save writes and links into place, removed in a `finally` block, so a process killed partway leaves it ([`credential_file_store.py:96-117`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/credential_file_store.py#L96-L117)) | `credentials/*` |
 | `runtime/operator-token` | Core's API bearer token ([`runtime_launcher.py:72-75`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_launcher.py#L72-L75)) | `runtime/operator-token` |
-| `runtime/.private-<random>` | the temporary copy `write_private` writes beside each private file before it renames it over the file, left by a process killed partway ([`runtime_launcher.py:60-69`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_launcher.py#L60-L69)) | `runtime/.private-*` |
+| `runtime/.private-<random>` | the temporary copy `write_private` writes beside each private file before it renames it over the file, left by a process killed partway ([`runtime_launcher.py:60-69`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_launcher.py#L60-L69)) | `runtime/*.private-*` |
 | `runtime/browser-bridge.json` | the browser bridge's registration, with its `token` and expiry, saved through `write_private` ([`runtime_browser_bridge.py:42`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_browser_bridge.py#L42), [`runtime_browser_bridge.py:193-211`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_browser_bridge.py#L193-L211)) | `runtime/browser-bridge.json` |
 | `runtime/credentials/<UUID>` | runtime credentials, each 32 random bytes ([`runtime_ipc.py:121-145`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_ipc.py#L121-L145), [`runtime_processes.py:339-342`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_processes.py#L339-L342)) | `runtime/credentials/*` |
-| `runtime/payloads/key`, `runtime/payloads/.payload-<random>` | the payload vault's key and the temporary files of its saves ([`runtime_vault.py:34-36`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_vault.py#L34-L36), [`runtime_vault.py:64-65`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_vault.py#L64-L65)) | `runtime/payloads/*` |
+| `runtime/payloads/key`, `runtime/payloads/.payload-<random>`, `runtime/payloads/<64 hex>` | the payload vault: its key, 32 random bytes, the temporary files of its saves, which hold the key or a ciphertext, and the encrypted bodies of queued operator requests, which can carry the secrets a request sends ([`runtime_vault.py:34-36`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_vault.py#L34-L36), [`runtime_vault.py:64-65`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_vault.py#L64-L65)) | `runtime/*/key`, `runtime/*/.payload-*`; the bodies by `runtime/payloads/*` |
+| `runtime/index-payloads/key`, `runtime/index-payloads/.payload-<random>` | the knowledge index's vault key and the temporary files of its saves; its ciphertexts, named by 64-hex reference, are the text chunks a worker hands the host to index, encrypted under that key and removed once the host has read them ([`remote_knowledge.py:163-182`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/remote_knowledge.py#L163-L182)); no secret glob matches them: like `knowledge-index/`, they hold the indexed text, which is evidence | `runtime/*/key`, `runtime/*/.payload-*` |
 | `search/secret`, `search/settings.yml` | the local web search service's secret key, 64 hex digits, and its settings file, which holds the same key as `secret_key` ([`web_search.py:357-372`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/web_search.py#L357-L372), [`web_search.py:164`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/web_search.py#L164)); written when the operator starts web search ([`runtime_host_observations.py:114-118`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/runtime_host_observations.py#L114-L118), [`web_search.py:440`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/web_search.py#L440)) | `search/*` |
 | `agent-security-browser/profiles/<sha256 of identity>/`, `managed-browser/profiles/...`, at the data root or below `runtime/workers/<runtime id>/` | the headless Chromium's persistent profiles, one per identity, with the cookies and sessions of the targets it visited, and `browserd-actions.sqlite3` ([`browser_host.py:101-111`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/browser_host.py#L101-L111), [`browserd.py:301`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/browserd.py#L301), [`browserd.py:476-488`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/browserd.py#L476-L488), [`browserd.py:508-524`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/browserd.py#L508-L524)) | `*-browser/profiles/*` |
 | `agent-security-browser/proxies/<sha256 of identity>/`, `managed-browser/proxies/...` | the interception proxy's folder: `config.yaml` (mode 0600) with the proxy's user name and random password, and the proxy's own configuration folder ([`agent_proxy.py:41`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/agent_proxy.py#L41), [`agent_proxy.py:72-89`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/agent_proxy.py#L72-L89), [`agent_proxy.py:109`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/agent_proxy.py#L109)) | `*-browser/proxies/*` |
+| `engagement-workspaces/<hash>.settings-home/auth.json`, and a copy beside it | the Grok account's sign-in tokens if Grok has replaced Nebula's link with a file (see below) | `engagement-workspaces/*.settings-home/auth.json*` |
 
 In the desktop folder (`.local/share/io.nebula.security/`, `Library/Application
 Support/io.nebula.security/`, `AppData/Roaming/io.nebula.security/`):
@@ -340,10 +376,21 @@ collected folders. `core-connection.json` and `runtime/connection.json` hold no 
 `nebula.db` mixes secrets with evidence and is listed in [Secrets](#secrets).
 
 Nebula reads other agents' sign-in files: the Grok home it plans links `auth.json` to the Grok
-account's own `auth.json` ([`harnesses.py:8757-8800`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/harnesses.py#L8757-L8800)),
+account's own `auth.json` [`harnesses.py:8757-8800`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/harnesses.py#L8757-L8800),
 and `collect` stores a symbolic link as a link with its target, not the file's content
-([Collection output](../docs/collection-output.md)). Claude Code, Codex and Grok keep their
-sign-in files in their own homes ([Other agents' stores](#other-agents-stores)).
+([Collection output](../docs/collection-output.md)). Nebula never rewrites that file: it makes the
+link only when the path is empty, and refuses to start Grok when the path holds a link to another
+file or a regular file [`harnesses.py:8788-8799`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/harnesses.py#L8788-L8799). Grok runs
+with `GROK_HOME` set to that folder [`harnesses.py:8953-8957`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/harnesses.py#L8953-L8957), so
+whatever Grok writes to its `auth.json`, such as refreshed tokens, lands there. Grok's source is
+not in the reviewed clones, so whether Grok saves `auth.json` by writing a temporary file and
+renaming it over the target, which would replace the link with a regular file holding the tokens,
+was not determined. Since nothing shows the file is never replaced,
+`engagement-workspaces/*.settings-home/auth.json*` flags `auth.json` and any copy named from it at
+every base. A regular file there is the sign that Grok replaced the link: Nebula then refuses the
+next session in that folder ("The isolated Grok account path is occupied"). Claude Code, Codex
+and Grok keep their other sign-in files in their own homes
+([Other agents' stores](#other-agents-stores)).
 
 Identity values to redact: the OS user name in harness messages and paths, `device_id` values,
 Core origins in `chat.json`, SSH host aliases and addresses, and target hosts throughout the
@@ -886,13 +933,18 @@ in that folder's `projects/`, under a name built from the project folder, often 
 `engagement-workspaces/<hash>` path. Codex uses `~/.codex` or the profile's folder as
 `CODEX_HOME`, and Grok `~/.grok` or its folder as `GROK_HOME`
 ([`harnesses.py:2382-2427`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/harnesses.py#L2382-L2427)); a Grok session Nebula
-plans itself gets the isolated home in [Core data root](#core-data-root), with Claude, Cursor and
+plans itself, and one of its settings assistant, gets the isolated home in
+[Core data root](#core-data-root)
+([`harnesses.py:8896-8909`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/harnesses.py#L8896-L8909)), with Claude, Cursor and
 Codex session discovery turned off ([`harnesses.py:8714-8722`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/harnesses.py#L8714-L8722),
 [`harnesses.py:8953-8960`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/harnesses.py#L8953-L8960)). Claude Code's and Codex's homes are
-collected by their own catalog lines and read by their own parsers. Grok's home `~/.grok` is not
+collected by their own catalog lines and read by their own parsers when they are the defaults,
+`~/.claude` (or a `.claude-*` folder in the home) and `~/.codex`. An account folder the operator
+names in a harness profile is collected only when a catalog line already reaches it, and
+otherwise not at all; its path is in the profile kept in `nebula.db`. Grok's home `~/.grok` is not
 in the catalog yet; [issue 35](https://github.com/seanthegeek/doubleagent/issues/35) tracks Grok
 Build, so a Grok session Nebula drives is not collected from `~/.grok` or from a profile folder,
-only from the isolated home inside the data root.
+only from the isolated home inside the data root, as part of `nebula`.
 
 ### Format versions
 

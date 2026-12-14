@@ -1500,8 +1500,12 @@ and the assistant's memory; the terminal client's pairings
 `.config/nebula/chat.json`; and the Docker volume `*nebula-data`, laid out
 as a data root ([docker.md](docker.md)). Flagged `secret: true`, at each
 data root and in the volume: `credentials/*`, `runtime/operator-token`,
-`runtime/.private-*`, `runtime/browser-bridge.json`,
-`runtime/credentials/*`, `runtime/payloads/*`, `search/*` and the headless
+`runtime/browser-bridge.json`, `runtime/credentials/*`,
+`runtime/payloads/*`, `search/*`; the vaults' keys and temporary files in
+any folder under `runtime/`, by name (`runtime/*/key`,
+`runtime/*/.payload-*`), and `write_private`'s temporary copies
+(`runtime/*.private-*`); the Grok sign-in file of an isolated Grok home
+(`engagement-workspaces/*.settings-home/auth.json*`); and the headless
 browser's `*-browser/profiles/*` and `*-browser/proxies/*`; in each desktop
 folder, `browser-profiles/*` and the interception CA's key
 `browser-ca/*/nebula-browser-ca-key.pem*`; and `.config/nebula/chat.json`.
@@ -1510,9 +1514,21 @@ Excluded, at each data root and in the volume: `knowledge-models`,
 `NEBULA_` variables move the data root, the database, the artifacts, the
 logs, the knowledge stores, the audit log and the terminal client's file.
 Only the Linux desktop build is released; the macOS and Windows folders
-come from the source. The harness agents it drives (Claude Code, Codex,
-Grok) keep their transcripts in their own stores, collected under their
-own names.
+come from the source. The harness agents it drives keep their
+transcripts in their own homes. Claude Code's are collected under
+`claude-code` when its home is `~/.claude`, the default, or a
+`.claude-*` folder in the user's home; Codex's under `codex-cli` when its
+home is `~/.codex`, the default. A harness profile can name an account
+folder of the operator's choosing, which Nebula passes as
+`CLAUDE_CONFIG_DIR` or `CODEX_HOME`: that folder is collected only when a
+catalog line already reaches it, and otherwise not at all; its path is
+kept in `nebula.db`. Grok has no catalog agent yet
+([issue 35](https://github.com/seanthegeek/doubleagent/issues/35)): a Grok
+session is collected only when Nebula runs Grok in an isolated home inside
+the data root (`engagement-workspaces/<hash>.settings-home/`), which it
+does for a session it plans itself and for its settings assistant, and
+then under `nebula`; one run in `~/.grok` or in an account folder is not
+collected.
 
 Validated against: Source.
 

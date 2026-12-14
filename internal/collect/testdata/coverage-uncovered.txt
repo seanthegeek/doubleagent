@@ -852,12 +852,17 @@ unix-only SECRET_GLOBS --no-secrets .config/zed/settings.json
 unix-only SECRET_GLOBS --no-secrets .config/zed/settings.json.bak
 unix-only SECRET_GLOBS --no-secrets .cursor/projects/*/mcp-auth.json
 unix-only SECRET_GLOBS --no-secrets .decepticon/openshell/tls/*
+unix-only SECRET_GLOBS --no-secrets .decepticon/run/browser-runs/*/browser.json
+unix-only SECRET_GLOBS --no-secrets .decepticon/run/browser-runs/*/browser.pending
 unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/browser-ca/*/nebula-browser-ca-key.pem*
 unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/browser-profiles/*
 unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/*-browser/profiles/*
 unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/*-browser/proxies/*
 unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/credentials/*
-unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/runtime/.private-*
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/engagement-workspaces/*.settings-home/auth.json*
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/runtime/*.private-*
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/runtime/*/.payload-*
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/runtime/*/key
 unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/runtime/browser-bridge.json
 unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/runtime/credentials/*
 unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/runtime/operator-token
@@ -872,7 +877,10 @@ unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.securi
 unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/*-browser/profiles/*
 unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/*-browser/proxies/*
 unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/credentials/*
-unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/runtime/.private-*
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/engagement-workspaces/*.settings-home/auth.json*
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/runtime/*.private-*
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/runtime/*/.payload-*
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/runtime/*/key
 unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/runtime/browser-bridge.json
 unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/runtime/credentials/*
 unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/runtime/operator-token
@@ -885,8 +893,11 @@ unix-only SECRET_GLOBS --no-secrets volume|.xalgorix.env*
 unix-only SECRET_GLOBS --no-secrets volume|auth-profiles.json*
 unix-only SECRET_GLOBS --no-secrets volume|credentials
 unix-only SECRET_GLOBS --no-secrets volume|credentials/*
+unix-only SECRET_GLOBS --no-secrets volume|engagement-workspaces/*.settings-home/auth.json*
 unix-only SECRET_GLOBS --no-secrets volume|llm_keys.json*
-unix-only SECRET_GLOBS --no-secrets volume|runtime/.private-*
+unix-only SECRET_GLOBS --no-secrets volume|runtime/*.private-*
+unix-only SECRET_GLOBS --no-secrets volume|runtime/*/.payload-*
+unix-only SECRET_GLOBS --no-secrets volume|runtime/*/key
 unix-only SECRET_GLOBS --no-secrets volume|runtime/browser-bridge.json
 unix-only SECRET_GLOBS --no-secrets volume|runtime/credentials/*
 unix-only SECRET_GLOBS --no-secrets volume|runtime/operator-token
@@ -904,12 +915,17 @@ unix-only SECRET_GLOBS .config/zed/settings.json
 unix-only SECRET_GLOBS .config/zed/settings.json.bak
 unix-only SECRET_GLOBS .cursor/projects/*/mcp-auth.json
 unix-only SECRET_GLOBS .decepticon/openshell/tls/*
+unix-only SECRET_GLOBS .decepticon/run/browser-runs/*/browser.json
+unix-only SECRET_GLOBS .decepticon/run/browser-runs/*/browser.pending
 unix-only SECRET_GLOBS .local/share/io.nebula.security/browser-ca/*/nebula-browser-ca-key.pem*
 unix-only SECRET_GLOBS .local/share/io.nebula.security/browser-profiles/*
 unix-only SECRET_GLOBS .local/share/io.nebula.security/core/*-browser/profiles/*
 unix-only SECRET_GLOBS .local/share/io.nebula.security/core/*-browser/proxies/*
 unix-only SECRET_GLOBS .local/share/io.nebula.security/core/credentials/*
-unix-only SECRET_GLOBS .local/share/io.nebula.security/core/runtime/.private-*
+unix-only SECRET_GLOBS .local/share/io.nebula.security/core/engagement-workspaces/*.settings-home/auth.json*
+unix-only SECRET_GLOBS .local/share/io.nebula.security/core/runtime/*.private-*
+unix-only SECRET_GLOBS .local/share/io.nebula.security/core/runtime/*/.payload-*
+unix-only SECRET_GLOBS .local/share/io.nebula.security/core/runtime/*/key
 unix-only SECRET_GLOBS .local/share/io.nebula.security/core/runtime/browser-bridge.json
 unix-only SECRET_GLOBS .local/share/io.nebula.security/core/runtime/credentials/*
 unix-only SECRET_GLOBS .local/share/io.nebula.security/core/runtime/operator-token
@@ -924,7 +940,10 @@ unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/browser-pr
 unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/*-browser/profiles/*
 unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/*-browser/proxies/*
 unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/credentials/*
-unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/runtime/.private-*
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/engagement-workspaces/*.settings-home/auth.json*
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/runtime/*.private-*
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/runtime/*/.payload-*
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/runtime/*/key
 unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/runtime/browser-bridge.json
 unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/runtime/credentials/*
 unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/runtime/operator-token
@@ -937,8 +956,11 @@ unix-only SECRET_GLOBS volume|.xalgorix.env*
 unix-only SECRET_GLOBS volume|auth-profiles.json*
 unix-only SECRET_GLOBS volume|credentials
 unix-only SECRET_GLOBS volume|credentials/*
+unix-only SECRET_GLOBS volume|engagement-workspaces/*.settings-home/auth.json*
 unix-only SECRET_GLOBS volume|llm_keys.json*
-unix-only SECRET_GLOBS volume|runtime/.private-*
+unix-only SECRET_GLOBS volume|runtime/*.private-*
+unix-only SECRET_GLOBS volume|runtime/*/.payload-*
+unix-only SECRET_GLOBS volume|runtime/*/key
 unix-only SECRET_GLOBS volume|runtime/browser-bridge.json
 unix-only SECRET_GLOBS volume|runtime/credentials/*
 unix-only SECRET_GLOBS volume|runtime/operator-token

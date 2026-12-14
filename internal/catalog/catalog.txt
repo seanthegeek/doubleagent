@@ -1680,6 +1680,8 @@ volume|workdir/*/node_modules
 .decepticon/.env*
 .decepticon/mcp-servers.json
 .decepticon/openshell/tls/*
+.decepticon/run/browser-runs/*/browser.json
+.decepticon/run/browser-runs/*/browser.pending
 .decepticon/telemetry-deploy.env
 .factory/auth.encrypted
 .factory/auth.json
@@ -1777,7 +1779,10 @@ volume|workdir/*/node_modules
 .local/share/io.nebula.security/core/*-browser/profiles/*
 .local/share/io.nebula.security/core/*-browser/proxies/*
 .local/share/io.nebula.security/core/credentials/*
-.local/share/io.nebula.security/core/runtime/.private-*
+.local/share/io.nebula.security/core/engagement-workspaces/*.settings-home/auth.json*
+.local/share/io.nebula.security/core/runtime/*.private-*
+.local/share/io.nebula.security/core/runtime/*/.payload-*
+.local/share/io.nebula.security/core/runtime/*/key
 .local/share/io.nebula.security/core/runtime/browser-bridge.json
 .local/share/io.nebula.security/core/runtime/credentials/*
 .local/share/io.nebula.security/core/runtime/operator-token
@@ -1792,7 +1797,10 @@ volume|workdir/*/node_modules
 .local/share/nebula/v3/*-browser/profiles/*
 .local/share/nebula/v3/*-browser/proxies/*
 .local/share/nebula/v3/credentials/*
-.local/share/nebula/v3/runtime/.private-*
+.local/share/nebula/v3/engagement-workspaces/*.settings-home/auth.json*
+.local/share/nebula/v3/runtime/*.private-*
+.local/share/nebula/v3/runtime/*/.payload-*
+.local/share/nebula/v3/runtime/*/key
 .local/share/nebula/v3/runtime/browser-bridge.json
 .local/share/nebula/v3/runtime/credentials/*
 .local/share/nebula/v3/runtime/operator-token
@@ -2063,7 +2071,10 @@ AppData/Roaming/io.nebula.security/browser-profiles/*
 AppData/Roaming/io.nebula.security/core/*-browser/profiles/*
 AppData/Roaming/io.nebula.security/core/*-browser/proxies/*
 AppData/Roaming/io.nebula.security/core/credentials/*
-AppData/Roaming/io.nebula.security/core/runtime/.private-*
+AppData/Roaming/io.nebula.security/core/engagement-workspaces/*.settings-home/auth.json*
+AppData/Roaming/io.nebula.security/core/runtime/*.private-*
+AppData/Roaming/io.nebula.security/core/runtime/*/.payload-*
+AppData/Roaming/io.nebula.security/core/runtime/*/key
 AppData/Roaming/io.nebula.security/core/runtime/browser-bridge.json
 AppData/Roaming/io.nebula.security/core/runtime/credentials/*
 AppData/Roaming/io.nebula.security/core/runtime/operator-token
@@ -2109,7 +2120,10 @@ Library/Application Support/io.nebula.security/browser-profiles/*
 Library/Application Support/io.nebula.security/core/*-browser/profiles/*
 Library/Application Support/io.nebula.security/core/*-browser/proxies/*
 Library/Application Support/io.nebula.security/core/credentials/*
-Library/Application Support/io.nebula.security/core/runtime/.private-*
+Library/Application Support/io.nebula.security/core/engagement-workspaces/*.settings-home/auth.json*
+Library/Application Support/io.nebula.security/core/runtime/*.private-*
+Library/Application Support/io.nebula.security/core/runtime/*/.payload-*
+Library/Application Support/io.nebula.security/core/runtime/*/key
 Library/Application Support/io.nebula.security/core/runtime/browser-bridge.json
 Library/Application Support/io.nebula.security/core/runtime/credentials/*
 Library/Application Support/io.nebula.security/core/runtime/operator-token
@@ -2193,6 +2207,7 @@ volume|config.yaml.*
 volume|conversations/*/acp/codex/auth.json
 volume|credentials
 volume|credentials/*
+volume|engagement-workspaces/*.settings-home/auth.json*
 volume|feishu_comment_pairing.json
 volume|google_*.json
 volume|google_chat_user_tokens/*
@@ -2272,7 +2287,9 @@ volume|projects/*/.a0proj/secrets.env
 volume|provider-connections/*
 volume|proxy/*
 volume|runtime-control/*
-volume|runtime/.private-*
+volume|runtime/*.private-*
+volume|runtime/*/.payload-*
+volume|runtime/*/key
 volume|runtime/browser-bridge.json
 volume|runtime/credentials/*
 volume|runtime/operator-token

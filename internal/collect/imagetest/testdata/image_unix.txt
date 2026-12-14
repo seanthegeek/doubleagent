@@ -356,6 +356,10 @@
 "root/Users/bob/Library/Application Support/io.nebula.security/core/credentials" dir
 "root/Users/bob/Library/Application Support/io.nebula.security/core/credentials/0123456789abcdef0123456789abcdef" file "x\n"
 "root/Users/bob/Library/Application Support/io.nebula.security/core/credentials/key" file "x\n"
+"root/Users/bob/Library/Application Support/io.nebula.security/core/engagement-workspaces" dir
+"root/Users/bob/Library/Application Support/io.nebula.security/core/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home" dir
+"root/Users/bob/Library/Application Support/io.nebula.security/core/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home/auth.json" file "{\"refresh_token\":\"x\"}\n"
+"root/Users/bob/Library/Application Support/io.nebula.security/core/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home/config.toml" file "x\n"
 "root/Users/bob/Library/Application Support/io.nebula.security/core/knowledge-models" dir
 "root/Users/bob/Library/Application Support/io.nebula.security/core/knowledge-models/reranker.onnx" file "x\n"
 "root/Users/bob/Library/Application Support/io.nebula.security/core/logs" dir
@@ -381,6 +385,9 @@
 "root/Users/bob/Library/Application Support/io.nebula.security/core/runtime/connection.json" file "{\"endpoint\":\"http://127.0.0.1:8765\",\"pid\":4242,\"version\":\"3.0.0-beta.3\"}\n"
 "root/Users/bob/Library/Application Support/io.nebula.security/core/runtime/credentials" dir
 "root/Users/bob/Library/Application Support/io.nebula.security/core/runtime/credentials/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b" file "x\n"
+"root/Users/bob/Library/Application Support/io.nebula.security/core/runtime/index-payloads" dir
+"root/Users/bob/Library/Application Support/io.nebula.security/core/runtime/index-payloads/.payload-q7w8e9" file "x\n"
+"root/Users/bob/Library/Application Support/io.nebula.security/core/runtime/index-payloads/key" file "x\n"
 "root/Users/bob/Library/Application Support/io.nebula.security/core/runtime/operator-token" file "x\n"
 "root/Users/bob/Library/Application Support/io.nebula.security/core/runtime/payloads" dir
 "root/Users/bob/Library/Application Support/io.nebula.security/core/runtime/payloads/key" file "x\n"
@@ -965,6 +972,10 @@
 "root/Users/heidi/AppData/Roaming/io.nebula.security/core/credentials" dir
 "root/Users/heidi/AppData/Roaming/io.nebula.security/core/credentials/0123456789abcdef0123456789abcdef" file "x\n"
 "root/Users/heidi/AppData/Roaming/io.nebula.security/core/credentials/key" file "x\n"
+"root/Users/heidi/AppData/Roaming/io.nebula.security/core/engagement-workspaces" dir
+"root/Users/heidi/AppData/Roaming/io.nebula.security/core/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home" dir
+"root/Users/heidi/AppData/Roaming/io.nebula.security/core/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home/auth.json" file "{\"refresh_token\":\"x\"}\n"
+"root/Users/heidi/AppData/Roaming/io.nebula.security/core/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home/config.toml" file "x\n"
 "root/Users/heidi/AppData/Roaming/io.nebula.security/core/knowledge-models" dir
 "root/Users/heidi/AppData/Roaming/io.nebula.security/core/knowledge-models/reranker.onnx" file "x\n"
 "root/Users/heidi/AppData/Roaming/io.nebula.security/core/logs" dir
@@ -990,6 +1001,9 @@
 "root/Users/heidi/AppData/Roaming/io.nebula.security/core/runtime/connection.json" file "{\"endpoint\":\"http://127.0.0.1:8765\",\"pid\":4242,\"version\":\"3.0.0-beta.3\"}\n"
 "root/Users/heidi/AppData/Roaming/io.nebula.security/core/runtime/credentials" dir
 "root/Users/heidi/AppData/Roaming/io.nebula.security/core/runtime/credentials/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b" file "x\n"
+"root/Users/heidi/AppData/Roaming/io.nebula.security/core/runtime/index-payloads" dir
+"root/Users/heidi/AppData/Roaming/io.nebula.security/core/runtime/index-payloads/.payload-q7w8e9" file "x\n"
+"root/Users/heidi/AppData/Roaming/io.nebula.security/core/runtime/index-payloads/key" file "x\n"
 "root/Users/heidi/AppData/Roaming/io.nebula.security/core/runtime/operator-token" file "x\n"
 "root/Users/heidi/AppData/Roaming/io.nebula.security/core/runtime/payloads" dir
 "root/Users/heidi/AppData/Roaming/io.nebula.security/core/runtime/payloads/key" file "x\n"
@@ -1772,7 +1786,7 @@
 "root/home/alice/.decepticon/config" dir
 "root/home/alice/.decepticon/config/litellm.yaml" file "model_list: []\n"
 "root/home/alice/.decepticon/docker-compose.yml" file "services: {}\n"
-"root/home/alice/.decepticon/mcp-servers.json" file "{\"servers\":{}}\n"
+"root/home/alice/.decepticon/mcp-servers.json" file "[{\"name\":\"ghidra\",\"transport\":\"http\",\"url\":\"http://192.0.2.7:8080/mcp\"}]\n"
 "root/home/alice/.decepticon/openshell" dir
 "root/home/alice/.decepticon/openshell-gateway.toml" file "x\n"
 "root/home/alice/.decepticon/openshell/tls" dir
@@ -1781,6 +1795,10 @@
 "root/home/alice/.decepticon/references/payloadsallthethings" dir
 "root/home/alice/.decepticon/references/payloadsallthethings/README.md" file "x\n"
 "root/home/alice/.decepticon/run" dir
+"root/home/alice/.decepticon/run/browser-runs" dir
+"root/home/alice/.decepticon/run/browser-runs/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b" dir
+"root/home/alice/.decepticon/run/browser-runs/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b/browser.json" file "{\"protocol\":\"owned-browser-v1\",\"bootstrap_token\":\"x\"}\n"
+"root/home/alice/.decepticon/run/browser-runs/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b/browser.pending" file "{\"protocol\":\"owned-browser-v1\",\"bootstrap_token\":\"x\"}\n"
 "root/home/alice/.decepticon/run/opscontrol.pid" file "4242\n"
 "root/home/alice/.decepticon/run/opscontrol.pid.log" file "started\n"
 "root/home/alice/.decepticon/telemetry" dir
@@ -2194,6 +2212,10 @@
 "root/home/alice/.local/share/io.nebula.security/core/credentials" dir
 "root/home/alice/.local/share/io.nebula.security/core/credentials/0123456789abcdef0123456789abcdef" file "x\n"
 "root/home/alice/.local/share/io.nebula.security/core/credentials/key" file "x\n"
+"root/home/alice/.local/share/io.nebula.security/core/engagement-workspaces" dir
+"root/home/alice/.local/share/io.nebula.security/core/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home" dir
+"root/home/alice/.local/share/io.nebula.security/core/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home/auth.json" file "{\"refresh_token\":\"x\"}\n"
+"root/home/alice/.local/share/io.nebula.security/core/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home/config.toml" file "x\n"
 "root/home/alice/.local/share/io.nebula.security/core/knowledge-models" dir
 "root/home/alice/.local/share/io.nebula.security/core/knowledge-models/reranker.onnx" file "x\n"
 "root/home/alice/.local/share/io.nebula.security/core/logs" dir
@@ -2219,6 +2241,9 @@
 "root/home/alice/.local/share/io.nebula.security/core/runtime/connection.json" file "{\"endpoint\":\"http://127.0.0.1:8765\",\"pid\":4242,\"version\":\"3.0.0-beta.3\"}\n"
 "root/home/alice/.local/share/io.nebula.security/core/runtime/credentials" dir
 "root/home/alice/.local/share/io.nebula.security/core/runtime/credentials/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b" file "x\n"
+"root/home/alice/.local/share/io.nebula.security/core/runtime/index-payloads" dir
+"root/home/alice/.local/share/io.nebula.security/core/runtime/index-payloads/.payload-q7w8e9" file "x\n"
+"root/home/alice/.local/share/io.nebula.security/core/runtime/index-payloads/key" file "x\n"
 "root/home/alice/.local/share/io.nebula.security/core/runtime/operator-token" file "x\n"
 "root/home/alice/.local/share/io.nebula.security/core/runtime/payloads" dir
 "root/home/alice/.local/share/io.nebula.security/core/runtime/payloads/key" file "x\n"
@@ -2325,6 +2350,9 @@
 "root/home/alice/.local/share/nebula/v3/diagnostics-settings.json" file "{}\n"
 "root/home/alice/.local/share/nebula/v3/engagement-workspaces" dir
 "root/home/alice/.local/share/nebula/v3/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" dir
+"root/home/alice/.local/share/nebula/v3/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home" dir
+"root/home/alice/.local/share/nebula/v3/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home/auth.json" file "{\"refresh_token\":\"x\"}\n"
+"root/home/alice/.local/share/nebula/v3/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home/config.toml" file "x\n"
 "root/home/alice/.local/share/nebula/v3/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/notes.md" file "x\n"
 "root/home/alice/.local/share/nebula/v3/execution-spool" dir
 "root/home/alice/.local/share/nebula/v3/execution-spool/e1.json" file "{}\n"
@@ -2360,6 +2388,9 @@
 "root/home/alice/.local/share/nebula/v3/runtime/connection.json" file "{\"endpoint\":\"http://127.0.0.1:8765\",\"pid\":4242,\"version\":\"3.0.0-beta.3\"}\n"
 "root/home/alice/.local/share/nebula/v3/runtime/credentials" dir
 "root/home/alice/.local/share/nebula/v3/runtime/credentials/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b" file "x\n"
+"root/home/alice/.local/share/nebula/v3/runtime/index-payloads" dir
+"root/home/alice/.local/share/nebula/v3/runtime/index-payloads/.payload-q7w8e9" file "x\n"
+"root/home/alice/.local/share/nebula/v3/runtime/index-payloads/key" file "x\n"
 "root/home/alice/.local/share/nebula/v3/runtime/operator-token" file "x\n"
 "root/home/alice/.local/share/nebula/v3/runtime/payloads" dir
 "root/home/alice/.local/share/nebula/v3/runtime/payloads/key" file "x\n"
@@ -3914,6 +3945,9 @@
 "root/var/lib/docker/volumes/nebula_nebula-data/_data/diagnostics-settings.json" file "{}\n"
 "root/var/lib/docker/volumes/nebula_nebula-data/_data/engagement-workspaces" dir
 "root/var/lib/docker/volumes/nebula_nebula-data/_data/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" dir
+"root/var/lib/docker/volumes/nebula_nebula-data/_data/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home" dir
+"root/var/lib/docker/volumes/nebula_nebula-data/_data/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home/auth.json" file "{\"refresh_token\":\"x\"}\n"
+"root/var/lib/docker/volumes/nebula_nebula-data/_data/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.settings-home/config.toml" file "x\n"
 "root/var/lib/docker/volumes/nebula_nebula-data/_data/engagement-workspaces/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/notes.md" file "x\n"
 "root/var/lib/docker/volumes/nebula_nebula-data/_data/execution-spool" dir
 "root/var/lib/docker/volumes/nebula_nebula-data/_data/execution-spool/e1.json" file "{}\n"
@@ -3949,6 +3983,9 @@
 "root/var/lib/docker/volumes/nebula_nebula-data/_data/runtime/connection.json" file "{\"endpoint\":\"http://127.0.0.1:8765\",\"pid\":4242,\"version\":\"3.0.0-beta.3\"}\n"
 "root/var/lib/docker/volumes/nebula_nebula-data/_data/runtime/credentials" dir
 "root/var/lib/docker/volumes/nebula_nebula-data/_data/runtime/credentials/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b" file "x\n"
+"root/var/lib/docker/volumes/nebula_nebula-data/_data/runtime/index-payloads" dir
+"root/var/lib/docker/volumes/nebula_nebula-data/_data/runtime/index-payloads/.payload-q7w8e9" file "x\n"
+"root/var/lib/docker/volumes/nebula_nebula-data/_data/runtime/index-payloads/key" file "x\n"
 "root/var/lib/docker/volumes/nebula_nebula-data/_data/runtime/operator-token" file "x\n"
 "root/var/lib/docker/volumes/nebula_nebula-data/_data/runtime/payloads" dir
 "root/var/lib/docker/volumes/nebula_nebula-data/_data/runtime/payloads/key" file "x\n"

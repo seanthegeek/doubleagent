@@ -1,7 +1,7 @@
 # decepticon
 
 Decepticon (catalog agent `decepticon`, from BitterSecurity) is an open-source autonomous red-team
-agent: a language model drives an orchestrator that hands work to 20 specialist sub-agents, whose
+agent: a language model drives an orchestrator that hands work to specialist sub-agents, whose
 shell commands run in a Kali Linux "sandbox" container. Its surfaces are a Go launcher
 (`decepticon`) that keeps its home in `~/.decepticon` and drives a Docker Compose stack, a terminal
 client that runs in that stack's `cli` container, a Python package of LangGraph agents (LangGraph
@@ -141,9 +141,25 @@ engagement, rewritten at each start
 called at
 [`start.go:396`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L396)),
 and `run/browser-runs/` the desktop browser's registrations
-([`desktop_browser.go:115`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L115)).
-The folder is collected: the engagement map and the daemon's log are evidence, and the socket is
-not a regular file.
+([`desktop_browser.go:115`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L115)): one
+`<run UUID>/` folder per agent run that drives the operator's own browser, holding the browser's
+socket `browser.sock` and its descriptor `browser.json`, written through a temporary
+`browser.pending` and renamed into place. The host binds the socket; `run_with_native_browser`
+in `native_run.py` writes the descriptor and its temporary file
+([`native_run.py:64-92`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/browser/native_run.py#L64-L92)); nothing in this repository calls it
+except its tests, and the design note names an external desktop host as the caller
+([`owned-browser-v1.md:59-67`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/design/owned-browser-v1.md#L59-L67)). The descriptor
+holds `bootstrap_token`, which the function accepts only when it expires 60 seconds or less after
+it is written ([`native_run.py:84`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/browser/native_run.py#L84)), and the function removes the descriptor and its
+temporary file when the run ends
+([`native_run.py:98-109`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/browser/native_run.py#L98-L109)); a run killed before then
+leaves them ([Credentials](#credentials)). On macOS, when the daemon runs as a launch agent,
+launchd writes its output to `run/opscontrol[.<stack>].out.log` and its errors to
+`run/opscontrol[.<stack>].err.log`, a path built from the home and not from
+`DECEPTICON_OPSCONTROL_RUN_DIR`
+([`launchd.go:156-199`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/infracontrol/launchd.go#L156-L199)).
+The folder is collected: the engagement map and the daemon's logs are evidence, and the sockets
+are not regular files.
 
 #### Engagement folders
 
@@ -360,6 +376,7 @@ to `true` turns the volume's pickle files off rather than moving them
 | `.decepticon/mcp-servers.json` | MCP servers' `headers` and `env`, which can hold tokens | `.decepticon/mcp-servers.json` |
 | `.decepticon/telemetry-deploy.env` | The telemetry service's deployment keys | `.decepticon/telemetry-deploy.env` |
 | `.decepticon/openshell/tls/` | The OpenShell gateway's keys | `.decepticon/openshell/tls/*` |
+| `.decepticon/run/browser-runs/<run UUID>/browser.json`, `browser.pending` | The owned browser's descriptor, with `bootstrap_token`, valid for 60 seconds or less; removed when the run ends, so only a run killed partway leaves it ([Run folder](#run-folder)). The folder is collected whole, so a short-lived token still lands in the collection | `.decepticon/run/browser-runs/*/browser.json`, `.decepticon/run/browser-runs/*/browser.pending` |
 
 `.decepticon/.env*` also flags `.env.example`, a template with placeholder values. The database
 and pickle volumes and `events.jsonl` mix secrets with evidence and are listed in
