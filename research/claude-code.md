@@ -858,9 +858,11 @@ PentestGPT's Docker setup keeps the container user's config home, `/home/pentest
 named volume, so the volume's root is the config home itself, with no `.claude/` level. The
 `claude-code|pentestgpt-claude` line takes the default branch's volume, `pentestgpt-claude`, and
 `claude-code|pentestgpt*_claude-config` the `v1.0.0` release's, `pentestgpt*_claude-config`,
-which Docker Compose prefixes with the project name. What the volumes hold, which `volume|` lines
-flag or exclude in them, and why this
-agent's parser does not read them are in
+which Docker Compose prefixes with the project name. On these volumes the `volume|` exclusions
+`chrome`, `image-cache`, `local/node_modules`, `plugins/cache`, `plugins/marketplaces`,
+`plugins/plugin-directory-cache*` and `worktrees` prune what this agent's home exclusions prune;
+`cache` and `checkpoints` have no such line and are collected. What the volumes hold, which
+`volume|` lines flag or exclude in them, and why this agent's parser does not read them are in
 [Docker volumes in `pentestgpt.md`](pentestgpt.md#docker-volumes) and
 [Parser plan in `pentestgpt.md`](pentestgpt.md#parser-plan).
 

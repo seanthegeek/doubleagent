@@ -1389,6 +1389,8 @@ agent-zero*/usr/.time_travel
 agent-zero*/usr/workdir/*/.venv
 agent-zero*/usr/workdir/*/node_modules
 xalgorix-data/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
+volume|.sandbox
+volume|.sandbox-bin
 volume|.time_travel
 volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
 volume|agent-canvas/tmux
@@ -1403,14 +1405,18 @@ volume|checkpoints/legacy-*
 volume|checkpoints/store/indexes
 volume|checkpoints/store/objects
 volume|chroma
+volume|chrome
 volume|chrome-debug
+volume|computer-use/*.app
 volume|hermes-agent/.[!e]*
 volume|hermes-agent/[!.]*
+volume|image-cache
 volume|index
 volume|installs
 volume|journal_data
 volume|knowledge-models
 volume|library
+volume|local/node_modules
 volume|mod-cache
 volume|models
 volume|n8n-sdk-templates
@@ -1419,13 +1425,20 @@ volume|node-definitions
 volume|nodes/node_modules
 volume|notebooks/envs
 volume|notebooks/runtimes
+volume|packages
 volume|plugins/*/.venv
 volume|plugins/*/node_modules
+volume|plugins/.plugin-appserver
+volume|plugins/.remote-plugin-install-staging
+volume|plugins/cache
+volume|plugins/marketplaces
+volume|plugins/plugin-directory-cache*
 volume|profile_pictures
 volume|repositories
 volume|runtime/releases
 volume|runtimes
 volume|sandboxes
+volume|skills/.system
 volume|sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*
 volume|tmp/memory/embeddings
 volume|tmp/playwright
@@ -1434,8 +1447,10 @@ volume|tools
 volume|usr/.time_travel
 volume|usr/workdir/*/.venv
 volume|usr/workdir/*/node_modules
+volume|visualizations
 volume|workdir/*/.venv
 volume|workdir/*/node_modules
+volume|worktrees
 # credential files (flagged secret, skipped with --no-secrets)
 # Matched against each path below a home, project or Docker volume's _data
 # directory; a line opening volume| is matched only below a volume's _data.
@@ -2351,11 +2366,13 @@ agent-zero|a0-launcher-*-usr
 claude-code|*openclaw_home
 # PentestGPT's Docker setup: claude-config in its docker-compose.yml, mounted at
 # /home/pentester/.claude, the config home itself; Compose prefixes it in v1.0.0
-# (pentestgpt_claude-config) and the default branch names it pentestgpt-claude
+# (pentestgpt_claude-config) and the default branch names it pentestgpt-claude;
+# no volume twin: cache, checkpoints (other tools keep evidence there in their volumes)
 claude-code|pentestgpt*_claude-config
 claude-code|pentestgpt-claude
 # PentestGPT's Docker setup: codex-config in the default branch's docker-compose.yml,
-# named pentestgpt-codex and mounted at /home/pentester/.codex, the Codex home itself
+# named pentestgpt-codex and mounted at /home/pentester/.codex, the Codex home itself;
+# no volume twin: .tmp, cache, tmp (other tools keep evidence there in their volumes)
 codex-cli|pentestgpt-codex
 # Decepticon: langgraph_data (the pickled transcripts), postgres_data and neo4j_data in
 # its docker-compose.yml, which Compose prefixes with the project the launcher names,

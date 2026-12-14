@@ -1,7 +1,7 @@
 # the base file with these changes: each hunk follows the lines it quotes
 @@ after
  projects:   59
--collected:  1385 files, 32621 bytes (31.9 KiB)
--skipped:    468 excluded, 1 too large, 0 secret, 2 special
-+collected:  532 files, 11906 bytes (11.6 KiB)
-+skipped:    468 excluded, 1 too large, 853 secret, 2 special
+-collected:  1390 files, 32631 bytes (31.9 KiB)
+-skipped:    485 excluded, 1 too large, 0 secret, 2 special
++collected:  537 files, 11916 bytes (11.6 KiB)
++skipped:    485 excluded, 1 too large, 853 secret, 2 special

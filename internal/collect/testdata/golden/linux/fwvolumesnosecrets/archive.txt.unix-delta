@@ -328,11 +328,19 @@
  "./fs/var/lib/docker/volumes/openclaw_home/_data/.claude/history.jsonl" 3d292d89debfa85f585d37f8f0737d401393919870096df43b826b8e78a50a71
 +"./fs/var/lib/docker/volumes/pentestgpt-claude/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/" type 5
++"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/cache/" type 5
++"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/cache/changelog.md" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/checkpoints/" type 5
++"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/checkpoints/c1" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/projects/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/projects/-workspace/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/projects/-workspace/1c6f7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b.jsonl" d1332b27713847840c41fcfa7e0071427728b552931d91f3afa1910289b2c725
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/" type 5
++"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/.tmp/" type 5
++"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/.tmp/x" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/cache/" type 5
++"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/cache/remote_plugin_catalog.json" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/history.jsonl" 10b159c21cfa6d308f47a5e6fe4156b2809409be9910930d8274f723b4c6fa59
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/sessions/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/sessions/2026/" type 5
@@ -340,6 +348,8 @@
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/sessions/2026/10/03/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/sessions/2026/10/03/rollout-2026-10-03T00-00-00-0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b.jsonl" fd7ccf2f006ecabdf7c540258cb632284db9596b6452b1c7322dd5b74c6ecd04
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/state_5.sqlite" 698b5de538ef432f94c475e03545eaaee5a55949d72ca159942ef7c3955d4742
++"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/tmp/" type 5
++"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/tmp/x" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/var/lib/docker/volumes/pentestgpt_claude-config/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt_claude-config/_data/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt_claude-config/_data/file-history/" type 5

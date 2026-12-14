@@ -600,9 +600,13 @@ sizes only.
 
 PentestGPT's default-branch Docker setup keeps the container user's Codex home,
 `/home/pentester/.codex`, in the named volume `pentestgpt-codex`, so the volume's root is the Codex
-home itself, with no `.codex/` level. The `codex-cli|pentestgpt-codex` line takes it. What it
-holds, which `volume|` lines flag or exclude in it, and why this agent's parser does not read it
-are in [Docker volumes in `pentestgpt.md`](pentestgpt.md#docker-volumes) and
+home itself, with no `.codex/` level. The `codex-cli|pentestgpt-codex` line takes it. On it the
+`volume|` exclusions `.sandbox`, `.sandbox-bin`, `computer-use/*.app`, `packages`,
+`plugins/.plugin-appserver`, `plugins/.remote-plugin-install-staging`, `plugins/cache`,
+`skills/.system`, `visualizations` and `worktrees` prune what this agent's home exclusions prune;
+`cache`, `tmp` and `.tmp` have no such line and are collected. What it holds, which `volume|`
+lines flag or exclude in it, and why this agent's parser does not read it are in
+[Docker volumes in `pentestgpt.md`](pentestgpt.md#docker-volumes) and
 [Parser plan in `pentestgpt.md`](pentestgpt.md#parser-plan).
 
 ### Credentials

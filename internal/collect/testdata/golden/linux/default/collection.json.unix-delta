@@ -6,11 +6,11 @@
 @@ after
    "counts": {
 -    "collected": 1077,
-+    "collected": 1385,
++    "collected": 1390,
 @@ after
      "symlink": 18,
 -    "skipped_excluded": 432,
-+    "skipped_excluded": 468,
++    "skipped_excluded": 485,
 @@ after
      "error_copy": 0,
 -    "skipped_unmatched_volume": 1,
@@ -18,7 +18,7 @@
 @@ after
      "error_read": 0,
 -    "collected_bytes": 26017
-+    "collected_bytes": 32621
++    "collected_bytes": 32631
 @@ after
    "docker": {
 -    "volumes_found": 4,

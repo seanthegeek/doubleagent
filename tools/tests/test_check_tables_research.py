@@ -1028,6 +1028,55 @@ def test_volume_relative_exclusion_needs_no_twin(tmp_path):
     assert findings(root, "volume-twin-missing") == []
 
 
+def test_a_remainder_the_volume_comment_exempts_needs_no_twin(tmp_path):
+    catalog = CATALOG.replace("\nvolume|models\n", "\n").replace(
+        "# /root/.beta\n",
+        "# /root/.beta; no volume twin: models (another volume keeps data there)\n",
+    )
+    root = repository(tmp_path, catalog=catalog)
+    assert findings(root, "volume-twin-missing") == []
+    assert findings(root, "volume-twin-exemption-stale") == []
+
+
+def test_a_remainder_the_volume_comment_does_not_list_still_needs_a_twin(tmp_path):
+    catalog = (
+        CATALOG.replace("\nvolume|models\n", "\n")
+        .replace(".beta/models\n", ".beta/cache\n.beta/models\n")
+        .replace("# /root/.beta\n", "# /root/.beta; no volume twin: cache\n")
+    )
+    root = repository(tmp_path, catalog=catalog)
+    assert findings(root, "volume-twin-missing") == [("beta", ".beta/models")]
+    assert findings(root, "volume-twin-exemption-stale") == []
+
+
+def test_an_exemption_no_finding_needs_is_reported(tmp_path):
+    catalog = CATALOG.replace("# /root/.beta\n", "# /root/.beta; no volume twin: models, weights\n")
+    root = repository(tmp_path, catalog=catalog)
+    assert findings(root, "volume-twin-missing") == []
+    assert findings(root, "volume-twin-exemption-stale") == [
+        ("beta", "models"),
+        ("beta", "weights"),
+    ]
+
+
+def test_twin_exemptions_forms():
+    assert checker.twin_exemptions(
+        ["mounted at /x; no volume twin: cache, tmp (other volumes)"]
+    ) == [
+        "cache",
+        "tmp",
+    ]
+    assert checker.twin_exemptions(["no volume twin: .tmp, cache,", "tmp and more"]) == [
+        ".tmp",
+        "cache",
+        "tmp",
+    ]
+    assert checker.twin_exemptions(["no volume twin: plugins/plugin-directory-cache*"]) == [
+        "plugins/plugin-directory-cache*"
+    ]
+    assert checker.twin_exemptions(["mounted at /root/.beta"]) == []
+
+
 def test_volume_twin_forms():
     home = "AppData/Local/langflow/langflow/Cache/profile_pictures"
     remainders = checker.volume_home_remainders(home, "/app/langflow")

@@ -830,12 +830,27 @@ unix-only EXCLUDES Library/Application Support/io.nebula.security/core/notebooks
 unix-only EXCLUDES Library/Application Support/io.nebula.security/core/notebooks/runtimes
 unix-only EXCLUDES Library/Application Support/io.nebula.security/core/runtime/releases
 unix-only EXCLUDES Library/Application Support/pentestswarm/tools
+unix-only EXCLUDES volume|.sandbox
+unix-only EXCLUDES volume|.sandbox-bin
 unix-only EXCLUDES volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
+unix-only EXCLUDES volume|chrome
+unix-only EXCLUDES volume|computer-use/*.app
+unix-only EXCLUDES volume|image-cache
 unix-only EXCLUDES volume|knowledge-models
+unix-only EXCLUDES volume|local/node_modules
 unix-only EXCLUDES volume|notebooks/envs
 unix-only EXCLUDES volume|notebooks/runtimes
+unix-only EXCLUDES volume|packages
+unix-only EXCLUDES volume|plugins/.plugin-appserver
+unix-only EXCLUDES volume|plugins/.remote-plugin-install-staging
+unix-only EXCLUDES volume|plugins/cache
+unix-only EXCLUDES volume|plugins/marketplaces
+unix-only EXCLUDES volume|plugins/plugin-directory-cache*
 unix-only EXCLUDES volume|runtime/releases
+unix-only EXCLUDES volume|skills/.system
 unix-only EXCLUDES volume|sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*
+unix-only EXCLUDES volume|visualizations
+unix-only EXCLUDES volume|worktrees
 unix-only EXCLUDES xalgorix-data/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
 unix-only PROJECT_CATALOG windsurf|.windsurf
 unix-only RELOCATION_VARS xalgorix|XALGORIX_DATA_DIR|.xalgorix/data

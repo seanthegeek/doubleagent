@@ -3986,6 +3986,12 @@
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/bridge-spawn" dir
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/bridge-spawn/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b" dir
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/bridge-spawn/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b/mcp.json" file "{}\n"
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/cache" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/cache/changelog.md" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/checkpoints" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/checkpoints/c1" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/chrome" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/chrome/chrome-native-host" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/daemon" dir
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/daemon/control.key" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/daemon/pipe.key" file "x\n"
@@ -3993,12 +3999,26 @@
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/hfi-auth.json" file "{}\n"
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/ide" dir
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/ide/4242.lock" file "{\"authToken\":\"x\"}\n"
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/image-cache" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/image-cache/0b5e7f2a" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/image-cache/0b5e7f2a/1.png" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/local" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/local/node_modules" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/local/node_modules/x" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/local/node_modules/x/index.js" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/oauth_token" file "sk-ant-oat01-x\n"
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/plugins" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/plugins/cache" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/plugins/cache/p1" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/plugins/cache/p1/x.js" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/plugins/marketplaces" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/plugins/marketplaces/m1" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/plugins/marketplaces/m1/README.md" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/plugins/p1" dir
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/plugins/p1/node_modules" dir
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/plugins/p1/node_modules/x" dir
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/plugins/p1/node_modules/x/index.js" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/plugins/plugin-directory-cache.json" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/projects" dir
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/projects/-workspace" dir
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/projects/-workspace/1c6f7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b.jsonl" file "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"reply with exactly OK\"},\"timestamp\":\"2026-10-03T00:00:00Z\",\"cwd\":\"/workspace\",\"sessionId\":\"1c6f7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b\"}\n"
@@ -4009,16 +4029,41 @@
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/sessions/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b.key" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/settings.json" file "{}\n"
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/settings.local.json" file "{}\n"
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/worktrees" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/worktrees/w1" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/worktrees/w1/README.md" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt-codex" dir
 "root/var/lib/docker/volumes/pentestgpt-codex/_data" dir
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/.codex-global-state.json" file "{}\n"
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/.credentials.json" file "{}\n"
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/.sandbox" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/.sandbox-bin" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/.sandbox-bin/codex" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/.sandbox-secrets" dir
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/.sandbox-secrets/s1" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/.sandbox/x" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/.tmp" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/.tmp/x" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/auth.json" file "{\"OPENAI_API_KEY\":\"x\"}\n"
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/cache" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/cache/remote_plugin_catalog.json" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/computer-use" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/computer-use/Codex Computer Use.app" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/computer-use/Codex Computer Use.app/x" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/config.toml" file "model = \"gpt-5\"\n"
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/config.toml.bak" file "model = \"gpt-5\"\n"
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/history.jsonl" file "{\"session_id\":\"0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b\",\"ts\":1790985600,\"text\":\"reply with exactly OK\"}\n"
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/packages" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/packages/standalone" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/packages/standalone/codex" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/plugins" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/plugins/.plugin-appserver" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/plugins/.plugin-appserver/x" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/plugins/.remote-plugin-install-staging" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/plugins/.remote-plugin-install-staging/x" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/plugins/cache" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/plugins/cache/p1" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/plugins/cache/p1/x.js" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/secrets" dir
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/secrets/local.age" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/sessions" dir
@@ -4028,7 +4073,19 @@
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/sessions/2026/10/03/rollout-2026-10-03T00-00-00-0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b.jsonl" file "{\"timestamp\":\"2026-10-03T00:00:00Z\",\"type\":\"session_meta\",\"payload\":{\"id\":\"0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b\",\"cwd\":\"/workspace\"}}\n"
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/shell_snapshots" dir
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/shell_snapshots/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b.sh" file "export X=1\n"
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/skills" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/skills/.system" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/skills/.system/s1" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/skills/.system/s1/SKILL.md" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt-codex/_data/state_5.sqlite" file "sqlite\n"
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/tmp" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/tmp/x" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/visualizations" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/visualizations/2026" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/visualizations/2026/x.json" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/worktrees" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/worktrees/w1" dir
+"root/var/lib/docker/volumes/pentestgpt-codex/_data/worktrees/w1/README.md" file "x\n"
 "root/var/lib/docker/volumes/pentestgpt_ccr-config" dir
 "root/var/lib/docker/volumes/pentestgpt_ccr-config/_data" dir
 "root/var/lib/docker/volumes/pentestgpt_ccr-config/_data/config.json" file "{\"Providers\":[{\"name\":\"openrouter\",\"api_key\":\"x\"}]}\n"

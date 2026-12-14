@@ -1545,13 +1545,21 @@ Code and Codex volumes (`pentestgpt*_claude-config`, `pentestgpt-claude`
 and `pentestgpt-codex`) are collected under `claude-code` and `codex-cli`,
 whose state they hold ([docker.md](docker.md)); each volume's root is the
 config home itself, so `volume|` lines flag Claude Code's and Codex's
-credential files there, PentestGPT's `oauth_token` among them. `detect`
+credential files there, PentestGPT's `oauth_token` among them, and
+exclude their downloaded and cached trees (Claude Code's `chrome`,
+`image-cache`, `local/node_modules`, `plugins/cache`,
+`plugins/marketplaces`, `plugins/plugin-directory-cache*` and `worktrees`;
+Codex's `.sandbox`, `.sandbox-bin`, `computer-use/*.app`, `packages`,
+`plugins/.plugin-appserver`, `plugins/.remote-plugin-install-staging`,
+`plugins/cache`, `skills/.system`, `visualizations` and `worktrees`).
+Their `cache`, `checkpoints`, `tmp` and `.tmp` are collected, because
+other tools keep evidence under those names at their volume roots. `detect`
 lists those files under `claude-code` and `codex-cli`, but `timeline`
 reads no row from them yet: those parsers look for `.claude/` and
 `.codex/` below a home, a level these volumes do not have. The
 default branch's `pentestgpt-agent` run folders, the v1.0.0 working folder
 and `pentestgpt-legacy`'s logs are relative to the folder the command
-started in and are not collected. Nothing is excluded.
+started in and are not collected. Nothing of PentestGPT's own is excluded.
 
 Validated against: Source.
 

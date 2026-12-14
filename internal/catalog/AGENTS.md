@@ -41,7 +41,13 @@ below; the others are the reviewer's.
   `volume|glob` lines (`volume|tmp/playwright`, `volume|secrets.env`),
   which apply only below a volume's `_data`, never colliding with another
   tool's volume layout (no bare `tmp` or `cache`). A line a home or project
-  entry can reach carries no prefix, since it must also apply there.
+  entry can reach carries no prefix, since it must also apply there. A
+  volume whose comment says it is `mounted at` a home-relative directory
+  needs a `volume|` twin of each of the agent's home exclusions below that
+  directory; a name whose twin would prune another tool's evidence at its
+  volume root is listed in that comment instead, as
+  `# no volume twin: cache, tmp (reason)`, and a name the list holds that
+  no exclusion needs is itself a `tools/check_tables_research.py` finding.
 - **Glob forms.** A glob in any table holds only `*`, `?` and a closed
   bracket list of literal bytes, ranges and `!`, never a backslash, a
   caret, a character class name, a collating or equivalence class or an

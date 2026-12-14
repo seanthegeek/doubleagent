@@ -10,12 +10,12 @@
   secret glob flags on its base or a sibling base (`sibling_bases`), unless a Secrets span
   names it (`secrets_store`) or says it is not a credential (`denies_credential`).
 - `secret-under-exclusion`: a secret glob an exclusion of its scope or wider always prunes.
-- `exclusion-unowned`, `secret-unowned`: an exclusion or secret glob with no owner
-  (`Repository.owners`, `glob_owners`): no entry reaches it, no volume document claims it.
+- `exclusion-unowned`, `secret-unowned`: a glob no entry reaches, no volume document claims.
 - `volume-glob-unnamed`: a glob a docker-volume agent's document owns that no code span of its
   volume subsections (`is_volume_section`) names, once per such owner.
-- `volume-twin-missing`: an exclusion below a directory a docker volume is `mounted at`
-  (`mount_path`, `volume_home_remainders`) with no `volume|` twin (`volume_twin`).
+- `volume-twin-missing`, `volume-twin-exemption-stale`: an exclusion below a volume's `mounted at`
+  directory (`mount_path`, `volume_home_remainders`) with no `volume|` twin (`volume_twin`) and
+  not in its `no volume twin:` comment (`twin_exemptions`); a name there no such exclusion needs.
 - `case-overlap`: two agents' home entries whose first differing segment differs only by case,
   or whose first segments differ and can still match one path (`case_overlap`).
 - `credential-wording`: a `WORDING_PHRASES` phrase in a Credentials section.
@@ -93,6 +93,9 @@ RELOCATION_HEADER = re.compile(
     r"^\|\s*Variable\s*\|\s*Moves\s*\|\s*Replaces\s*\|\s*Table agent\s*\|"
 )
 MOUNTED_AT = re.compile(r"\bmounted at\s+(/\S*)")
+# The remainders a docker volume comment exempts from needing a `volume|` twin, comma-separated:
+# `no volume twin: cache, tmp (other volumes keep evidence there)`.
+NO_TWIN = re.compile(r"\bno volume twin:\s*([^\s,()]+(?:,\s*[^\s,()]+)*)")
 # The platform and the kinds of state of a home-relative directory, by its leading segments, so a
 # credential under one form of a tool's directory is expected under its other platforms' forms.
 # A tool's own directory is `home`; the first pattern that matches wins.
@@ -315,6 +318,16 @@ def mount_path(comment: Iterable[str]) -> str:
     """
     match = MOUNTED_AT.search(" ".join(comment))
     return match.group(1).rstrip(".,;)") if match else ""
+
+
+def twin_exemptions(comment: Iterable[str]) -> list[str]:
+    """Return the remainders a docker volume comment says need no `volume|` twin, or none.
+
+    The comment's lines are joined, so a list wrapped onto the next line is read whole; the
+    list ends at the first word that does not follow a comma, or at a bracket.
+    """
+    match = NO_TWIN.search(" ".join(comment))
+    return [name.strip() for name in match.group(1).split(",")] if match else []
 
 
 def volume_home_remainders(glob: str, mount: str) -> list[str]:
@@ -786,24 +799,49 @@ def _unnamed_volume_glob(repository: Repository, line: TableLine, agent: str) ->
 
 
 def missing_volume_twins(repository: Repository) -> Iterator[Finding]:
-    """Yield `volume-twin-missing` for each home exclusion of a mounted volume with no twin."""
+    """Yield `volume-twin-missing` for each home exclusion of a mounted volume with no twin.
+
+    A remainder the volume lines' comments name after `no volume twin:` (`twin_exemptions`)
+    needs no twin at that agent's mount; each named remainder no such exclusion needed is a
+    `volume-twin-exemption-stale` finding on the first docker line of that mount, so the list
+    cannot exempt more than it says.
+    """
     volume_exclusions = [
         line.glob for line in repository.tables.exclude if is_volume_relative(line)
     ]
-    mounts = {
-        (line.agent, mount_path(line.comment))
-        for line in repository.tables.docker
-        if mount_path(line.comment)
-    }
-    for agent, mount in sorted(mounts):
+    mounts: dict[tuple[str, str], tuple[set[str], int]] = {}
+    for docker in repository.tables.docker:
+        mount = mount_path(docker.comment)
+        if not mount:
+            continue
+        exempt, first = mounts.setdefault((docker.agent, mount), (set(), docker.line))
+        exempt.update(twin_exemptions(docker.comment))
+        mounts[(docker.agent, mount)] = (exempt, min(first, docker.line))
+    for (agent, mount), (exempt, docker_line) in sorted(mounts.items()):
+        used: set[str] = set()
         for line in repository.tables.exclude:
             if is_volume_relative(line) or line_agent(repository, line) != agent:
                 continue
             remainders = volume_home_remainders(line.glob, mount)
             if not remainders or volume_twin(line.glob, remainders, volume_exclusions):
                 continue
+            named = [rest for rest in remainders if rest in exempt]
+            if named:
+                used.update(named)
+                continue
             message = "the volume mounted at %s has no exclusion %s" % (mount, remainders[-1])
             yield Finding(agent, "volume-twin-missing", line.glob, CATALOG_PATH, line.line, message)
+        for name in sorted(exempt - used):
+            message = (
+                "the volume mounted at %s needs no exemption for %s: no exclusion lacks it"
+                % (
+                    mount,
+                    name,
+                )
+            )
+            yield Finding(
+                agent, "volume-twin-exemption-stale", name, CATALOG_PATH, docker_line, message
+            )
 
 
 def overlapping_cases(repository: Repository) -> Iterator[Finding]:

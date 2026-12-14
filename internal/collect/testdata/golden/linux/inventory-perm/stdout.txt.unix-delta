@@ -32,6 +32,6 @@
 +{"type":"agent","host":"{HOST}","user":"docker","agent":"decepticon","files":26,"bytes":93,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"decepticon*_langgraph_data,decepticon*_neo4j_data,decepticon*_postgres_data"}
 +{"type":"agent","host":"{HOST}","user":"docker","agent":"letta","files":1,"bytes":17,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*letta*"}
 +{"type":"agent","host":"{HOST}","user":"docker","agent":"nebula","files":33,"bytes":353,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*nebula-data"}
-+{"type":"agent","host":"{HOST}","user":"docker","agent":"claude-code","files":23,"bytes":574,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*openclaw_home,pentestgpt-claude,pentestgpt*_claude-config"}
-+{"type":"agent","host":"{HOST}","user":"docker","agent":"codex-cli","files":11,"bytes":318,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"pentestgpt-codex"}
++{"type":"agent","host":"{HOST}","user":"docker","agent":"claude-code","files":25,"bytes":578,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*openclaw_home,pentestgpt-claude,pentestgpt*_claude-config"}
++{"type":"agent","host":"{HOST}","user":"docker","agent":"codex-cli","files":14,"bytes":324,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"pentestgpt-codex"}
 +{"type":"agent","host":"{HOST}","user":"docker","agent":"pentestgpt","files":1,"bytes":52,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"pentestgpt*_ccr-config"}

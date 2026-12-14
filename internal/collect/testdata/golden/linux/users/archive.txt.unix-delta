@@ -237,6 +237,10 @@
 +"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/bridge-spawn/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/bridge-spawn/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/bridge-spawn/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b/mcp.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
++"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/cache/" type 5
++"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/cache/changelog.md" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/checkpoints/" type 5
++"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/checkpoints/c1" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/daemon/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/daemon/control.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/var/lib/docker/volumes/pentestgpt-claude/_data/daemon/pipe.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
@@ -261,7 +265,11 @@
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/.credentials.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/.sandbox-secrets/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/.sandbox-secrets/s1" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/.tmp/" type 5
++"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/.tmp/x" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/auth.json" a4e9a6d37ebe295040f8f9c73cf1728c5a0660d3c870a91bc1c0802a890bbf72
++"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/cache/" type 5
++"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/cache/remote_plugin_catalog.json" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/config.toml" 85e4f46739de75ebba61f09c4e049cc8d4226a0d20bed4a04a7f45a649b1ce00
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/config.toml.bak" 85e4f46739de75ebba61f09c4e049cc8d4226a0d20bed4a04a7f45a649b1ce00
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/history.jsonl" 10b159c21cfa6d308f47a5e6fe4156b2809409be9910930d8274f723b4c6fa59
@@ -275,6 +283,8 @@
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/shell_snapshots/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/shell_snapshots/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b.sh" 9cb2c934443e9b2a8f0623c98b3ceedcf0ad9d1c73a494084edb73b10677da7e
 +"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/state_5.sqlite" 698b5de538ef432f94c475e03545eaaee5a55949d72ca159942ef7c3955d4742
++"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/tmp/" type 5
++"./fs/var/lib/docker/volumes/pentestgpt-codex/_data/tmp/x" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/var/lib/docker/volumes/pentestgpt_ccr-config/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt_ccr-config/_data/" type 5
 +"./fs/var/lib/docker/volumes/pentestgpt_ccr-config/_data/config.json" 7bde39309b29dbd46f6d626fc8bf7bf74004d5bf28f936886e5639b4d354b8d4
