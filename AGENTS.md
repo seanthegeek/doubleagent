@@ -362,11 +362,28 @@ The `make` targets pass the build tags; a `go` command run directly needs
   them many times over: the line that
   `git diff --shortstat origin/main...HEAD -- '*.go' '*.py' '*.sh' '*.ps1' ':(exclude)vendor'`
   prints.
+- Work on one product at a time. A pull request that works on an agent
+  covers one product, the tool that
+  [Validating catalog entries from source](research/AGENTS.md#validating-catalog-entries-from-source)
+  researches, even when it becomes several catalog agents. Its research,
+  catalog lines, real-install round and parser may each be a pull request
+  of their own. A change that exists only because of that product goes
+  with it, even in another agent's files: the link between two forks (the
+  later fork's pull request adds both), a note in a wrapped agent's
+  document, catalog lines for another agent's folders inside the
+  product's volumes, and a line of the product's own data in a shared
+  file, such as a skip entry or a baseline line. A change to how a rule,
+  checker or workflow behaves is its own pull request and lands first,
+  even when only one product needs it. An issue or plan that names
+  several products is split into one pull request per product. A
+  documentation sweep of tools that get no catalog lines, such as the C2
+  pages and their summary table, is one pull request.
 - Every pull request's base is `main`; the CI `Base branch is main` job
   fails one opened against any other branch. A change that depends on an
   unmerged pull request is folded into it or waits for it to merge and
-  rebases; shared files are resolved by rebasing, never by stacking. A
-  pull request is reported merged only when
+  rebases (a product's pull request always waits for a shared change);
+  shared files are resolved by rebasing, never by stacking. A pull
+  request is reported merged only when
   `git merge-base --is-ancestor <merge commit> main` holds.
 - Reproduce a review finding before fixing or declining it, and hold it to
   [Proof before an issue](#issues): a finding about behaviour that no run
@@ -420,11 +437,13 @@ The `make` targets pass the build tags; a `go` command run directly needs
   commit saying `Refs #<n>`, it gets its own changelog line ending
   `([#<n>])` when it changes what the program does, and the pull request
   body lists it under a `Found on the way:` line
-  with its `Closes #<n>` line, so it closes and ships with the rest. Only
-  work that needs its own plan gets its own issue and pull request, and the
-  pull request body names it. Label `bug` behaviour that is wrong, broken
-  or contradicts the documentation, and `enhancement` a new feature,
-  catalog entry or improvement to documented behaviour.
+  with its `Closes #<n>` line, so it closes and ships with the rest. A
+  change to how a rule, checker or workflow behaves is the exception: it
+  is its own pull request, as "Work on one product at a time" says. Otherwise
+  only work that needs its own plan gets its own issue and pull request,
+  and the pull request body names it. Label `bug` behaviour that is
+  wrong, broken or contradicts the documentation, and `enhancement` a new
+  feature, catalog entry or improvement to documented behaviour.
 - An issue filed with `gh issue create` states the version and platform
   as the forms under `.github/ISSUE_TEMPLATE/` ask. A vulnerability is
   never an issue: it goes through the private advisory form named in
