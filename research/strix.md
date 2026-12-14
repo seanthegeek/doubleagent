@@ -178,7 +178,7 @@ which no file in the repository sets. At the end of a run Strix kills the contai
 and the SDK's `delete` then removes it
 ([docker.py:1500-1529](https://github.com/openai/openai-agents-python/blob/a2d82707d94bfcf2ffbcc62ea9746c5fb183804f/src/agents/sandbox/sandboxes/docker.py#L1500-L1529)),
 so after a normal end its writable layer and its log are gone. The Caido proxy that records the
-agents' HTTP traffic that passes through it (not all of their traffic,
+agents' HTTP traffic that passes through it (not all of their traffic; see
 [Network defaults](#network-defaults)) runs inside that container
 ([caido_bootstrap.py:3-7](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/runtime/caido_bootstrap.py#L3-L7)),
 so its history goes with the container. None of the container's files is collected.
@@ -850,6 +850,9 @@ with the Caido proxy listening on port 48080 inside it
   `127.0.0.1:48080`, with `NO_PROXY=localhost,127.0.0.1`) in `/etc/profile.d/proxy.sh`,
   `/etc/environment`, `/etc/wgetrc` and the shells' startup files
   ([docker-entrypoint.sh:86-120](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/containers/docker-entrypoint.sh#L86-L120)),
+  and in the container's own environment, which every process the agents start inherits
+  ([session_manager.py:70-78](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/runtime/session_manager.py#L70-L78),
+  [session_manager.py:356-372](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/runtime/session_manager.py#L356-L372)),
   unless the operator turns the proxy off
   ([docker-entrypoint.sh:20](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/containers/docker-entrypoint.sh#L20)).
   A client that honors those variables goes through Caido, and the target sees the forwarded

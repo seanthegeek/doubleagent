@@ -149,10 +149,14 @@ file of prompts the REPL reads
 ([`queue.py:92-96`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/repl/commands/queue.py#L92-L96)). No command-line flag moves a store, and no
 `XDG_*`, `APPDATA` or `platformdirs` lookup exists in `src/cai`.
 
-All three are also read from the environment files a continuous-ops run loads. The run's
+`CAI_WORKSPACE_DIR`, `CAI_UNATTRIBUTED_LOG` and `CAI_CTR_OUTPUT_DIR` are also read from the
+environment files a continuous-ops run loads. The run's
 `run_loop.py`, or its systemd unit, calls `loop_runner.main()` with the run folder
-`~/.cai/continuous_ops/run_<12 hex>/`, which loads the run folder's `.env` and then `~/.cai/.env`
-into the environment before its workers start; a variable already set is not replaced
+`~/.cai/continuous_ops/run_<12 hex>/`, which loads, in this order, the `.env` beside a `cai_env`
+virtual environment that the run's command or Python interpreter lives in, the run folder's
+`.env`, and then `~/.cai/.env` into the environment before its workers start; a variable already
+set is not replaced, so the first file that sets one wins
+([`loop_runner.py:127-145`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L127-L145),
 ([`loop_runner.py:511-516`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L511-L516),
 [`loop_runner.py:148-168`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L148-L168),
 [`scriptgen.py:62-72`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/scriptgen.py#L62-L72),
@@ -163,7 +167,11 @@ and `home|.cai/continuous_ops/*/.env` have `collect` search both files for the v
 and a file that names one gives a relocation hint
 ([Startup and environment files in `research/shared.md`](shared.md#startup-and-environment-files)).
 Both files are already collected by `cai|.cai` and flagged ([Credentials](#credentials)). The
-`cai` command's own startup loads `.env` in the folder it was started from, not `~/.cai/.env`
+`.env` beside `cai_env` is not searched: it has no fixed path, though CAI's install steps make the
+virtual environment and the `.env` in the same folder, often the home, and the run's
+`run_loop_config.json` names the command and interpreter it was found from
+([issue 808](https://github.com/seanthegeek/doubleagent/issues/808)). The `cai`
+command's own startup loads `.env` in the folder it was started from, not `~/.cai/.env`
 ([`cli_setup.py:19-22`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/cli_setup.py#L19-L22)), which the `project|.env` line reads in a
 discovered project.
 
