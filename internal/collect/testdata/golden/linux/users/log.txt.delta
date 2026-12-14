@@ -39,6 +39,7 @@
 -  [claude-code] {WORK}/root/home/alice/.claude-work/sessions/4343.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.key
 -  [claude-code] {WORK}/root/home/alice/.claude.json
 -  [claude-code] {WORK}/root/home/alice/.claude.json.backup
+-  [claude-code] {WORK}/root/home/alice/.claude.json.bak
 -  [claude-code] {WORK}/root/home/alice/.local/state/claude
 -  [claude-desktop] {WORK}/root/home/alice/.config/Claude
 -  [cline] {WORK}/root/home/alice/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev
@@ -170,6 +171,7 @@
 -  [shared] {WORK}/root/home/alice/.config/gh/hosts.yml
 -  [shellgpt] {WORK}/root/home/alice/.config/shell_gpt
 -  [strix] {WORK}/root/home/alice/.strix
+-  [strix] {WORK}/root/home/alice/strix_runs
 -  [tabby] {WORK}/root/home/alice/.config/JetBrains/IntelliJIdea2025.2/options/intellij-tabby.xml
 -  [tabby] {WORK}/root/home/alice/.tabby
 -  [tabby] {WORK}/root/home/alice/.tabby-client
@@ -179,9 +181,11 @@
 -  [twinny] {WORK}/root/home/alice/.twinny
 -  [vscode] {WORK}/root/home/alice/.config/Code/User
 -  [vscode] {WORK}/root/home/alice/.vscode-server/data/User
+-  [windsurf] {WORK}/root/home/alice/.codeium
 -  [windsurf] {WORK}/root/home/alice/.windsurf
 -  [xalgorix] {WORK}/root/home/alice/.xalgorix
 -  [xalgorix] {WORK}/root/home/alice/.xalgorix.env
+-  [xalgorix] {WORK}/root/home/alice/.xalgorix.env.tmp-1234567890
 -  [xalgorix] {WORK}/root/home/alice/xalgorix-data
 -User ollama ({WORK}/root/home/ollama)
 -  [ollama] {WORK}/root/home/ollama/.ollama
@@ -495,6 +499,7 @@
 -relocation hint: {WORK}/root/home/alice/.shinit:1 names CODEX_HOME (codex-cli)
 -relocation hint: {WORK}/root/home/alice/.shrc:1 names CODEX_HOME (codex-cli)
 -relocation hint: {WORK}/root/home/alice/.tcshrc:1 names CODEX_HOME (codex-cli)
+-relocation hint: {WORK}/root/home/alice/.xalgorix.env:2 names XALGORIX_DATA_DIR (xalgorix)
 -relocation hint: {WORK}/root/home/alice/.xonshrc:1 names CODEX_HOME (codex-cli)
 -relocation hint: {WORK}/root/home/alice/.xsessionrc:1 names CODEX_HOME (codex-cli)
 -relocation hint: {WORK}/root/home/alice/.zlogin:1 names CODEX_HOME (codex-cli)

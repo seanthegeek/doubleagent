@@ -62,6 +62,7 @@
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix-rate/" type 5
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix-rate/curl" a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix.env" 23983af9da23a58f303ab8851f5d8c323dd218c01331b4f0daba936fe6183d4b
+-"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix.env.tmp-1234567890" 23983af9da23a58f303ab8851f5d8c323dd218c01331b4f0daba936fe6183d4b
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_saved/" type 5
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_saved/9b8a7c6d5e4f30211203a4b5c6d7e8f9/" type 5
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_saved/9b8a7c6d5e4f30211203a4b5c6d7e8f9/scan.json" 98f9600e1bec0c0731c30281bbf586b57af7db8f39301a8e28e6495ef8a8c95e
@@ -76,12 +77,11 @@
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/" type 5
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/" type 5
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/events.jsonl" c5854995e2e0abb7b6cca2c69a4c3dce4b6bb55c5e39c06cf7b5765ee6a7bc6b
+-"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/login_session.json" 722d8ae163777b031fc83ab8a0c4d802cf458867805c51bb8d8f0e267601e313
+-"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/session.json" 722d8ae163777b031fc83ab8a0c4d802cf458867805c51bb8d8f0e267601e313
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/llm_keys.json" 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/logos/" type 5
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/logos/logo.png" e1dd52c4fded473678d49aa9270d577e5a8fb064b45824dc1dd200427ec3cb52
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/queue_state.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
--"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/sources/" type 5
--"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/sources/1797071400000_src/" type 5
--"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/sources/1797071400000_src/main.go" df1d036cbbf3df46e2045071e082245ece204c7f53ecf0a4e022bff9bb228f47
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/tmp/" type 5
 -"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/tmp/main_page.html" b0693dc92f76e08bf1485b3dd9b514a2e31dfd6f39422a6b60edb722671dc98f

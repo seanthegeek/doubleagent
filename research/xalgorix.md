@@ -51,7 +51,7 @@ so the layout is the same on Linux and macOS. The update marker alone reads `$HO
 | `~/.xalgorix/data/` | The data folder: every scan and the dashboard's state, made with mode 0700 ([`config.go:851-866`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L851-L866)); moved by `XALGORIX_DATA_DIR` ([Relocation variables](#relocation-variables)) |
 | `~/.xalgorix/browser/` | The browser cache: a Chromium build downloaded only when no system browser is found ([`browser.go:364-383`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/tools/browser/browser.go#L364-L383)), and `extension/`, the files of the built-in browser extension written out on each launch ([`browser.go:36-41`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/tools/browser/browser.go#L36-L41)) |
 | `~/.xalgorix/last_update_check` | Empty marker whose modification time is the last update check, made every 6 hours unless `XALGORIX_NO_AUTO_UPDATE` is set ([`main.go:852-865`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/cmd/xalgorix/main.go#L852-L865), [`main.go:892`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/cmd/xalgorix/main.go#L892)) |
-| `~/.xalgorix.env` | The settings file: `KEY=value` lines the dashboard's Settings page writes and every start reads ([`envfile.go:72-80`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/envfile.go#L72-L80), [`config.go:538`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L538)); collected by `xalgorix\|.xalgorix.env` and flagged ([Credentials](#credentials)) |
+| `~/.xalgorix.env` | The settings file: `KEY=value` lines the dashboard's Settings page writes and every start reads ([`envfile.go:72-80`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/envfile.go#L72-L80), [`config.go:538`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L538)); collected with the temporary copy a save makes beside it by `xalgorix\|.xalgorix.env*` and flagged ([Credentials](#credentials)) |
 | `~/xalgorix-data/` | The data folder of earlier builds: `_saved/`, `logos/`, `queue_state.json` and one `<target>/<date>/<scan id>/` folder per scan ([`README.md:812-826`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/README.md#L812-L826)); a later build copies its scans into the data folder once and leaves it in place ([Format versions](#format-versions)); collected whole by `xalgorix\|xalgorix-data` |
 
 `~/.xalgorix/skills` is configured as `SkillsDir`
@@ -94,15 +94,28 @@ the project name ([`docker-compose.yml:48-53`](https://github.com/xalgorix/xalgo
 entrypoint moves the settings file onto the volume as `/data/.xalgorix.env` and links
 `/root/.xalgorix.env` to it ([`docker-entrypoint.sh:11-23`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/docker-entrypoint.sh#L11-L23)),
 so the volume's root holds the settings file, `llm_keys.json`, `auth-profiles.json` and its lock
-file. The `volume|` secret lines flag them: `volume|.xalgorix.env`, `volume|llm_keys.json*` and
-`volume|auth-profiles.json*`, whose `*` also takes the lock file and the copies a crash leaves
-([Credentials](#credentials)); the home line `.xalgorix.env`, which has no `volume|` prefix, matches
-the volume's root too. The rest of the root is as in [The data folder](#the-data-folder):
+file. The `volume|` secret lines flag them: `volume|.xalgorix.env*`, `volume|llm_keys.json*` and
+`volume|auth-profiles.json*`, whose `*` also takes the lock file and the copies a save or a crash
+leaves ([Credentials](#credentials)); the home line `.xalgorix.env*`, which has no `volume|` prefix,
+matches the volume's root too. The rest of the root is as in [The data folder](#the-data-folder):
 `queue_state.json`, `_schedules/`, `_saved/`, `.dispatches/`, `context/`, `sources/`, `logos/`,
 `.legacy-imported`, the scan folders and, from terminal mode, `tmp/`, `.cache/`, `.config/`,
-`.local/share/` and `.xalgorix-rate/`; no exclusion or secret glob of another tool's volume matches
-one of those names. The container's home is `/root`, so `~/.xalgorix/browser/` stays in the
-container's own layer and is lost with it.
+`.local/share/` and `.xalgorix-rate/`. In each scan folder the `volume|` secret globs, here relative
+to the volume's root,
+`?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/session.json`
+and
+`?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/*_session.json`
+flag the browser cookies, the `volume|` exclusion
+`?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source`
+leaves out the cloned source, and the `volume|` exclusion
+`sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*`
+leaves out the uploaded sources ([Exclusions](#exclusions)). Other tools' lines also match below
+these names, as they would in a home: the exclusions and secret globs of files under `.config/`,
+`.cache/` and `.local/share/` (such as `.config/gh/*` and `volume|.config/gcloud/*`),
+`volume|tmp/playwright` and `volume|tmp/memory/embeddings` below `tmp/`, and every line that
+opens with `*/`, at any depth. So a credential file that a command the agent ran wrote into
+`.config/` is flagged, and a cache it wrote may be excluded. The container's home is `/root`, so
+`~/.xalgorix/browser/` stays in the container's own layer and is lost with it.
 The Helm chart keeps the same folder on a persistent volume claim at `/data`
 ([`README.md:301`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/README.md#L301)), which is cluster storage: not collected.
 
@@ -110,9 +123,6 @@ The Helm chart keeps the same folder on a persistent volume claim at `/data`
 
 Not collected, each outside any home or volume:
 
-- `/etc/xalgorix.env`, the first settings file every start reads
-  ([`config.go:528`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L528)); it can hold every key the home's file
-  can ([Credentials](#credentials)).
 - `/etc/systemd/system/xalgorix.service`, written by `xalgorix --start`
   ([Persistence](#persistence)).
 - `/tmp/xalgorix.log`, the output of a dashboard started in the background when systemd is absent
@@ -157,8 +167,11 @@ it is inside the data folder, so `xalgorix|.xalgorix` and the volume line collec
 
 Both are also read from the settings files, which are loaded into the environment before the
 folder is chosen ([`config.go:527-538`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L527-L538)), and the systemd
-unit loads `~/.xalgorix.env` the same way ([Persistence](#persistence)). When the folder cannot be
-made, the process's working folder is used instead
+unit loads `~/.xalgorix.env` the same way ([Persistence](#persistence)). So the startup file lines
+`home|.xalgorix.env` and `system|/etc/xalgorix.env` have `collect` search both settings files for
+the variable names, and a file that names one gives a relocation hint
+([Startup and environment files in `research/shared.md`](shared.md#startup-and-environment-files)).
+When the folder cannot be made, the process's working folder is used instead
 ([`config.go:567-571`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L567-L571)). `XALGORIX_CODEX_AUTH_FILE` and
 `CODEX_HOME` move only the Codex file Xalgorix reads ([Credentials](#credentials)). No command-line
 option moves a store.
@@ -167,21 +180,40 @@ option moves a store.
 
 | File | What it holds | Flagged by |
 | --- | --- | --- |
-| `~/.xalgorix.env` | `KEY=value` settings: the model key (`XALGORIX_API_KEY`), dashboard user and password, Discord webhook, Telegram bot token, AgentMail key, scan headers and every other setting the Settings page saves ([`settings_env.go:246`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/web/settings_env.go#L246) shows the row form) | `.xalgorix.env`, and `volume\|.xalgorix.env` on the volume |
+| `~/.xalgorix.env` | `KEY=value` settings: the model key (`XALGORIX_API_KEY`), dashboard user and password, Discord webhook, Telegram bot token, AgentMail key, scan headers and every other setting the Settings page saves ([`settings_env.go:246`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/web/settings_env.go#L246) shows the row form) | `.xalgorix.env*`, and `volume\|.xalgorix.env*` on the volume |
+| `~/.xalgorix.env.tmp-<random>` | The copy a save writes beside the settings file and renames over it; a save that fails or is stopped leaves it, holding the same keys ([`envfile.go:207-230`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/envfile.go#L207-L230)) | `.xalgorix.env*`, and `volume\|.xalgorix.env*` on the volume |
 | `~/.xalgorix/data/llm_keys.json` | A JSON array of `{provider_id, api_key, header_style, base_url}` ([`keystore.go:21-26`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/llm/keystore.go#L21-L26)), written through `llm_keys.json.tmp` ([`keystore.go:170-186`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/llm/keystore.go#L170-L186)) | `.xalgorix/data/llm_keys.json*`, and `volume\|llm_keys.json*` |
 | `~/.xalgorix/data/auth-profiles.json` | A JSON array of provider profiles with `apiKey`, `accessToken` and `refreshToken` in plain text ([`profile.go:56-89`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/auth/profile.go#L56-L89), [`store.go:314-328`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/auth/store.go#L314-L328)) | `.xalgorix/data/auth-profiles.json*`, and `volume\|auth-profiles.json*` |
 | `~/.xalgorix/data/auth-profiles.json.lock` | The lock file writers hold while they replace the profiles ([`store.go:29-35`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/auth/store.go#L29-L35)) | `.xalgorix/data/auth-profiles.json*`, and `volume\|auth-profiles.json*` |
+| `session.json` and `<name>_session.json` in each scan folder under `~/.xalgorix/data/` and `~/xalgorix-data/` | The browser's live cookies for the target ([Browser cookies](#browser-cookies)) | `.xalgorix/data/*/session.json`, `.xalgorix/data/*_session.json`, `xalgorix-data/*/session.json` and `xalgorix-data/*_session.json`, and on the volume `volume\|*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/session.json` and `volume\|*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/*_session.json` |
 
 A run started with `sudo` reads `/home/$SUDO_USER/.xalgorix.env`
 ([`config.go:530-532`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L530-L532)), which is that user's own
 `~/.xalgorix.env`. `/etc/xalgorix.env` is not collected ([Outside the home](#outside-the-home)).
-The `*` of the two JSON files' globs also flags the temporary files a crash leaves beside them,
+The `*` of the JSON files' globs also flags the temporary files a crash leaves beside them,
 `llm_keys.json.tmp` and `auth-profiles.json.tmp.<16 hex>`
 ([`atomic.go:37-40`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/storage/atomic.go#L37-L40)), and, since a secret
 glob's `*` crosses `/`, the nested `llm_keys.json/llm_keys.json` of one prerelease
-([Format versions](#format-versions)). The copy of the settings file that no glob flags is listed
-in [Secrets](#secrets). The README's layout of `~/xalgorix-data/` names no credential file
-([`README.md:812-826`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/README.md#L812-L826)), so no secret glob is written for it.
+([Format versions](#format-versions)). A secret glob covers every copy the agent makes of a
+credential file: `.xalgorix.env*` takes the temporary copy a save leaves beside the settings file.
+
+The README's layout of `~/xalgorix-data/` names no credential file
+([`README.md:812-826`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/README.md#L812-L826)), and the repository's history is one
+squashed commit, so it cannot show whether an earlier build kept `llm_keys.json` or
+`auth-profiles.json` there. The secret globs `xalgorix-data/llm_keys.json*` and
+`xalgorix-data/auth-profiles.json*` flag them in case one did.
+
+`/etc/xalgorix.env`, the first settings file every start reads
+([`config.go:528`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L528)), can hold every key the home's file
+can. It is outside every home, so no secret glob reaches it; `collect` collects it only when it
+names `XALGORIX_DATA_DIR` or `XALGORIX_WORKSPACE`, as a startup file
+([Relocation variables](#relocation-variables)), and then the row has the agent `shared` and is
+flagged `secret: true`, as every collected startup file is. Otherwise it is not collected.
+
+A white-box scan of a private repository can be given a clone URL that holds a token
+([`agent.go:3148-3152`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/agent.go#L3148-L3152)), and git keeps that URL in
+the clone's `source/.git/config`. The clone is excluded ([Exclusions](#exclusions)), so the token
+is not collected with it.
 
 Xalgorix reads other agents' sign-in files to copy their tokens into `auth-profiles.json`: Claude
 Code's `~/.claude/.credentials.json`, else `~/.config/anthropic/credentials.json`
@@ -199,11 +231,34 @@ scan's auth settings pass to the agent and which it replaces with `***REDACTED**
 
 ### Exclusions
 
-`.xalgorix/browser`: a Chromium build of a few hundred megabytes when one was downloaded, and copies
-of files compiled into the binary ([Per-user storage](#per-user-storage)). On the volume there is no
-browser folder, so no volume exclusion. The scan folders' `.cache/`, `.config/` and `.local/share/`
-are not excluded: what they hold depends on the tools the agent ran
-([Scratch directories](#scratch-directories)).
+- `.xalgorix/browser`: a Chromium build of a few hundred megabytes when one was downloaded, and
+  copies of files compiled into the binary ([Per-user storage](#per-user-storage)). On the volume
+  there is no browser folder, so no volume exclusion.
+- `source/` in a scan folder: the white-box source the agent cloned, with `git clone --depth 1`,
+  into the scan folder
+  ([`agent.go:3142-3148`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/agent.go#L3142-L3148),
+  [`codesearch.go:553`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/tools/codesearch/codesearch.go#L553)), a copy of
+  someone else's repository whose `.git/config` can hold the token of the clone URL
+  ([Credentials](#credentials)). The scan folder is `<target path>/<YYYY-MM-DD>/<name>_<32 hex>/`
+  ([Transcript stores](#transcript-stores)), so the globs are
+  `.xalgorix/data/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source`,
+  `xalgorix-data/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source`
+  and
+  `volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source`.
+  A local `--source` folder is read in place, not copied
+  ([`codesearch.go:541-545`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/tools/codesearch/codesearch.go#L541-L545)).
+- `sources/<unix ms>_<name>/`: an uploaded source archive the dashboard unpacked, up to 800 MB, a
+  copy of the operator's code
+  ([`uploads_source.go:19-24`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/web/uploads_source.go#L19-L24),
+  [`uploads_source.go:79`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/web/uploads_source.go#L79)). The globs are
+  `.xalgorix/data/sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*`
+  and
+  `volume|sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*`;
+  the [README's layout](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/README.md#L812-L826) of `~/xalgorix-data/` has no `sources/`,
+  so no line is written for it. The context files under `context/` are collected.
+
+The scan folders' `.cache/`, `.config/` and `.local/share/` are not excluded: what they hold
+depends on the tools the agent ran ([Scratch directories](#scratch-directories)).
 
 ### Project-local files
 
@@ -253,7 +308,7 @@ A scan folder holds:
 | `execution.json`, `execution-agent-<sha256>.json`, `execution-budget.json`, `execution-graph.json` | Resume checkpoints ([Other stores](#other-stores)) |
 | `session.json`, `<name>_session.json` | The browser's cookies for the target ([Other stores](#other-stores)) |
 | `advisory-replay/<CVE>.request.txt` | A request built to replay an advisory ([`ledger_hooks.go:595`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/ledger_hooks.go#L595)) |
-| `source/` | A cloned white-box source |
+| `source/` | A cloned white-box source, excluded ([Exclusions](#exclusions)) |
 | `tmp/`, `.cache/`, `.config/`, `.local/share/`, `.xalgorix-rate/` | The commands' scratch space ([Scratch directories](#scratch-directories)) |
 
 A wildcard target gives one child scan per subdomain, each in its own folder, with
@@ -263,7 +318,7 @@ goes only to the terminal.
 
 #### What survives a delete
 
-Four things remove scan folders, each with `os.RemoveAll`:
+These remove scan folders, each with `os.RemoveAll`:
 
 - Deleting a scan in the dashboard removes its folder and its child scans' folders
   ([`server.go:3741-3758`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/web/server.go#L3741-L3758)).
@@ -570,12 +625,7 @@ cookies for the target, written with mode 0600
   and `findings.json` proofs: whatever the target returned, which can include its users'
   credentials, session tokens and data. Target credentials the operator configured are replaced
   with `***REDACTED***` in events, but not in tool outputs the target echoes back.
-- `session.json` and `*_session.json`: live cookies for the target.
-- `context/` and `sources/`: uploaded API collections, HAR files and source trees, which often
-  hold tokens.
-- `.xalgorix.env.tmp-*` beside the settings file, the copy a failed save leaves
-  ([`envfile.go:207-230`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/envfile.go#L207-L230)): it holds the same keys
-  as `.xalgorix.env`, and no secret glob flags it.
+- `context/`: uploaded API collections and HAR files, which often hold tokens.
 
 ### Parser plan
 
@@ -718,7 +768,7 @@ suggestion it may or may not follow:
   archive written through an upload ([`agent_prompt.go:1608-1610`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/agent_prompt.go#L1608-L1610)).
 - The skill pages the agent can load describe writing `~/.ssh/authorized_keys` through Redis, for
   example ([`SKILL.md:39-40`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/tools/skills/data/network-services-pentesting/pentesting-redis/SKILL.md#L39-L40));
-  a search of the skill pages found `crontab` or `authorized_keys` in six of them.
+  a search of the skill pages found `crontab` or `authorized_keys` in some of them.
 
 No step removes what it wrote: a search of `agent_prompt.go` for `cleanup`, `clean up` and
 `remove the uploaded` found none.
@@ -774,8 +824,8 @@ None found for named pipes: a search for `mkfifo` and `Mkfifo` in the Go source 
   ([`agent_prompt.go:186-192`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/agent_prompt.go#L186-L192)).
 - The prompt's reflection test sends the marker `XALG0R1XTEST` in a query string
   ([`agent_prompt.go:1238`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/agent_prompt.go#L1238)).
-- Out-of-band callbacks use a public interactsh server by default, unless `XALGORIX_OOB_DISABLE`
-  is set or `XALGORIX_INTERACTSH_SERVER` names another
+- Out-of-band callbacks use a public interactsh server by default, unless the operator turns
+  callbacks off or names another server
   ([`interactsh.go:45-64`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/oob/interactsh.go#L45-L64),
   [`config.go:643-645`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L643-L645)); a target that calls back makes
   DNS or HTTP requests to that server's domains. The client library is
@@ -823,11 +873,11 @@ Xalgorix are on the operator's side: the events' commands and times.
   ([`agent.go:2619-2626`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/agent.go#L2619-L2626)), and delegated agents having
   their own ids.
 - Medium: that `message` events are the model's text except those opening with an engine emoji;
-  the engine writes 26 kinds of `message` in `agent.go` alone and the parser cannot tell all apart.
+  the engine writes many kinds of `message` in `agent.go` alone and the parser cannot tell all
+  apart.
 - Not determined: which release tag, if any, points at this commit; the subfolder layout the
   browser library gives a downloaded Chromium (`github.com/go-rod/rod`, not read); the interactsh
-  library's default server list; whether `m` keeps a `provider/` prefix; whether a local
-  `--source` path is copied or read in place; the first build that writes `events.jsonl` and the
-  first that imports `~/xalgorix-data/`.
+  library's default server list; whether `m` keeps a `provider/` prefix; the first build that
+  writes `events.jsonl` and the first that imports `~/xalgorix-data/`.
 - Not determined: what the Helm chart's other resources write, since `deploy/` was not read beyond
   the [README's description](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/README.md#L299-L303).

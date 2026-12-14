@@ -4,9 +4,9 @@
 +    "{WORK}/root/home/dot/.claude/proj",
 @@ after
    "counts": {
--    "collected": 1139,
-+    "collected": 1141,
+-    "collected": 1160,
++    "collected": 1162,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27868
-+    "collected_bytes": 27907
+-    "collected_bytes": 28696
++    "collected_bytes": 28735

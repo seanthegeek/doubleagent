@@ -139,6 +139,11 @@ Env: `WINDSURF_API_KEY` (docs); see [Relocation variables](#relocation-variables
   ([Cursor IDE on Linux in `research/cursor.md`](cursor.md#cursor-ide-on-linux)); no Devin IDE
   install was listed.
 
+Pentest Swarm AI's `pentestswarm mcp setup` copies `.codeium/windsurf/mcp_config.json` to a `.bak`
+file beside it before it adds its own MCP server
+([Per-user storage in `research/pentest-swarm-ai.md`](pentest-swarm-ai.md#per-user-storage)). The
+copy holds the same keys, and the secret glob `.codeium/windsurf/mcp_config.json.bak` flags it.
+
 ### Exclusions
 
 `.codeium/windsurf/bin`, `.codeium/bin`, `.codeium/*/bin` (binaries, FAQ), `.codeium/ws-browser`,

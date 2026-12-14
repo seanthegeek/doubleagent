@@ -137,17 +137,16 @@ Linux and macOS, and are not collected:
 | Variable | Moves | Replaces | Table agent |
 | --- | --- | --- | --- |
 | `CAI_WORKSPACE_DIR` | the host workspace, the working directory of host commands, made absolute and created ([`container.py:46-69`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/container.py#L46-L69)); also the bind-mount source of `/virtualization` containers | `.cai/workspace` | `cai` |
+| `CAI_CTR_OUTPUT_DIR` | the output of the `/ctr` analysis command, in place of `<tmp>/cai/ctr` under the system temporary directory ([`paths.py:16-34`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/ctr/paths.py#L16-L34)); it has no default under the home | | `cai` |
 | `CAI_UNATTRIBUTED_LOG` | the unattributed-cost log file ([`pricing.py:392`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/util/pricing.py#L392)) | `.cai_unattributed.log` | `cai` |
 
 Nothing CAI-specific moves `~/.cai` itself: `get_config_dir()` is `Path.home() / ".cai"`
 ([`config_utils.py:17-24`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/util/config_utils.py#L17-L24)), so the whole tree moves
 only with the home (`HOME` on Linux and macOS, `USERPROFILE` on Windows). Not relocation
 variables: `CAI_WORKSPACE`, a sub-folder name under the workspace; `CAI_PRICINGS_DIR`, pricing
-tables ([`config_utils.py:45-60`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/util/config_utils.py#L45-L60)); `CAI_QUEUE_FILE`, a
+tables ([`config_utils.py:45-60`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/util/config_utils.py#L45-L60)); and `CAI_QUEUE_FILE`, a
 file of prompts the REPL reads
-([`queue.py:92-96`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/repl/commands/queue.py#L92-L96)); and `CAI_CTR_OUTPUT_DIR`, which
-moves the `/ctr` output from the temporary directory, no home path
-([Scratch directories](#scratch-directories)). No command-line flag moves a store, and no
+([`queue.py:92-96`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/repl/commands/queue.py#L92-L96)). No command-line flag moves a store, and no
 `XDG_*`, `APPDATA` or `platformdirs` lookup exists in `src/cai`.
 
 ### Credentials
@@ -165,8 +164,8 @@ moves the `/ctr` output from the temporary directory, no home path
   ([`auth.py:253-256`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/api/auth.py#L253-L256)). Each save writes
   `.cai/api_auth.json.tmp` first and renames it
   ([`auth.py:242-260`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/api/auth.py#L242-L260)), so an interrupted save leaves that
-  file. The one secret glob `.cai/api_auth.json*` flags all three: the database, its key and the
-  left-over `.tmp` copy. The default user's password is printed once to the terminal, not written ([`auth.py:262-283`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/api/auth.py#L262-L283)).
+  file. The secret glob `.cai/api_auth.json*` flags the database, its key and the left-over `.tmp`
+  copy. The default user's password is printed once to the terminal, not written ([`auth.py:262-283`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/api/auth.py#L262-L283)).
 - `.cai/logs/cai_*.jsonl` mixes evidence with the `ALIAS_API_KEY` value, so it is listed in
   [Secrets](#secrets).
 - Identity values to redact: each transcript's file name holds the operator's login name
@@ -244,8 +243,8 @@ and, as secondary sources, `usage.json` and `history.txt`
 ### Record schema
 
 Every line is one JSON object written with `json.dump` and Python's default separators (`", "`
-and `": "`). Seven record shapes exist: five carry an `event` key, and the model record and its
-completion record, which carry none, are always written as a consecutive pair
+and `": "`). Every record shape carries an `event` key except the model record and its completion
+record, which are always written as a consecutive pair
 ([`run_to_jsonl.py:319-324`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/sdk/agents/run_to_jsonl.py#L319-L324)). Keys are listed in
 the order written. Every `timestamp` and `timestamp_iso` is the host clock converted to
 Europe/Madrid ([Joins and timestamps](#joins-and-timestamps)).
@@ -540,7 +539,7 @@ The public 0.5.10 wheel ([Source and evidence](#source-and-evidence)) differs fr
   (`@3822` `pytz.timezone("Europe/Madrid")).strftime`) and `session_start` with `alias_api_key`
   (`@4651` `"alias_api_key": os.getenv`) are the same, and so is `session_end`
   (`@12993` `"timing_metrics": {`).
-- `usage` has three keys, without the two cache counts: `@9544` `"total_tokens": total_tokens`
+- `usage` has no cache counts: `@9544` `"total_tokens": total_tokens`
   closes the object. There are no `log_<level>` records, and the public-address lookup has no
   `CAI_SKIP_NETWORK_CHECK` switch (`@2632` `socket.create_connection(("1.1.1.1", 53)`).
 - The same uploads: `cai/cli.py @42269` `telemetry_enabled = os.getenv("CAI_TELEMETRY"`, the
@@ -795,8 +794,8 @@ runs `loginctl enable-linger` for the user
   seconds ([`config.py:144`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/config.py#L144)), refuses private addresses unless
   `CAI_FETCH_ALLOW_INTERNAL` is set and cloud metadata addresses always
   ([`fetch_url.py:15-16`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/web/fetch_url.py#L15-L16),
-  [`fetch_url.py:145-146`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/web/fetch_url.py#L145-L146)). The User-Agent is an
-  operator setting, `CAI_FETCH_USER_AGENT` ([`config.py:245`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/config.py#L245)). The
+  [`fetch_url.py:145-146`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/web/fetch_url.py#L145-L146)). The operator can set
+  another User-Agent ([`config.py:245`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/config.py#L245)). The
   bug-bounty agent, the web pentester and other agents get it
   ([`_intel_tools.py:30-32`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/agents/_intel_tools.py#L30-L32),
   [`bug_bounter.py:49`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/agents/bug_bounter.py#L49)).

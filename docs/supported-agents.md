@@ -96,7 +96,7 @@ links the research document and the open issues.
 | [`roo-code`](#roo-code) | parsed | source; fixture only | [research](../research/roo-code.md) |
 | [`shared`](#shared) | collected | Derived from the per-agent documents | [research](../research/shared.md); cross-agent instruction and skill directories with no transcripts |
 | [`shellgpt`](#shellgpt) | parsed | source; fixture only | [research](../research/shellgpt.md) |
-| [`strix`](#strix) | backlog | Source | [research](../research/strix.md); [issue 801](https://github.com/seanthegeek/doubleagent/issues/801); one SQLite `agents.db` per run in `strix_runs/` under the start folder, collected in discovered projects |
+| [`strix`](#strix) | backlog | Source | [research](../research/strix.md); [issue 801](https://github.com/seanthegeek/doubleagent/issues/801); one SQLite `agents.db` per run in `strix_runs/` under the start folder, collected in the home and in discovered projects |
 | [`tabby`](#tabby) | parsed | source; fixture only | [research](../research/tabby.md) |
 | [`twinny`](#twinny) | parsed | source; fixture only | [research](../research/twinny.md) |
 | [`vscode`](#vscode) | parsed | source; fixture only | [research](../research/vscode.md) |
@@ -1455,10 +1455,14 @@ chains under `chains/` and `fp-share.jsonl`; and the `pentestswarm` folder
 in the configuration directory (`.config/pentestswarm`,
 `Library/Application Support/pentestswarm`, `AppData/Roaming/pentestswarm`)
 with one settings file per workspace under `workspaces/` and the name of
-the active one. Excluded: the scanner binaries in that folder's `tools/`.
-No file is flagged `secret: true`: the settings files can hold API keys,
-but mixed with the model and scope settings. Each scan's `audit.jsonl` and
-reports go to `./reports` under the working folder and are not collected.
+the active one. Flagged `secret: true`: the settings files
+`.pentestswarm/config.yaml` and `workspaces/*.yaml`, which can hold API
+keys. Excluded: the scanner binaries in that folder's `tools/`. Each
+scan's `audit.jsonl` and reports go to `./reports` under the working
+folder and are not collected. Its `mcp setup` command copies other agents'
+MCP settings files to a `.bak` file before it edits them; where the other
+agent's catalog lines collect the copy, it is flagged `secret: true` like
+the original.
 
 Validated against: Source.
 
@@ -1501,16 +1505,16 @@ Validated against: Derived from the per-agent documents.
 Files collected: `~/.strix` on every platform: the action-approval
 decisions under `approval-history/`, `cli-identity.json`,
 `update-check.json` and the settings, MCP server list and sign-in files;
-and, in a project that another agent's state or `-p` names, its
-`strix_runs/` folder, with one folder per run holding `run.json`,
+and `strix_runs/`, in the home and in a project that another agent's
+state or `-p` names, with one folder per run holding `run.json`,
 `strix.log`, the SQLite session store `.state/agents.db` with every
 agent's conversation, the agent graph and the reports. Flagged
 `secret: true`: `cli-config.json`, `mcp-servers.json`,
 `platform-auth.json`, `subscription-auth.json` and `viewer-auth.json`, and
 the `.json.tmp` copies an interrupted save leaves. Excluded: the binary
 under `.strix/bin` and the npm cache `.strix/wallet-npm-cache`.
-`STRIX_MCP_CONFIG` moves the MCP server list. A `strix_runs` folder in a
-directory no source names is not collected.
+`STRIX_MCP_CONFIG` moves the MCP server list. A `strix_runs` folder in any
+other directory that no source names is not collected.
 
 Validated against: Source.
 
@@ -1533,16 +1537,21 @@ Validated against: Official docs, community write-ups.
 Files collected: on Linux and macOS, `~/.xalgorix` with the data folder
 `data/` (one folder per scan with its `events.jsonl`, `scan.json` and
 `token-usage.jsonl`, the scan queue, schedules, saved scans, uploaded
-context and sources, and report logos), the settings file
-`~/.xalgorix.env`, and `~/xalgorix-data`, the data folder of earlier
-builds; and the Docker volume `xalgorix-data` (Compose names it
+context and report logos), the settings file `~/.xalgorix.env` with the
+temporary copy a save leaves, and `~/xalgorix-data`, the data folder of
+earlier builds; and the Docker volume `xalgorix-data` (Compose names it
 `<project>_xalgorix-data`), which holds the same data folder and settings
 file. Flagged `secret: true`, in the home and in the volume:
-`.xalgorix.env`, and `llm_keys.json` and `auth-profiles.json` with the
-copies and lock files beside them. Excluded: the downloaded Chromium build
-in `.xalgorix/browser`. `XALGORIX_DATA_DIR`, or the deprecated
-`XALGORIX_WORKSPACE`, moves the data folder. `/etc/xalgorix.env`, the
-systemd service and the logs under `/tmp` are outside the home and not
-collected.
+`.xalgorix.env` and its temporary copy, `llm_keys.json` and
+`auth-profiles.json` with the copies and lock files beside them, and each
+scan's browser cookies `session.json` and `<name>_session.json`.
+Excluded: the downloaded Chromium build in `.xalgorix/browser`, the
+source a white-box scan cloned into a scan folder's `source/`, and the
+uploaded sources under `sources/`. `XALGORIX_DATA_DIR`, or the deprecated
+`XALGORIX_WORKSPACE`, moves the data folder; a startup file or a settings
+file (`~/.xalgorix.env`, `/etc/xalgorix.env`) that names either gives a
+relocation hint, and `/etc/xalgorix.env` is then collected as agent
+`shared`, flagged `secret: true`. The systemd service and the logs under
+`/tmp` are outside the home and not collected.
 
 Validated against: Source.

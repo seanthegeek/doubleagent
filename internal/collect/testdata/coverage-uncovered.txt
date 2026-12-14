@@ -196,7 +196,6 @@ none CATALOG vscode|Library/Application Support/Positron/User
 none CATALOG vscode|Library/Application Support/Trae*/User
 none CATALOG vscode|Library/Application Support/VSCodium*/User
 none CATALOG vscode|Library/Application Support/VSCodium*/logs
-none CATALOG windsurf|.codeium
 none CATALOG windsurf|.config/Devin/logs
 none CATALOG windsurf|.config/Windsurf/User
 none CATALOG windsurf|.config/Windsurf/logs
@@ -789,7 +788,7 @@ unix-only CATALOG windsurf|.config/Devin/User
 unix-only CATALOG windsurf|.config/devin
 unix-only CATALOG windsurf|.windsurf
 unix-only CATALOG xalgorix|.xalgorix
-unix-only CATALOG xalgorix|.xalgorix.env
+unix-only CATALOG xalgorix|.xalgorix.env*
 unix-only CATALOG xalgorix|xalgorix-data
 unix-only CATALOG zed|.config/zed
 unix-only CATALOG zed|Library/Application Support/Zed
@@ -813,39 +812,70 @@ unix-only EXCLUDES .config/Devin/Crashpad
 unix-only EXCLUDES .config/Devin/GPUCache
 unix-only EXCLUDES .config/pentestswarm/tools
 unix-only EXCLUDES .xalgorix/browser
+unix-only EXCLUDES .xalgorix/data/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
+unix-only EXCLUDES .xalgorix/data/sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*
 unix-only EXCLUDES AppData/Local/agy
 unix-only EXCLUDES Library/Application Support/pentestswarm/tools
+unix-only EXCLUDES volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
+unix-only EXCLUDES volume|sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*
+unix-only EXCLUDES xalgorix-data/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
 unix-only PROJECT_CATALOG windsurf|.windsurf
 unix-only RELOCATION_VARS xalgorix|XALGORIX_DATA_DIR|.xalgorix/data
 unix-only RELOCATION_VARS xalgorix|XALGORIX_WORKSPACE|.xalgorix/data
+unix-only SECRET_GLOBS */User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json.bak
+unix-only SECRET_GLOBS --no-secrets */User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json.bak
 unix-only SECRET_GLOBS --no-secrets .config/Cursor/Cookies*
 unix-only SECRET_GLOBS --no-secrets .config/Devin/Cookies*
 unix-only SECRET_GLOBS --no-secrets .config/JetBrains/*/options/cody.xml
 unix-only SECRET_GLOBS --no-secrets .config/JetBrains/*/options/cody_accounts.xml
 unix-only SECRET_GLOBS --no-secrets .config/antigravity/plugin-secrets.json
+unix-only SECRET_GLOBS --no-secrets .config/pentestswarm/workspaces/*.yaml
 unix-only SECRET_GLOBS --no-secrets .config/zed/settings.json
+unix-only SECRET_GLOBS --no-secrets .config/zed/settings.json.bak
 unix-only SECRET_GLOBS --no-secrets .cursor/projects/*/mcp-auth.json
-unix-only SECRET_GLOBS --no-secrets .xalgorix.env
+unix-only SECRET_GLOBS --no-secrets .xalgorix.env*
+unix-only SECRET_GLOBS --no-secrets .xalgorix/data/*/session.json
+unix-only SECRET_GLOBS --no-secrets .xalgorix/data/*_session.json
 unix-only SECRET_GLOBS --no-secrets .xalgorix/data/auth-profiles.json*
 unix-only SECRET_GLOBS --no-secrets .xalgorix/data/llm_keys.json*
 unix-only SECRET_GLOBS --no-secrets Library/Application Support/Claude*/config.json
-unix-only SECRET_GLOBS --no-secrets volume|.xalgorix.env
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/pentestswarm/workspaces/*.yaml
+unix-only SECRET_GLOBS --no-secrets volume|.xalgorix.env*
+unix-only SECRET_GLOBS --no-secrets volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/*_session.json
+unix-only SECRET_GLOBS --no-secrets volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/session.json
 unix-only SECRET_GLOBS --no-secrets volume|auth-profiles.json*
 unix-only SECRET_GLOBS --no-secrets volume|llm_keys.json*
+unix-only SECRET_GLOBS --no-secrets xalgorix-data/*/session.json
+unix-only SECRET_GLOBS --no-secrets xalgorix-data/*_session.json
+unix-only SECRET_GLOBS --no-secrets xalgorix-data/auth-profiles.json*
+unix-only SECRET_GLOBS --no-secrets xalgorix-data/llm_keys.json*
 unix-only SECRET_GLOBS .config/Cursor/Cookies*
 unix-only SECRET_GLOBS .config/Devin/Cookies*
 unix-only SECRET_GLOBS .config/JetBrains/*/options/cody.xml
 unix-only SECRET_GLOBS .config/JetBrains/*/options/cody_accounts.xml
 unix-only SECRET_GLOBS .config/antigravity/plugin-secrets.json
+unix-only SECRET_GLOBS .config/pentestswarm/workspaces/*.yaml
 unix-only SECRET_GLOBS .config/zed/settings.json
+unix-only SECRET_GLOBS .config/zed/settings.json.bak
 unix-only SECRET_GLOBS .cursor/projects/*/mcp-auth.json
-unix-only SECRET_GLOBS .xalgorix.env
+unix-only SECRET_GLOBS .xalgorix.env*
+unix-only SECRET_GLOBS .xalgorix/data/*/session.json
+unix-only SECRET_GLOBS .xalgorix/data/*_session.json
 unix-only SECRET_GLOBS .xalgorix/data/auth-profiles.json*
 unix-only SECRET_GLOBS .xalgorix/data/llm_keys.json*
 unix-only SECRET_GLOBS Library/Application Support/Claude*/config.json
-unix-only SECRET_GLOBS volume|.xalgorix.env
+unix-only SECRET_GLOBS Library/Application Support/pentestswarm/workspaces/*.yaml
+unix-only SECRET_GLOBS volume|.xalgorix.env*
+unix-only SECRET_GLOBS volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/*_session.json
+unix-only SECRET_GLOBS volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/session.json
 unix-only SECRET_GLOBS volume|auth-profiles.json*
 unix-only SECRET_GLOBS volume|llm_keys.json*
+unix-only SECRET_GLOBS xalgorix-data/*/session.json
+unix-only SECRET_GLOBS xalgorix-data/*_session.json
+unix-only SECRET_GLOBS xalgorix-data/auth-profiles.json*
+unix-only SECRET_GLOBS xalgorix-data/llm_keys.json*
+unix-only STARTUP_FILES home|.xalgorix.env
+unix-only STARTUP_FILES system|/etc/xalgorix.env
 windows-only CATALOG antigravity|AppData/Roaming/antigravity/plugin-secrets.json
 windows-only CATALOG claude-desktop|AppData/Roaming/Claude
 windows-only CATALOG cline|AppData/Roaming/*/User/globalStorage/saoudrizwan.claude-dev

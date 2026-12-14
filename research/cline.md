@@ -222,6 +222,13 @@ no home-relative binary dir. Hub daemon runs as `cline --cline-hub-daemon`
   ([`vscode-to-file-migration.ts:4-15`](https://github.com/cline/cline/blob/39ff2359f7e08231281539696e48a166ce49270c/apps/vscode/src/hosts/vscode/vscode-to-file-migration.ts#L4-L15)).
   No keychain use.
 
+Pentest Swarm AI's `pentestswarm mcp setup` copies
+`Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json`
+to a `.bak` file beside it before it adds its own MCP server
+([Per-user storage in `research/pentest-swarm-ai.md`](pentest-swarm-ai.md#per-user-storage)). The
+copy holds the same keys, and the secret glob
+`*/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json.bak` flags it.
+
 ### Exclusions
 
 `.cline/data/checkpoint-scratch`, `.cline/worktrees`, `.cline/data/workspaces/chat`

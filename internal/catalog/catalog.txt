@@ -495,8 +495,10 @@ shared|AppData/Roaming/GitHub CLI/hosts.yml
 shellgpt|.config/shell_gpt
 shellgpt|AppData/Local/Temp/chat_cache
 shellgpt|AppData/Local/Temp/shell_gpt
-# Strix (~/.strix on every OS; the runs are in strix_runs under the start folder)
+# Strix (~/.strix on every OS; the runs are in strix_runs under the folder strix was
+# started from, so ~/strix_runs holds the runs started in the home)
 strix|.strix
+strix|strix_runs
 # Tabby (self-hosted server state, editor agent config, JetBrains plugin settings)
 tabby|.config/JetBrains/*/options/intellij-tabby*.xml
 tabby|.tabby
@@ -574,7 +576,7 @@ windsurf|Library/Application Support/Windsurf/User
 windsurf|Library/Application Support/Windsurf/logs
 # Xalgorix (Linux and macOS; ~/xalgorix-data is the data folder of earlier builds)
 xalgorix|.xalgorix
-xalgorix|.xalgorix.env
+xalgorix|.xalgorix.env*
 xalgorix|xalgorix-data
 # Zed (config in ~/.config/zed on macOS too; data under Library)
 zed|.config/zed
@@ -1203,6 +1205,8 @@ zed|.zed
 .vscode-mock/global-storage/tasks/*/checkpoints
 .windsurf/extensions
 .xalgorix/browser
+.xalgorix/data/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
+.xalgorix/data/sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*
 AppData/Local/A0/Browser Profiles
 AppData/Local/JetBrains/*/kilo/cli
 AppData/Local/JetBrains/*/kilo/repo-cli
@@ -1346,7 +1350,9 @@ agent-zero*/tmp/playwright
 agent-zero*/usr/.time_travel
 agent-zero*/usr/workdir/*/.venv
 agent-zero*/usr/workdir/*/node_modules
+xalgorix-data/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
 volume|.time_travel
+volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
 volume|agent-canvas/tmux
 volume|agent-canvas/workspaces
 volume|backups
@@ -1378,6 +1384,7 @@ volume|profile_pictures
 volume|repositories
 volume|runtimes
 volume|sandboxes
+volume|sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*
 volume|tmp/memory/embeddings
 volume|tmp/playwright
 volume|tool_execution_dir
@@ -1401,6 +1408,8 @@ volume|workdir/*/node_modules
 *.gemini/mcp-oauth-tokens.json
 *.gemini/oauth_creds.json
 *.gemini/settings.json
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+*.gemini/settings.json.bak
 *.gemini/tmp/*/bug-memory-*.heapsnapshot
 */Agent Zero Launcher/Local State
 */Agent Zero Launcher/docker_manager/state.json
@@ -1422,6 +1431,8 @@ volume|workdir/*/node_modules
 */User/globalStorage/rooveterinaryinc.roo-cline/settings/*mcp_settings.json
 */User/globalStorage/saoudrizwan.claude-dev/cache/remote_config_*.json
 */User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+*/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json.bak
 */User/mcp.json
 */User/profiles/*/mcp.json
 */amazon-q/data.sqlite3*
@@ -1472,6 +1483,8 @@ volume|workdir/*/node_modules
 .claude-*/sessions/*.key
 .claude.json
 .claude.json.backup*
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.claude.json.bak
 .claude/.credentials.json
 .claude/.device-keys.json
 .claude/.session_ingress_token
@@ -1510,12 +1523,16 @@ volume|workdir/*/node_modules
 .codeium/config.json
 .codeium/mcp_config.json
 .codeium/windsurf/mcp_config.json
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.codeium/windsurf/mcp_config.json.bak
 .codex/.codex-global-state.json*
 .codex/.credentials.json
 .codex/.env
 .codex/.sandbox-secrets/*
 .codex/auth.json
 .codex/config.toml
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.codex/config.toml.bak
 .codex/secrets/*
 .codex/shell_snapshots/*
 .config/.copilot/config.json
@@ -1585,6 +1602,7 @@ volume|workdir/*/node_modules
 .config/opencode/config.json
 .config/opencode/opencode.json*
 .config/opencode/service*.json*
+.config/pentestswarm/workspaces/*.yaml
 .config/pydantic-clai2/credentials-*
 .config/pydantic-clai2/logfire/logfire_credentials.json
 .config/pydantic-clai2/mcp.json
@@ -1592,6 +1610,8 @@ volume|workdir/*/node_modules
 .config/zed/development_credentials
 .config/zed/global_settings.json
 .config/zed/settings.json
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.config/zed/settings.json.bak
 .config/zed/settings_backup.json
 .continue/.configs/*/config.js*
 .continue/.env
@@ -1599,6 +1619,8 @@ volume|workdir/*/node_modules
 .continue/config.json
 .continue/config.ts
 .continue/config.yaml
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.continue/config.yaml.bak
 .continue/index/globalContext.json
 .continue/mcpServers/*
 .copilot/config.json
@@ -1612,6 +1634,8 @@ volume|workdir/*/node_modules
 .crushrc
 .cursor/auth.json
 .cursor/mcp.json
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.cursor/mcp.json.bak
 .cursor/projects/*/mcp-auth.json
 .factory/auth.encrypted
 .factory/auth.json
@@ -1791,6 +1815,7 @@ volume|workdir/*/node_modules
 .pearai/.env
 .pearai/config.json
 .pearai/config.ts
+.pentestswarm/config.yaml
 .pi/agent/auth.json
 .pi/agent/mcp-auth.json
 .pi/agent/mcp.json
@@ -1818,6 +1843,8 @@ volume|workdir/*/node_modules
 .qwen/oauth_creds.json
 .qwen/sessions/*.json
 .qwen/settings.json
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.qwen/settings.json.bak
 .qwen/settings.json.corrupted
 .qwen/settings.json.write-*/settings.json.orig
 .roo/cli-credentials.json
@@ -1841,7 +1868,9 @@ volume|workdir/*/node_modules
 .vscode-mock/global-storage/secrets.json
 .vscode-mock/global-storage/settings/*mcp_settings.json
 .vscode/mcp.json
-.xalgorix.env
+.xalgorix.env*
+.xalgorix/data/*/session.json
+.xalgorix/data/*_session.json
 .xalgorix/data/auth-profiles.json*
 .xalgorix/data/llm_keys.json*
 AppData/Local/Claude*/Cookies*
@@ -1967,6 +1996,7 @@ AppData/Roaming/devin/credentials.toml
 AppData/Roaming/devin/mcp_config.json
 AppData/Roaming/difyctl/login-pending.yml
 AppData/Roaming/difyctl/tokens.yml
+AppData/Roaming/pentestswarm/workspaces/*.yaml
 Desktop/agent-zero*/.env
 Desktop/agent-zero*/tmp/secrets.env
 Desktop/agent-zero*/tmp/settings.json
@@ -2005,6 +2035,7 @@ Library/Application Support/local-deep-research/.secret_key
 Library/Application Support/nanobot/auth/*
 Library/Application Support/oauth-cli-kit/auth/*
 Library/Application Support/open-interpreter/profiles/*
+Library/Application Support/pentestswarm/workspaces/*.yaml
 Library/Caches/langflow/*/_mcp_servers_*.json
 Library/Caches/langflow/*secret_key
 Library/HTTPStorages/com.openai.codex.binarycookies
@@ -2027,6 +2058,10 @@ crushrc
 diagnostics_[0-9]*_*.json
 kilo.json*
 opencode.json*
+xalgorix-data/*/session.json
+xalgorix-data/*_session.json
+xalgorix-data/auth-profiles.json*
+xalgorix-data/llm_keys.json*
 volume|.anthropic_oauth.json
 volume|.aws/cli/cache/*.json
 volume|.aws/config
@@ -2046,7 +2081,9 @@ volume|.kube/*
 volume|.op.env
 volume|.secret_key
 volume|.ssh/*
-volume|.xalgorix.env
+volume|.xalgorix.env*
+volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/*_session.json
+volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/session.json
 volume|[0-9a-f]*-*-*-*-*/_mcp_servers_*.json
 volume|agent-canvas/*/acp/codex/auth.json
 volume|agent-canvas/api-key.txt
@@ -2263,6 +2300,7 @@ atlarix|ATLARIX_USER_DATA_DIR|.config/Atlarix
 augment|AUGMENT_VFS_DIR|.augment/vfs
 autogen-studio|AUTOGENSTUDIO_APPDIR|.autogenstudio
 autogen-studio|AUTOGENSTUDIO_DATABASE_URI|.autogenstudio/autogen04203.db
+cai|CAI_CTR_OUTPUT_DIR|
 cai|CAI_UNATTRIBUTED_LOG|.cai_unattributed.log
 cai|CAI_WORKSPACE_DIR|.cai/workspace
 camel-ai|CAMEL_LOG_DIR|
@@ -2466,6 +2504,7 @@ home|.profile
 home|.shinit
 home|.shrc
 home|.tcshrc
+home|.xalgorix.env
 home|.xonshrc
 home|.xsessionrc
 home|.zlogin
@@ -2522,6 +2561,7 @@ system|/etc/profile.d/*.sh
 system|/etc/profile.d/sh.local
 system|/etc/security/pam_env.conf
 system|/etc/suid_profile
+system|/etc/xalgorix.env
 system|/etc/xdg/plasma-workspace/env/*.sh
 system|/etc/xonsh/rc.d/*.py
 system|/etc/xonsh/rc.d/*.xsh

@@ -715,6 +715,11 @@ The IDE's Chromium profile is collected on Linux through the CLI's `.config/curs
 ([Exclusions](#exclusions)): its `Cookies` ([Cursor IDE on Linux](#cursor-ide-on-linux)) is
 flagged by `.config/Cursor/Cookies*`, written as the catalog's other Chromium cookie lines are.
 
+Pentest Swarm AI's `pentestswarm mcp setup` copies `.cursor/mcp.json` to a `.bak` file beside it
+before it adds its own MCP server
+([Per-user storage in `research/pentest-swarm-ai.md`](pentest-swarm-ai.md#per-user-storage)). The
+copy holds the same keys, and the secret glob `.cursor/mcp.json.bak` flags it.
+
 ### Exclusions
 
 `.cursor/extensions` (extension payloads), `.cursor/worktrees` (git checkouts),

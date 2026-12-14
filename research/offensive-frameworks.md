@@ -1,15 +1,15 @@
 # AI penetration-testing tools: operator and victim traces
 
-No real install. This is the sweep of five AI penetration-testing tools, programs that let a
+No real install. This is the sweep of the AI penetration-testing tools below, programs that let a
 language model run attack tools, checked for a default per-user directory that `collect` could
 gather with catalog lines. None has one, apart from ARTEMIS's `~/codex-logs-backup/`, written only
-by a `codex autonomous` mode the supervisor does not run ([ARTEMIS](#artemis)). Five other tools of
-the same kind do keep their state in default per-user paths and are catalog agents, each with an
-agent document that holds its victim-host traces: [CAI](cai.md), [Strix](strix.md),
-[Cairn](cairn.md), [Xalgorix](xalgorix.md) and [Pentest Swarm AI](pentest-swarm-ai.md); the
-[Summary](#summary) lists them after the five. This document is not an agent document: it holds the
-evidence for each of the five tools, the reason it gets no catalog line, and what it leaves on the
-two hosts an investigator may be examining:
+by a `codex autonomous` mode the supervisor does not run ([ARTEMIS](#artemis)). Other tools of the
+same kind do keep their state in default per-user paths and are catalog agents, each with an agent
+document that holds its victim-host traces: [CAI](cai.md), [Strix](strix.md), [Cairn](cairn.md),
+[Xalgorix](xalgorix.md) and [Pentest Swarm AI](pentest-swarm-ai.md); the [Summary](#summary)
+lists them after the tools this document covers. This document is not an agent document: it holds
+the evidence for each tool it covers, the reason it gets no catalog line, and what it leaves on the
+hosts an investigator may be examining:
 
 - the **operator host**, the machine that ran the tool and its model, which DoubleAgent collects
   from;

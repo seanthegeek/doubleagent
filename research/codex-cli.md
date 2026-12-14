@@ -669,6 +669,11 @@ At `4e7b9e2` no new credential file was found: the quoted file names ending `.ag
 `codex-rs/cli` differ between the two commits only by a configuration file name, not a credential
 store.
 
+Pentest Swarm AI's `pentestswarm mcp setup` copies `.codex/config.toml` to a `.bak` file beside it
+before it adds its own MCP server
+([Per-user storage in `research/pentest-swarm-ai.md`](pentest-swarm-ai.md#per-user-storage)). The
+copy holds the same keys, and the secret glob `.codex/config.toml.bak` flags it.
+
 ### Exclusions
 
 `.codex/packages`, `.codex/cache`, `.codex/.tmp`, `.codex/tmp`, `.codex/plugins/cache`,

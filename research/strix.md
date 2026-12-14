@@ -21,7 +21,7 @@ The latest release tag is `v1.8.1`, commit
 The reviewed commit is ahead of the tag, but the files that hold every path and store named here
 (the paths, runner, agents and sessions modules, the report state and writer, the TUI history and
 approval modules, the config loader and settings, the auth, identity and update-check modules,
-the telemetry modules, the Docker client, the MCP loader, the five tool stores, the interface
+the telemetry modules, the Docker client, the MCP loader, the tool stores, the interface
 utilities and `scripts/install.sh`) were fetched raw at the tag on 2026-12-13 and are byte for
 byte the same. Every claim is from source at the reviewed commit unless it says otherwise.
 
@@ -35,15 +35,15 @@ That library was read from source at
 [`a2d82707d94bfcf2ffbcc62ea9746c5fb183804f`](https://github.com/openai/openai-agents-python/commit/a2d82707d94bfcf2ffbcc62ea9746c5fb183804f),
 the commit the `v0.19.0` tag points to, version 0.19.0
 ([pyproject.toml:3](https://github.com/openai/openai-agents-python/blob/a2d82707d94bfcf2ffbcc62ea9746c5fb183804f/pyproject.toml#L3)).
-A pip or pipx install may resolve a later 0.19.x, which was not read. Two facts rest on pages of
-the SQLite site and one on Python's `pathlib` page, each linked where used.
+A pip or pipx install may resolve a later 0.19.x, which was not read. Some facts rest on pages of
+the SQLite site and Python's `pathlib` page, each linked where used.
 
 Strix executes commands: agents run shell, browser and Python tools inside the sandbox container,
 which bind-mounts the local source trees named as targets, read-write unless marked read-only
 ([docker_client.py:268-281](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/runtime/docker_client.py#L268-L281),
 [session_manager.py:81-94](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/runtime/session_manager.py#L81-L94)).
 
-The repository holds `AGENTS.md` at its root, nine `SKILL.md` files under `skills/` (instructions
+The repository holds `AGENTS.md` at its root, `SKILL.md` files under `skills/` (instructions
 for other agents on calling Strix) and the agent's own prompt and skill library under
 `strix/agents/prompts/` and `strix/skills/`; all were read as data.
 
@@ -213,7 +213,7 @@ so its history goes with the container. None of the container's files is collect
 | --- | --- | --- | --- |
 | `STRIX_MCP_CONFIG` | the MCP server list ([loader.py:30-44](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/tools/mcp/loader.py#L30-L44)) | `.strix/mcp-servers.json` | `strix` |
 
-Two command-line flags move a file and so leave their value in shell history, a wrapper script or
+These command-line flags move a file and so leave their value in shell history, a wrapper script or
 the process command line rather than in a start-up file: `--config PATH` reads and writes the
 settings in place of `.strix/cli-config.json`
 ([cli_args.py:267-271](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/interface/cli_args.py#L267-L271),
@@ -230,9 +230,11 @@ Strix uses no `XDG_*` variable, `platformdirs` or `appdirs`.
 
 ### Credentials
 
-Each file below is written through `write_secret_text()`, mode 0600, via a sibling
-`<name>.json.tmp` that is renamed over the file; if the temporary file cannot be removed after a
-failure, it stays and still holds the secret
+Each file below but `.strix/mcp-servers.json`, which the user writes and Strix only reads
+([loader.py:116](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/tools/mcp/loader.py#L116)),
+is written through `write_secret_text()`, mode 0600, via a sibling `<name>.json.tmp` that is
+renamed over the file; if the temporary file cannot be removed after a failure, it stays and still
+holds the secret
 ([secret_files.py:15-48](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/utils/secret_files.py#L15-L48)).
 The secret globs are `.strix/cli-config.json`, `.strix/mcp-servers.json`,
 `.strix/platform-auth.json`, `.strix/subscription-auth.json` and `.strix/viewer-auth.json`, and
@@ -282,8 +284,9 @@ Neither holds a credential file.
 
 The `strix|strix_runs` project catalog entry collects `strix_runs/` whole
 ([Run folders](#run-folders)) from every project that another agent's state or the `-p` option
-names, since Strix records no project path of its own under the home. A `strix_runs` folder in a
-directory no source names is not collected.
+names, since Strix records no project path of its own under the home. The home catalog line
+`strix|strix_runs` collects `~/strix_runs`, which holds the runs started in the home. A
+`strix_runs` folder in any other directory that no source names is not collected.
 
 Also read inside a project, not written: `.strixignore` in a source tree `strix cloud` uploads
 ([source_upload.py:663](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/interface/cloud/source_upload.py#L663)).
@@ -328,7 +331,7 @@ hash of the run folder's path, so it joins a run found by other means but cannot
 
 Strix has no command that deletes a run; a run goes when its folder is removed by hand, which
 takes `agents.db` with it. Inside a live run, an agent's conversation is rewritten, not appended,
-in four cases, each by clearing the agent's session and adding the kept items back
+in these cases, each by clearing the agent's session and adding the kept items back
 ([sessions.py:101-156](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/core/sessions.py#L101-L156)):
 
 - automatic compaction, on by default (`STRIX_CONTEXT_AUTO_COMPACT`), which replaces the older
@@ -438,7 +441,7 @@ User items Strix injects are told apart by their opening text. An agent's first 
 task. A message from the operator is a plain user item; one from another agent or the system is
 wrapped as `[Message from <name> (<id>) | type=<type> | priority=<p>]`
 ([agents.py:708-725](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/core/agents.py#L708-L725)).
-`== Inherited context from parent` opens a sub-agent's inherited context; two fixed
+`== Inherited context from parent` opens a sub-agent's inherited context; fixed
 no-tool-call nudges and `[NOTICE]`, `[URGENT]` and `[CRITICAL]` turn and cost budget warnings
 follow
 ([live_view.py:450-471](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/interface/tui/live_view.py#L450-L471));
@@ -844,7 +847,7 @@ with the Caido proxy listening on port 48080 inside it
 - Every request from the container passes the local Caido proxy (`http_proxy`, `https_proxy`,
   `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` set to `127.0.0.1:48080`)
   ([docker-entrypoint.sh:86-97](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/containers/docker-entrypoint.sh#L86-L97)),
-  unless `STRIX_DISABLE_PROXY=1`
+  unless the operator turns the proxy off
   ([docker-entrypoint.sh:20](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/containers/docker-entrypoint.sh#L20));
   the target sees the forwarded request.
 - Python and `curl` requests carry their libraries' own User-Agents. The prompt tells the model

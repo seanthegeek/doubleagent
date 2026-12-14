@@ -943,6 +943,11 @@ install):
   `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN` (docs /iam precedence list). Anthropic profiles
   live outside: `~/.config/anthropic` / `%APPDATA%\Anthropic` (docs /iam).
 
+Pentest Swarm AI's `pentestswarm mcp setup` copies `.claude.json` to a `.bak` file beside it before
+it adds its own MCP server
+([Per-user storage in `research/pentest-swarm-ai.md`](pentest-swarm-ai.md#per-user-storage)). The
+copy holds the same keys, and the secret glob `.claude.json.bak` flags it.
+
 ### Exclusions
 
 Patterns are relative to the home: `.claude/plugins/marketplaces` (git clones, 13.7 MB for the

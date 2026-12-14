@@ -77,20 +77,20 @@
 +  "projects": [],
 @@ after
    "counts": {
--    "collected": 1139,
-+    "collected": 974,
+-    "collected": 1160,
++    "collected": 993,
 @@ after
      "symlink": 18,
--    "skipped_excluded": 438,
-+    "skipped_excluded": 429,
+-    "skipped_excluded": 443,
++    "skipped_excluded": 432,
 @@ after
      "error_copy": 0,
 -    "skipped_unmatched_volume": 1,
 +    "skipped_unmatched_volume": 0,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27868
-+    "collected_bytes": 23512
+-    "collected_bytes": 28696
++    "collected_bytes": 24216
 @@ after
    "docker": {
 -    "volumes_found": 5,
@@ -219,5 +219,5 @@
 -      {
 @@ after
      },
--    "files_searched": 151,
-+    "files_searched": 137,
+-    "files_searched": 154,
++    "files_searched": 140,

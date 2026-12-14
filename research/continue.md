@@ -187,6 +187,11 @@ not determined; the catalog's `globalStorage/continue.continue` lines do not cov
   decryptable only with the key in the editor's `state.vscdb`.
 - No OS keychain use by the core.
 
+Pentest Swarm AI's `pentestswarm mcp setup` copies `.continue/config.yaml` to a `.bak` file beside
+it before it adds its own MCP server
+([Per-user storage in `research/pentest-swarm-ai.md`](pentest-swarm-ai.md#per-user-storage)). The
+copy holds the same keys, and the secret glob `.continue/config.yaml.bak` flags it.
+
 ### Exclusions
 
 `.continue/index/lancedb`, `.continue/index/*.sqlite`, `.continue/.utils`,

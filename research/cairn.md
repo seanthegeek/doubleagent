@@ -22,7 +22,7 @@ The repository is [oritera/Cairn](https://github.com/oritera/Cairn), read at
 (2026-05-10, "chore: bump version to v0.2.1"); the reviewed commit is ahead of it and writes
 differently, as [Format versions](#format-versions) says. Earlier tags were not read.
 
-Evidence levels: the server, the dispatcher, the Compose file, the two Dockerfiles and the
+Evidence levels: the server, the dispatcher, the Compose file, the Dockerfiles and the
 packaged prompts are source at the reviewed commit. What the coding agents write rests on
 DoubleAgent's documents for them, written from other builds than the ones the worker image pins
 ([Confidence](#confidence)). One vendor page was read: Claude Code's
@@ -60,7 +60,7 @@ with tag `v0.2.1` compared; nothing was built, pulled or run.
 Cairn writes one store of its own, the server's SQLite database. Its default path is
 `Path.home() / ".local" / "share" / "cairn" / "cairn.db"`
 ([db.py:8](https://github.com/oritera/Cairn/blob/8e7e0ea67552383851dfcabfba0c4e9c8d007878/cairn/src/cairn/server/db.py#L8)), with no platform branch and no `XDG_DATA_HOME`
-lookup, so it is `~/.local/share/cairn/cairn.db` on Linux and macOS, the two systems the
+lookup, so it is `~/.local/share/cairn/cairn.db` on Linux and macOS, the systems the
 [README's prerequisites](https://github.com/oritera/Cairn/blob/8e7e0ea67552383851dfcabfba0c4e9c8d007878/README.md#L133-L137) name. The server creates the folder on start and
 opens the database in write-ahead-log mode, so `cairn.db-wal` and `cairn.db-shm` sit beside it
 ([db.py:85-93](https://github.com/oritera/Cairn/blob/8e7e0ea67552383851dfcabfba0c4e9c8d007878/cairn/src/cairn/server/db.py#L85-L93),
@@ -246,7 +246,7 @@ stores, as their own documents say. Not relocation variables: `HOME` and `USERPR
 ### Exclusions
 
 None. `~/.local/share/cairn` holds only the database. The worker image (Kali with
-`kali-linux-headless`, exploit and wordlist repositories and three coding agents,
+`kali-linux-headless`, exploit and wordlist repositories and coding agents,
 [container/Dockerfile:1-69](https://github.com/oritera/Cairn/blob/8e7e0ea67552383851dfcabfba0c4e9c8d007878/container/Dockerfile#L1-L69)) lives in Docker's image store, not
 under a home.
 
@@ -429,7 +429,7 @@ intent, read in `rowid` order
 | `creator` | string | console actor name, default `Human` | |
 | `created_at` | string | `YYYY-MM-DDTHH:MM:SSZ` | |
 
-The three bookkeeping tables
+The bookkeeping tables
 ([settings.py:9-23](https://github.com/oritera/Cairn/blob/8e7e0ea67552383851dfcabfba0c4e9c8d007878/cairn/src/cairn/server/routers/settings.py#L9-L23),
 [models.py:8-10](https://github.com/oritera/Cairn/blob/8e7e0ea67552383851dfcabfba0c4e9c8d007878/cairn/src/cairn/server/models.py#L8-L10)):
 
