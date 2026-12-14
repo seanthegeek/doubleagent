@@ -385,7 +385,7 @@ Three behaviors shape a target's logs:
 - **Smart scan.** `POST /api/intelligence/smart-scan` runs up to 5 tools at once in a thread pool
   ([hexstrike_server.py:9672-9690](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L9672-L9690)).
   For a web target the first five in its fixed table are nmap, gobuster, nuclei, nikto and sqlmap
-  ([hexstrike_server.py:584-607](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L584-L607)),
+  ([hexstrike_server.py:584-607](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L584-L607)).
   Each tool's function has its own defaults when a value is missing: nmap `-sV`, gobuster
   `dir` with `/usr/share/wordlists/dirb/common.txt`, and sqlmap `--batch --random-agent`
   ([hexstrike_server.py:9825-9898](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L9825-L9898)).
@@ -399,9 +399,7 @@ Three behaviors shape a target's logs:
   Worked out from the code, not run: the smart scan's nmap is
   `nmap -sS -sV -p 1-1000 --max-retries 2 <target>`, its gobuster uses
   `directory-list-2.3-medium.txt`, and its sqlmap gets no `additional_args` from the optimizer,
-  so it keeps `--batch --random-agent`. When the optimizer detects Cloudflare, Incapsula or
-  Sucuri, the `stealth` settings replace these
-  ([hexstrike_server.py:4810-4821](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L4810-L4821), [hexstrike_server.py:4825-4842](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L4825-L4842)).
+  so it keeps `--batch --random-agent`.
   `--random-agent` means the smart scan's sqlmap does not carry sqlmap's own User-Agent.
 - **Retries.** A failed nmap, gobuster, nuclei, feroxbuster or ffuf run is repeated up to 3 times
   with a pause, each time with gentler flags appended, such as `-T2` for nmap
@@ -580,7 +578,7 @@ The client always sends nmap's `additional_args`, so the server's `-T4 -Pn` defa
 ([server.py:178](https://github.com/Wh0am123/MCP-Kali-Server/blob/00154c053845b2ec4c3eef49ad09dd9bb2d3b7aa/server.py#L178))
 never applies through it (read from the code, not run). `-sC` runs Nmap's default scripts, which
 send HTTP requests with the scripting engine's User-Agent; `-sV` alone sends only version probes.
-Every route but `metasploit_run` and `execute_command` appends the model's `additional_args`, so
+Every route but `metasploit_run` and `execute_command` passes the model's `additional_args`, so
 any flag, one that sets a User-Agent or a delay included, can be added. No delay or order is fixed,
 and a scan ends at most 180 seconds after it began unless the model detaches it.
 

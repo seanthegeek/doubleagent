@@ -98,10 +98,11 @@ the server records about such a connection (account, source address) is not docu
   initial access log all hold Badger authentication tokens, by the vendor's descriptions above.
   Their record shapes are not documented.
 - Operator logins. The v2.2 API scripts take the account on the command line; the vendor's usage
-  example has the shape `api_list_listener.py -user <name> -password <password> -handler
-  192.0.2.10:8443` (address replaced here with a reserved one). So an operator's user name,
-  password and the server's address can appear in shell history and process lists. Where the server
-  keeps operator accounts is not documented.
+  example has the shape
+  `api_list_listener.py -user <name> -password <password> -handler 192.0.2.10:8443`
+  (address replaced here with a reserved one). So an operator's user name, password and the
+  server's address can appear in shell history and process lists. Where the server keeps operator
+  accounts is not documented.
 - Licensing. Since v2.0 a license is tied "to the specific host on which it is activated ...
   through hardware checks on the host", and the vendor is "moving away from supporting offline
   activation" (v2.0). An activated server has therefore been in contact with the vendor (inference);

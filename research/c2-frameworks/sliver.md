@@ -27,11 +27,11 @@ in `client/command/generate/commands.go`, one panic string in the implant's Wire
 the DNS canary lookup in `server/db/helpers.go`) change nothing this page describes. A host running
 `v1.7.9` writes what this page describes.
 
-Go standard-library formats rest on the Go documentation: the [Go log package
-constants](https://pkg.go.dev/log#pkg-constants) and [log/slog
-JSONHandler](https://pkg.go.dev/log/slog#JSONHandler.Handle) (both fetched 2026-12-13). SQLite
-behavior on delete rests on [SQLite PRAGMA
-secure_delete](https://www.sqlite.org/pragma.html#pragma_secure_delete) (fetched 2026-12-13).
+Go standard-library formats rest on the Go documentation: the
+[Go log package constants](https://pkg.go.dev/log#pkg-constants) and
+[log/slog JSONHandler](https://pkg.go.dev/log/slog#JSONHandler.Handle) (both fetched 2026-12-13).
+SQLite behavior on delete rests on
+[SQLite PRAGMA secure_delete](https://www.sqlite.org/pragma.html#pragma_secure_delete) (fetched 2026-12-13).
 
 ## Operator host
 
@@ -180,8 +180,8 @@ It offers the tools `list_sessions_and_beacons`, `fs_ls`, `fs_cd`, `fs_cat`, `fs
   The listen address, transport and server name are flags; nothing stores them.
 
 The project's documentation shows the entries an operator adds to Codex (`[mcp_servers.sliver]`
-with `args = ["mcp", "--config", ...]`) and to Claude Code (`claude mcp add sliver --
-/path/to/sliver-client mcp --config ...`)
+with `args = ["mcp", "--config", ...]`) and to Claude Code
+(`claude mcp add sliver -- /path/to/sliver-client mcp --config ...`)
 ([MCP.md:10-22](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/docs/sliver-docs/pages/docs/md/MCP.md#L10-L22)),
 so an AI agent's MCP settings naming `sliver-client` and a `.cfg` path point here. The same page
 says `mcp start` also works from the `sliver-server` console
@@ -565,9 +565,8 @@ The shape this gives, by inference: a `notepad.exe` or `spoolsv.exe` whose paren
 process, with no command-line arguments unless `--process-arguments` was given.
 
 The `shell` command starts, on Windows,
-`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoExit -Command
-[Console]::OutputEncoding=[Text.UTF8Encoding]::UTF8`, or `C:\Windows\System32\cmd.exe` when
-PowerShell is missing
+`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoExit -Command [Console]::OutputEncoding=[Text.UTF8Encoding]::UTF8`,
+or `C:\Windows\System32\cmd.exe` when PowerShell is missing
 ([implant/sliver/shell/shell_windows.go:33-53](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/implant/sliver/shell/shell_windows.go#L33-L53));
 on Linux, macOS and the BSDs, `/bin/bash`, or `/bin/sh` when bash is missing, under a
 pseudo-terminal

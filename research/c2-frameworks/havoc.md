@@ -83,8 +83,8 @@ The teamserver takes its working folder from `os.Getwd()`
     bad header, path or User-Agent it carried
     ([http.go:143-170](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/teamserver/pkg/handlers/http.go#L143-L170)).
   - `agents/<AgentID>/Console_<AgentID>.log`, the per-implant console transcript, append only. A
-    command is written as `[Time: <t>] [User: <operator>] [TaskID: <id>] <AgentType> => <command
-    line>` between newlines ([demon.go:41](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/teamserver/pkg/logr/demon.go#L41)); output as
+    command is written as
+    `[Time: <t>] [User: <operator>] [TaskID: <id>] <AgentType> => <command line>` between newlines ([demon.go:41](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/teamserver/pkg/logr/demon.go#L41)); output as
     `[<t>] [+|-|*|^] <message>` followed by the raw output text
     ([demon.go:109-125](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/teamserver/pkg/logr/demon.go#L109-L125)). `<t>` is UTC, day first,
     to the second: `time.Now().UTC().Format("02/01/2006 15:04:05")`

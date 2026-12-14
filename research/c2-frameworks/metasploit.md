@@ -78,8 +78,8 @@ A framework process creates `logs/`, `logs/sessions/`, `loot/`, `local/`, `modul
 | `db/` | the private PostgreSQL cluster `msfdb` makes | [msfdb:37-39](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/msfdb#L37-L39) |
 | `store/module_metadata_cache.json`, `javacache/` | rebuildable caches | [store.rb:114](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/modules/metadata/store.rb#L114), [java.rb:24-25](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/exploit/java.rb#L24-L25) |
 
-Loot files are named `<YYYYmmddHHMMSS>_<workspace>_<target address>_<loot type>_<6 random
-digits>.<extension>`, in local time ([report.rb:439-445](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/auxiliary/report.rb#L439-L445)). The
+Loot files are named
+`<YYYYmmddHHMMSS>_<workspace>_<target address>_<loot type>_<6 random digits>.<extension>`, in local time ([report.rb:439-445](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/auxiliary/report.rb#L439-L445)). The
 persistence cleanup folder uses the target's computer name and `%Y%m%d.%M%S`, minutes and seconds
 with no hour, and is written unless the module's `CleanUpRc` option is false
 ([persistence.rb:18-34](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/exploit/local/persistence.rb#L18-L34)).
@@ -218,8 +218,8 @@ history, or the MCP client's settings entry that launches `msfmcpd` or Metasploi
 
 ### Logs and temp files
 
-- `logs/framework.log` is always on; lines are `[MM/DD/YYYY HH:MM:SS] [<e|w|i|d>(<level>)]
-  <source>: <message>` in local time ([logging.rb:19-37](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/base/logging.rb#L19-L37),
+- `logs/framework.log` is always on; lines are
+  `[MM/DD/YYYY HH:MM:SS] [<e|w|i|d>(<level>)] <source>: <message>` in local time ([logging.rb:19-37](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/base/logging.rb#L19-L37),
   [stream.rb:23-31](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/rex/logging/sinks/stream.rb#L23-L31)).
 - `logs/console.log`, when `ConsoleLogging` is set, holds every typed and printed line with no
   timestamps ([shell.rb:385-393](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/rex/ui/text/shell.rb#L385-L393)).
@@ -256,8 +256,8 @@ reboot.
   unless `SERVICE_PERSIST` is set ([psexec.rb:34](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/exploit/remote/smb/client/psexec.rb#L34)).
   Its Command target writes `\Windows\Temp\<8 to 16 random letters>.bat` and a `.txt` output file
   of the same shape ([psexec.rb:221-223](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/exploit/remote/smb/client/psexec.rb#L221-L223)), runs
-  `%COMSPEC% /C echo <command> ^> %SYSTEMDRIVE%<txt> > <bat> & %COMSPEC% /C start %COMSPEC% /C
-  <bat>` ([psexec.rb:244](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/exploit/remote/smb/client/psexec.rb#L244)) and then removes the batch
+  `%COMSPEC% /C echo <command> ^> %SYSTEMDRIVE%<txt> > <bat> & %COMSPEC% /C start %COMSPEC% /C <bat>`
+  ([psexec.rb:244](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/exploit/remote/smb/client/psexec.rb#L244)) and then removes the batch
   file ([psexec.rb:270](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/exploit/remote/smb/client/psexec.rb#L270)).
 - **`getsystem`** in Meterpreter on Windows: one technique writes a service DLL to the temp folder
   as `<service name>.dll` and runs `rundll32.exe <path>,a /p:<service name>`
@@ -349,7 +349,7 @@ time-provider persistence modules were not read.
   prefix and is empty by default ([reverse_http.rb:50](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/handler/reverse_http.rb#L50)).
 - `HttpUserAgent` defaults to one picked at random from a fixed built-in list of browser strings,
   whose Chrome strings are pinned at Chrome 131
-  ([reverse_http.rb:70-74](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/handler/reverse_http.rb#L70-L74), [user_agent.rb:11-17](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/rex/user_agent.rb#L11-L17),
+  ([reverse_http.rb:70-74](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/handler/reverse_http.rb#L70-L74), [user_agent.rb:11-22](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/rex/user_agent.rb#L11-L22),
   [user_agent.rb:12-15](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/rex/user_agent.rb#L12-L15)).
 - The handler answers with `Server: Apache`, and a request that is not from a payload gets
   `<html><body><h1>It works!</h1></body></html>` ([reverse_http.rb:75-83](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/handler/reverse_http.rb#L75-L83));
