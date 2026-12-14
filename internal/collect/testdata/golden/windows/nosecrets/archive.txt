@@ -18,6 +18,10 @@
 "./fs/Users/alice/.cache/little-coder/log.txt" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.cache/open-interpreter/" type 5
 "./fs/Users/alice/.cache/open-interpreter/telemetry_user_id" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
+"./fs/Users/alice/.cai/" type 5
+"./fs/Users/alice/.cai/logs/" type 5
+"./fs/Users/alice/.cai/logs/cai_0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b_20261002_140001_alice_windows_10_203_0_113_7.jsonl" 4a70007d61fa2b8efa9da49e1b13f2bc3644a25ea740c6ef9437bbd5e11485e7
+"./fs/Users/alice/.cai_unattributed.log" b676c35963d50b5cde641afedacc3213a482eafc2636d5a308dbf99ac16e4b13
 "./fs/Users/alice/.camel/" type 5
 "./fs/Users/alice/.camel/skills/" type 5
 "./fs/Users/alice/.camel/skills/s1/" type 5
@@ -327,6 +331,8 @@
 "./fs/Users/alice/.pearai/sessions/" type 5
 "./fs/Users/alice/.pearai/sessions/s1.json" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.pearai/sessions/sessions.json" b52d4568835e91d7778037ce1eb5ee140f8702c4933d3d24d1c00c03851c3bcf
+"./fs/Users/alice/.pentestswarm/" type 5
+"./fs/Users/alice/.pentestswarm/authorization.log" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 "./fs/Users/alice/.pi/" type 5
 "./fs/Users/alice/.pi/agent/" type 5
 "./fs/Users/alice/.pi/agent/2026-10-01T00-00-00-000Z_u2.jsonl" dc7a4cc8f9d1a95ed7ceea5fcf35d6c6ca275d7ff3d835b272ba7b5b8a27c8ed
@@ -549,6 +555,9 @@
 "./fs/Users/alice/agent-zero/main/usr/chats/acp1/chat.json" 2a961ab8f87b068a5aec0502de7d27d84ea528cb474c0a67e600a611fb039e8f
 "./fs/Users/alice/agent-zero/main/usr/chats/c1/" type 5
 "./fs/Users/alice/agent-zero/main/usr/chats/c1/chat.json" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
+"./fs/Users/alice/strix_runs/" type 5
+"./fs/Users/alice/strix_runs/example-com_1a2b/" type 5
+"./fs/Users/alice/strix_runs/example-com_1a2b/run.json" df74ae5f87b05e1d6b7d1e0348bcbb62584fa1fea1c1cedc54f28007a547b101
 "./fs/Users/ivan/" type 5
 "./fs/Users/ivan/AppData/" type 5
 "./fs/Users/ivan/AppData/Local/" type 5
@@ -999,6 +1008,9 @@
 "./fs/proj/.idea/" type 5
 "./fs/proj/.idea/cody_history.xml" 708851839fd0331b3a77516620c952fa34f9418911ae7c20734063878367825c
 "./fs/proj/CLAUDE.md" 8eca92db56d5bb358e2e583567ae8de831517a4558aae76dfc8f077a2059b131
+"./fs/proj/strix_runs/" type 5
+"./fs/proj/strix_runs/example-com_1a2b/" type 5
+"./fs/proj/strix_runs/example-com_1a2b/run.json" df74ae5f87b05e1d6b7d1e0348bcbb62584fa1fea1c1cedc54f28007a547b101
 "./fs/qwenproj/" type 5
 "./fs/qwenproj/.qwenignore" bcae0416621b3db43d8cba1e4454a792c7af9e4b7287e51056efc5a215d95839
 "./fs/qwenproj/QWEN.md" 4e6cec119583404b3be8a2c17abb96ec4b8456ca076e048e916338c9f17b6ae8

@@ -164,6 +164,14 @@ Project tools and shell frameworks:
 | Bash-it | `.bash_it/custom/*.bash`, `.bash_it/custom/*/*.bash` | `home` | [`bash_it.sh:91-98`](https://github.com/Bash-it/bash-it/blob/72ea9e285fe1828977d1cd2bc596b901bcc57440/bash_it.sh#L91-L98), [`docs/installation.rst:8`](https://github.com/Bash-it/bash-it/blob/72ea9e285fe1828977d1cd2bc596b901bcc57440/docs/installation.rst#L8) |
 | Oh My Fish | `.config/omf/before.init.fish`, `.config/omf/init.fish` | `home` | [`init.fish:1-8`](https://github.com/oh-my-fish/oh-my-fish/blob/043699af326b1d4fcfaf1b2e591d830d1d53506a/init.fish#L1-L8), [`init.fish:49`](https://github.com/oh-my-fish/oh-my-fish/blob/043699af326b1d4fcfaf1b2e591d830d1d53506a/init.fish#L49), [`lib/require.fish:33`](https://github.com/oh-my-fish/oh-my-fish/blob/043699af326b1d4fcfaf1b2e591d830d1d53506a/lib/require.fish#L33) |
 
+Agents that load a settings file into their own environment:
+
+| Shell or mechanism | Files searched | Scope | Source |
+| --- | --- | --- | --- |
+| CAI continuous ops | `.cai/.env`, `.cai/continuous_ops/*/.env` | `home` | [`loop_runner.py:511-516`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L511-L516), [`loop_runner.py:148-168`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L148-L168), [`wizard.py:853`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/wizard.py#L853) |
+| Xalgorix | `.xalgorix.env` | `home` | [`config.go:530-538`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L530-L538) |
+| Xalgorix | `/etc/xalgorix.env` | `system` | [`config.go:527-528`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/config/config.go#L527-L528) |
+
 A responder reading a matched line will see the variable set in the syntax of its file:
 `export NAME=value`
 ([`src/dash.1:1248-1251`](https://github.com/tklauser/dash/blob/057cd650a4edd5856213d431a974ff35c6594489/src/dash.1#L1248-L1251))

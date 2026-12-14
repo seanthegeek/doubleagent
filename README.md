@@ -8,8 +8,9 @@ Antigravity, Codex CLI, Copilot CLI, Cursor, Windsurf, Aider and VS Code
 chat extensions; autonomous agents such as Hermes, Agent Zero and
 OpenClaw; agent framework studios and CLIs such as AutoGen Studio, CrewAI
 and MetaGPT; self-hosted agent and workflow automation platforms such as
-n8n, Flowise, Langflow and Dify; voice daemons that hand coding tasks to
-other agents, such as Qwen Live; Ollama; and others. The
+n8n, Flowise, Langflow and Dify; AI penetration-testing agents such as
+CAI, Strix, Xalgorix and Pentest Swarm AI; voice daemons that hand coding
+tasks to other agents, such as Qwen Live; Ollama; and others. The
 [agents page](docs/supported-agents.md) lists every one of them.
 
 DoubleAgent supplements the responder's EDR (endpoint detection and

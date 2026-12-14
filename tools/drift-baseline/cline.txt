@@ -19,5 +19,4 @@ check_tables_research|credential-wording|can embed `settings/composio/*.json`
 check_tables_research|line-unnamed|home .*-server*/data/User/globalStorage/saoudrizwan.claude-dev
 check_tables_research|line-unnamed|home .config/*/User/globalStorage/saoudrizwan.claude-dev
 check_tables_research|line-unnamed|home AppData/Roaming/*/User/globalStorage/saoudrizwan.claude-dev
-check_tables_research|line-unnamed|home Library/Application Support/*/User/globalStorage/saoudrizwan.claude-dev
 check_tables_research|line-unnamed|secret .cline/data/settings/composio/*.json

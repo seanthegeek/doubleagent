@@ -298,7 +298,18 @@ the page has one.
      the item before it and names nothing up to the next comma, semicolon,
      colon or full stop. A Fixtures sample is a record as an install wrote
      it, redacted.
-4. `## Confidence`: one list for both halves, confidence per item and what
+4. `## Victim host`, optional, for an agent that acts on other hosts (an AI
+   penetration-testing agent): what the agent leaves on the hosts it
+   attacks, recorded at the same depth as the operator side above. It holds
+   these `###` sections in this order, each saying "None found." with what
+   was searched when it has nothing: `Files written`, `Persistence`,
+   `Services, named pipes and processes`, `Network defaults` and
+   `What the operating system records`. The last links the sections of
+   [`research/offensive-frameworks.md`](offensive-frameworks.md) on where the
+   operating system records traces, and its scanner sections, rather than
+   copying them. The section describes defaults and what they leave, never
+   how to change a default to avoid detection.
+5. `## Confidence`: one list for both halves, confidence per item and what
    could not be determined, holding no fact the body states and no item it
    has answered. A confidence paragraph elsewhere is a defect.
 

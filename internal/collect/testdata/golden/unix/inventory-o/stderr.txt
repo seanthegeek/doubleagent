@@ -4,6 +4,7 @@ NOTE: --inventory writes nothing; -o {OUT}/inv-o ignored
 Docker volumes in {WORK}/root/var/lib/docker/volumes
   [agent-zero] {WORK}/root/var/lib/docker/volumes/a0_usr/_data
   [claude-code] {WORK}/root/var/lib/docker/volumes/openclaw_home/_data
+  [xalgorix] {WORK}/root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data
 Docker volumes in {WORK}/root/home/alice/.local/share/docker/volumes
   [tabby] {WORK}/root/home/alice/.local/share/docker/volumes/tabby_data/_data
 User alice ({WORK}/root/home/alice)
@@ -23,6 +24,10 @@ User alice ({WORK}/root/home/alice)
   [atlarix] {WORK}/root/home/alice/.atlarix
   [atlarix] {WORK}/root/home/alice/.config/Atlarix
   [autogen-studio] {WORK}/root/home/alice/.autogenstudio
+  [cai] {WORK}/root/home/alice/.cai
+  [cai] {WORK}/root/home/alice/.cai_unattributed.log
+  [cai] {WORK}/root/home/alice/.config/systemd/user/cai-cops-run_0123456789ab.service
+  [cairn] {WORK}/root/home/alice/.local/share/cairn
   [camel-ai] {WORK}/root/home/alice/.camel/gmail_token.json
   [camel-ai] {WORK}/root/home/alice/.camel/skills
   [camel-ai] {WORK}/root/home/alice/.config/camel
@@ -40,6 +45,7 @@ User alice ({WORK}/root/home/alice)
   [claude-code] {WORK}/root/home/alice/.claude-work/sessions/4343.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.key
   [claude-code] {WORK}/root/home/alice/.claude.json
   [claude-code] {WORK}/root/home/alice/.claude.json.backup
+  [claude-code] {WORK}/root/home/alice/.claude.json.bak
   [claude-code] {WORK}/root/home/alice/.local/state/claude
   [claude-desktop] {WORK}/root/home/alice/.config/Claude
   [cline] {WORK}/root/home/alice/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev
@@ -157,6 +163,8 @@ User alice ({WORK}/root/home/alice)
   [openhands] {WORK}/root/home/alice/.openhands
   [pearai] {WORK}/root/home/alice/.config/pearai/User
   [pearai] {WORK}/root/home/alice/.pearai
+  [pentest-swarm-ai] {WORK}/root/home/alice/.config/pentestswarm
+  [pentest-swarm-ai] {WORK}/root/home/alice/.pentestswarm
   [pi] {WORK}/root/home/alice/.pi
   [pydantic-clai] {WORK}/root/home/alice/.config/pydantic-clai2
   [pydantic-clai] {WORK}/root/home/alice/.local/state/pydantic-clai2
@@ -167,6 +175,8 @@ User alice ({WORK}/root/home/alice)
   [roo-code] {WORK}/root/home/alice/.roo
   [roo-code] {WORK}/root/home/alice/.vscode-mock
   [shellgpt] {WORK}/root/home/alice/.config/shell_gpt
+  [strix] {WORK}/root/home/alice/.strix
+  [strix] {WORK}/root/home/alice/strix_runs
   [tabby] {WORK}/root/home/alice/.config/JetBrains/IntelliJIdea2025.2/options/intellij-tabby.xml
   [tabby] {WORK}/root/home/alice/.tabby
   [tabby] {WORK}/root/home/alice/.tabby-client
@@ -176,7 +186,12 @@ User alice ({WORK}/root/home/alice)
   [twinny] {WORK}/root/home/alice/.twinny
   [vscode] {WORK}/root/home/alice/.config/Code/User
   [vscode] {WORK}/root/home/alice/.vscode-server/data/User
+  [windsurf] {WORK}/root/home/alice/.codeium
   [windsurf] {WORK}/root/home/alice/.windsurf
+  [xalgorix] {WORK}/root/home/alice/.xalgorix
+  [xalgorix] {WORK}/root/home/alice/.xalgorix.env
+  [xalgorix] {WORK}/root/home/alice/.xalgorix.env.tmp-1234567890
+  [xalgorix] {WORK}/root/home/alice/xalgorix-data
 User ollama ({WORK}/root/home/ollama)
   [ollama] {WORK}/root/home/ollama/.ollama
 User svc-ollama ({WORK}/root/usr/share/ollama)
@@ -219,6 +234,9 @@ User bob ({WORK}/root/Users/bob)
   [antigravity] {WORK}/root/Users/bob/Library/Logs/Antigravity
   [atlarix] {WORK}/root/Users/bob/.atlarix
   [atlarix] {WORK}/root/Users/bob/Library/Application Support/Atlarix
+  [cai] {WORK}/root/Users/bob/.cai
+  [cai] {WORK}/root/Users/bob/.cai_unattributed.log
+  [cairn] {WORK}/root/Users/bob/.local/share/cairn
   [camel-ai] {WORK}/root/Users/bob/.camel/skills (through the symlinked directory {WORK}/root/Users/bob/.camel, archived under {WORK}/root/Users/bob/dotfiles/camel/skills)
   [chatgpt-desktop] {WORK}/root/Users/bob/Library/Application Support/Codex/Default
   [chatgpt-desktop] {WORK}/root/Users/bob/Library/Application Support/Codex/executor-plugins
@@ -230,6 +248,7 @@ User bob ({WORK}/root/Users/bob)
   [claude-code] {WORK}/root/Users/bob/Applications/Claude Code URL Handler.app
   [claude-code] {WORK}/root/Users/bob/Library/Caches/claude-cli-nodejs
   [claude-desktop] {WORK}/root/Users/bob/Library/Application Support/Claude
+  [cline] {WORK}/root/Users/bob/Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev
   [cline] {WORK}/root/Users/bob/Library/Application Support/Cursor/User/globalStorage/saoudrizwan.claude-dev
   [codex-cli] {WORK}/root/Users/bob/.codex
   [codex-cli] {WORK}/root/Users/bob/Documents/Codex
@@ -267,8 +286,12 @@ User bob ({WORK}/root/Users/bob)
   [openclaw] {WORK}/root/Users/bob/Library/LaunchAgents/ai.openclaw.gateway.plist
   [opencode] {WORK}/root/Users/bob/Library/Application Support/ai.opencode.desktop
   [openhands] {WORK}/root/Users/bob/Library/Application Support/OpenHands Agent Canvas
+  [pentest-swarm-ai] {WORK}/root/Users/bob/Library/Application Support/pentestswarm
   [pi] {WORK}/root/Users/bob/.pi
+  [strix] {WORK}/root/Users/bob/.strix
   [vscode] {WORK}/root/Users/bob/Library/Application Support/Code/User
+  [xalgorix] {WORK}/root/Users/bob/.xalgorix
+  [xalgorix] {WORK}/root/Users/bob/.xalgorix.env
   [zed] {WORK}/root/Users/bob/.config/zed
   [zed] {WORK}/root/Users/bob/Library/Application Support/Zed
 User heidi ({WORK}/root/Users/heidi)
@@ -314,6 +337,7 @@ User heidi ({WORK}/root/Users/heidi)
   [open-interpreter] {WORK}/root/Users/heidi/AppData/Local/Open Interpreter
   [open-interpreter] {WORK}/root/Users/heidi/AppData/Local/open-interpreter
   [opencode] {WORK}/root/Users/heidi/AppData/Roaming/ai.opencode.desktop
+  [pentest-swarm-ai] {WORK}/root/Users/heidi/AppData/Roaming/pentestswarm
   [pi] {WORK}/root/Users/heidi/.pi
   [shellgpt] {WORK}/root/Users/heidi/AppData/Local/Temp/chat_cache
   [vscode] {WORK}/root/Users/heidi/AppData/Roaming/Code/User

@@ -1,0 +1,17 @@
+# the base file with these changes: each hunk follows the lines it quotes
+@@ after
+   "options": {
+-    "full": false,
++    "full": true,
+@@ after
+   "counts": {
+-    "collected": 1153,
+-    "symlink": 18,
+-    "skipped_excluded": 443,
++    "collected": 1604,
++    "symlink": 19,
++    "skipped_excluded": 0,
+@@ after
+     "error_read": 0,
+-    "collected_bytes": 28412
++    "collected_bytes": 330140

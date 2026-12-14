@@ -482,6 +482,11 @@ find another program's settings ([`terminalSetup.ts:205-208`](https://github.com
   ([`cli/src/config/extensions/extensionSettings.ts:28-29`](https://github.com/google-gemini/gemini-cli/blob/6814e00d6b148c3a1d57244d5d7040f7c541009d/packages/cli/src/config/extensions/extensionSettings.ts#L28-L29),
   [`114-126`](https://github.com/google-gemini/gemini-cli/blob/6814e00d6b148c3a1d57244d5d7040f7c541009d/packages/cli/src/config/extensions/extensionSettings.ts#L114-L126)).
 
+Pentest Swarm AI's `pentestswarm mcp setup` copies `.gemini/settings.json` to a `.bak` file beside
+it before it adds its own MCP server
+([Per-user storage in `research/pentest-swarm-ai.md`](pentest-swarm-ai.md#per-user-storage)). The
+copy holds the same keys, and the secret glob `*.gemini/settings.json.bak` flags it.
+
 ### Exclusions
 
 These subtrees are large or copies of something else; the patterns are home-relative, and

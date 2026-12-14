@@ -65,6 +65,14 @@ augment|.augment
 # AutoGen Studio (~/.autogenstudio on every OS; the SQLite db settings table can hold API
 # keys)
 autogen-studio|.autogenstudio
+# CAI (Alias Robotics; ~/.cai on every OS, and on Linux the systemd user unit of a
+# continuous-ops run; releases up to 0.5.10 keep transcripts in ./logs instead)
+cai|.cai
+cai|.cai_unattributed.log
+cai|.config/systemd/user/cai-cops-*.service
+# Cairn (the server's SQLite database, on Linux and macOS; the coding agents it runs
+# keep their own transcripts)
+cairn|.local/share/cairn
 # CAMEL (camel-ai; ~/.camel is shared with Apache Camel JBang, so only CAMEL-specific
 # names)
 camel-ai|.camel/gmail_token.json
@@ -445,6 +453,12 @@ pearai|AppData/Roaming/PearAI/User
 pearai|AppData/Roaming/PearAI/logs
 pearai|Library/Application Support/PearAI/User
 pearai|Library/Application Support/PearAI/logs
+# Pentest Swarm AI (~/.pentestswarm on every OS, and pentestswarm in the OS config
+# folder; each scan's audit.jsonl is in its output folder, ./reports by default)
+pentest-swarm-ai|.config/pentestswarm
+pentest-swarm-ai|.pentestswarm
+pentest-swarm-ai|AppData/Roaming/pentestswarm
+pentest-swarm-ai|Library/Application Support/pentestswarm
 # pi (same path on every OS)
 pi|.pi
 # Pydantic AI CLIs: clai prompt history and the CLAI 2.0 coding agent (~/.config and
@@ -481,6 +495,10 @@ shared|AppData/Roaming/GitHub CLI/hosts.yml
 shellgpt|.config/shell_gpt
 shellgpt|AppData/Local/Temp/chat_cache
 shellgpt|AppData/Local/Temp/shell_gpt
+# Strix (~/.strix on every OS; the runs are in strix_runs under the folder strix was
+# started from, so ~/strix_runs holds the runs started in the home)
+strix|.strix
+strix|strix_runs
 # Tabby (self-hosted server state, editor agent config, JetBrains plugin settings)
 tabby|.config/JetBrains/*/options/intellij-tabby*.xml
 tabby|.tabby
@@ -556,6 +574,10 @@ windsurf|Library/Application Support/Devin/User
 windsurf|Library/Application Support/Devin/logs
 windsurf|Library/Application Support/Windsurf/User
 windsurf|Library/Application Support/Windsurf/logs
+# Xalgorix (Linux and macOS; ~/xalgorix-data is the data folder of earlier builds)
+xalgorix|.xalgorix
+xalgorix|.xalgorix.env*
+xalgorix|xalgorix-data
 # Zed (config in ~/.config/zed on macOS too; data under Library)
 zed|.config/zed
 zed|.local/share/zed
@@ -702,6 +724,8 @@ roo-code|.rooignore
 roo-code|.roomodes
 roo-code|.rooprotected
 roo-code|.roorules*
+# Strix (one folder per run, made in the folder strix was started from)
+strix|strix_runs
 vscode|.vscode/mcp.json
 windsurf|.codeiumignore
 windsurf|.devin
@@ -922,6 +946,7 @@ zed|.zed
 .config/goose/mcp-apps-cache
 .config/open-interpreter/models
 .config/opencode/node_modules
+.config/pentestswarm/tools
 .continue/.diffs
 .continue/.migrations
 .continue/.utils
@@ -1168,6 +1193,8 @@ zed|.zed
 .qwen/worktrees
 .roo-code/mcp
 .roo/worktrees
+.strix/bin
+.strix/wallet-npm-cache
 .tabby/index
 .tabby/models
 .tabby/repositories
@@ -1177,6 +1204,9 @@ zed|.zed
 .vscode-mock/global-storage/checkpoints
 .vscode-mock/global-storage/tasks/*/checkpoints
 .windsurf/extensions
+.xalgorix/browser
+.xalgorix/data/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
+.xalgorix/data/sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*
 AppData/Local/A0/Browser Profiles
 AppData/Local/JetBrains/*/kilo/cli
 AppData/Local/JetBrains/*/kilo/repo-cli
@@ -1254,6 +1284,7 @@ AppData/Roaming/ai.opencode.desktop*/cli
 AppData/Roaming/ai.opencode.desktop*/compile-cache
 AppData/Roaming/com.LangflowDesktop/knowledge_bases
 AppData/Roaming/com.github.githubapp/app-skills
+AppData/Roaming/pentestswarm/tools
 Desktop/agent-zero*/.conda
 Desktop/agent-zero*/.git
 Desktop/agent-zero*/.venv
@@ -1305,6 +1336,7 @@ Library/Application Support/local-deep-research/journal_data
 Library/Application Support/local-deep-research/library
 Library/Application Support/local-deep-research/models
 Library/Application Support/open-interpreter/models
+Library/Application Support/pentestswarm/tools
 Library/Caches/JetBrains/*/kilo/cli
 Library/Caches/JetBrains/*/kilo/repo-cli
 Library/Caches/copilot/marketplaces
@@ -1318,7 +1350,9 @@ agent-zero*/tmp/playwright
 agent-zero*/usr/.time_travel
 agent-zero*/usr/workdir/*/.venv
 agent-zero*/usr/workdir/*/node_modules
+xalgorix-data/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
 volume|.time_travel
+volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
 volume|agent-canvas/tmux
 volume|agent-canvas/workspaces
 volume|backups
@@ -1350,6 +1384,7 @@ volume|profile_pictures
 volume|repositories
 volume|runtimes
 volume|sandboxes
+volume|sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*
 volume|tmp/memory/embeddings
 volume|tmp/playwright
 volume|tool_execution_dir
@@ -1373,6 +1408,8 @@ volume|workdir/*/node_modules
 *.gemini/mcp-oauth-tokens.json
 *.gemini/oauth_creds.json
 *.gemini/settings.json
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+*.gemini/settings.json.bak
 *.gemini/tmp/*/bug-memory-*.heapsnapshot
 */Agent Zero Launcher/Local State
 */Agent Zero Launcher/docker_manager/state.json
@@ -1394,6 +1431,8 @@ volume|workdir/*/node_modules
 */User/globalStorage/rooveterinaryinc.roo-cline/settings/*mcp_settings.json
 */User/globalStorage/saoudrizwan.claude-dev/cache/remote_config_*.json
 */User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+*/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json.bak
 */User/mcp.json
 */User/profiles/*/mcp.json
 */amazon-q/data.sqlite3*
@@ -1423,6 +1462,9 @@ volume|workdir/*/node_modules
 .aws/sso/cache/*.json
 .cache/langflow/*/_mcp_servers_*.json
 .cache/langflow/*secret_key
+.cai/.env
+.cai/api_auth.json*
+.cai/continuous_ops/*/.env
 .camel/gmail_token.json
 .clai/mcp_servers.json
 .claude-*/.claude.json
@@ -1441,6 +1483,8 @@ volume|workdir/*/node_modules
 .claude-*/sessions/*.key
 .claude.json
 .claude.json.backup*
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.claude.json.bak
 .claude/.credentials.json
 .claude/.device-keys.json
 .claude/.session_ingress_token
@@ -1479,12 +1523,16 @@ volume|workdir/*/node_modules
 .codeium/config.json
 .codeium/mcp_config.json
 .codeium/windsurf/mcp_config.json
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.codeium/windsurf/mcp_config.json.bak
 .codex/.codex-global-state.json*
 .codex/.credentials.json
 .codex/.env
 .codex/.sandbox-secrets/*
 .codex/auth.json
 .codex/config.toml
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.codex/config.toml.bak
 .codex/secrets/*
 .codex/shell_snapshots/*
 .config/.copilot/config.json
@@ -1554,6 +1602,7 @@ volume|workdir/*/node_modules
 .config/opencode/config.json
 .config/opencode/opencode.json*
 .config/opencode/service*.json*
+.config/pentestswarm/workspaces/*.yaml
 .config/pydantic-clai2/credentials-*
 .config/pydantic-clai2/logfire/logfire_credentials.json
 .config/pydantic-clai2/mcp.json
@@ -1561,6 +1610,8 @@ volume|workdir/*/node_modules
 .config/zed/development_credentials
 .config/zed/global_settings.json
 .config/zed/settings.json
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.config/zed/settings.json.bak
 .config/zed/settings_backup.json
 .continue/.configs/*/config.js*
 .continue/.env
@@ -1568,6 +1619,8 @@ volume|workdir/*/node_modules
 .continue/config.json
 .continue/config.ts
 .continue/config.yaml
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.continue/config.yaml.bak
 .continue/index/globalContext.json
 .continue/mcpServers/*
 .copilot/config.json
@@ -1581,6 +1634,8 @@ volume|workdir/*/node_modules
 .crushrc
 .cursor/auth.json
 .cursor/mcp.json
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.cursor/mcp.json.bak
 .cursor/projects/*/mcp-auth.json
 .factory/auth.encrypted
 .factory/auth.json
@@ -1760,6 +1815,7 @@ volume|workdir/*/node_modules
 .pearai/.env
 .pearai/config.json
 .pearai/config.ts
+.pentestswarm/config.yaml
 .pi/agent/auth.json
 .pi/agent/mcp-auth.json
 .pi/agent/mcp.json
@@ -1787,11 +1843,19 @@ volume|workdir/*/node_modules
 .qwen/oauth_creds.json
 .qwen/sessions/*.json
 .qwen/settings.json
+# The copy Pentest Swarm AI's mcp setup makes before it adds its server
+.qwen/settings.json.bak
 .qwen/settings.json.corrupted
 .qwen/settings.json.write-*/settings.json.orig
 .roo/cli-credentials.json
 .roo/mcp.json
 .sourcegraph/cody_settings.json
+.strix/*.json.tmp
+.strix/cli-config.json
+.strix/mcp-servers.json
+.strix/platform-auth.json
+.strix/subscription-auth.json
+.strix/viewer-auth.json
 .tabby-client/agent/config.toml
 .tabby/config.toml
 .twinny/node/identity.json
@@ -1804,6 +1868,9 @@ volume|workdir/*/node_modules
 .vscode-mock/global-storage/secrets.json
 .vscode-mock/global-storage/settings/*mcp_settings.json
 .vscode/mcp.json
+.xalgorix.env*
+.xalgorix/data/auth-profiles.json*
+.xalgorix/data/llm_keys.json*
 AppData/Local/Claude*/Cookies*
 AppData/Local/Claude*/ccd-session-secrets/*
 AppData/Local/Claude*/config.json
@@ -1927,6 +1994,7 @@ AppData/Roaming/devin/credentials.toml
 AppData/Roaming/devin/mcp_config.json
 AppData/Roaming/difyctl/login-pending.yml
 AppData/Roaming/difyctl/tokens.yml
+AppData/Roaming/pentestswarm/workspaces/*.yaml
 Desktop/agent-zero*/.env
 Desktop/agent-zero*/tmp/secrets.env
 Desktop/agent-zero*/tmp/settings.json
@@ -1965,6 +2033,7 @@ Library/Application Support/local-deep-research/.secret_key
 Library/Application Support/nanobot/auth/*
 Library/Application Support/oauth-cli-kit/auth/*
 Library/Application Support/open-interpreter/profiles/*
+Library/Application Support/pentestswarm/workspaces/*.yaml
 Library/Caches/langflow/*/_mcp_servers_*.json
 Library/Caches/langflow/*secret_key
 Library/HTTPStorages/com.openai.codex.binarycookies
@@ -1987,6 +2056,8 @@ crushrc
 diagnostics_[0-9]*_*.json
 kilo.json*
 opencode.json*
+xalgorix-data/auth-profiles.json*
+xalgorix-data/llm_keys.json*
 volume|.anthropic_oauth.json
 volume|.aws/cli/cache/*.json
 volume|.aws/config
@@ -2006,6 +2077,7 @@ volume|.kube/*
 volume|.op.env
 volume|.secret_key
 volume|.ssh/*
+volume|.xalgorix.env*
 volume|[0-9a-f]*-*-*-*-*/_mcp_servers_*.json
 volume|agent-canvas/*/acp/codex/auth.json
 volume|agent-canvas/api-key.txt
@@ -2013,6 +2085,7 @@ volume|agent-canvas/secret-key.txt
 volume|agent_settings.json
 volume|agents/*/memory/.git/config
 volume|agents/*/memory/.git/letta-credential-helper.cmd
+volume|auth-profiles.json*
 volume|auth.json
 volume|auth.json.*
 volume|auth/*
@@ -2039,6 +2112,7 @@ volume|honcho.json
 volume|id_ed25519
 volume|launch/muse-config/muse/settings.json
 volume|lc-local-backend/providers/auth.json
+volume|llm_keys.json*
 volume|matrix-store/*
 volume|matrix/store/*
 volume|mcp-tokens/*
@@ -2194,6 +2268,9 @@ openhands|*openhands*
 # Inferred name: the tool's documentation bind-mounts the home directory instead of a
 # named volume; a volume replacing it has the same layout (~/.tabby at /data)
 tabby|*tabby*
+# Xalgorix: xalgorix-data in the README docker run and its docker-compose.yml
+# (Compose prefixes it as <project>_xalgorix-data), mounted at /data
+xalgorix|*xalgorix-data
 # relocation variables (agent|VARIABLE|home-relative path it replaces)
 # Environment variables that move the state of an agent, agent|VARIABLE|replaces,
 # where replaces is the home-relative path the value stands in for (empty when the
@@ -2217,6 +2294,9 @@ atlarix|ATLARIX_USER_DATA_DIR|.config/Atlarix
 augment|AUGMENT_VFS_DIR|.augment/vfs
 autogen-studio|AUTOGENSTUDIO_APPDIR|.autogenstudio
 autogen-studio|AUTOGENSTUDIO_DATABASE_URI|.autogenstudio/autogen04203.db
+cai|CAI_CTR_OUTPUT_DIR|
+cai|CAI_UNATTRIBUTED_LOG|.cai_unattributed.log
+cai|CAI_WORKSPACE_DIR|.cai/workspace
 camel-ai|CAMEL_LOG_DIR|
 camel-ai|CAMEL_WORKDIR|
 claude-code|CLAUDE_CODE_TMPDIR|AppData/Local/Temp/claude
@@ -2361,6 +2441,7 @@ shellgpt|CACHE_PATH|
 shellgpt|CHAT_CACHE_PATH|
 shellgpt|OPENAI_FUNCTIONS_PATH|.config/shell_gpt/functions
 shellgpt|ROLE_STORAGE_PATH|.config/shell_gpt/roles
+strix|STRIX_MCP_CONFIG|.strix/mcp-servers.json
 tabby|TABBY_MODEL_CACHE_ROOT|.tabby/models
 tabby|TABBY_ROOT|.tabby
 twinny|TWINNY_NODE_DIR|.twinny/node
@@ -2368,6 +2449,8 @@ vscode|VSCODE_AGENT_FOLDER|.vscode-server
 vscode|VSCODE_APPDATA|.config
 vscode|VSCODE_EXTENSIONS|.vscode/extensions
 vscode|VSCODE_PORTABLE|.config/Code
+xalgorix|XALGORIX_DATA_DIR|.xalgorix/data
+xalgorix|XALGORIX_WORKSPACE|.xalgorix/data
 # startup files searched for them (scope|glob; scope home, system or project)
 # Files that set the environment of a user or of the system, scope|glob: home (relative
 # to each home), system (absolute; under the root in image mode) or project
@@ -2380,6 +2463,8 @@ home|.bash_login
 home|.bash_profile
 home|.bashrc
 home|.bashrc.d/*
+home|.cai/.env
+home|.cai/continuous_ops/*/.env
 home|.config/direnv/direnv.toml
 home|.config/direnv/direnvrc
 home|.config/direnv/lib/*.sh
@@ -2415,6 +2500,7 @@ home|.profile
 home|.shinit
 home|.shrc
 home|.tcshrc
+home|.xalgorix.env
 home|.xonshrc
 home|.xsessionrc
 home|.zlogin
@@ -2471,6 +2557,7 @@ system|/etc/profile.d/*.sh
 system|/etc/profile.d/sh.local
 system|/etc/security/pam_env.conf
 system|/etc/suid_profile
+system|/etc/xalgorix.env
 system|/etc/xdg/plasma-workspace/env/*.sh
 system|/etc/xonsh/rc.d/*.py
 system|/etc/xonsh/rc.d/*.xsh

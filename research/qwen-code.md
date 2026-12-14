@@ -312,6 +312,11 @@ channel may use the host's own `gh` login instead of a token in `settings.json`,
 ([`channels/github/src/GithubAdapter.ts:76-92`](https://github.com/QwenLM/qwen-code/blob/835b080f8567d8612effa248e1fafa11af0e244b/packages/channels/github/src/GithubAdapter.ts#L76-L92);
 [`channels/github/src/index.ts:13-27`](https://github.com/QwenLM/qwen-code/blob/835b080f8567d8612effa248e1fafa11af0e244b/packages/channels/github/src/index.ts#L13-L27)).
 
+Pentest Swarm AI's `pentestswarm mcp setup` copies `.qwen/settings.json` to a `.bak` file beside it
+before it adds its own MCP server
+([Per-user storage in `research/pentest-swarm-ai.md`](pentest-swarm-ai.md#per-user-storage)). The
+copy holds the same keys, and the secret glob `.qwen/settings.json.bak` flags it.
+
 ### Exclusions
 
 - `.qwen/updates`, `.qwen/extension-store`, `.qwen/bin` and `.qwen/extensions/*/node_modules`:

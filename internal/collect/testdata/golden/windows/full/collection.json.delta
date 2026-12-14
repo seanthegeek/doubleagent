@@ -5,13 +5,13 @@
 +    "full": true,
 @@ after
    "counts": {
--    "collected": 1065,
+-    "collected": 1089,
 -    "symlink": 12,
--    "skipped_excluded": 412,
-+    "collected": 1483,
+-    "skipped_excluded": 415,
++    "collected": 1510,
 +    "symlink": 13,
 +    "skipped_excluded": 0,
 @@ after
      "error_read": 0,
--    "collected_bytes": 25632
-+    "collected_bytes": 526621
+-    "collected_bytes": 26474
++    "collected_bytes": 527471

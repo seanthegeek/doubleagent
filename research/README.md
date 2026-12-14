@@ -89,6 +89,8 @@ Notes end with the transcript store, where the agent has one.
 | `atlarix` | [atlarix.md](atlarix.md) | shipped package strings (npm `atlarix` 15.19.5), docs, vendor statement | no, backlog | closed source; the CLI shares the desktop app's Electron user-data dir (`Library/Application Support/Atlarix`, `AppData/Roaming/Atlarix`, `.config/Atlarix`), plus `~/.atlarix` on every OS; developer-mode data folder `~/.atlarix/dev-data`; project files `.atlarix/` and `.atlarixignore`; no real install yet. Store: SQLite `sqlite.db` |
 | `augment` | [augment.md](augment.md) | shipped bundle, docs | no, backlog | `~/.augment` on every OS |
 | `autogen-studio` | [autogen-studio.md](autogen-studio.md) | source | no, backlog | `~/.autogenstudio` on every OS; run history and model client API keys in one SQLite database |
+| `cai` | [cai.md](cai.md) | source | no, backlog | AI penetration-testing framework; `~/.cai` on every OS, the cost warning log `~/.cai_unattributed.log` and the Linux continuous-ops systemd user unit; releases up to 0.5.10 keep transcripts in `./logs`, not collected. Store: one JSONL transcript per session in `~/.cai/logs` |
+| `cairn` | [cairn.md](cairn.md) | source | no, backlog | AI penetration-testing engine that drives Claude Code, Codex or pi, whose transcripts are their own; `~/.local/share/cairn` on Linux and macOS; a Compose install keeps the database in its clone. Store: SQLite `cairn.db` (WAL) holding the graph of facts, intents and hints |
 | `camel-ai` | [camel-ai.md](camel-ai.md) | source | no, collected only | `~/.camel` is shared with Apache Camel JBang, so only CAMEL's Gmail token and skills dirs are collected |
 | `chatgpt-desktop` | [chatgpt-desktop.md](chatgpt-desktop.md) | real install (Windows, macOS), write-ups and press | yes | since 26.1007 one Chromium-based build on both platforms (Windows package `OpenAI.Codex`, macOS bundle id `com.openai.codex`) with no local chat transcript; the former native macOS app encrypted conversations with a Keychain key. Store: no transcript: a ChatGPT conversation's text stays on the server; the app lists the account's conversations at sign-in as `chatgpt` rows of `~/.codex/sqlite/codex-dev.db` `local_thread_catalog` (WAL), while its Codex threads are `codex-cli` rollouts; closed source, from Windows and macOS installs |
 | `claude-code` | [claude-code.md](claude-code.md) | real installs (Linux WSL2, Ubuntu, macOS, Windows; clean-VM rounds on Windows, Ubuntu and macOS, October 2026), shipped bundle, docs | yes | `CLAUDE_CONFIG_DIR`; several credential files beyond `.credentials.json`. Store: JSONL per session with `uuid`/`parentUuid` chains, subagent files beside it, prompt history |
@@ -125,6 +127,7 @@ Notes end with the transcript store, where the agent has one.
 | `opencode` | [opencode.md](opencode.md) | source | yes | XDG roots on every OS; the desktop app shares the CLI's server and database; the repository moved to `anomalyco/opencode` (`sst/opencode` redirects). Store: SQLite (WAL) with JSON columns |
 | `openhands` | [openhands.md](openhands.md) | source (OpenHands, software-agent-sdk, OpenHands-CLI) | yes | `agent-canvas/workspaces` and `workspaces` excluded; Docker conversations record container paths. Store: one JSON file per event per conversation, naive local timestamps |
 | `pearai` | [pearai.md](pearai.md) | source (pearai-app, pearai-submodule, PearAI-Roo-Code) | yes | VS Code fork; `~/.pearai` is also its Continue fork home. Store: Continue-fork session JSON, Roo-fork task files |
+| `pentest-swarm-ai` | [pentest-swarm-ai.md](pentest-swarm-ai.md) | source | no, backlog | AI penetration-testing CLI; `~/.pentestswarm` on every OS and `pentestswarm` in the OS configuration folder, its `tools/` excluded, the settings files flagged. Store: `authorization.log` and `memory.json` under the home; each scan's `audit.jsonl` in `./reports`, not collected |
 | `pi` | [pi.md](pi.md) | source | yes | same path on every OS; shared with little-coder. Store: JSONL session tree, header line with `cwd` |
 | `pydantic-clai` | [pydantic-clai.md](pydantic-clai.md) | source, PyPI wheel | no, backlog | `clai` history and the CLAI 2.0 coding agent's `sessions.db`; `/resume` copies Claude Code and Codex sessions in |
 | `qwen-code` | [qwen-code.md](qwen-code.md) | source | yes | second root `QWEN_RUNTIME_DIR`; managed local mode under `managed-local/`. Store: append-only JSONL records with `cwd` and `gitBranch` |
@@ -132,10 +135,12 @@ Notes end with the transcript store, where the agent has one.
 | `roo-code` | [roo-code.md](roo-code.md) | source | yes | platform-branched MCP clone dirs. Store: Cline task layout with Roo extensions |
 | `shared` | [shared.md](shared.md) | derived from the per-agent documents | no, collected only | cross-agent instruction and skill dirs |
 | `shellgpt` | [shellgpt.md](shellgpt.md) | source | yes | chat history in the system temp dir, collected only on Windows. Store: one JSON message array per chat id in the temp dir |
+| `strix` | [strix.md](strix.md) | source | no, backlog | AI penetration-testing agent; `~/.strix` on every OS, its credential files flagged; `strix_runs/` collected from the home and from projects other sources name. Store: one SQLite `agents.db` (OpenAI Agents SDK sessions) per run in `strix_runs/<run>/.state/` |
 | `tabby` | [tabby.md](tabby.md) | source, JetBrains docs | yes | self-hosted server; Docker `TABBY_ROOT=/data` reached only through a named volume matching `*tabby*`. Store: server SQLite (WAL) `ee/db.sqlite`, event JSON logs |
 | `twinny` | [twinny.md](twinny.md) | source | yes | chats in `state.vscdb`; project root inferred from the embeddings manifest. Store: rows in the editor `state.vscdb` |
 | `vscode` | [vscode.md](vscode.md) | source (vscode, vscode-copilot-chat) | yes | remote server data dirs hold Copilot Chat state on WSL and SSH hosts. Store: VS Code chat sessions (Copilot Chat): JSONL mutation log, legacy JSON |
 | `windsurf` | [windsurf.md](windsurf.md) | official docs, community write-ups | no, backlog | rebrand to Devin in progress; new `.windsurf/transcripts` |
+| `xalgorix` | [xalgorix.md](xalgorix.md) | source | no, backlog | AI penetration-testing agent, Linux and macOS; `~/.xalgorix`, `~/.xalgorix.env`, the earlier `~/xalgorix-data` and the `xalgorix-data` volume. Store: per-scan `events.jsonl`, `scan.json` and `token-usage.jsonl` in the data folder |
 | `zed` | [zed.md](zed.md) | source, crate sources | yes | Flatpak install paths not covered. Store: SQLite with zstd-compressed JSON thread blobs |
 
 The catalog lines these documents proposed are in the catalog, which
@@ -160,9 +165,11 @@ attack tools, were swept the same way. The sweep is one document,
 table: for each tool (ARTEMIS, HexStrike AI, MCP-Kali-Server, Villager and
 CyberStrikeAI) it holds the evidence, the reason for no catalog line, and
 what the tool leaves on the operator host that ran it and on the victim
-host it attacked. It closes with shared sections on the scanners the
-tools drive and on where Linux, macOS and Windows record the traces they
-leave.
+host it attacked. Each such tool that got a catalog agent (`cai`, `cairn`,
+`pentest-swarm-ai`, `strix`, `xalgorix`) has its own document like any
+other agent, with a "Victim host" section for the same traces.
+The sweep closes with shared sections on the scanners the tools drive and
+on where Linux, macOS and Windows record the traces they leave.
 
 C2 (command-and-control) frameworks, the servers and implants attackers
 use to control compromised hosts, have pages written for investigators

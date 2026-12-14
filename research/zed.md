@@ -194,6 +194,11 @@ The `settings.json` keys `agent.tool_permissions` and `agent.sandbox_permissions
 paths, not secrets, and the `scoped_kv_store` namespaces read at
 [`9cd14da`](https://github.com/zed-industries/zed/commit/9cd14daad768fbfaeeac8789f515f9a5f67669a6) hold no token.
 
+Pentest Swarm AI's `pentestswarm mcp setup` copies `settings.json` in `~/.config/zed`, the folder
+it writes on every platform, to `settings.json.bak` beside it before it adds its own MCP server
+([Per-user storage in `research/pentest-swarm-ai.md`](pentest-swarm-ai.md#per-user-storage)).
+The copy holds the same keys, and a secret glob flags it there.
+
 ### Exclusions
 
 Under either data root: `extensions`, `remote_extensions`, `node`, `languages`, `copilot`,

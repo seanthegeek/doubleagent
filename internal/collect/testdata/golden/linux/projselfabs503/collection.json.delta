@@ -10,11 +10,11 @@
 +    "{WORK}/root/home/alice/.claude/proj",
 @@ after
    "counts": {
--    "collected": 1077,
+-    "collected": 1153,
 -    "symlink": 18,
-+    "collected": 1078,
++    "collected": 1154,
 +    "symlink": 19,
 @@ after
      "error_read": 0,
--    "collected_bytes": 26017
-+    "collected_bytes": 26024
+-    "collected_bytes": 28412
++    "collected_bytes": 28419

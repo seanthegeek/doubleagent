@@ -1,0 +1,950 @@
+# the base file with these changes: each hunk follows the lines it quotes
+@@ after
+   "counts": {
+-    "collected": 1077,
++    "collected": 1153,
+@@ after
+     "symlink": 18,
+-    "skipped_excluded": 432,
++    "skipped_excluded": 443,
+@@ after
+     "error_read": 0,
+-    "collected_bytes": 26017
++    "collected_bytes": 28412
+@@ after
+   "docker": {
+-    "volumes_found": 4,
+-    "volumes_collected": 3,
++    "volumes_found": 5,
++    "volumes_collected": 4,
+@@ after
+         "source": "{WORK}/root/etc/suid_profile",
+         "line": 1,
+         "variable": "CODEX_HOME",
+         "agent": "codex-cli",
+         "value": ""
+       },
+       {
+         "user": "",
++        "source": "{WORK}/root/etc/xalgorix.env",
++        "line": 1,
++        "variable": "XALGORIX_DATA_DIR",
++        "agent": "xalgorix",
++        "value": ""
++      },
++      {
++        "user": "",
+@@ after
+         "source": "{WORK}/root/home/alice/.bashrc.d/agents",
+         "line": 1,
+         "variable": "CODEX_HOME",
+         "agent": "codex-cli",
+         "value": ""
+       },
+       {
+         "user": "alice",
++        "source": "{WORK}/root/home/alice/.cai/.env",
++        "line": 2,
++        "variable": "CAI_WORKSPACE_DIR",
++        "agent": "cai",
++        "value": ""
++      },
++      {
++        "user": "alice",
++        "source": "{WORK}/root/home/alice/.cai/continuous_ops/run_0123456789ab/.env",
++        "line": 2,
++        "variable": "CAI_UNATTRIBUTED_LOG",
++        "agent": "cai",
++        "value": ""
++      },
++      {
++        "user": "alice",
+@@ after
+         "source": "{WORK}/root/home/alice/.tcshrc",
+         "line": 1,
+         "variable": "CODEX_HOME",
+         "agent": "codex-cli",
+         "value": ""
+       },
+       {
+         "user": "alice",
++        "source": "{WORK}/root/home/alice/.xalgorix.env",
++        "line": 2,
++        "variable": "XALGORIX_DATA_DIR",
++        "agent": "xalgorix",
++        "value": ""
++      },
++      {
++        "user": "alice",
+@@ after
+         "line": 100,
+-        "variable": "N8N_BINARY_DATA_STORAGE_PATH",
+-        "agent": "n8n",
++        "variable": "MUSE_AUTH_PATH",
++        "agent": "muse-code",
+@@ after
+         "line": 101,
+-        "variable": "N8N_EVENTBUS_LOGWRITER_LOGFULLPATH",
+-        "agent": "n8n",
++        "variable": "MUSE_PROJECTS_HOME",
++        "agent": "muse-code",
+@@ after
+         "line": 102,
+-        "variable": "N8N_STORAGE_PATH",
++        "variable": "DB_SQLITE_DATABASE",
+@@ after
+         "line": 103,
+-        "variable": "N8N_USER_FOLDER",
++        "variable": "N8N_BINARY_DATA_STORAGE_PATH",
+@@ after
+         "line": 104,
+-        "variable": "NANOBOT_AGENTS__DEFAULTS__WORKSPACE",
+-        "agent": "nanobot",
++        "variable": "N8N_EVENTBUS_LOGWRITER_LOGFULLPATH",
++        "agent": "n8n",
+@@ after
+         "line": 105,
+-        "variable": "OAUTH_CLI_KIT_TOKEN_PATH",
+-        "agent": "nanobot",
++        "variable": "N8N_STORAGE_PATH",
++        "agent": "n8n",
+@@ after
+         "line": 106,
+-        "variable": "OLLAMA_MODELS",
+-        "agent": "ollama",
++        "variable": "N8N_USER_FOLDER",
++        "agent": "n8n",
+@@ after
+         "line": 107,
+-        "variable": "INTERPRETER_HOME",
+-        "agent": "open-interpreter",
++        "variable": "NANOBOT_AGENTS__DEFAULTS__WORKSPACE",
++        "agent": "nanobot",
+@@ after
+         "line": 108,
+-        "variable": "OPEN_INTERPRETER_HOME",
+-        "agent": "open-interpreter",
++        "variable": "OAUTH_CLI_KIT_TOKEN_PATH",
++        "agent": "nanobot",
+@@ after
+         "line": 109,
+-        "variable": "OPENCLAW_CONFIG_PATH",
+-        "agent": "openclaw",
++        "variable": "OLLAMA_MODELS",
++        "agent": "ollama",
+@@ after
+         "line": 110,
+-        "variable": "OPENCLAW_HOME",
+-        "agent": "openclaw",
++        "variable": "INTERPRETER_HOME",
++        "agent": "open-interpreter",
+@@ after
+         "line": 111,
+-        "variable": "OPENCLAW_OAUTH_DIR",
+-        "agent": "openclaw",
++        "variable": "OPEN_INTERPRETER_HOME",
++        "agent": "open-interpreter",
+@@ after
+         "line": 112,
+-        "variable": "OPENCLAW_PROFILE",
++        "variable": "OPENCLAW_CONFIG_PATH",
+@@ after
+         "line": 113,
+-        "variable": "OPENCLAW_STATE_DIR",
++        "variable": "OPENCLAW_HOME",
+@@ after
+         "line": 114,
+-        "variable": "OPENCLAW_WORKSPACE_DIR",
++        "variable": "OPENCLAW_OAUTH_DIR",
+@@ after
+         "line": 115,
+-        "variable": "OPENCODE_CONFIG_DIR",
+-        "agent": "opencode",
++        "variable": "OPENCLAW_PROFILE",
++        "agent": "openclaw",
+@@ after
+         "line": 116,
+-        "variable": "OPENCODE_DB",
+-        "agent": "opencode",
++        "variable": "OPENCLAW_STATE_DIR",
++        "agent": "openclaw",
+@@ after
+         "line": 117,
+-        "variable": "AUTOMATION_WORKSPACE_BASE",
+-        "agent": "openhands",
++        "variable": "OPENCLAW_WORKSPACE_DIR",
++        "agent": "openclaw",
+@@ after
+         "line": 118,
+-        "variable": "FILE_STORE_PATH",
+-        "agent": "openhands",
++        "variable": "OPENCODE_CONFIG_DIR",
++        "agent": "opencode",
+@@ after
+         "line": 119,
+-        "variable": "LOG_DIR",
+-        "agent": "openhands",
++        "variable": "OPENCODE_DB",
++        "agent": "opencode",
+@@ after
+         "line": 120,
+-        "variable": "OH_BASH_EVENTS_DIR",
++        "variable": "AUTOMATION_WORKSPACE_BASE",
+@@ after
+         "line": 121,
+-        "variable": "OH_CANVAS_SAFE_STATE_DIR",
++        "variable": "FILE_STORE_PATH",
+@@ after
+         "line": 122,
+-        "variable": "OH_CONVERSATIONS_PATH",
++        "variable": "LOG_DIR",
+@@ after
+         "line": 123,
+-        "variable": "OH_CONVERSATION_WORKTREE_ROOT",
++        "variable": "OH_BASH_EVENTS_DIR",
+@@ after
+         "line": 124,
+-        "variable": "OH_PERSISTENCE_DIR",
++        "variable": "OH_CANVAS_SAFE_STATE_DIR",
+@@ after
+         "line": 125,
+-        "variable": "OH_SECRET_KEY_PATH",
++        "variable": "OH_CONVERSATIONS_PATH",
+@@ after
+         "line": 126,
+-        "variable": "OH_SESSION_API_KEY_PATH",
++        "variable": "OH_CONVERSATION_WORKTREE_ROOT",
+@@ after
+         "line": 127,
+-        "variable": "OPENHANDS_CONVERSATIONS_DIR",
++        "variable": "OH_PERSISTENCE_DIR",
+@@ after
+         "line": 128,
+-        "variable": "OPENHANDS_PERSISTENCE_DIR",
++        "variable": "OH_SECRET_KEY_PATH",
+@@ after
+         "line": 129,
+-        "variable": "VITE_WORKING_DIR",
++        "variable": "OH_SESSION_API_KEY_PATH",
+@@ after
+         "line": 130,
++        "variable": "OPENHANDS_CONVERSATIONS_DIR",
++        "agent": "openhands",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 131,
++        "variable": "OPENHANDS_PERSISTENCE_DIR",
++        "agent": "openhands",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 132,
++        "variable": "VITE_WORKING_DIR",
++        "agent": "openhands",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 133,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 130,
++        "line": 133,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 131,
++        "line": 134,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 131,
++        "line": 134,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 132,
++        "line": 135,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 132,
++        "line": 135,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 133,
++        "line": 136,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 134,
++        "line": 137,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 135,
++        "line": 138,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 136,
++        "line": 139,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 137,
++        "line": 14,
++        "variable": "AUTOGENSTUDIO_APPDIR",
++        "agent": "autogen-studio",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 140,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 138,
++        "line": 141,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 139,
++        "line": 142,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 14,
+-        "variable": "AUTOGENSTUDIO_APPDIR",
+-        "agent": "autogen-studio",
+-        "value": ""
+-      },
+-      {
+-        "user": "bob",
+-        "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 140,
++        "line": 143,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 141,
++        "line": 144,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 142,
++        "line": 145,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 143,
++        "line": 146,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 144,
++        "line": 147,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 145,
++        "line": 148,
++        "variable": "STRIX_MCP_CONFIG",
++        "agent": "strix",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 149,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 146,
++        "line": 15,
++        "variable": "AUTOGENSTUDIO_DATABASE_URI",
++        "agent": "autogen-studio",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 150,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 147,
++        "line": 151,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 148,
++        "line": 152,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 149,
+-        "variable": "BASH_ENV",
+-        "agent": "shared",
++        "line": 153,
++        "variable": "XALGORIX_DATA_DIR",
++        "agent": "xalgorix",
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 15,
+-        "variable": "AUTOGENSTUDIO_DATABASE_URI",
+-        "agent": "autogen-studio",
++        "line": 154,
++        "variable": "XALGORIX_WORKSPACE",
++        "agent": "xalgorix",
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 150,
++        "line": 155,
++        "variable": "BASH_ENV",
++        "agent": "shared",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 156,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 151,
++        "line": 157,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 152,
++        "line": 158,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 153,
++        "line": 159,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 154,
++        "line": 16,
++        "variable": "CAI_CTR_OUTPUT_DIR",
++        "agent": "cai",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 160,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 155,
++        "line": 161,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 156,
++        "line": 162,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 157,
++        "line": 163,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 158,
++        "line": 164,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 16,
+-        "variable": "CAMEL_LOG_DIR",
+-        "agent": "camel-ai",
+-        "value": ""
+-      },
+-      {
+-        "user": "bob",
+-        "source": "{WORK}/root/Users/bob/.bashrc",
+@@ after
+         "line": 17,
+-        "variable": "CAMEL_WORKDIR",
+-        "agent": "camel-ai",
++        "variable": "CAI_UNATTRIBUTED_LOG",
++        "agent": "cai",
+@@ after
+         "line": 18,
+-        "variable": "CLAUDE_CODE_TMPDIR",
+-        "agent": "claude-code",
++        "variable": "CAI_WORKSPACE_DIR",
++        "agent": "cai",
+@@ after
+         "line": 19,
+-        "variable": "CLAUDE_CONFIG_DIR",
+-        "agent": "claude-code",
++        "variable": "CAMEL_LOG_DIR",
++        "agent": "camel-ai",
+@@ after
+         "line": 20,
+-        "variable": "CLAUDE_USER_DATA_DIR",
+-        "agent": "claude-desktop",
++        "variable": "CAMEL_WORKDIR",
++        "agent": "camel-ai",
+@@ after
+         "line": 21,
+-        "variable": "CLINE_CONNECTORS_DB_PATH",
+-        "agent": "cline",
++        "variable": "CLAUDE_CODE_TMPDIR",
++        "agent": "claude-code",
+@@ after
+         "line": 22,
+-        "variable": "CLINE_CONNECTOR_DATA_DIR",
+-        "agent": "cline",
++        "variable": "CLAUDE_CONFIG_DIR",
++        "agent": "claude-code",
+@@ after
+         "line": 23,
+-        "variable": "CLINE_CONNECTOR_SETTINGS_PATH",
+-        "agent": "cline",
++        "variable": "CLAUDE_USER_DATA_DIR",
++        "agent": "claude-desktop",
+@@ after
+         "line": 24,
+-        "variable": "CLINE_CRON_DB_PATH",
++        "variable": "CLINE_CONNECTORS_DB_PATH",
+@@ after
+         "line": 25,
+-        "variable": "CLINE_DATA_DIR",
++        "variable": "CLINE_CONNECTOR_DATA_DIR",
+@@ after
+         "line": 26,
+-        "variable": "CLINE_DB_DATA_DIR",
++        "variable": "CLINE_CONNECTOR_SETTINGS_PATH",
+@@ after
+         "line": 27,
+-        "variable": "CLINE_DIR",
++        "variable": "CLINE_CRON_DB_PATH",
+@@ after
+         "line": 28,
+-        "variable": "CLINE_GLOBAL_SETTINGS_PATH",
++        "variable": "CLINE_DATA_DIR",
+@@ after
+         "line": 29,
+-        "variable": "CLINE_HOOKS_LOG_PATH",
++        "variable": "CLINE_DB_DATA_DIR",
+@@ after
+         "line": 30,
+-        "variable": "CLINE_MCP_SETTINGS_PATH",
++        "variable": "CLINE_DIR",
+@@ after
+         "line": 31,
+-        "variable": "CLINE_PROVIDER_SETTINGS_PATH",
++        "variable": "CLINE_GLOBAL_SETTINGS_PATH",
+@@ after
+         "line": 32,
+-        "variable": "CLINE_SESSION_DATA_DIR",
++        "variable": "CLINE_HOOKS_LOG_PATH",
+@@ after
+         "line": 33,
+-        "variable": "CLINE_TASKS_DB_PATH",
++        "variable": "CLINE_MCP_SETTINGS_PATH",
+@@ after
+         "line": 34,
+-        "variable": "CLINE_TEAM_DATA_DIR",
++        "variable": "CLINE_PROVIDER_SETTINGS_PATH",
+@@ after
+         "line": 35,
+-        "variable": "WORKSPACE_STORAGE_DIR",
++        "variable": "CLINE_SESSION_DATA_DIR",
+@@ after
+         "line": 36,
++        "variable": "CLINE_TASKS_DB_PATH",
++        "agent": "cline",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 37,
++        "variable": "CLINE_TEAM_DATA_DIR",
++        "agent": "cline",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 38,
++        "variable": "WORKSPACE_STORAGE_DIR",
++        "agent": "cline",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 39,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 37,
++        "line": 4,
++        "variable": "AIDER_INPUT_HISTORY_FILE",
++        "agent": "aider",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 40,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 37,
++        "line": 40,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 38,
++        "line": 41,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 38,
++        "line": 41,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 39,
++        "line": 42,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 4,
+-        "variable": "AIDER_INPUT_HISTORY_FILE",
+-        "agent": "aider",
+-        "value": ""
+-      },
+-      {
+-        "user": "bob",
+-        "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 40,
++        "line": 43,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 40,
++        "line": 43,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 41,
++        "line": 44,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 42,
++        "line": 45,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 42,
++        "line": 45,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 43,
++        "line": 46,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 44,
++        "line": 47,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 45,
++        "line": 48,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 46,
++        "line": 49,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 47,
+-        "variable": "CRUSH_CACHE_DIR",
+-        "agent": "crush",
++        "line": 5,
++        "variable": "AIDER_LLM_HISTORY_FILE",
++        "agent": "aider",
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 48,
+-        "variable": "CRUSH_GLOBAL_CONFIG",
++        "line": 50,
++        "variable": "CRUSH_CACHE_DIR",
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 49,
+-        "variable": "CRUSH_GLOBAL_DATA",
++        "line": 51,
++        "variable": "CRUSH_GLOBAL_CONFIG",
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 5,
+-        "variable": "AIDER_LLM_HISTORY_FILE",
+-        "agent": "aider",
++        "line": 52,
++        "variable": "CRUSH_GLOBAL_DATA",
++        "agent": "crush",
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 50,
++        "line": 53,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 51,
++        "line": 54,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 52,
++        "line": 55,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 53,
++        "line": 56,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 54,
++        "line": 57,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 55,
++        "line": 58,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 56,
++        "line": 59,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 57,
++        "line": 6,
++        "variable": "AMP_HOME",
++        "agent": "amp",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 60,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 58,
++        "line": 61,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 59,
++        "line": 62,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 6,
+-        "variable": "AMP_HOME",
+-        "agent": "amp",
+-        "value": ""
+-      },
+-      {
+-        "user": "bob",
+-        "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 60,
++        "line": 63,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 61,
++        "line": 64,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 62,
++        "line": 65,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 63,
++        "line": 66,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 64,
++        "line": 67,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 65,
++        "line": 68,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 66,
++        "line": 69,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 67,
++        "line": 7,
++        "variable": "ATLARIX_CLI_STATE_FILE",
++        "agent": "atlarix",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 70,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 68,
++        "line": 71,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 69,
++        "line": 72,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 7,
+-        "variable": "ATLARIX_CLI_STATE_FILE",
+-        "agent": "atlarix",
+-        "value": ""
+-      },
+-      {
+-        "user": "bob",
+-        "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 70,
++        "line": 73,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 71,
++        "line": 74,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 72,
++        "line": 75,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 73,
++        "line": 76,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 74,
++        "line": 77,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 75,
++        "line": 78,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 76,
++        "line": 79,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 77,
++        "line": 8,
++        "variable": "ATLARIX_HEADLESS_OUTPUT_FILE",
++        "agent": "atlarix",
++        "value": ""
++      },
++      {
++        "user": "bob",
++        "source": "{WORK}/root/Users/bob/.bashrc",
++        "line": 80,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 78,
++        "line": 81,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 79,
++        "line": 82,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 8,
+-        "variable": "ATLARIX_HEADLESS_OUTPUT_FILE",
+-        "agent": "atlarix",
+-        "value": ""
+-      },
+-      {
+-        "user": "bob",
+-        "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 80,
++        "line": 83,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 81,
++        "line": 84,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 82,
++        "line": 85,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 83,
++        "line": 86,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 84,
++        "line": 87,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 85,
++        "line": 88,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 86,
++        "line": 89,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 87,
+-        "variable": "LETTA_HOME",
+-        "agent": "letta",
++        "line": 9,
++        "variable": "ATLARIX_HEADLESS_TRAJECTORY_FILE",
++        "agent": "atlarix",
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 88,
+-        "variable": "LETTA_LOCAL_BACKEND_DIR",
++        "line": 90,
++        "variable": "LETTA_HOME",
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 89,
+-        "variable": "LETTA_MODS_DIR",
++        "line": 91,
++        "variable": "LETTA_LOCAL_BACKEND_DIR",
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 9,
+-        "variable": "ATLARIX_HEADLESS_TRAJECTORY_FILE",
+-        "agent": "atlarix",
++        "line": 92,
++        "variable": "LETTA_MODS_DIR",
++        "agent": "letta",
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 90,
++        "line": 93,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 91,
++        "line": 94,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 92,
++        "line": 95,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 93,
++        "line": 96,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 94,
++        "line": 97,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 94,
++        "line": 97,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 95,
++        "line": 98,
+@@ after
+         "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 96,
++        "line": 99,
+@@ after
+         "user": "bob",
+-        "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 97,
+-        "variable": "MUSE_AUTH_PATH",
+-        "agent": "muse-code",
+-        "value": ""
+-      },
+-      {
+-        "user": "bob",
+-        "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 98,
+-        "variable": "MUSE_PROJECTS_HOME",
+-        "agent": "muse-code",
+-        "value": ""
+-      },
+-      {
+-        "user": "bob",
+-        "source": "{WORK}/root/Users/bob/.bashrc",
+-        "line": 99,
+-        "variable": "DB_SQLITE_DATABASE",
+-        "agent": "n8n",
+-        "value": ""
+-      },
+-      {
+-        "user": "bob",
+@@ after
+     },
+-    "files_searched": 151,
++    "files_searched": 156,
