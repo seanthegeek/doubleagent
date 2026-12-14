@@ -210,6 +210,30 @@ case directory that names no case of the platform fails the test, and an
 update removes it. A case with no expected files fails with a message
 naming the variable to set.
 
+A session on one platform can have all three platforms' files written for
+it by a workflow that changes nothing by itself. Push the branch with the
+code change, then run the workflow on it with
+`gh workflow run regenerate-expected-output.yml --ref <branch>` and wait
+for it to finish. The runner checks out the pushed head, so a change only
+on your machine is not seen. The run id is in the output of
+`gh run list --workflow regenerate-expected-output.yml`. Fetch the patch
+into a temporary directory, so no file lands in the repository, and apply
+it:
+
+```sh
+dir=$(mktemp -d)
+gh run download <run id> -n expected-output -D "$dir"
+git apply --binary "$dir/expected-output.patch"
+```
+
+A run that fails uploads no `expected-output`. An empty patch means
+nothing changed and there is nothing to apply (`git apply` refuses empty
+input). Otherwise read the diff as for any update, and commit it. The
+workflow runs the same command as above, on Linux, then macOS, then
+Windows, each job starting from the previous job's result, so the patch
+holds all three platforms' changes. A branch that already holds the Linux
+(or macOS) files gets nothing added to the patch by that job.
+
 ## Catalog coverage
 
 `TestEveryCatalogLineLeavesItsEvidence` in `internal/collect` runs the
@@ -351,6 +375,12 @@ still going for its previous commit; on `main` and the integration
 branches a run in progress finishes first. A second workflow,
 `.github/workflows/govulncheck.yml`, runs `govulncheck` once a week, on
 demand and when `go.mod`, `go.sum` or `vendor/` change, and records what
-it finds among the repository's code scanning alerts.
+it finds among the repository's code scanning alerts. A third workflow,
+`.github/workflows/regenerate-expected-output.yml`, runs only when
+started by hand on a branch: it rewrites the expected output of `collect`
+on Linux, macOS and then Windows and uploads the result as a patch (see
+[Expected output of `collect`](#expected-output-of-collect)). It changes
+nothing in the repository, and a change to it sets no classifier
+category.
 [Validation and testing in `AGENTS.md`](../AGENTS.md#validation-and-testing)
 gives the rule each change follows.

@@ -78,7 +78,8 @@ while IFS= read -r path; do
   # checks, the drift checkers, code style), or no CI job reads at all.
   case "$path" in
     *.md | .markdownlint-cli2.jsonc | tools/drift-baseline/* | .github/ISSUE_TEMPLATE/* | \
-      .github/dependabot.yml | .github/workflows/pages.yml | mkdocs/mkdocs.yml | \
+      .github/dependabot.yml | .github/workflows/pages.yml | \
+      .github/workflows/regenerate-expected-output.yml | mkdocs/mkdocs.yml | \
       requirements-docs.txt | .git-blame-ignore-revs | .gitignore | LICENSE | Makefile)
       matched=true
       ;;
