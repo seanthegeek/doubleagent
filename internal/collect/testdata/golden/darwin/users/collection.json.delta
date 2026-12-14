@@ -116,10 +116,10 @@
 +    "{WORK}/root/srv/codexarch"
 @@ after
    "counts": {
--    "collected": 1160,
+-    "collected": 1153,
 -    "symlink": 18,
 -    "skipped_excluded": 443,
-+    "collected": 194,
++    "collected": 191,
 +    "symlink": 6,
 +    "skipped_excluded": 59,
 @@ after
@@ -128,8 +128,8 @@
 +    "skipped_special": 0,
 @@ after
      "error_read": 0,
--    "collected_bytes": 28696
-+    "collected_bytes": 12164
+-    "collected_bytes": 28323
++    "collected_bytes": 12027
 @@ after
    "docker": {
 -    "volumes_found": 5,

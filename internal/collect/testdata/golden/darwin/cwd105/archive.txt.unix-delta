@@ -125,9 +125,7 @@
 +"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/" type 5
 +"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/" type 5
 +"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/events.jsonl" c5854995e2e0abb7b6cca2c69a4c3dce4b6bb55c5e39c06cf7b5765ee6a7bc6b
-+"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/login_session.json" 722d8ae163777b031fc83ab8a0c4d802cf458867805c51bb8d8f0e267601e313
 +"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/scan.json" 20a9e779caf5f46b6a486223b67a73af8654f26f8c5513422f0fa8d19a98a62e
-+"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/session.json" 722d8ae163777b031fc83ab8a0c4d802cf458867805c51bb8d8f0e267601e313
 +"./fs/home/alice/.xalgorix/data/llm_keys.json" 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570
 +"./fs/home/alice/.xalgorix/last_update_check" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 +"./fs/home/alice/.xalgorix.env" 8513831a9e8e5188cbed6bb5cfa9586a587a817a75ea8e23a494c74aa7313596
@@ -145,7 +143,5 @@
 +"./fs/home/alice/xalgorix-data/https:/app.example/" type 5
 +"./fs/home/alice/xalgorix-data/https:/app.example/2026-09-01/" type 5
 +"./fs/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/" type 5
-+"./fs/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/login_session.json" 722d8ae163777b031fc83ab8a0c4d802cf458867805c51bb8d8f0e267601e313
 +"./fs/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/scan.json" d266176070703ac7facc035ae97ef0d7c459e84a06fd53583e9bbd57b331d15e
-+"./fs/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/session.json" 722d8ae163777b031fc83ab8a0c4d802cf458867805c51bb8d8f0e267601e313
 +"./fs/home/alice/xalgorix-data/llm_keys.json" 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570

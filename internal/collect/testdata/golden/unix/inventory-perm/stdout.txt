@@ -52,7 +52,7 @@
 {"type":"agent","host":"{HOST}","user":"alice","agent":"twinny","files":8,"bytes":193,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".*-server*/data/User/globalStorage/rjmacarthy.twinny,.config/*/User/globalStorage/rjmacarthy.twinny,.config/*/User/workspaceStorage/*/rjmacarthy.twinny,.twinny"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"vscode","files":2,"bytes":41,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/Code*/User,.vscode-server*/data/User"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"windsurf","files":2,"bytes":54,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".codeium,.windsurf"}
-{"type":"agent","host":"{HOST}","user":"alice","agent":"xalgorix","files":16,"bytes":780,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".xalgorix,.xalgorix.env*,xalgorix-data"}
+{"type":"agent","host":"{HOST}","user":"alice","agent":"xalgorix","files":12,"bytes":544,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".xalgorix,.xalgorix.env*,xalgorix-data"}
 {"type":"agent","host":"{HOST}","user":"ollama","agent":"ollama","files":2,"bytes":25,"first":"2026-09-14T00:00:00Z","last":"2026-09-15T01:02:03Z","projects":0,"evidence":".ollama"}
 {"type":"agent","host":"{HOST}","user":"svc-ollama","agent":"ollama","files":1,"bytes":5,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":".ollama"}
 {"type":"agent","host":"{HOST}","user":"frank","agent":"gemini-cli","files":1,"bytes":3,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":".gemini"}
@@ -123,5 +123,5 @@
 {"type":"agent","host":"{HOST}","user":"ivan","agent":"windsurf","files":2,"bytes":41,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"AppData/Roaming/devin/credentials.toml,AppData/Roaming/devin/mcp_config.json"}
 {"type":"agent","host":"{HOST}","user":"docker","agent":"agent-zero","files":9,"bytes":210,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*a0_usr"}
 {"type":"agent","host":"{HOST}","user":"docker","agent":"claude-code","files":2,"bytes":37,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*openclaw_home"}
-{"type":"agent","host":"{HOST}","user":"docker","agent":"xalgorix","files":20,"bytes":479,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*xalgorix-data"}
+{"type":"agent","host":"{HOST}","user":"docker","agent":"xalgorix","files":17,"bytes":342,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*xalgorix-data"}
 {"type":"agent","host":"{HOST}","user":"docker","agent":"tabby","files":2,"bytes":55,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*tabby*"}
