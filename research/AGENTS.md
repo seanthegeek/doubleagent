@@ -142,7 +142,8 @@ before any install.
      dropping the proposed lines. Every agent with a catalog line gets its
      own document; [`research/frameworks.md`](frameworks.md) keeps only the
      sweep's summary table and the evidence for what got no line. Agents
-     sharing a lineage each say so and link the other. The reports
+     sharing a lineage each say so and link the other; the later tool's
+     pull request adds both links. The reports
      themselves are never committed.
    - The research README index lists every document, alphabetically by
      agent name, and holds the cross-agent observations; each tool's pull
@@ -482,8 +483,9 @@ checkers, `make check` and the catalog coverage test.
   path once, and where two surfaces' Linux directories differ only in case
   (`.config/Cursor` and `.config/cursor`), report the larger one's caches
   and credential stores, which the smaller one's line also takes there.
-- The integration agent derives the number of agents from the documents in
-  the tree, not the brief, and says when they differ.
+- The integration agent derives the number of catalog agents a tool
+  becomes from the documents in the tree, not the brief, and says when
+  they differ.
 - Chat history outside the home cannot be a catalog line: record it in
   [`docs/coverage.md`](../docs/coverage.md) as a manual step and file an
   issue. Docker and Podman named volumes are the exception: they go in
