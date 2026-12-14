@@ -153,6 +153,18 @@ Most payloads write nothing to disk. The exceptions:
   the files land depends on whether those values end in a backslash (inference; not checked on
   Windows). The template has no delete step, so both files remain, holding the last reply and the
   last output.
+- **`sh-curl` (Linux, HTTP).** The template starts `nohup bash -c '...' & disown` without
+  redirecting its output, and the loop prints each command's result with `echo $r`
+  ([sh_curl.py:29](https://github.com/t3l3machus/Villain/blob/87e5dd18927febcd0fbad91bb1ebc10583be1766/Core/payload_templates/linux/hoaxshell/sh_curl.py#L29)).
+  POSIX says that when standard output is a terminal, `nohup` appends it "to the end of the file
+  nohup.out in the current directory", or to `nohup.out` "in the directory specified by the HOME
+  environment variable" when that fails, and a file it creates gets permission bits
+  "S_IRUSR | S_IWUSR"
+  ([POSIX: nohup](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/nohup.html),
+  2026-12-13). So a payload pasted into a terminal can leave `nohup.out`, holding the results of
+  the commands it ran, in the folder it was started from or in the home (inference; not run). The
+  HTTPS form runs its loop inside backticks, so its output never reaches `nohup`
+  ([sh_curl_https.py:29](https://github.com/t3l3machus/Villain/blob/87e5dd18927febcd0fbad91bb1ebc10583be1766/Core/payload_templates/linux/hoaxshell/sh_curl_https.py#L29)).
 - **File transfer.** The console's `upload` command makes the target download a file from the
   file smuggler (Villain's one-use HTTP file server) to the path the operator typed, or to the
   file's base name in the shell's current folder when none is given

@@ -578,7 +578,14 @@ fixes no User-Agent, header, probe path, payload file, callback service or accou
 The client always sends nmap's `additional_args`, so the server's `-T4 -Pn` default
 ([server.py:178](https://github.com/Wh0am123/MCP-Kali-Server/blob/00154c053845b2ec4c3eef49ad09dd9bb2d3b7aa/server.py#L178))
 never applies through it (read from the code, not run). `-sC` runs Nmap's default scripts, which
-send HTTP requests with the scripting engine's User-Agent; `-sV` alone sends only version probes.
+send HTTP requests with the scripting engine's User-Agent, and
+`-sV` also runs Nmap's version-category scripts
+([nmap.cc:2102-2103](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/nmap.cc#L2102-L2103),
+[nse_main.lua:719-722](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/nse_main.lua#L719-L722)); at the default version intensity
+of 7 ([NmapOps.cc:281](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/NmapOps.cc#L281)), one of them, `http-trane-info.nse`,
+requests `/evox/about` from every HTTP port with the scripting engine's User-Agent
+([http-trane-info.nse:67-78](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/scripts/http-trane-info.nse#L67-L78)).
+So that User-Agent does not tell `-sV` from `-sC`.
 Every route but `metasploit_run` and `execute_command` passes the model's `additional_args`, so
 any flag, one that sets a User-Agent or a delay included, can be added. No delay or order is fixed,
 and a scan ends at most 180 seconds after it began unless the model detaches it.
@@ -1009,8 +1016,13 @@ rustscan, httpx, katana, feroxbuster and dirsearch.
   Version detection (`-sV`) sends raw probes with no User-Agent, among them
   `GET /nice%20ports%2C/Tri%6Eity.txt%2ebak HTTP/1.0`, a path only Nmap uses
   ([nmap-service-probes:14603](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/nmap-service-probes#L14603)).
-  HexStrike AI's route default `-sCV` runs the scripts; the MCP clients' `-sV` and CyberStrikeAI's
-  `-sT -sV -sC` differ in exactly that.
+  It also runs the version-category scripts, such as `http-trane-info.nse`, which requests
+  `/evox/about` with the scripting engine's User-Agent on an HTTP port at the default version
+  intensity
+  ([nmap.cc:2102-2103](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/nmap.cc#L2102-L2103),
+  [http-trane-info.nse:67-78](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/scripts/http-trane-info.nse#L67-L78)). HexStrike AI's
+  route default `-sCV` also runs the default scripts; the MCP clients' `-sV` runs only the
+  version-category ones, so that User-Agent alone does not tell them apart.
 - **Scanning host.** Nothing written by default; output files exist only with `-oN`, `-oX`,
   `-oG` or `-oA`, and `~/.nmap/` is read, not written
   ([nmap.cc:2664-2676](https://github.com/nmap/nmap/blob/0ee561663c1d7d2d4e708cd414dccfd3d9df30d9/nmap.cc#L2664-L2676)). A raw scan needs root on Linux, so the process
@@ -1353,7 +1365,11 @@ signal action. ([Debian man: nginx.8.en](https://manpages.debian.org/testing/ngi
   `/run/log/journal`, and that "auto" behaves like "persistent" if the `/var/log/journal` directory
   exists, and "volatile" otherwise.
   ([freedesktop.org: journald.conf](https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html))
-  So on a system without `/var/log/journal`, journal data is memory only and is gone after reboot.
+  "persistent" stores data below `/var/log/journal` "(which is created if needed)", and the
+  setting "Defaults to "persistent" in the default journal namespace (this value is determined at
+  compilation time)". So a missing `/var/log/journal` means memory-only storage, gone after
+  reboot, only when the effective setting is "auto" or "volatile"; check the configured `Storage=`
+  value before concluding the journal was lost.
 - journal fields useful for logon records ([freedesktop.org: systemd.journal-fields](https://www.freedesktop.org/software/systemd/man/latest/systemd.journal-fields.html)): `MESSAGE=`, `PRIORITY=`, `SYSLOG_FACILITY=`,
   `SYSLOG_IDENTIFIER=`, `SYSLOG_PID=`, `_PID=`, `_UID=`, `_GID=`, `_COMM=`, `_EXE=`, `_CMDLINE=`,
   `_BOOT_ID=`, and `__REALTIME_TIMESTAMP=` ("microseconds since the epoch UTC").
@@ -1539,6 +1555,13 @@ Notes for an investigator.
   at all; this follows from the quoted "when ... exits" sentences and is an inference.
 - PSReadLine writes after each command by default, so a PowerShell history file can survive a killed
   session. ([Microsoft Learn: set-psreadlineoption](https://learn.microsoft.com/en-us/powershell/module/psreadline/set-psreadlineoption))
+- PSReadLine filters its history file by default: "Any command lines containing the following
+  strings aren't written to the history file": `password`, `asplaintext`, `token`, `apikey` and
+  `secret`. Versions 2.2.0 and 2.3.4 changed what is filtered, and the page does not say whether
+  2.0.0, the version Windows PowerShell 5.1 ships, filters at all.
+  ([Microsoft Learn: about_PSReadLine](https://learn.microsoft.com/en-us/powershell/module/psreadline/about/about_psreadline),
+  2026-12-13) So a credential command missing from the history file is not by itself a sign that
+  the history was cleaned (inference).
 
 ### Persistence locations
 
