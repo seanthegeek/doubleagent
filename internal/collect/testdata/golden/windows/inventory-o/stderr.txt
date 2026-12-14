@@ -137,6 +137,7 @@ User alice ({WORK}\root\Users\alice)
   [claude-code] {WORK}\root\Users\alice\.claude-work\sessions\4343.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.key
   [claude-code] {WORK}\root\Users\alice\.claude.json
   [claude-code] {WORK}\root\Users\alice\.claude.json.backup
+  [claude-code] {WORK}\root\Users\alice\.claude.json.bak
   [claude-code] {WORK}\root\Users\alice\.local\state\claude
   [claude-code] {WORK}\root\Users\alice\AppData\Local\Temp\claude
   [claude-code] {WORK}\root\Users\alice\AppData\Local\claude-cli-nodejs\Cache\C--Users-alice-proj
@@ -263,11 +264,13 @@ User alice ({WORK}\root\Users\alice)
   [shellgpt] {WORK}\root\Users\alice\.config\shell_gpt
   [shellgpt] {WORK}\root\Users\alice\AppData\Local\Temp\chat_cache
   [strix] {WORK}\root\Users\alice\.strix
+  [strix] {WORK}\root\Users\alice\strix_runs
   [tabby] {WORK}\root\Users\alice\.tabby
   [tabby] {WORK}\root\Users\alice\.tabby-client
   [twinny] {WORK}\root\Users\alice\.twinny
   [twinny] {WORK}\root\Users\alice\AppData\Roaming\Code\User\workspaceStorage\ws215\rjmacarthy.twinny
   [vscode] {WORK}\root\Users\alice\AppData\Roaming\Code\User
+  [windsurf] {WORK}\root\Users\alice\.codeium
   [windsurf] {WORK}\root\Users\alice\AppData\Roaming\Devin\User
 User ivan ({WORK}\root\Users\ivan)
   [crewai] {WORK}\root\Users\ivan\AppData\Local\crewai

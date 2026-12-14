@@ -56,7 +56,7 @@
 "./fs/Users/alice/.bash_it/custom/plugins/agents.bash" 71ef92f95ab09ab922c55eb628cd3b613b7b0e3391a90a6ace278e0873a8d418
 "./fs/Users/alice/.bash_login" 4e653816d9db95d462e802cb8e8f7202821d11f53e4a7d7d563c3a4530079e49
 "./fs/Users/alice/.bash_profile" 97bba246b444a2d4a5c523e945013bf86f418e656fe3370e11373a96e5ae77f3
-"./fs/Users/alice/.bashrc" 132e75e3814723139e6260689ac618b8a9a0db5852d28300f3379555e52a5020
+"./fs/Users/alice/.bashrc" 0198cc77606faeee7f05d07121013ea9bb72a34ef00cabe613de8bc651335e95
 "./fs/Users/alice/.bashrc.d/" type 5
 "./fs/Users/alice/.bashrc.d/agents.sh" fea396b077b6b55eac6dbb874d42e7812773bcefbd083d428d6173f6f7be7c26
 "./fs/Users/alice/.cache/" type 5
@@ -140,6 +140,7 @@
 "./fs/Users/alice/.claude-work/sessions/4343.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.key" 85edb195b992f399c1efbb21b95302c154ece9a113c65497347e12f728dc869d
 "./fs/Users/alice/.claude.json" c533e8b4f956862e7f9fd08ad6a7630c48fa97a89870b07b8e4e6506c5978aef
 "./fs/Users/alice/.claude.json.backup" 94cf848b1ac40e59078d50dd00b31b34667d04fcac9304735722fa57a8761f8e
+"./fs/Users/alice/.claude.json.bak" c533e8b4f956862e7f9fd08ad6a7630c48fa97a89870b07b8e4e6506c5978aef
 "./fs/Users/alice/.clawdbot/" type 5
 "./fs/Users/alice/.clawdbot/.env" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.clawdbot/agents/" type 5
@@ -173,12 +174,16 @@
 "./fs/Users/alice/.cline/data/sessions/s1/s2.json" 9deac080c32b22807c6c8d6571e75e168e57c748c1ed9529606fe753b943cc6e
 "./fs/Users/alice/.cline/data/settings/" type 5
 "./fs/Users/alice/.cline/data/settings/providers.json" 2af2524f7155b4ebe175d4f5bc7f9259ad39105aec328a708b85347cacc0ebe6
+"./fs/Users/alice/.codeium/" type 5
+"./fs/Users/alice/.codeium/windsurf/" type 5
+"./fs/Users/alice/.codeium/windsurf/mcp_config.json.bak" 04b2d26b33fb9ba43b29569a793518cf4ad20820f198e795ae0c1b4269ffa6d7
 "./fs/Users/alice/.codex/" type 5
 "./fs/Users/alice/.codex/.codex-global-state.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
 "./fs/Users/alice/.codex/.env" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.codex/auth.json" cc9fa355d955e25ee89284b5d33930b6925597525c7872427245ce0b88d418e8
 "./fs/Users/alice/.codex/computer-use/" type 5
 "./fs/Users/alice/.codex/computer-use/config.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
+"./fs/Users/alice/.codex/config.toml.bak" 4dcff562bb728e9365e92d22d0ccfdae53d87f37c60e901198fd1effcf49fe3d
 "./fs/Users/alice/.codex/sessions/" type 5
 "./fs/Users/alice/.codex/sessions/2026/" type 5
 "./fs/Users/alice/.codex/sessions/2026/10/" type 5
@@ -245,6 +250,7 @@
 "./fs/Users/alice/.config/xonsh/rc.d/agents.xsh" 297eaff9b678a4f7f86a2c66bc4acad95c9c69405f77c259fdc6890f2ad7eb98
 "./fs/Users/alice/.config/xonsh/rc.xsh" e4ed64e3ada3a27c3f5affab3d5a4ac88eef6b9627cbb4f279cdea2021955e93
 "./fs/Users/alice/.continue/" type 5
+"./fs/Users/alice/.continue/config.yaml.bak" 699c6fcae5f64d87849ec4c6d6cff7c3741a1cfaa4006653cdaae9084cdec21d
 "./fs/Users/alice/.continue/index/" type 5
 "./fs/Users/alice/.continue/index/globalContext.json" bf5b43c9c830b62b68224bb49818d025fd8e3610d68787b5bc7509e5fb5ec8b8
 "./fs/Users/alice/.continue/sessions/" type 5
@@ -295,6 +301,7 @@
 "./fs/Users/alice/.crewai/model_catalog_cache.json" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.cursor/" type 5
 "./fs/Users/alice/.cursor/mcp.json" 04b2d26b33fb9ba43b29569a793518cf4ad20820f198e795ae0c1b4269ffa6d7
+"./fs/Users/alice/.cursor/mcp.json.bak" 04b2d26b33fb9ba43b29569a793518cf4ad20820f198e795ae0c1b4269ffa6d7
 "./fs/Users/alice/.cursor/plugins/" type 5
 "./fs/Users/alice/.cursor/plugins/local/" type 5
 "./fs/Users/alice/.cursor/plugins/local/x.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
@@ -360,6 +367,7 @@
 "./fs/Users/alice/.gemini/oauth_creds.json" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.gemini/projects.json" 976548a8caef4cf150e0fef38baae51c6237bf1a5a8bcf1cd9f8849d839aece9
 "./fs/Users/alice/.gemini/settings.json" 04b2d26b33fb9ba43b29569a793518cf4ad20820f198e795ae0c1b4269ffa6d7
+"./fs/Users/alice/.gemini/settings.json.bak" 04b2d26b33fb9ba43b29569a793518cf4ad20820f198e795ae0c1b4269ffa6d7
 "./fs/Users/alice/.gemini/tmp/" type 5
 "./fs/Users/alice/.gemini/tmp/gem/" type 5
 "./fs/Users/alice/.gemini/tmp/gem/bug-memory-1792000000000.heapsnapshot" 8c5bc6c4dcb3b88b3cacd47585eec1663c8ac958d738e24764dfb766c154a5e7
@@ -868,6 +876,7 @@
 "./fs/Users/alice/.qwen/sessions/4242.json" 4a534440fd13a2983d60761f120d70240578bf9c9e92f10fa0e79fde28cd3951
 "./fs/Users/alice/.qwen/sessions/4243-0123abcd.json" 4a534440fd13a2983d60761f120d70240578bf9c9e92f10fa0e79fde28cd3951
 "./fs/Users/alice/.qwen/settings.json" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
+"./fs/Users/alice/.qwen/settings.json.bak" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.qwen/settings.json.write-a1b2c3/" type 5
 "./fs/Users/alice/.qwen/settings.json.write-a1b2c3/settings.json.orig" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.qwen-live/" type 5
@@ -1342,6 +1351,9 @@
 "./fs/Users/alice/agent-zero/main/usr/projects/p1/.a0proj/" type 5
 "./fs/Users/alice/agent-zero/main/usr/projects/p1/.a0proj/secrets.env" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/agent-zero/main/usr/secrets.env" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
+"./fs/Users/alice/strix_runs/" type 5
+"./fs/Users/alice/strix_runs/example-com_1a2b/" type 5
+"./fs/Users/alice/strix_runs/example-com_1a2b/run.json" df74ae5f87b05e1d6b7d1e0348bcbb62584fa1fea1c1cedc54f28007a547b101
 "./fs/Users/ivan/" type 5
 "./fs/Users/ivan/AppData/" type 5
 "./fs/Users/ivan/AppData/Local/" type 5

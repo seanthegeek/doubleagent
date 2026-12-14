@@ -89,7 +89,7 @@
 +"./fs/Users/alice/.clawdbot/worktrees/" type 5
 +"./fs/Users/alice/.clawdbot/worktrees/f" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 @@ after
- "./fs/Users/alice/.codex/computer-use/config.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
+ "./fs/Users/alice/.codex/config.toml.bak" 4dcff562bb728e9365e92d22d0ccfdae53d87f37c60e901198fd1effcf49fe3d
 +"./fs/Users/alice/.codex/packages/" type 5
 +"./fs/Users/alice/.codex/packages/standalone/" type 5
 +"./fs/Users/alice/.codex/packages/standalone/releases/" type 5

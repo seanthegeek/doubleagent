@@ -6,8 +6,8 @@ summary:    {OUT}/{NAME}.collection.json
 log:        {OUT}/{NAME}.log
 users:      1
 projects:   3
-collected:  189 files, 11905 bytes (11.6 KiB)
-skipped:    57 excluded, 1 too large, 0 secret, 0 special
+collected:  194 files, 12164 bytes (11.9 KiB)
+skipped:    59 excluded, 1 too large, 0 secret, 0 special
 errors:     0 (0 error_copy, 0 error_read)
-relocation: 304 hints in 81 files searched, 26 resolved; see docs/relocation.md
+relocation: 306 hints in 83 files searched, 26 resolved; see docs/relocation.md
 docker:     4 volumes found, 3 collected, 0 unreadable

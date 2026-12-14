@@ -5,20 +5,20 @@
 +    "no_docker": true,
 @@ after
    "counts": {
--    "collected": 1139,
-+    "collected": 1108,
+-    "collected": 1160,
++    "collected": 1127,
 @@ after
      "symlink": 18,
--    "skipped_excluded": 438,
-+    "skipped_excluded": 437,
+-    "skipped_excluded": 443,
++    "skipped_excluded": 440,
 @@ after
      "error_copy": 0,
 -    "skipped_unmatched_volume": 1,
 +    "skipped_unmatched_volume": 0,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27868
-+    "collected_bytes": 27211
+-    "collected_bytes": 28696
++    "collected_bytes": 27915
 @@ after
    "docker": {
 -    "volumes_found": 5,

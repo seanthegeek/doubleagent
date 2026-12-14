@@ -116,20 +116,20 @@
 +    "{WORK}/root/srv/codexarch"
 @@ after
    "counts": {
--    "collected": 1139,
+-    "collected": 1160,
 -    "symlink": 18,
--    "skipped_excluded": 438,
-+    "collected": 189,
+-    "skipped_excluded": 443,
++    "collected": 194,
 +    "symlink": 6,
-+    "skipped_excluded": 57,
++    "skipped_excluded": 59,
 @@ after
      "skipped_secret": 0,
 -    "skipped_special": 2,
 +    "skipped_special": 0,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27868
-+    "collected_bytes": 11905
+-    "collected_bytes": 28696
++    "collected_bytes": 12164
 @@ after
    "docker": {
 -    "volumes_found": 5,
@@ -481,6 +481,14 @@
 -      },
 -      {
 -        "user": "alice",
+-        "source": "{WORK}/root/home/alice/.xalgorix.env",
+-        "line": 2,
+-        "variable": "XALGORIX_DATA_DIR",
+-        "agent": "xalgorix",
+-        "value": ""
+-      },
+-      {
+-        "user": "alice",
 -        "source": "{WORK}/root/home/alice/.xonshrc",
 -        "line": 1,
 -        "variable": "CODEX_HOME",
@@ -719,5 +727,5 @@
 -        "value": ""
 @@ after
      },
--    "files_searched": 151,
-+    "files_searched": 81,
+-    "files_searched": 154,
++    "files_searched": 83,
