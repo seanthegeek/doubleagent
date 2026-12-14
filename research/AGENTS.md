@@ -25,26 +25,27 @@ before any install.
    (`https://github.com/<owner>/<repo>/blob/<full sha>/<path>#L<n>`), never
    from memory. Grep terms that find the paths module quickly:
 
-   ```text
-   homedir  XDG  APPDATA  LOCALAPPDATA  "Application Support"  .config/  .local/share
-   .local/state  .cache  sessions  history  checkpoint  snapshot  worktree  sqlite  .db
-   auth  token  credential  secrets  keyring  keychain  cache  bin  node_modules
-   cwd  workspace  project  worktree  mcp  rules  AGENTS.md
-   ```
+    ```text
+    homedir  XDG  APPDATA  LOCALAPPDATA  "Application Support"  .config/  .local/share
+    .local/state  .cache  sessions  history  checkpoint  snapshot  worktree  sqlite  .db
+    auth  token  credential  secrets  keyring  keychain  cache  bin  node_modules
+    cwd  workspace  project  worktree  mcp  rules  AGENTS.md
+    ```
 
-   Terms that find the copies an agent makes of a file
+    Terms that find the copies an agent makes of a file
    ([Research checks](#research-checks)):
 
-   ```text
-   .bak  .tmp  mkstemp  NamedTemporaryFile  rename  copyFile  shutil.copy
-   backup  .corrupted  .old  rotate  snapshot  .lock  flock  .claude  .codex
-   ```
+    ```text
+    .bak  .tmp  mkstemp  NamedTemporaryFile  rename  copyFile  shutil.copy
+    backup  .corrupted  .old  rotate  snapshot  .lock  flock  .claude  .codex
+    ```
 
-   For a copy written into another agent's directory, also search the other
+    For a copy written into another agent's directory, also search the other
    agents' directory names (`.claude`, `.codex` above are examples).
 
-   Likely file names: `paths.ts`, `paths.rs`, `global.ts`, `storage.ts`,
+    Likely file names: `paths.ts`, `paths.rs`, `global.ts`, `storage.ts`,
    `home.go`, `config/load.go`, `env.ts`, `directories.rs`.
+
 3. **Require a fixed report structure:** the outline of
    [Research document structure](#research-document-structure), under about
    a thousand words, plus a "Proposed lines" section in the catalog's
@@ -55,12 +56,12 @@ before any install.
 4. **Evidence order.** Best first; the report names each claim's level, and
    the evidence column of the index table in
    [`research/README.md`](README.md) records it.
-   1. A real install: a per-step round
+    1. A real install: a per-step round
       ([Real-install rounds](../lab/AGENTS.md#real-install-rounds)) on
       Windows, macOS and Linux.
-   2. Source code at a named commit, whatever its licence says about reuse,
+    2. Source code at a named commit, whatever its licence says about reuse,
       read with the project's documentation, each claim linking its line.
-   3. For what the public source does not show (a surface without public
+    3. For what the public source does not show (a surface without public
       source, or a build or feature the public source does not show): first
       the vendor's documentation site and official public repository, cited
       at a commit like source unless its licence or terms expressly forbid
@@ -70,7 +71,7 @@ before any install.
       not explain is recorded with the closest page and marked unexplained.
       Then vendor forums and issue trackers, then published DFIR or
       reverse-engineering write-ups.
-   4. A vendor's own statement counts as documentation only where each
+    4. A vendor's own statement counts as documentation only where each
       claim points at something checkable (a documentation page, a release
       note, a bundle string, a path seen on a real install). An uncited
       claim is recorded in Source and evidence as a vendor statement with
@@ -78,12 +79,12 @@ before any install.
       writes the research document, never the tables; the integration step
       and the round stay with the project.
 
-   When sources disagree, a real install settles it; before one, the
+    When sources disagree, a real install settles it; before one, the
    shipped package beats the page, and the document records both. What
    each kind of evidence may go into before its cell's round is under
    [Real-install rounds](../lab/AGENTS.md#real-install-rounds).
 
-   A change written from a research document (table lines, discovery, a
+    A change written from a research document (table lines, discovery, a
    parser, a fixture) rechecks each claim it uses against every source the
    document cites for it, one at a time in the evidence order above, and
    corrects the document in the same commit where they disagree. Before
@@ -97,7 +98,7 @@ before any install.
    the change touches, with the file and line that satisfies it or the reason
    it does not apply.
 
-   A question about the product's surface (where a menu item lives, how a
+    A question about the product's surface (where a menu item lives, how a
    chat is deleted, what a command offers) is answered during a round first
    from the running agent's own help, completion lists and dialogs, saved as
    screens, and the research document is corrected from them. Outside a
@@ -108,13 +109,13 @@ before any install.
    claim. Grep the bundle only for key names, enum values, record shapes and
    path strings, or to confirm a string a page names.
 
-   For minified bundles and compiled binaries:
+    For minified bundles and compiled binaries:
 
-   - Grep for a stable fragment of a message, never the whole sentence, as
+    - Grep for a stable fragment of a message, never the whole sentence, as
      log lines are usually template literals
      (`${h?"Enabling":"Disabling"} remote control for session ${s}`); "not
      in the bundle" needs a second fragment to miss.
-   - A compiled CLI or a bundle keeps its source strings at offsets that
+    - A compiled CLI or a bundle keeps its source strings at offsets that
      differ per platform build: cite
      `<tool> <version> <platform> @<byte offset>` with the literal snippet
      (`<file> @<byte offset>` for a file inside a bundle), the offset the
@@ -129,22 +130,22 @@ before any install.
      (`app.js function dot(e)`) is not a citation. The `app.asar` form is
      `app.asar:<path>@<offset>` with the snippet.
 5. **Integrate in one commit.**
-   - Research agents write only their research documents. One integration
+    - Research agents write only their research documents. One integration
      agent makes every table change after all reports are in, each line in
      its sorted place
      ([Catalog rules](../internal/catalog/AGENTS.md#catalog-rules)), writing each
      line from the document's Collection sections, never from a report's
      Proposed lines.
-   - It splits each tool's report into one document per catalog agent,
+    - It splits each tool's report into one document per catalog agent,
      named exactly as in the catalog, keeping citations and fixtures and
      dropping the proposed lines. Every agent with a catalog line gets its
      own document; [`research/frameworks.md`](frameworks.md) keeps only the
      sweep's summary table and the evidence for what got no line. Agents
      sharing a lineage each say so and link the other. The reports
      themselves are never committed.
-   - The research README index lists every document, alphabetically by
+    - The research README index lists every document, alphabetically by
      agent name, and holds the cross-agent observations.
-   - It then makes the table, discovery and fixture changes of
+    - It then makes the table, discovery and fixture changes of
      [Adding an agent to the catalog](../internal/catalog/AGENTS.md#adding-an-agent-to-the-catalog),
      runs `make check` and a live collection (reading the
      `skipped_excluded` and `secret: true` rows), and updates the research
