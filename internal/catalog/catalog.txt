@@ -2202,6 +2202,9 @@ volume|auth.json
 volume|auth.json.*
 volume|auth/*
 volume|backup/*
+# The copies Claude Code makes of .claude.json, which volume|backups prunes, so a run
+# collects and flags them only with --full
+volume|backups/.claude.json.*
 volume|bot-desktop/*
 volume|bridge-spawn/*/mcp.json
 volume|browser_auth/*

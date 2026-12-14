@@ -8,6 +8,7 @@ import textwrap
 import check_research_structure
 import check_tables_research as checker
 import drift_common
+import pytest
 from drift_common import TableLine
 
 CATALOG = """\
@@ -752,6 +753,15 @@ def test_a_volume_exclusion_hides_only_volume_secret_globs(tmp_path):
     assert findings(root, "secret-under-exclusion") == [("-", "models/key")]
 
 
+def test_a_secret_glob_commented_as_for_full_runs_is_not_hidden(tmp_path):
+    catalog = CATALOG.replace(
+        ".alpha/auth.json\n",
+        ".alpha/auth.json\n# Kept only by --full, which turns exclusions off\n.alpha/cache/*.key\n",
+    )
+    root = repository(tmp_path, catalog=catalog)
+    assert findings(root, "secret-under-exclusion") == []
+
+
 def test_excluded_forms():
     exclusions = [".alpha/cache", "hermes-agent/[!.]*", "*/Claude*/Cache"]
     for path in (".alpha/cache", ".alpha/cache/x/y", "hermes-agent/src", "a/b/Claude/Cache/f"):
@@ -1057,6 +1067,54 @@ def test_an_exemption_no_finding_needs_is_reported(tmp_path):
         ("beta", "models"),
         ("beta", "weights"),
     ]
+
+
+def test_an_exemption_names_a_whole_remainder_not_part_of_one(tmp_path):
+    for exclusion in (".beta/plugins/cache", ".beta/cache/models"):
+        catalog = (
+            CATALOG.replace("\nvolume|models\n", "\n")
+            .replace(".beta/models\n", exclusion + "\n")
+            .replace("# /root/.beta\n", "# /root/.beta; no volume twin: cache\n")
+        )
+        root = repository(tmp_path / exclusion.replace("/", "_"), catalog=catalog)
+        assert findings(root, "volume-twin-missing") == [("beta", exclusion)]
+        assert findings(root, "volume-twin-exemption-stale") == [("beta", "cache")]
+
+
+@pytest.mark.parametrize(
+    ("home", "mount"),
+    [
+        ("gamma|.gamma\n", "# Gamma's volume, mounted at\n# /root/.gamma\n"),
+        ("beta|.betb\n", "# Beta's other volume, mounted at\n# /root/.betb\n"),
+    ],
+    ids=["another agent", "another mount"],
+)
+def test_an_exemption_covers_only_its_own_agents_mount(tmp_path, home, mount):
+    agent, _, directory = home.strip().partition("|")
+    catalog = (
+        CATALOG.replace("\nvolume|models\n", "\n")
+        .replace("beta|.beta\n", "beta|.beta\n" + home, 1)
+        .replace(".beta/models\n", ".beta/models\n%s/models\n" % directory)
+        .replace("# /root/.beta\n", "# /root/.beta; no volume twin: models\n")
+        + mount
+        + "%s|*%s_data\n" % (agent, directory.strip("."))
+    )
+    root = repository(tmp_path, catalog=catalog)
+    assert findings(root, "volume-twin-missing") == [(agent, "%s/models" % directory)]
+    assert findings(root, "volume-twin-exemption-stale") == []
+
+
+def test_a_stale_exemption_is_reported_on_the_first_docker_line_of_its_mount(tmp_path):
+    catalog = CATALOG.replace("# /root/.beta\n", "# /root/.beta; no volume twin: weights\n")
+    catalog = catalog.replace("beta|*beta_data\n", "beta|*beta_data\nbeta|*beta_more\n")
+    root = repository(tmp_path, catalog=catalog)
+    expected = catalog.splitlines().index("beta|*beta_data") + 1
+    stale = [
+        (finding.agent, finding.detail, finding.line)
+        for finding in checker.run(root)
+        if finding.kind == "volume-twin-exemption-stale"
+    ]
+    assert stale == [("beta", "weights", expected)]
 
 
 def test_twin_exemptions_forms():

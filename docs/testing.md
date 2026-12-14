@@ -237,17 +237,17 @@ holds all three platforms' changes. A branch that already holds the Linux
 ## Catalog coverage
 
 `TestEveryCatalogLineLeavesItsEvidence` in `internal/collect` runs the
-default, `--no-secrets` and `--full` runs over the fixture image, over it
-with the framework volumes, over an image of an agent installed as a
-Windows app package (MSIX, the format of Microsoft Store apps), and over
-the root of homes holding both spellings of a directory, and needs
+default, `--no-secrets`, `--full` and `--no-secrets --full` runs over the
+fixture image, over it with the framework volumes, over an image of an
+agent installed as a Windows app package (MSIX, the format of Microsoft
+Store apps), and over the root of homes holding both spellings of a directory, and needs
 evidence of every line of the catalog's tables in what they wrote:
 
 | Table | Evidence |
 | --- | --- |
 | `CATALOG`, `PROJECT_CATALOG` | a `collected` row of the line's agent on a path the line matches |
 | `EXCLUDES` | a `skipped_excluded` row the line explains |
-| `SECRET_GLOBS` | a `secret: true` row in a default run, and a `skipped_secret` row under `--no-secrets` |
+| `SECRET_GLOBS` | a `secret: true` row in a default or `--full` run, and a `skipped_secret` row under `--no-secrets`, with or without `--full` (a glob below a pruned folder shows only under `--full`) |
 | `STARTUP_FILES` | a relocation hint read from a file the line matches |
 | `RELOCATION_VARS` | a hint naming the line's variable for its agent |
 | `DOCKER_VOLUMES` | a row of the line's agent in a volume the line names |

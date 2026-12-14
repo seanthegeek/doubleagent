@@ -9,8 +9,8 @@
 +    "collected": 545,
 @@ after
      "symlink": 18,
--    "skipped_excluded": 485,
-+    "skipped_excluded": 508,
+-    "skipped_excluded": 486,
++    "skipped_excluded": 509,
 @@ after
      "skipped_size": 1,
 -    "skipped_secret": 0,

@@ -10,7 +10,7 @@
 @@ after
      "symlink": 18,
 -    "skipped_excluded": 432,
-+    "skipped_excluded": 485,
++    "skipped_excluded": 486,
 @@ after
      "error_copy": 0,
 -    "skipped_unmatched_volume": 1,

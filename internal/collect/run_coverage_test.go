@@ -106,8 +106,8 @@ func (judge coverageJudge) check(t *testing.T, derived, listed []string) {
 	}
 }
 
-// TestEveryCatalogLineLeavesItsEvidence runs the default, --no-secrets and
-// --full runs over the main image, over it with the framework volumes, over
+// TestEveryCatalogLineLeavesItsEvidence runs the default, --no-secrets,
+// --full and --no-secrets --full runs over the main image, over it with the framework volumes, over
 // the MSIX image and over the case-variant root, and needs each table line's
 // evidence (coverageLines) unless testdata/coverage-uncovered.txt gives the
 // reason this platform derives: none, unix-only or windows-only from the two

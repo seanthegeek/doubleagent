@@ -9,7 +9,7 @@
 - `credential-unflagged`: a file a Credentials section names (`credential_paths`) that no
   secret glob flags on its base or a sibling base (`sibling_bases`), unless a Secrets span
   names it (`secrets_store`) or says it is not a credential (`denies_credential`).
-- `secret-under-exclusion`: a secret glob an exclusion of its scope or wider always prunes.
+- `secret-under-exclusion`: a secret glob an exclusion always prunes, unless its comment names `--full`.
 - `exclusion-unowned`, `secret-unowned`: a glob no entry reaches, no volume document claims.
 - `volume-glob-unnamed`: a glob a docker-volume agent's document owns that no code span of its
   volume subsections (`is_volume_section`) names, once per such owner.
@@ -722,8 +722,12 @@ def secrets_under_exclusions(repository: Repository) -> Iterator[Finding]:
     """Yield `secret-under-exclusion` for each secret glob an exclusion always prunes.
 
     A `volume|` exclusion prunes only below a volume, so it hides only `volume|` secret globs.
+    A glob whose comment says `--full` is meant for that run, which turns exclusions off, and
+    is left out.
     """
     for line in repository.tables.secret:
+        if any("--full" in text for text in line.comment):
+            continue
         exclusions = [
             exclusion.glob
             for exclusion in repository.tables.exclude

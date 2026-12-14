@@ -30,8 +30,8 @@ type relocationHint struct {
 	source, variable, agent string
 }
 
-// coverageRun is what one run gave: its option (none, --no-secrets or
-// --full), its root, its rows, archive member names and hints, and the
+// coverageRun is what one run gave: its option (none, --no-secrets,
+// --full or both), its root, its rows, archive member names and hints, and the
 // homes and projects it collected.
 type coverageRun struct {
 	option   string
@@ -65,7 +65,7 @@ func optionArgs(option string) []string {
 	if option == "" {
 		return nil
 	}
-	return []string{option}
+	return strings.Fields(option)
 }
 
 // relativeTo returns path below base with "/" between names, or "" when
@@ -146,7 +146,7 @@ func imageEntries(t *testing.T, work string) []imageEntry {
 	return workEntries(entries)
 }
 
-// collectForCoverage runs each of the three options over each image and
+// collectForCoverage runs each of the four options over each image and
 // returns what they saw. It fails the test when a run changes the image.
 func collectForCoverage(t *testing.T) coverageEvidence {
 	t.Helper()
@@ -161,7 +161,7 @@ func collectForCoverage(t *testing.T) coverageEvidence {
 			image.build(shared.image, t)
 		}
 		before := imageSnapshot(t, shared.image.Work)
-		for _, option := range []string{"", "--no-secrets", "--full"} {
+		for _, option := range []string{"", "--no-secrets", "--full", "--no-secrets --full"} {
 			testCase := goldenCase{root: filepath.FromSlash(image.root), args: optionArgs(option)}
 			if image.root != "" {
 				testCase.args = append(testCase.args, "--no-docker")

@@ -3983,6 +3983,8 @@
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/.credentials.json" file "{\"claudeAiOauth\":{}}\n"
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/.device-keys.json" file "{}\n"
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/.session_ingress_token" file "x\n"
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/backups" dir
+"root/var/lib/docker/volumes/pentestgpt-claude/_data/backups/.claude.json.backup.1790942400000" file "{}\n"
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/bridge-spawn" dir
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/bridge-spawn/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b" dir
 "root/var/lib/docker/volumes/pentestgpt-claude/_data/bridge-spawn/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b/mcp.json" file "{}\n"

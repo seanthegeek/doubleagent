@@ -34,7 +34,7 @@ and Tauri's
 (fetched 2026-12-14), for the version [`Cargo.lock:4329-4330`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/ui/src-tauri/Cargo.lock#L4329-L4330)
 pins, which says `app_data_dir` "Resolves to `data_dir`/${bundle_identifier}" and gives `data_dir`
 as `$XDG_DATA_HOME` or `$HOME/.local/share` on Linux, `$HOME/Library/Application Support` on macOS
-and `{FOLDERID_RoamingAppData}` on Windows. Three dependencies that define a stored shape were read
+and `{FOLDERID_RoamingAppData}` on Windows. The dependencies that define a stored shape were read
 at the versions `poetry.lock` pins, each in a clone read only through `git grep` and `git show`:
 
 - pydantic 2.13.4 and pydantic-core 2.46.4 ([`poetry.lock:3878-3879`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/poetry.lock#L3878-L3879),
@@ -78,7 +78,7 @@ The clone holds instruction files for coding agents, read as data and not follow
 
 ### Per-user storage
 
-Core has two default data roots. Run standalone (`nebula-core`, a development checkout) it uses
+Core has default data roots. Run standalone (`nebula-core`, a development checkout) it uses
 `~/.local/share/nebula/v3`, built from `Path.home()` with no platform branching, so the same
 home-relative path on every OS, made with mode 0700 ([`cli.py:184-194`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/cli.py#L184-L194),
 [`cli.py:1087-1095`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/cli.py#L1087-L1095)); collected whole by
@@ -638,7 +638,7 @@ One shell command in a tool container or on the host
 `awaiting_reply`, `status` (`pending`, `delivered`, `undelivered`), `delivered_at`, `note`,
 `posted_message_id`, `idempotency_key`. `chat_agent_messages`, between two main conversations
 ([`domain.py:5075-5095`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/domain.py#L5075-L5095)): `sender_session_id`,
-`recipient_session_id`, `content`, `status` (same three values), `delivered_at`, `note`,
+`recipient_session_id`, `content`, `status` (the same values), `delivered_at`, `note`,
 `transcript_message_id`, `idempotency_key`.
 
 #### chat_turn_step_events
@@ -663,7 +663,7 @@ that text's SHA-256), then parses that text back and stores the result, so the `
 holds the keys in sorted order with the spacing of the JSON column ([`chat_turn_ledger.py:570-587`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/chat_turn_ledger.py#L570-L587);
 [Transcript stores](#transcript-stores)). It also drops the results-API key from
 `provider_result`, and, when an earlier row of the same step already holds the replay state
-(`reasoning_state`, `response_text`, `provider_metadata`), leaves those three keys out and adds
+(`reasoning_state`, `response_text`, `provider_metadata`), leaves those keys out and adds
 `replay_from`, the `sequence` of that earlier row
 ([`chat_turn_ledger.py:87-99`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/chat_turn_ledger.py#L87-L99), [`chat_turn_ledger.py:280-293`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/chat_turn_ledger.py#L280-L293),
 [`chat_turn_ledger.py:488-537`](https://github.com/berylliumsec/nebula/blob/822cc8e3dd0d541528b9fbf60c2c91ba985a113e/src/nebula/v3/chat_turn_ledger.py#L488-L537)). A parser rebuilds a row by copying those keys from the row `replay_from` names.
@@ -1026,7 +1026,7 @@ A real `engagements` payload holds the full `assistant_defaults` object
 
 ## Victim host
 
-Nebula reaches other hosts in three ways. The assistant's shell commands run in a Kali container
+Nebula reaches other hosts in these ways. The assistant's shell commands run in a Kali container
 on the operator's host and reach targets over the network; its headless Chromium also runs on the
 operator's side. Core logs in over SSH to hosts the operator registers, to run commands there and
 to install a memory-limit runner, and, when the operator turns the supervisor on, the assistant
@@ -1101,7 +1101,7 @@ sudo -n systemctl restart "nebula-memory-runner@$user"
 sudo -n journalctl -u "nebula-memory-runner@$user" -n 5 --no-pager -o cat
 ```
 
-The two `install` lines and the reload run only when the files differ from what is installed, the
+The `install` lines and the reload run only when the files differ from what is installed, the
 restart only then or when the unit is not running, and `journalctl` only when the socket does not
 appear. On macOS the watchdog is started from the login user's home without `sudo`; the script
 writes no launch agent or login item.

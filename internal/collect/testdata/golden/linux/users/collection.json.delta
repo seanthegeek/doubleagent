@@ -118,10 +118,10 @@
    "counts": {
 -    "collected": 1390,
 -    "symlink": 18,
--    "skipped_excluded": 485,
+-    "skipped_excluded": 486,
 +    "collected": 319,
 +    "symlink": 6,
-+    "skipped_excluded": 86,
++    "skipped_excluded": 87,
 @@ after
      "skipped_secret": 0,
 -    "skipped_special": 2,

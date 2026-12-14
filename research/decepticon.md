@@ -175,7 +175,7 @@ The volumes are declared with no `name:`
 ([`docker-compose.yml:849-856`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L849-L856)),
 so each is `<project>_<volume>`, the form the
 [Compose volumes reference](https://docs.docker.com/reference/compose-file/volumes/) gives as
-"a volume called `{project_name}_db-data`". Three are collected, each whole, its `_data` folder the
+"a volume called `{project_name}_db-data`". These are collected, each whole, its `_data` folder the
 collection base:
 
 - `decepticon_langgraph_data`, by `decepticon|decepticon*_langgraph_data`: mounted at
@@ -214,7 +214,7 @@ collection base:
 The two database volumes are copied file by file from a running database, so the copy is not
 guaranteed consistent; files over 256 MiB are skipped unless `--max-file-size 0` is given; and the
 analysis commands cannot read either database. No existing `volume|` exclusion or secret glob, and
-no exclusion or secret glob without the prefix, matches a root child of any of the three volumes
+no exclusion or secret glob without the prefix, matches a root child of any of these volumes
 (checked against the PostgreSQL and Neo4j layouts above and the pickle file names).
 
 The `*` in each glob takes a stack name, as in `decepticon-<stack>_langgraph_data`. With the
@@ -241,7 +241,7 @@ container's `json-file` log, capped at three 10 MB files
 
 #### Workspace backup and service files
 
-Three more lines collect what the launcher writes in the home outside `.decepticon`:
+More lines collect what the launcher writes in the home outside `.decepticon`:
 
 - `decepticon|decepticon-workspace-backup` takes `~/decepticon-workspace-backup/`. `decepticon
   remove` moves `.decepticon/workspace` there, before it deletes the volumes and the home, when
@@ -368,6 +368,28 @@ sent with telemetry
 ([`config.py:124-143`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/telemetry/config.py#L124-L143)).
 No keychain is used.
 
+Not collected: the subscription token files the operator creates for the subscription sign-in
+methods (Gemini, Copilot, Grok and Perplexity), which the launcher looks for as
+`~/.config/<service>/tokens.json` ([`config.go:580-602`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/config/config.go#L580-L602)):
+
+- `~/.config/gemini/tokens.json`
+  ([`setup-guide.md:594`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/setup-guide.md#L594))
+- `~/.config/copilot/tokens.json`
+  ([`setup-guide.md:618`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/setup-guide.md#L618))
+- `~/.config/grok/tokens.json`
+  ([`setup-guide.md:636`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/setup-guide.md#L636))
+- `~/.config/perplexity/tokens.json`
+  ([`setup-guide.md:654`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/setup-guide.md#L654))
+- the legacy `~/.config/anthropic/q/tokens.json`, which the proxy's Claude Code handler reads
+  as its last token source
+  ([`claude_code_handler.py:59`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/config/claude_code_handler.py#L59);
+  [`setup-guide.md:504`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/setup-guide.md#L504))
+
+No catalog line reaches `~/.config/gemini`, `copilot`, `grok`, `perplexity` or `anthropic`, so the
+files are not collected, and none is flagged. In the default stack only the launcher's check reads
+them: the Compose files mount only the Claude Code and Codex sign-in files into the containers
+([`docker-compose.yml:31-32`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L31-L32)).
+
 #### Other agents' files
 
 The launcher mounts Claude Code's `~/.claude/.credentials.json` and Codex's `~/.codex/auth.json`,
@@ -413,7 +435,7 @@ so another agent's requests become threads in the same volume.
 - `.decepticon/references`: cloned reference repositories, which can be fetched again.
 - `.decepticon/cache`: the CVE cache.
 
-`.decepticon/run` is not excluded ([Run folder](#run-folder)). No volume exclusion: the three
+`.decepticon/run` is not excluded ([Run folder](#run-folder)). No volume exclusion: the collected
 volumes hold no copied or downloaded subtree.
 
 ### Project-local files
@@ -464,7 +486,7 @@ The files, all in the volume's root:
 | `.langgraph_checkpoint.3.pckl` | Channel values: the messages and every other channel |
 | `store.pckl`, `store.vectors.pckl` | LangGraph's key-value store and its vectors (`store.py` lines `_STORE_FILE` and `_VECTOR_FILE`); what Decepticon keeps there was not read |
 
-The checkpointer's three stores are made in the order storage, writes, blobs
+The checkpointer's stores are made in the order storage, writes, blobs
 ([`memory/__init__.py:93-95`](https://github.com/langchain-ai/langgraph/blob/b7d053b256157ac6b8e8ff5a0783f8a446a9c89e/libs/checkpoint/langgraph/checkpoint/memory/__init__.py#L93-L95))
 and numbered from 1 (`checkpoint.py @1854`, `thisfname = self.filename + str(i) + ".pckl"`).
 
@@ -500,7 +522,7 @@ back to `pending` with a new `updated_at`
 
 Deleting an engagement in the launcher's picker removes its folder and leaves its threads
 ([`picker.go:441-449`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/engagement/picker.go#L441-L449)).
-`decepticon remove` runs `docker compose down --volumes`, which deletes the three volumes and every
+`decepticon remove` runs `docker compose down --volumes`, which deletes these volumes and every
 transcript in them, and then deletes the home, after moving `workspace/` to
 `decepticon-workspace-backup/` unless the operator declines
 ([`remove.go:103-105`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/remove.go#L103-L105),
@@ -902,7 +924,7 @@ the home, `.decepticon/workspace/*/events.jsonl`, `.decepticon/workspace/*/appro
 `.decepticon/workspace/*/plan/.started` and `.decepticon/composer/*.json`, and the same engagement
 files under `decepticon-workspace-backup/*/`.
 
-**The reader never unpickles.** The pickle files are hostile input, and loading a pickle can run
+The reader never unpickles. The pickle files are hostile input, and loading a pickle can run
 code. The parser reads each file's pickle opcodes as data: it walks the protocol 2 opcode stream
 itself, builds builtin containers, numbers, strings and bytes from their opcodes, and turns a
 `GLOBAL` and the `REDUCE`, `NEWOBJ` or `BUILD` that follow it into a named record of the module,
@@ -1047,7 +1069,7 @@ Decepticon's code.
 
 ### Files written
 
-No code path writes a file to a target. Two kinds of fixed text look like target files and are not
+No code path writes a file to a target. Some fixed text looks like target files and is not
 defaults:
 
 - Reference payloads the model may copy, such as a PostgreSQL injection and a Java

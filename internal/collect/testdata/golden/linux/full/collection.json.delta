@@ -7,11 +7,11 @@
    "counts": {
 -    "collected": 1390,
 -    "symlink": 18,
--    "skipped_excluded": 485,
-+    "collected": 1883,
+-    "skipped_excluded": 486,
++    "collected": 1884,
 +    "symlink": 19,
 +    "skipped_excluded": 0,
 @@ after
      "error_read": 0,
 -    "collected_bytes": 32631
-+    "collected_bytes": 334473
++    "collected_bytes": 334476

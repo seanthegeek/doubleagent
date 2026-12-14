@@ -1,0 +1,5 @@
+# the base file with these changes: each hunk follows the lines it quotes
+@@ after
+ {"type":"agent","host":"{HOST}","user":"docker","agent":"nebula","files":37,"bytes":363,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*nebula-data"}
+-{"type":"agent","host":"{HOST}","user":"docker","agent":"claude-code","files":34,"bytes":614,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*openclaw_home,pentestgpt-claude,pentestgpt*_claude-config"}
++{"type":"agent","host":"{HOST}","user":"docker","agent":"claude-code","files":35,"bytes":617,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*openclaw_home,pentestgpt-claude,pentestgpt*_claude-config"}

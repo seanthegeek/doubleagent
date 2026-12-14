@@ -1407,7 +1407,9 @@ Python pickle files), `decepticon*_postgres_data` and
 `DECEPTICON_HOME`, `DECEPTICON_STATE_DIR`, `DECEPTICON_OPSCONTROL_RUN_DIR`,
 `DECEPTICON_REFERENCES_ROOT` and `DECEPTICON_CVE_CACHE` move the home and
 its folders. The Claude Code and Codex sign-in files it mounts into its
-containers, and the skill it installs, are collected under those agents.
+containers are collected under those agents. The skill it installs is
+collected under `claude-code` in `.claude/skills/decepticon/` and under
+`shared` in `.agents/skills/decepticon/`.
 
 Validated against: Source.
 
@@ -1505,7 +1507,7 @@ browser's `*-browser/profiles/*` and `*-browser/proxies/*`; in each desktop
 folder, `browser-profiles/*` and the interception CA's key
 `browser-ca/*/nebula-browser-ca-key.pem*`; and `.config/nebula/chat.json`.
 Excluded, at each data root and in the volume: `knowledge-models`,
-`notebooks/envs`, `notebooks/runtimes` and `runtime/releases`. Nine
+`notebooks/envs`, `notebooks/runtimes` and `runtime/releases`. The
 `NEBULA_` variables move the data root, the database, the artifacts, the
 logs, the knowledge stores, the audit log and the terminal client's file.
 Only the Linux desktop build is released; the macOS and Windows folders
@@ -1546,7 +1548,9 @@ and `pentestgpt-codex`) are collected under `claude-code` and `codex-cli`,
 whose state they hold ([docker.md](docker.md)); each volume's root is the
 config home itself, so `volume|` lines flag Claude Code's and Codex's
 credential files there, PentestGPT's `oauth_token` among them, and
-exclude their downloaded and cached trees (Claude Code's `chrome`,
+Claude Code's `backups/.claude.json.*` copies (left out by default,
+collected and flagged under `--full`), and exclude their downloaded and
+cached trees (Claude Code's `chrome`,
 `image-cache`, `local/node_modules`, `plugins/cache`,
 `plugins/marketplaces`, `plugins/plugin-directory-cache*` and `worktrees`;
 Codex's `.sandbox`, `.sandbox-bin`, `computer-use/*.app`, `packages`,
@@ -1555,7 +1559,9 @@ Codex's `.sandbox`, `.sandbox-bin`, `computer-use/*.app`, `packages`,
 Their `cache`, `checkpoints`, `tmp` and `.tmp` are collected, because
 other tools keep evidence under those names at their volume roots. `detect`
 lists those files under `claude-code` and `codex-cli`, but `timeline`
-reads no row from them yet: those parsers look for `.claude/` and
+reads no row from them yet
+([issue 822](https://github.com/seanthegeek/doubleagent/issues/822)): those
+parsers look for `.claude/` and
 `.codex/` below a home, a level these volumes do not have. The
 default branch's `pentestgpt-agent` run folders, the v1.0.0 working folder
 and `pentestgpt-legacy`'s logs are relative to the folder the command

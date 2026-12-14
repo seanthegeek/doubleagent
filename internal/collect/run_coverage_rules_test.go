@@ -251,8 +251,9 @@ func startupLine(startup catalog.StartupFile, fold func(string) string) coverage
 // coverageLines returns one coverage line for each table line, two for a
 // SECRET_GLOBS line. The evidence: for a CATALOG or PROJECT_CATALOG line a
 // collected row of its agent on a path it matches; EXCLUDES a
-// skipped_excluded row; SECRET_GLOBS a secret row of a default run and a
-// skipped_secret row under --no-secrets; STARTUP_FILES a hint read from a
+// skipped_excluded row; SECRET_GLOBS a secret row of a default or --full
+// run and a skipped_secret row under --no-secrets, with or without --full
+// (a glob below a path the exclusions prune shows only under --full); STARTUP_FILES a hint read from a
 // file it matches; RELOCATION_VARS a hint naming its variable for its
 // agent; DOCKER_VOLUMES a row of its agent in a volume it names. Globs are
 // matched after fold, which the paths have been through too.
@@ -271,9 +272,9 @@ func coverageLines(tables *catalog.Tables, fold func(string) string) []coverageL
 	}
 	for _, pattern := range slices.Concat(tables.SecretGlobs, volumePrefixed(tables.VolumeSecretGlobs)) {
 		lines = append(lines, pathLine("SECRET_GLOBS", pattern, fold, func(run coverageRun, row manifestRow) bool {
-			return run.option == "" && row.secret
+			return (run.option == "" || run.option == "--full") && row.secret
 		}), pathLine("SECRET_GLOBS --no-secrets", pattern, fold, func(run coverageRun, row manifestRow) bool {
-			return run.option == "--no-secrets" && row.status == "skipped_secret"
+			return (run.option == "--no-secrets" || run.option == "--no-secrets --full") && row.status == "skipped_secret"
 		}))
 	}
 	for _, entry := range tables.DockerVolumes {

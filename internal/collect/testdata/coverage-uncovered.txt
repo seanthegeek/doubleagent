@@ -903,6 +903,7 @@ unix-only SECRET_GLOBS --no-secrets volume|.sandbox-secrets/*
 unix-only SECRET_GLOBS --no-secrets volume|.session_ingress_token
 unix-only SECRET_GLOBS --no-secrets volume|.xalgorix.env*
 unix-only SECRET_GLOBS --no-secrets volume|auth-profiles.json*
+unix-only SECRET_GLOBS --no-secrets volume|backups/.claude.json.*
 unix-only SECRET_GLOBS --no-secrets volume|bridge-spawn/*/mcp.json
 unix-only SECRET_GLOBS --no-secrets volume|config.json
 unix-only SECRET_GLOBS --no-secrets volume|config.toml.bak
@@ -976,6 +977,7 @@ unix-only SECRET_GLOBS volume|.sandbox-secrets/*
 unix-only SECRET_GLOBS volume|.session_ingress_token
 unix-only SECRET_GLOBS volume|.xalgorix.env*
 unix-only SECRET_GLOBS volume|auth-profiles.json*
+unix-only SECRET_GLOBS volume|backups/.claude.json.*
 unix-only SECRET_GLOBS volume|bridge-spawn/*/mcp.json
 unix-only SECRET_GLOBS volume|config.json
 unix-only SECRET_GLOBS volume|config.toml.bak
