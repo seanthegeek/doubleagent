@@ -114,6 +114,8 @@ User alice ({WORK}\root\Users\alice)
   [atlarix] {WORK}\root\Users\alice\.atlarix
   [atlarix] {WORK}\root\Users\alice\AppData\Roaming\Atlarix
   [autogen-studio] {WORK}\root\Users\alice\.autogenstudio
+  [cai] {WORK}\root\Users\alice\.cai
+  [cai] {WORK}\root\Users\alice\.cai_unattributed.log
   [camel-ai] {WORK}\root\Users\alice\.camel\gmail_token.json
   [camel-ai] {WORK}\root\Users\alice\.camel\skills
   [camel-ai] {WORK}\root\Users\alice\.config\camel
@@ -248,6 +250,8 @@ User alice ({WORK}\root\Users\alice)
   [openhands] {WORK}\root\Users\alice\.openhands
   [openhands] {WORK}\root\Users\alice\AppData\Roaming\OpenHands Agent Canvas
   [pearai] {WORK}\root\Users\alice\.pearai
+  [pentest-swarm-ai] {WORK}\root\Users\alice\.pentestswarm
+  [pentest-swarm-ai] {WORK}\root\Users\alice\AppData\Roaming\pentestswarm
   [pi] {WORK}\root\Users\alice\.pi
   [pydantic-clai] {WORK}\root\Users\alice\.config\pydantic-clai2
   [pydantic-clai] {WORK}\root\Users\alice\.local\state\pydantic-clai2
@@ -258,6 +262,7 @@ User alice ({WORK}\root\Users\alice)
   [roo-code] {WORK}\root\Users\alice\.vscode-mock
   [shellgpt] {WORK}\root\Users\alice\.config\shell_gpt
   [shellgpt] {WORK}\root\Users\alice\AppData\Local\Temp\chat_cache
+  [strix] {WORK}\root\Users\alice\.strix
   [tabby] {WORK}\root\Users\alice\.tabby
   [tabby] {WORK}\root\Users\alice\.tabby-client
   [twinny] {WORK}\root\Users\alice\.twinny

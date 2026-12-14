@@ -1,0 +1,17 @@
+# the base file with these changes: each hunk follows the lines it quotes
+@@ after
+     "full": false,
+-    "no_secrets": false,
++    "no_secrets": true,
+@@ after
+   "counts": {
+-    "collected": 1139,
++    "collected": 405,
+@@ after
+     "skipped_size": 1,
+-    "skipped_secret": 0,
++    "skipped_secret": 734,
+@@ after
+     "error_read": 0,
+-    "collected_bytes": 27868
++    "collected_bytes": 9481

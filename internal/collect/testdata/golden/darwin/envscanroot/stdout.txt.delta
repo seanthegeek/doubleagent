@@ -1,0 +1,13 @@
+# the base file with these changes: each hunk follows the lines it quotes
+@@ after
+ log:        {OUT}/{NAME}.log
+-users:      12
+-projects:   59
+-collected:  1139 files, 27868 bytes (27.2 KiB)
++users:      13
++projects:   61
++collected:  1146 files, 28697 bytes (28.0 KiB)
+@@ after
+ errors:     0 (0 error_copy, 0 error_read)
+-relocation: 374 hints in 151 files searched, 28 resolved; see docs/relocation.md
++relocation: 383 hints in 189 files searched, 1 skipped for size, 30 resolved; see docs/relocation.md

@@ -788,6 +788,15 @@
 +"./fs/Users/alice/.qwen/worktrees/" type 5
 +"./fs/Users/alice/.qwen/worktrees/f" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 @@ after
+ "./fs/Users/alice/.strix/" type 5
++"./fs/Users/alice/.strix/bin/" type 5
++"./fs/Users/alice/.strix/bin/strix.exe" 208f777c20b4bc54d985c1da5135fb1b2e6212ba969980d78bffd6b18a5e984f
+@@ after
+ "./fs/Users/alice/.strix/viewer-auth.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
++"./fs/Users/alice/.strix/wallet-npm-cache/" type 5
++"./fs/Users/alice/.strix/wallet-npm-cache/_cacache/" type 5
++"./fs/Users/alice/.strix/wallet-npm-cache/_cacache/index" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+@@ after
  "./fs/Users/alice/.tabby/ee/db.sqlite-wal" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 +"./fs/Users/alice/.tabby/index/" type 5
 +"./fs/Users/alice/.tabby/index/f" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
@@ -1039,6 +1048,10 @@
  "./fs/Users/alice/AppData/Roaming/com.LangflowDesktop/data/.env" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 +"./fs/Users/alice/AppData/Roaming/com.LangflowDesktop/knowledge_bases/" type 5
 +"./fs/Users/alice/AppData/Roaming/com.LangflowDesktop/knowledge_bases/f" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
+@@ after
+ "./fs/Users/alice/AppData/Roaming/pentestswarm/" type 5
++"./fs/Users/alice/AppData/Roaming/pentestswarm/tools/" type 5
++"./fs/Users/alice/AppData/Roaming/pentestswarm/tools/nuclei.exe" 208f777c20b4bc54d985c1da5135fb1b2e6212ba969980d78bffd6b18a5e984f
 @@ after
  "./fs/Users/alice/Desktop/agent-zero/" type 5
 +"./fs/Users/alice/Desktop/agent-zero/.conda/" type 5

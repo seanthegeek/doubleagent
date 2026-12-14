@@ -1,0 +1,7 @@
+# the base file with these changes: each hunk follows the lines it quotes
+@@ after
+ users:      12
+-projects:   59
+-collected:  1139 files, 27868 bytes (27.2 KiB)
++projects:   60
++collected:  1140 files, 27875 bytes (27.2 KiB)

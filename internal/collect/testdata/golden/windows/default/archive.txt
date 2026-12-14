@@ -56,7 +56,7 @@
 "./fs/Users/alice/.bash_it/custom/plugins/agents.bash" 71ef92f95ab09ab922c55eb628cd3b613b7b0e3391a90a6ace278e0873a8d418
 "./fs/Users/alice/.bash_login" 4e653816d9db95d462e802cb8e8f7202821d11f53e4a7d7d563c3a4530079e49
 "./fs/Users/alice/.bash_profile" 97bba246b444a2d4a5c523e945013bf86f418e656fe3370e11373a96e5ae77f3
-"./fs/Users/alice/.bashrc" 03875828dc7618620888194f6b45770ec864c37ab0b879b2470856ed2d3d5399
+"./fs/Users/alice/.bashrc" 132e75e3814723139e6260689ac618b8a9a0db5852d28300f3379555e52a5020
 "./fs/Users/alice/.bashrc.d/" type 5
 "./fs/Users/alice/.bashrc.d/agents.sh" fea396b077b6b55eac6dbb874d42e7812773bcefbd083d428d6173f6f7be7c26
 "./fs/Users/alice/.cache/" type 5
@@ -67,6 +67,16 @@
 "./fs/Users/alice/.cache/little-coder/log.txt" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.cache/open-interpreter/" type 5
 "./fs/Users/alice/.cache/open-interpreter/telemetry_user_id" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
+"./fs/Users/alice/.cai/" type 5
+"./fs/Users/alice/.cai/.env" 4a7ef42d26ab6d09a716521de8e954975122aa8d26a198cad0e84b2a9575c3a4
+"./fs/Users/alice/.cai/api_auth.json" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/.cai/api_auth.json.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/.cai/continuous_ops/" type 5
+"./fs/Users/alice/.cai/continuous_ops/run_0123456789ab/" type 5
+"./fs/Users/alice/.cai/continuous_ops/run_0123456789ab/.env" 4a7ef42d26ab6d09a716521de8e954975122aa8d26a198cad0e84b2a9575c3a4
+"./fs/Users/alice/.cai/logs/" type 5
+"./fs/Users/alice/.cai/logs/cai_0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b_20261002_140001_alice_windows_10_203_0_113_7.jsonl" 4a70007d61fa2b8efa9da49e1b13f2bc3644a25ea740c6ef9437bbd5e11485e7
+"./fs/Users/alice/.cai_unattributed.log" b676c35963d50b5cde641afedacc3213a482eafc2636d5a308dbf99ac16e4b13
 "./fs/Users/alice/.camel/" type 5
 "./fs/Users/alice/.camel/gmail_token.json" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.camel/skills/" type 5
@@ -784,6 +794,9 @@
 "./fs/Users/alice/.pearai/sessions/" type 5
 "./fs/Users/alice/.pearai/sessions/s1.json" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.pearai/sessions/sessions.json" b52d4568835e91d7778037ce1eb5ee140f8702c4933d3d24d1c00c03851c3bcf
+"./fs/Users/alice/.pentestswarm/" type 5
+"./fs/Users/alice/.pentestswarm/authorization.log" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/.pentestswarm/config.yaml" a08d4d0b1ebaeb2bbedb8841f57c2e55694b1f2b90bf8567288cbcb66ac4626a
 "./fs/Users/alice/.pi/" type 5
 "./fs/Users/alice/.pi/agent/" type 5
 "./fs/Users/alice/.pi/agent/2026-10-01T00-00-00-000Z_u2.jsonl" dc7a4cc8f9d1a95ed7ceea5fcf35d6c6ca275d7ff3d835b272ba7b5b8a27c8ed
@@ -871,6 +884,13 @@
 "./fs/Users/alice/.roo/cli-credentials.json" 7e18a471ad71c8e16fac87913436ab3606c35dd91d2d0d55f9ad7add3492d181
 "./fs/Users/alice/.sourcegraph/" type 5
 "./fs/Users/alice/.sourcegraph/cody_settings.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
+"./fs/Users/alice/.strix/" type 5
+"./fs/Users/alice/.strix/cli-config.json" 2c656053ea168da45b9d1614bd00a4e29d8eea863eafba644dff3a5ce5f6fe25
+"./fs/Users/alice/.strix/cli-config.json.tmp" 2c656053ea168da45b9d1614bd00a4e29d8eea863eafba644dff3a5ce5f6fe25
+"./fs/Users/alice/.strix/mcp-servers.json" 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570
+"./fs/Users/alice/.strix/platform-auth.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
+"./fs/Users/alice/.strix/subscription-auth.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
+"./fs/Users/alice/.strix/viewer-auth.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
 "./fs/Users/alice/.tabby/" type 5
 "./fs/Users/alice/.tabby/config.toml" ad234877249fa13ced7934b1ba940b36e54783e5d46f649c66c09dd07c7f6890
 "./fs/Users/alice/.tabby/ee/" type 5
@@ -1249,6 +1269,9 @@
 "./fs/Users/alice/AppData/Roaming/nushell/config.nu" ff6eb73eaab239ecbf99326999efca8a79ed3784807597910d19650b08cdef43
 "./fs/Users/alice/AppData/Roaming/nushell/env.nu" ff6eb73eaab239ecbf99326999efca8a79ed3784807597910d19650b08cdef43
 "./fs/Users/alice/AppData/Roaming/nushell/login.nu" ff6eb73eaab239ecbf99326999efca8a79ed3784807597910d19650b08cdef43
+"./fs/Users/alice/AppData/Roaming/pentestswarm/" type 5
+"./fs/Users/alice/AppData/Roaming/pentestswarm/workspaces/" type 5
+"./fs/Users/alice/AppData/Roaming/pentestswarm/workspaces/default.yaml" a08d4d0b1ebaeb2bbedb8841f57c2e55694b1f2b90bf8567288cbcb66ac4626a
 "./fs/Users/alice/Desktop/" type 5
 "./fs/Users/alice/Desktop/agent-zero/" type 5
 "./fs/Users/alice/Desktop/agent-zero/tmp/" type 5
@@ -2136,6 +2159,9 @@
 "./fs/proj/mise.local.toml" 201d7e3cca3ec171ecd44d1b869e336734da5f7e81eb7295d95e77fb45b9014a
 "./fs/proj/mise.toml" 201d7e3cca3ec171ecd44d1b869e336734da5f7e81eb7295d95e77fb45b9014a
 "./fs/proj/opencode.json" 7d83861a6ffc3254d619773ff9626650918ac21cc45355d456c76aeecfe88414
+"./fs/proj/strix_runs/" type 5
+"./fs/proj/strix_runs/example-com_1a2b/" type 5
+"./fs/proj/strix_runs/example-com_1a2b/run.json" df74ae5f87b05e1d6b7d1e0348bcbb62584fa1fea1c1cedc54f28007a547b101
 "./fs/qwenproj/" type 5
 "./fs/qwenproj/.qwen/" type 5
 "./fs/qwenproj/.qwen/settings.json" e5f692bc523c401e9a285b8f3a815ab33157c87e8357945faa57aef8965d67b1

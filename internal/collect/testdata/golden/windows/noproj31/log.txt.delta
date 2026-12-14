@@ -145,6 +145,7 @@
 -  [project] {WORK}\root\proj\.mcp.json
 -  [pydantic-clai] {WORK}\root\proj\.clai
 -  [roo-code] {WORK}\root\proj\.roo
+-  [strix] {WORK}\root\proj\strix_runs
 -  [vscode] {WORK}\root\proj\.vscode\mcp.json
 -Project [alice] {WORK}\root\qwenproj
 -  [qwen-code] {WORK}\root\qwenproj\.qwen
