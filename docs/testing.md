@@ -211,11 +211,25 @@ update removes it. A case with no expected files fails with a message
 naming the variable to set.
 
 A session on one platform can have the macOS and Windows files written for
-it by a workflow that changes nothing by itself. Run it on the branch with
-`gh workflow run regenerate-expected-output.yml --ref <branch>` and wait
-for it to finish. Fetch the patch with
-`gh run download <run id> -n expected-output`, apply it with
-`git apply --binary expected-output.patch`, read the diff as for any
+it by a workflow that changes nothing by itself. First commit and push the
+Linux update: the runner checks out the pushed head of the branch, and the
+macOS update builds on `unix/` and `coverage-uncovered.txt` as committed,
+so a Linux update left only on your machine makes the result rest on stale
+shared files and the patch may not apply. Then run the workflow on the
+branch with `gh workflow run regenerate-expected-output.yml --ref <branch>`
+and wait for it to finish. The run id is in the output of
+`gh run list --workflow regenerate-expected-output.yml`. Fetch the patch
+into a temporary directory, so no file lands in the repository, and apply
+it:
+
+```sh
+dir=$(mktemp -d)
+gh run download <run id> -n expected-output -D "$dir"
+git apply --binary "$dir/expected-output.patch"
+```
+
+An empty patch means nothing changed and there is nothing to apply
+(`git apply` refuses empty input). Otherwise read the diff as for any
 update, and commit it. The workflow runs the same command as above, on
 macOS and then on Windows, so the patch holds both platforms' changes;
 Linux's files are still written by a run on Linux.

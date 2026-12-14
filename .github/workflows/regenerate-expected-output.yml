@@ -50,12 +50,15 @@ jobs:
       - name: Rewrite the expected output
         run: |
           DOUBLEAGENT_UPDATE_GOLDEN=1 go test ./internal/collect -run 'TestCollectWritesItsGoldenOutput|TestEveryCatalogLineLeavesItsEvidence'
-      # add -N lists a new file in the diff without staging its content.
+      # add -N makes a new file visible to git diff. It also stages every
+      # deletion (git add <pathspec> does since Git 2.0), and those would
+      # vanish from a diff of the working tree against the index, so the
+      # diff is taken against HEAD.
       - name: Write the patch
         run: |
           git add -N internal/collect/testdata
-          git diff --binary -- internal/collect/testdata > "$RUNNER_TEMP/expected-output-macos.patch"
-          git diff --stat -- internal/collect/testdata
+          git diff HEAD --binary -- internal/collect/testdata > "$RUNNER_TEMP/expected-output-macos.patch"
+          git diff HEAD --stat -- internal/collect/testdata
           if [ -s "$RUNNER_TEMP/expected-output-macos.patch" ]; then
             printf 'patch: %s bytes\n' "$(wc -c < "$RUNNER_TEMP/expected-output-macos.patch")"
           else
@@ -120,8 +123,8 @@ jobs:
       - name: Write the patch
         run: |
           git add -N internal/collect/testdata
-          git diff --binary -- internal/collect/testdata > "$RUNNER_TEMP/expected-output.patch"
-          git diff --stat -- internal/collect/testdata
+          git diff HEAD --binary -- internal/collect/testdata > "$RUNNER_TEMP/expected-output.patch"
+          git diff HEAD --stat -- internal/collect/testdata
           if [ -s "$RUNNER_TEMP/expected-output.patch" ]; then
             printf 'patch: %s bytes, %s lines with a carriage return\n' \
               "$(wc -c < "$RUNNER_TEMP/expected-output.patch")" \
