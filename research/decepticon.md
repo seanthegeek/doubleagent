@@ -153,7 +153,22 @@ holds `bootstrap_token`, which the function accepts only when it expires 60 seco
 it is written ([`native_run.py:84`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/browser/native_run.py#L84)), and the function removes the descriptor and its
 temporary file when the run ends
 ([`native_run.py:98-109`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/browser/native_run.py#L98-L109)); a run killed before then
-leaves them ([Credentials](#credentials)). On macOS, when the daemon runs as a launch agent,
+leaves them ([Credentials](#credentials)). The other mode,
+`decepticon serve --browser-descriptor <path>`
+([`serve.go:36`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/serve.go#L36),
+[`start.go:447-454`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L447-L454)), takes a single
+descriptor the caller has already written, in the same format with the same `bootstrap_token`,
+under a name the caller chooses; the launcher accepts it only as a private regular file directly
+in `run/`, beside a socket `run/browser.sock`, and only while its expiry is 60 seconds or less
+away ([`desktop_browser.go:35-78`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L35-L78)). Nothing in this repository
+writes that file or removes it: the launcher only reads it and mounts it into the `langgraph`
+container ([`desktop_browser.go:88-97`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L88-L97)), the design note says
+only that a trusted host supplies it
+([`owned-browser-v1.md:35-48`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/design/owned-browser-v1.md#L35-L48)), and how long it stays
+on disk is the host's choice. Its path is written into the Compose override
+`.desktop-browser-<random>.yml` in the home, removed when the command returns
+([`desktop_browser.go:98-107`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L98-L107), [`start.go:452`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/start.go#L452)).
+On macOS, when the daemon runs as a launch agent,
 launchd writes its output to `run/opscontrol[.<stack>].out.log` and its errors to
 `run/opscontrol[.<stack>].err.log`, a path built from the home and not from
 `DECEPTICON_OPSCONTROL_RUN_DIR`
@@ -377,6 +392,7 @@ to `true` turns the volume's pickle files off rather than moving them
 | `.decepticon/telemetry-deploy.env` | The telemetry service's deployment keys | `.decepticon/telemetry-deploy.env` |
 | `.decepticon/openshell/tls/` | The OpenShell gateway's keys | `.decepticon/openshell/tls/*` |
 | `.decepticon/run/browser-runs/<run UUID>/browser.json`, `browser.pending` | The owned browser's descriptor, with `bootstrap_token`, valid for 60 seconds or less; removed when the run ends, so only a run killed partway leaves it ([Run folder](#run-folder)). The folder is collected whole, so a short-lived token still lands in the collection | `.decepticon/run/browser-runs/*/browser.json`, `.decepticon/run/browser-runs/*/browser.pending` |
+| `.decepticon/run/<name chosen by the caller>` | The single descriptor `decepticon serve --browser-descriptor` reads, with the same short-lived `bootstrap_token` ([Run folder](#run-folder)); the host that writes it decides when it is removed. A known gap: the name is the caller's, with no fixed name or extension, so no secret glob can name it, and it is collected with `run/` without the secret flag. The `.desktop-browser-*.yml` override, while it exists, names its path | none |
 
 `.decepticon/.env*` also flags `.env.example`, a template with placeholder values. The database
 and pickle volumes and `events.jsonl` mix secrets with evidence and are listed in
