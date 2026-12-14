@@ -182,6 +182,26 @@ nav:
       - research/windsurf.md
       - research/zed.md
       - research/frameworks.md
+      - research/offensive-frameworks.md
+      - C2 frameworks:
+          - research/c2-frameworks.md
+          - research/c2-frameworks/adaptixc2.md
+          - research/c2-frameworks/apex-c2.md
+          - research/c2-frameworks/brute-ratel.md
+          - research/c2-frameworks/c3.md
+          - research/c2-frameworks/cobalt-strike.md
+          - research/c2-frameworks/covenant.md
+          - research/c2-frameworks/empire.md
+          - research/c2-frameworks/havoc.md
+          - research/c2-frameworks/merlin.md
+          - research/c2-frameworks/metasploit.md
+          - research/c2-frameworks/mythic.md
+          - research/c2-frameworks/nighthawk.md
+          - research/c2-frameworks/nimplant.md
+          - research/c2-frameworks/outflank-security-tooling.md
+          - research/c2-frameworks/poshc2.md
+          - research/c2-frameworks/sliver.md
+          - research/c2-frameworks/villain.md
   - Contributing:
       - Development: docs/development.md
       - Internals: docs/internals.md

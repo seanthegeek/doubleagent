@@ -324,7 +324,37 @@ pentest tool that has no catalog line) are the two sweep documents, and
 each keeps its own shape. `research/c2-frameworks.md` is the landing page
 for C2 frameworks. Pages under `research/c2-frameworks/` describe C2
 frameworks for investigators. They follow the C2 page outline, are not
-catalog agents, and get no catalog lines or parsers. This file and its
+catalog agents, and get no catalog lines or parsers.
+
+The C2 page outline, with the same heading names; a parenthesis says what
+the section holds when that is not plain from its name:
+
+```text
+# <Framework>
+<one paragraph: what it is, license, open or closed source, whether it has an AI or MCP surface>
+## Source and evidence                  (opens "No real install."; nothing is called "observed")
+## Operator host
+### Server and client state
+### AI and MCP surfaces                 ("None found" with what was searched, if none)
+### Credentials and secrets
+### Relocation                          (table: Method | Name | Moves | Replaces | Source)
+### Logs and temp files
+## Victim host
+### Files written
+### Persistence
+### Services, named pipes and processes
+### Network defaults
+### What the operating system records   (links to the OS map sections)
+### When the server runs on a compromised host
+## Attribution
+## Confidence
+```
+
+The operator host and the victim host are recorded at the same depth. A
+page names no catalog line, parser or proposed line, and links the
+sections of `research/offensive-frameworks.md` on where the operating
+system records traces rather than copying them. It describes defaults and
+what they leave, never how to change a default to avoid detection. This file and its
 `CLAUDE.md` are not research documents, and the checkers skip them, as
 they skip the two sweep documents and the landing page.
 
