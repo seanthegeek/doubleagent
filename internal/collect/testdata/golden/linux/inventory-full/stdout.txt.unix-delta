@@ -1,0 +1,27 @@
+# the base file with these changes: each hunk follows the lines it quotes
+@@ at start
+-{"type":"host","host":"{HOST}","collector":"{VERSION}","mode":"image","at":"{TIME}","users_scanned":15,"users_unreadable":0,"docker_volumes":5}
++{"type":"host","host":"{HOST}","collector":"{VERSION}","mode":"image","at":"{TIME}","users_scanned":15,"users_unreadable":0,"docker_volumes":11}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"alice","agent":"cursor","files":6,"bytes":133,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/cursor,.cursor,.local/state/cursor/agent-stores"}
++{"type":"agent","host":"{HOST}","user":"alice","agent":"decepticon","files":26,"bytes":550,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/systemd/user/decepticon-opscontrol*.service,.decepticon,decepticon-workspace-backup"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"alice","agent":"nanobot","files":15,"bytes":95,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".local/share/nanobot/auth,.local/share/oauth-cli-kit/auth,.nanobot,.nanobot-*"}
++{"type":"agent","host":"{HOST}","user":"alice","agent":"nebula","files":66,"bytes":729,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/nebula/chat.json,.local/share/io.nebula.security,.local/share/nebula/v3"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"bob","agent":"cursor","files":15,"bytes":2100244,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".cursor,Library/Application Support/Cursor/AgentStores,Library/Application Support/Cursor/User,Library/Application Support/Cursor/update-supervisor"}
++{"type":"agent","host":"{HOST}","user":"bob","agent":"decepticon","files":4,"bytes":205,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".decepticon,Library/LaunchAgents/red.decepticon.opscontrol*.plist,decepticon-workspace-backup"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"bob","agent":"nanobot","files":3,"bytes":6,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":"Library/Application Support/nanobot/auth,Library/Application Support/oauth-cli-kit/auth,Library/LaunchAgents/ai.nanobot.*"}
++{"type":"agent","host":"{HOST}","user":"bob","agent":"nebula","files":29,"bytes":371,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".config/nebula/chat.json,.local/share/nebula/v3,Library/Application Support/io.nebula.security"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"heidi","agent":"crush","files":1,"bytes":74,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":"AppData/Local/crush"}
++{"type":"agent","host":"{HOST}","user":"heidi","agent":"decepticon","files":2,"bytes":3,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".decepticon"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"heidi","agent":"nanobot","files":2,"bytes":4,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":"AppData/Local/nanobot/auth,AppData/Local/oauth-cli-kit/auth"}
++{"type":"agent","host":"{HOST}","user":"heidi","agent":"nebula","files":28,"bytes":314,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":"AppData/Roaming/io.nebula.security"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"docker","agent":"agent-zero","files":10,"bytes":215,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*a0_usr"}
++{"type":"agent","host":"{HOST}","user":"docker","agent":"decepticon","files":26,"bytes":93,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"decepticon*_langgraph_data,decepticon*_neo4j_data,decepticon*_postgres_data"}
++{"type":"agent","host":"{HOST}","user":"docker","agent":"letta","files":1,"bytes":17,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*letta*"}
++{"type":"agent","host":"{HOST}","user":"docker","agent":"nebula","files":37,"bytes":363,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*nebula-data"}

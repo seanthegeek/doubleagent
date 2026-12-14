@@ -79,6 +79,9 @@
 -  [cursor] {WORK}/root/home/alice/.config/cursor
 -  [cursor] {WORK}/root/home/alice/.cursor
 -  [cursor] {WORK}/root/home/alice/.local/state/cursor/agent-stores
+-  [decepticon] {WORK}/root/home/alice/.config/systemd/user/decepticon-opscontrol.service
+-  [decepticon] {WORK}/root/home/alice/.decepticon
+-  [decepticon] {WORK}/root/home/alice/decepticon-workspace-backup
 -  [dify] {WORK}/root/home/alice/.config/difyctl
 -  [factory-droid] {WORK}/root/home/alice/.factory
 -  [flowise] {WORK}/root/home/alice/.flowise
@@ -133,6 +136,9 @@
 -  [nanobot] {WORK}/root/home/alice/.local/share/oauth-cli-kit/auth
 -  [nanobot] {WORK}/root/home/alice/.nanobot
 -  [nanobot] {WORK}/root/home/alice/.nanobot-work
+-  [nebula] {WORK}/root/home/alice/.config/nebula/chat.json
+-  [nebula] {WORK}/root/home/alice/.local/share/io.nebula.security
+-  [nebula] {WORK}/root/home/alice/.local/share/nebula/v3
 -  [ollama] {WORK}/root/home/alice/.ollama
 -  [open-interpreter] {WORK}/root/home/alice/.cache/open-interpreter
 -  [open-interpreter] {WORK}/root/home/alice/.config/Open Interpreter
@@ -241,6 +247,7 @@
 -  [copilot-desktop] {WORK}/root/Users/heidi/AppData/Local/com.github.githubapp
 -  [crewai] {WORK}/root/Users/heidi/AppData/Local/CrewAI
 -  [crush] {WORK}/root/Users/heidi/AppData/Local/crush
+-  [decepticon] {WORK}/root/Users/heidi/.decepticon
 -  [dify] {WORK}/root/Users/heidi/AppData/Local/difyctl
 -  [dify] {WORK}/root/Users/heidi/AppData/Roaming/difyctl
 -  [goose] {WORK}/root/Users/heidi/AppData/Local/Block/goose/cache/computer_controller
@@ -264,6 +271,7 @@
 -  [muse-code] {WORK}/root/Users/heidi/AppData/LocalLow/muse-shell-sandbox-01a0f000-0000-7000-8000-000000000001
 -  [nanobot] {WORK}/root/Users/heidi/AppData/Local/nanobot/auth
 -  [nanobot] {WORK}/root/Users/heidi/AppData/Local/oauth-cli-kit/auth
+-  [nebula] {WORK}/root/Users/heidi/AppData/Roaming/io.nebula.security
 -  [open-interpreter] {WORK}/root/Users/heidi/AppData/Local/Open Interpreter
 -  [open-interpreter] {WORK}/root/Users/heidi/AppData/Local/open-interpreter
 -  [opencode] {WORK}/root/Users/heidi/AppData/Roaming/ai.opencode.desktop

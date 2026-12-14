@@ -221,7 +221,6 @@ none CATALOG zed|AppData/Local/Zed
 none CATALOG zed|AppData/Roaming/Zed
 none CATALOG zed|Library/Logs/Zed
 none DOCKER_VOLUMES agent-zero|a0-launcher-*-usr
-none DOCKER_VOLUMES letta|*letta*
 none DOCKER_VOLUMES local-deep-research|*ldr_data
 none DOCKER_VOLUMES nanobot|*nanobot*
 none EXCLUDES */Antigravity/CachedData
@@ -614,7 +613,6 @@ none SECRET_GLOBS --no-secrets volume|channels/*/accounts.json
 none SECRET_GLOBS --no-secrets volume|channels/whatsapp/auth/*
 none SECRET_GLOBS --no-secrets volume|cloud/*
 none SECRET_GLOBS --no-secrets volume|config.json
-none SECRET_GLOBS --no-secrets volume|credentials
 none SECRET_GLOBS --no-secrets volume|id_ed25519
 none SECRET_GLOBS --no-secrets volume|lc-local-backend/providers/auth.json
 none SECRET_GLOBS --no-secrets volume|matrix-store/*
@@ -751,7 +749,6 @@ none SECRET_GLOBS volume|channels/*/accounts.json
 none SECRET_GLOBS volume|channels/whatsapp/auth/*
 none SECRET_GLOBS volume|cloud/*
 none SECRET_GLOBS volume|config.json
-none SECRET_GLOBS volume|credentials
 none SECRET_GLOBS volume|id_ed25519
 none SECRET_GLOBS volume|lc-local-backend/providers/auth.json
 none SECRET_GLOBS volume|matrix-store/*
@@ -780,6 +777,10 @@ unix-only CATALOG cai|.config/systemd/user/cai-cops-*.service
 unix-only CATALOG claude-desktop|Library/Application Support/Claude
 unix-only CATALOG cline|Library/Application Support/*/User/globalStorage/saoudrizwan.claude-dev
 unix-only CATALOG cody|.config/JetBrains/*/options/cody*.xml
+unix-only CATALOG decepticon|.config/systemd/user/decepticon-opscontrol*.service
+unix-only CATALOG decepticon|Library/LaunchAgents/red.decepticon.opscontrol*.plist
+unix-only CATALOG nebula|.local/share/io.nebula.security
+unix-only CATALOG nebula|Library/Application Support/io.nebula.security
 unix-only CATALOG ollama|Library/Application Support/Ollama
 unix-only CATALOG pentest-swarm-ai|.config/pentestswarm
 unix-only CATALOG pentest-swarm-ai|Library/Application Support/pentestswarm
@@ -792,6 +793,11 @@ unix-only CATALOG xalgorix|.xalgorix.env*
 unix-only CATALOG xalgorix|xalgorix-data
 unix-only CATALOG zed|.config/zed
 unix-only CATALOG zed|Library/Application Support/Zed
+unix-only DOCKER_VOLUMES decepticon|decepticon*_langgraph_data
+unix-only DOCKER_VOLUMES decepticon|decepticon*_neo4j_data
+unix-only DOCKER_VOLUMES decepticon|decepticon*_postgres_data
+unix-only DOCKER_VOLUMES letta|*letta*
+unix-only DOCKER_VOLUMES nebula|*nebula-data
 unix-only DOCKER_VOLUMES xalgorix|*xalgorix-data
 unix-only EXCLUDES */Zed/extensions
 unix-only EXCLUDES .claude/image-cache
@@ -811,12 +817,24 @@ unix-only EXCLUDES .config/Devin/Code Cache
 unix-only EXCLUDES .config/Devin/Crashpad
 unix-only EXCLUDES .config/Devin/GPUCache
 unix-only EXCLUDES .config/pentestswarm/tools
+unix-only EXCLUDES .local/share/io.nebula.security/core/knowledge-models
+unix-only EXCLUDES .local/share/io.nebula.security/core/notebooks/envs
+unix-only EXCLUDES .local/share/io.nebula.security/core/notebooks/runtimes
+unix-only EXCLUDES .local/share/io.nebula.security/core/runtime/releases
 unix-only EXCLUDES .xalgorix/browser
 unix-only EXCLUDES .xalgorix/data/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
 unix-only EXCLUDES .xalgorix/data/sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*
 unix-only EXCLUDES AppData/Local/agy
+unix-only EXCLUDES Library/Application Support/io.nebula.security/core/knowledge-models
+unix-only EXCLUDES Library/Application Support/io.nebula.security/core/notebooks/envs
+unix-only EXCLUDES Library/Application Support/io.nebula.security/core/notebooks/runtimes
+unix-only EXCLUDES Library/Application Support/io.nebula.security/core/runtime/releases
 unix-only EXCLUDES Library/Application Support/pentestswarm/tools
 unix-only EXCLUDES volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
+unix-only EXCLUDES volume|knowledge-models
+unix-only EXCLUDES volume|notebooks/envs
+unix-only EXCLUDES volume|notebooks/runtimes
+unix-only EXCLUDES volume|runtime/releases
 unix-only EXCLUDES volume|sources/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*
 unix-only EXCLUDES xalgorix-data/*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/source
 unix-only PROJECT_CATALOG windsurf|.windsurf
@@ -833,14 +851,47 @@ unix-only SECRET_GLOBS --no-secrets .config/pentestswarm/workspaces/*.yaml
 unix-only SECRET_GLOBS --no-secrets .config/zed/settings.json
 unix-only SECRET_GLOBS --no-secrets .config/zed/settings.json.bak
 unix-only SECRET_GLOBS --no-secrets .cursor/projects/*/mcp-auth.json
+unix-only SECRET_GLOBS --no-secrets .decepticon/openshell/tls/*
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/browser-ca/*/nebula-browser-ca-key.pem*
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/browser-profiles/*
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/*-browser/profiles/*
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/*-browser/proxies/*
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/credentials/*
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/runtime/.private-*
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/runtime/browser-bridge.json
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/runtime/credentials/*
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/runtime/operator-token
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/runtime/payloads/*
+unix-only SECRET_GLOBS --no-secrets .local/share/io.nebula.security/core/search/*
 unix-only SECRET_GLOBS --no-secrets .xalgorix.env*
 unix-only SECRET_GLOBS --no-secrets .xalgorix/data/auth-profiles.json*
 unix-only SECRET_GLOBS --no-secrets .xalgorix/data/llm_keys.json*
 unix-only SECRET_GLOBS --no-secrets Library/Application Support/Claude*/config.json
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/browser-ca/*/nebula-browser-ca-key.pem*
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/browser-profiles/*
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/*-browser/profiles/*
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/*-browser/proxies/*
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/credentials/*
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/runtime/.private-*
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/runtime/browser-bridge.json
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/runtime/credentials/*
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/runtime/operator-token
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/runtime/payloads/*
+unix-only SECRET_GLOBS --no-secrets Library/Application Support/io.nebula.security/core/search/*
 unix-only SECRET_GLOBS --no-secrets Library/Application Support/pentestswarm/workspaces/*.yaml
+unix-only SECRET_GLOBS --no-secrets volume|*-browser/profiles/*
+unix-only SECRET_GLOBS --no-secrets volume|*-browser/proxies/*
 unix-only SECRET_GLOBS --no-secrets volume|.xalgorix.env*
 unix-only SECRET_GLOBS --no-secrets volume|auth-profiles.json*
+unix-only SECRET_GLOBS --no-secrets volume|credentials
+unix-only SECRET_GLOBS --no-secrets volume|credentials/*
 unix-only SECRET_GLOBS --no-secrets volume|llm_keys.json*
+unix-only SECRET_GLOBS --no-secrets volume|runtime/.private-*
+unix-only SECRET_GLOBS --no-secrets volume|runtime/browser-bridge.json
+unix-only SECRET_GLOBS --no-secrets volume|runtime/credentials/*
+unix-only SECRET_GLOBS --no-secrets volume|runtime/operator-token
+unix-only SECRET_GLOBS --no-secrets volume|runtime/payloads/*
+unix-only SECRET_GLOBS --no-secrets volume|search/*
 unix-only SECRET_GLOBS --no-secrets xalgorix-data/auth-profiles.json*
 unix-only SECRET_GLOBS --no-secrets xalgorix-data/llm_keys.json*
 unix-only SECRET_GLOBS .config/Cursor/Cookies*
@@ -852,14 +903,47 @@ unix-only SECRET_GLOBS .config/pentestswarm/workspaces/*.yaml
 unix-only SECRET_GLOBS .config/zed/settings.json
 unix-only SECRET_GLOBS .config/zed/settings.json.bak
 unix-only SECRET_GLOBS .cursor/projects/*/mcp-auth.json
+unix-only SECRET_GLOBS .decepticon/openshell/tls/*
+unix-only SECRET_GLOBS .local/share/io.nebula.security/browser-ca/*/nebula-browser-ca-key.pem*
+unix-only SECRET_GLOBS .local/share/io.nebula.security/browser-profiles/*
+unix-only SECRET_GLOBS .local/share/io.nebula.security/core/*-browser/profiles/*
+unix-only SECRET_GLOBS .local/share/io.nebula.security/core/*-browser/proxies/*
+unix-only SECRET_GLOBS .local/share/io.nebula.security/core/credentials/*
+unix-only SECRET_GLOBS .local/share/io.nebula.security/core/runtime/.private-*
+unix-only SECRET_GLOBS .local/share/io.nebula.security/core/runtime/browser-bridge.json
+unix-only SECRET_GLOBS .local/share/io.nebula.security/core/runtime/credentials/*
+unix-only SECRET_GLOBS .local/share/io.nebula.security/core/runtime/operator-token
+unix-only SECRET_GLOBS .local/share/io.nebula.security/core/runtime/payloads/*
+unix-only SECRET_GLOBS .local/share/io.nebula.security/core/search/*
 unix-only SECRET_GLOBS .xalgorix.env*
 unix-only SECRET_GLOBS .xalgorix/data/auth-profiles.json*
 unix-only SECRET_GLOBS .xalgorix/data/llm_keys.json*
 unix-only SECRET_GLOBS Library/Application Support/Claude*/config.json
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/browser-ca/*/nebula-browser-ca-key.pem*
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/browser-profiles/*
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/*-browser/profiles/*
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/*-browser/proxies/*
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/credentials/*
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/runtime/.private-*
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/runtime/browser-bridge.json
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/runtime/credentials/*
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/runtime/operator-token
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/runtime/payloads/*
+unix-only SECRET_GLOBS Library/Application Support/io.nebula.security/core/search/*
 unix-only SECRET_GLOBS Library/Application Support/pentestswarm/workspaces/*.yaml
+unix-only SECRET_GLOBS volume|*-browser/profiles/*
+unix-only SECRET_GLOBS volume|*-browser/proxies/*
 unix-only SECRET_GLOBS volume|.xalgorix.env*
 unix-only SECRET_GLOBS volume|auth-profiles.json*
+unix-only SECRET_GLOBS volume|credentials
+unix-only SECRET_GLOBS volume|credentials/*
 unix-only SECRET_GLOBS volume|llm_keys.json*
+unix-only SECRET_GLOBS volume|runtime/.private-*
+unix-only SECRET_GLOBS volume|runtime/browser-bridge.json
+unix-only SECRET_GLOBS volume|runtime/credentials/*
+unix-only SECRET_GLOBS volume|runtime/operator-token
+unix-only SECRET_GLOBS volume|runtime/payloads/*
+unix-only SECRET_GLOBS volume|search/*
 unix-only SECRET_GLOBS xalgorix-data/auth-profiles.json*
 unix-only SECRET_GLOBS xalgorix-data/llm_keys.json*
 unix-only STARTUP_FILES home|.xalgorix.env

@@ -1,0 +1,34 @@
+# the base file with these changes: each hunk follows the lines it quotes
+@@ after
+   [agent-zero] {WORK}/root/var/lib/docker/volumes/a0_usr/_data
++  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_langgraph_data/_data
++  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_neo4j_data/_data
++  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_postgres_data/_data
++  [letta] {WORK}/root/var/lib/docker/volumes/letta-data/_data
++  [nebula] {WORK}/root/var/lib/docker/volumes/nebula_nebula-data/_data
+@@ after
+   [cursor] {WORK}/root/home/alice/.local/state/cursor/agent-stores
++  [decepticon] {WORK}/root/home/alice/.config/systemd/user/decepticon-opscontrol.service
++  [decepticon] {WORK}/root/home/alice/.decepticon
++  [decepticon] {WORK}/root/home/alice/decepticon-workspace-backup
+@@ after
+   [nanobot] {WORK}/root/home/alice/.nanobot-work
++  [nebula] {WORK}/root/home/alice/.config/nebula/chat.json
++  [nebula] {WORK}/root/home/alice/.local/share/io.nebula.security
++  [nebula] {WORK}/root/home/alice/.local/share/nebula/v3
+@@ after
+   [cursor] {WORK}/root/Users/bob/Library/Application Support/Cursor/update-supervisor
++  [decepticon] {WORK}/root/Users/bob/.decepticon
++  [decepticon] {WORK}/root/Users/bob/Library/LaunchAgents/red.decepticon.opscontrol.plist
++  [decepticon] {WORK}/root/Users/bob/decepticon-workspace-backup
+@@ after
+   [nanobot] {WORK}/root/Users/bob/Library/LaunchAgents/ai.nanobot.gateway.plist
++  [nebula] {WORK}/root/Users/bob/.config/nebula/chat.json
++  [nebula] {WORK}/root/Users/bob/.local/share/nebula/v3
++  [nebula] {WORK}/root/Users/bob/Library/Application Support/io.nebula.security
+@@ after
+   [crush] {WORK}/root/Users/heidi/AppData/Local/crush
++  [decepticon] {WORK}/root/Users/heidi/.decepticon
+@@ after
+   [nanobot] {WORK}/root/Users/heidi/AppData/Local/oauth-cli-kit/auth
++  [nebula] {WORK}/root/Users/heidi/AppData/Roaming/io.nebula.security

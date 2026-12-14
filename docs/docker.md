@@ -24,10 +24,12 @@ specific as `*tabby*` and whose name sorts first:
 | --- | --- | --- | --- |
 | `*a0_usr`, `a0-launcher-*-usr` | `agent-zero` | README `docker run`; A0 Launcher named-volume mode | `/a0/usr` |
 | `*openclaw_home` | `claude-code` | OpenClaw's `scripts/docker/setup.sh` and Docker guide (`OPENCLAW_HOME_VOLUME`), which keep a Claude Code install in it | `/home/node`, the container user's home |
+| `decepticon*_langgraph_data`, `decepticon*_neo4j_data`, `decepticon*_postgres_data` | `decepticon` | `docker-compose.yml` (Compose names them `<project>_...`, the project `decepticon` or `decepticon-<stack>`) | `/app/.langgraph_api`, the pickled transcripts; `/data`, a Neo4j data folder; `/var/lib/postgresql/data`, a PostgreSQL cluster |
 | `*dify_agent_local_sandbox_home`, `*dify_agent_local_sandbox_workspace` | `dify` | `docker/docker-compose.yaml` (Compose names them `docker_...`) | `/home/dify`, `/workspace` |
 | `*langflow-data` | `langflow` | `docker_example/docker-compose.yml` | `/app/langflow`, the config directory |
 | `*ldr_data` | `local-deep-research` | `docker-compose.yml` | `/data` |
 | `*n8n-data`, `*n8n_data` | `n8n` | README `docker run`; the `get-n8n.sh` compose file (`n8n_n8n-data`) | `/home/node/.n8n` |
+| `*nebula-data` | `nebula` | `compose.v3.yaml` (Compose names it `<project>_nebula-data`); other software also uses the name Nebula | `/data`, the Core data root |
 | `*ollama*`, `*ollama_data`, `ollama` | `ollama` | `docs/docker.mdx`; the Local Deep Research compose file (`ollama_data`) | `/root/.ollama` |
 | `*xalgorix-data` | `xalgorix` | README `docker run`; `docker-compose.yml` (Compose names it `<project>_xalgorix-data`) | `/data`, the data folder, which also holds the settings file `.xalgorix.env` |
 | `*hermes*`, `*letta*`, `*local-deep-research*`, `*nanobot*`, `*openhands*`, `*tabby*` | as named | inferred: these tools' documentation bind-mounts the home directory, and a named volume replacing it has the same layout | the tool's state directory |
@@ -36,6 +38,17 @@ Dify keeps most of its state, including its PostgreSQL database, in bind
 mounts beside its compose file rather than in named volumes, and Langflow's
 `langflow-postgres` and LangGraph's `<project>_langgraph-data` volumes are
 whole PostgreSQL clusters; none of these is matched
+([Agent frameworks and self-hosted platforms](coverage.md#agent-frameworks-and-self-hosted-platforms)).
+
+Decepticon's `decepticon*_postgres_data` and `decepticon*_neo4j_data` are
+matched, though each is a whole database cluster: a PostgreSQL cluster
+holding the model proxy's keys and spend log (and BloodHound's database with
+its `ad` profile), and a Neo4j data folder holding the engagement graph (the
+same pattern also takes BloodHound's `decepticon_bhce_neo4j_data`). Their
+files are copied one by one from a running database, so the copy is not
+guaranteed consistent; files over 256 MiB are skipped unless
+`--max-file-size 0` is given; and the analysis commands cannot read either
+database. Its `decepticon_neo4j_logs` volume is not matched
 ([Agent frameworks and self-hosted platforms](coverage.md#agent-frameworks-and-self-hosted-platforms)).
 
 ## Where volumes are found
