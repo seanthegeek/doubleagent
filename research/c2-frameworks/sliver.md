@@ -533,9 +533,12 @@ normal, then started and removed
 ([client/command/exec/psexec.go:59-65](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/client/command/exec/psexec.go#L59-L65),
 [153-172](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/client/command/exec/psexec.go#L153-L172),
 [implant/sliver/service/service_windows.go:39-62](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/implant/sliver/service/service_windows.go#L39-L62)).
-A `--format service` build runs under the service name compiled into it
+A `--format service` build passes the name compiled into it to the service dispatcher
 ([implant/sliver/runner/runner.go:121-122](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/implant/sliver/runner/runner.go#L121-L122),
 [client/command/generate/commands.go:373](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/client/command/generate/commands.go#L373)).
+For a service installed as own-process, Microsoft says that name "is ignored, but cannot be NULL"
+([SERVICE_TABLE_ENTRYW](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_table_entryw), 2026-12-13),
+so the installed service need not carry it (inference).
 No Run key, scheduled task, WMI subscription (a Windows Management Instrumentation event trigger),
 cron job, systemd unit or launchd plist code was found in the implant or the `exec` commands.
 

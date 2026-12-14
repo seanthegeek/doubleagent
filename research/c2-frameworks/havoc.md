@@ -237,15 +237,22 @@ wherever the operator names.
 The core has no persistence module: `schtasks`, `CurrentVersion\Run`, `OpenSCManager`,
 `CreateServiceW` and `psexec` have no hit in `payloads/`, `client/src/` or `teamserver/`. The
 "Windows Service Exe" format is the only output shaped for persistence, and the operator installs
-it. It registers the service name compiled into it with `StartServiceCtrlDispatcherA` and
+it. It passes the name compiled into it to `StartServiceCtrlDispatcherA` and
 `RegisterServiceCtrlHandlerA`, then starts the implant; it does not create a service itself
 ([MainSvc.c:17-37](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/payloads/Demon/src/main/MainSvc.c#L17-L37)).
+For a service installed as own-process, Microsoft says the dispatch-table name "is ignored, but
+cannot be NULL"
+([SERVICE_TABLE_ENTRYW](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_table_entryw), 2026-12-13)
+and that `RegisterServiceCtrlHandler` "does not verify that the specified name is valid"
+([RegisterServiceCtrlHandlerA](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-registerservicectrlhandlera), 2026-12-13).
+So the installed service need not carry the compiled name below: its name is whatever the
+installer chose (inference).
 
 | Artifact | Default | Changed by | Source |
 | --- | --- | --- | --- |
-| Service name in a service build | `DemonSvc`, pre-filled in the payload dialog | the "Service Name" field | [Payload.cc:485-486](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/client/src/UserInterface/Dialogs/Payload.cc#L485-L486), [Payload.cc:617](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/client/src/UserInterface/Dialogs/Payload.cc#L617) |
-| Service name when the field is empty | a random string of six characters | the same field | [builder.go:616-626](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/teamserver/pkg/common/builder/builder.go#L616-L626) |
-| Service name in a developer build | `DemonService`, in a CMake file the teamserver does not use | not used by the teamserver's builds | [CMakeLists.txt:75](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/payloads/Demon/CMakeLists.txt#L75) |
+| Name compiled into a service build | `DemonSvc`, pre-filled in the payload dialog | the "Service Name" field | [Payload.cc:485-486](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/client/src/UserInterface/Dialogs/Payload.cc#L485-L486), [Payload.cc:617](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/client/src/UserInterface/Dialogs/Payload.cc#L617) |
+| Compiled name when the field is empty | a random string of six characters | the same field | [builder.go:616-626](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/teamserver/pkg/common/builder/builder.go#L616-L626) |
+| Compiled name in a developer build | `DemonService`, in a CMake file the teamserver does not use | not used by the teamserver's builds | [CMakeLists.txt:75](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/payloads/Demon/CMakeLists.txt#L75) |
 
 The shipped client settings load Python modules for lateral movement by service creation, PsExec
 style and WMI (`client/Modules/Jump-exec/ScShell/scshell.py`, `Psexec/psexec.py`, `WMI/wmi.py`,
@@ -343,7 +350,7 @@ says only whether a setting exists.
 | Operators `5pider` and `Neo`, password `password1234`; port `40056` | profile, client database, teamserver network | high if kept | yes | high for careful operators |
 | .NET pipe names `Winsock2\\CatalogChangeListener-*`, `mojo.*`, `crashpad_*`, `chrome.sync.*` | victim host | medium: they imitate real software; a random suffix from an unexpected process is the lead | yes | low to medium |
 | `demon_pipe` | victim host | high where seen, but only a sample value | yes | medium |
-| `DemonSvc` service name | victim host | high if kept | yes | medium |
+| `DemonSvc` as the installed service name, where the installer reused it | victim host | high if kept | yes | medium |
 | `demon.x64.exe` and similar file names | delivered file | medium | renamed by hand | high |
 | Self-signed CA certificate with a random US subject and a bare IP as its Common Name | network | medium as a shape | no | low |
 | Spawn-to `notepad.exe` or `Werfault.exe` started suspended and hidden by an unusual parent | victim host | low to medium | yes | high |

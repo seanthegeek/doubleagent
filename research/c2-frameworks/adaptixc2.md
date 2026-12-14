@@ -205,10 +205,13 @@ was not traced.
 Neither implant installs persistence. `git grep -i` for `schtasks`, `crontab`, `LaunchAgent`,
 `CurrentVersion\Run`, `OpenSCManager`, `CreateService` and `autorun` under
 `AdaptixServer/extenders` finds no persistence code. The Beacon's Service Exe format is a program
-that can run as a Windows service, compiled with the service name `AgentService` from the build
-form ([ax_config.axs:333-335](https://github.com/Adaptix-Framework/AdaptixC2/blob/e99535c9ef4642190f7ea125c2983d1611f1a3f3/AdaptixServer/extenders/beacon_agent/ax_config.axs#L333-L335),
+that can run as a Windows service, compiled with the dispatch-table name `AgentService` from the
+build form ([ax_config.axs:333-335](https://github.com/Adaptix-Framework/AdaptixC2/blob/e99535c9ef4642190f7ea125c2983d1611f1a3f3/AdaptixServer/extenders/beacon_agent/ax_config.axs#L333-L335),
 [pl_main.go:611-618](https://github.com/Adaptix-Framework/AdaptixC2/blob/e99535c9ef4642190f7ea125c2983d1611f1a3f3/AdaptixServer/extenders/beacon_agent/pl_main.go#L611-L618)); the
-operator installs it.
+operator installs it. For a service installed as own-process, Microsoft says that name "is ignored,
+but cannot be NULL"
+([SERVICE_TABLE_ENTRYW](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_table_entryw), 2026-12-13),
+so the installed service need not be named `AgentService` (inference).
 
 Extension-Kit's lateral-movement BOFs leave service entries on the target:
 
@@ -261,7 +264,8 @@ Extension-Kit's lateral-movement BOFs leave service entries on the target:
   default and waits for a parent implant to connect
   ([tcp ax_config.axs:10-14](https://github.com/Adaptix-Framework/AdaptixC2/blob/e99535c9ef4642190f7ea125c2983d1611f1a3f3/AdaptixServer/extenders/beacon_listener_tcp/ax_config.axs#L10-L14),
   [ConnectorTCP.cpp:67-76](https://github.com/Adaptix-Framework/AdaptixC2/blob/e99535c9ef4642190f7ea125c2983d1611f1a3f3/AdaptixServer/extenders/beacon_agent/src_beacon/beacon/ConnectorTCP.cpp#L67-L76)).
-- Services: `AgentService` for the Service Exe format, and the psexec and scshell services above.
+- Services: `AgentService` for the Service Exe format where the installer reused the compiled
+  name, and the psexec and scshell services above.
 
 ### Network defaults
 
@@ -364,7 +368,7 @@ Framework attribution. Every "likely changed" judgment is an inference.
 | Beacon DNS name shape with `hb`, `www`, `cdn`, `api` labels and XORed hex counters | DNS logs | high: the shape is fixed in code | not a setting |
 | `X-Beacon-Id` header, the three default URI paths, the Firefox 20 User-Agent, the JSON reply and 404 page | network, web logs | medium together, low alone | listener fields; likely |
 | Self-signed listener certificate with an empty subject | network | medium | replaced only by supplying a certificate |
-| File names `agent.x64.exe`, `svc_agent.x64.exe`, `agent.bin`; service `AgentService` | victim host | medium when not renamed | renamed on delivery; likely |
+| File names `agent.x64.exe`, `svc_agent.x64.exe`, `agent.bin`; service `AgentService` where the installer reused it | victim host | medium when not renamed | renamed on delivery; likely |
 | Services named `random` or `WindowsUpdateService`, a changed `defragsvc`, an 8-letter `.exe` in `C:\Windows` | victim host | medium | flags; sometimes |
 
 AI-driven operation. Nothing distinguishes an AI-issued command from a person's. AdaptixC2 has no
