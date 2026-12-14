@@ -129,14 +129,15 @@ before any install.
      (`app.js function dot(e)`) is not a citation. The `app.asar` form is
      `app.asar:<path>@<offset>` with the snippet.
 
-5. **Integrate in one commit.**
-   - Research agents write only their research documents. One integration
-     agent makes every table change after all reports are in, each line in
-     its sorted place
+5. **Integrate one tool per pull request**, as
+   [Git and pull requests](../AGENTS.md#git-and-pull-requests) says.
+   - Research agents write only their research documents. For each tool
+     in turn, an integration agent makes that tool's table changes on its
+     own branch once its report is in, each line in its sorted place
      ([Catalog rules](../internal/catalog/AGENTS.md#catalog-rules)), writing each
      line from the document's Collection sections, never from a report's
      Proposed lines.
-   - It splits each tool's report into one document per catalog agent,
+   - It splits the tool's report into one document per catalog agent,
      named exactly as in the catalog, keeping citations and fixtures and
      dropping the proposed lines. Every agent with a catalog line gets its
      own document; [`research/frameworks.md`](frameworks.md) keeps only the
@@ -144,7 +145,8 @@ before any install.
      sharing a lineage each say so and link the other. The reports
      themselves are never committed.
    - The research README index lists every document, alphabetically by
-     agent name, and holds the cross-agent observations.
+     agent name, and holds the cross-agent observations; each tool's pull
+     request adds its own rows.
    - It then makes the table, discovery and fixture changes of
      [Adding an agent to the catalog](../internal/catalog/AGENTS.md#adding-an-agent-to-the-catalog),
      runs `make check` and a live collection (reading the
@@ -152,9 +154,9 @@ before any install.
      index table and the changelog.
 6. **Close the loop on GitHub.** Comment on each tool's issue naming the
    evidence source and commit, the key findings and the catalog changes,
-   and give it a `Closes #<n>` line in the pull request body. Comment on the
-   agent's parser issue with any SQLite-only sources. File issues for
-   anything out of scope the research surfaced.
+   and give it a `Closes #<n>` line in that tool's pull request body.
+   Comment on the agent's parser issue with any SQLite-only sources. File
+   issues for anything out of scope the research surfaced.
 
 ## Research document structure
 

@@ -362,14 +362,24 @@ The `make` targets pass the build tags; a `go` command run directly needs
   them many times over: the line that
   `git diff --shortstat origin/main...HEAD -- '*.go' '*.py' '*.sh' '*.ps1' ':(exclude)vendor'`
   prints.
-- Work on one agent at a time. A branch, its review rounds and its pull
-  request cover a single agent: its research page, catalog lines,
-  fixtures, parser and documentation rows. Work that several agents
-  share, such as a checker rule, a workflow or a shared table, is its own
-  pull request and lands first. An issue or plan that names several
-  agents is split into one pull request per agent. Bundled agents hold
-  each other back: a review finding on one agent stops the others from
-  merging, and each fix round re-opens all of them.
+- Work on one agent at a time. An agent here is one product, the tool
+  that
+  [Validating catalog entries from source](research/AGENTS.md#validating-catalog-entries-from-source)
+  researches, even when it becomes several catalog agents
+  (`copilot-cli`, `copilot-desktop` and `copilot` are one product); a C2
+  or offensive framework counts the same way. A branch, its review rounds
+  and its pull request cover one agent and every part of it, such as its
+  research documents, catalog lines, fixtures, expected output, drift
+  baseline, parser, changelog line and its rows in shared tables.
+  Research for several agents may run at the same time; integrating it
+  does not. A change that several agents share, such as a checker rule,
+  a workflow or a rule in an `AGENTS.md`, is its own pull request and
+  lands first, and one found partway through an agent's pull request
+  leaves it the same way, the agent's branch rebasing once it merges. An
+  issue or plan that names several agents is split into one pull request
+  per agent. Bundled agents hold each other back: a review finding on one
+  stops the others from merging, and each fix round sends all of them
+  back to review.
 - Every pull request's base is `main`; the CI `Base branch is main` job
   fails one opened against any other branch. A change that depends on an
   unmerged pull request is folded into it or waits for it to merge and
@@ -424,7 +434,8 @@ The `make` targets pass the build tags; a `go` command run directly needs
 - Track outstanding work as GitHub issues. Anything found while working on
   an issue that the same change can fix (a defect, a gap, an unfinished
   case of the issue's own topic) and that passes the proof above is filed
-  as its own issue and fixed in the same pull request: the fix is its own
+  as its own issue and fixed in the same pull request, unless several
+  agents share it (see "Work on one agent at a time" above): the fix is its own
   commit saying `Refs #<n>`, it gets its own changelog line ending
   `([#<n>])` when it changes what the program does, and the pull request
   body lists it under a `Found on the way:` line
