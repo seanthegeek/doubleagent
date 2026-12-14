@@ -416,8 +416,8 @@ read all of them.
 
 The split in the [root `CLAUDE.md`](../CLAUDE.md) applies: the main
 session writes one brief and a per-tool assignment for the researchers of
-step 1 and the integration agent of step 5, and reviews their work. The
-brief names the `AGENTS.md` files each subagent reads (this one, and
+step 1 and each tool's integration agent of step 5, and reviews their
+work. The brief names the `AGENTS.md` files each subagent reads (this one, and
 [`internal/catalog/AGENTS.md`](../internal/catalog/AGENTS.md) for the
 integration) and sets the safety envelope:
 

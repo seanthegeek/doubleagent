@@ -257,7 +257,8 @@ and the parser is written from them.
 3. Follow the shared row semantics. Before review, each new row form is
    checked against every bullet below, and a parser newly setting a mark or
    a secondary source updates every `sessions.jsonl` and inventory
-   expectation (the merge step's job when the work is delegated).
+   expectation (when the work is delegated, the job of whichever parser's
+   pull request rebases onto another's).
    - `tool_use` rows carry `tool_name` and `tool_use_id`; `tool_result`
      rows join on `tool_use_id`; `thinking` rows only when
      `Options.IncludeThinking` is set.
@@ -377,7 +378,9 @@ and the parser is written from them.
    of `NoTranscripts` if it was there. Add an `Added` line to
    [`CHANGELOG.md`](../../CHANGELOG.md), then run `make check`.
 
-The backlog may be delegated one parser per subagent, in parallel. A
-subagent changes no assertion outside its own package, and the merge step
-re-derives the shared counts and expected files rather than taking either
-branch's.
+The backlog may be delegated one parser per subagent, in parallel, each
+in its own pull request
+([Git and pull requests](../../AGENTS.md#git-and-pull-requests)). A
+subagent changes no assertion outside its own package, and a parser's
+pull request that rebases onto one merged before it re-derives the shared
+counts and expected files rather than taking either branch's.
