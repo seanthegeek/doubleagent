@@ -29,6 +29,7 @@ specific as `*tabby*` and whose name sorts first:
 | `*ldr_data` | `local-deep-research` | `docker-compose.yml` | `/data` |
 | `*n8n-data`, `*n8n_data` | `n8n` | README `docker run`; the `get-n8n.sh` compose file (`n8n_n8n-data`) | `/home/node/.n8n` |
 | `*ollama*`, `*ollama_data`, `ollama` | `ollama` | `docs/docker.mdx`; the Local Deep Research compose file (`ollama_data`) | `/root/.ollama` |
+| `*xalgorix-data` | `xalgorix` | README `docker run`; `docker-compose.yml` (Compose names it `<project>_xalgorix-data`) | `/data`, the data folder, which also holds the settings file `.xalgorix.env` |
 | `*hermes*`, `*letta*`, `*local-deep-research*`, `*nanobot*`, `*openhands*`, `*tabby*` | as named | inferred: these tools' documentation bind-mounts the home directory, and a named volume replacing it has the same layout | the tool's state directory |
 
 Dify keeps most of its state, including its PostgreSQL database, in bind

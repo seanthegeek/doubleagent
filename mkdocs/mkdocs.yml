@@ -133,6 +133,8 @@ nav:
       - research/atlarix.md
       - research/augment.md
       - research/autogen-studio.md
+      - research/cai.md
+      - research/cairn.md
       - research/camel-ai.md
       - research/chatgpt-desktop.md
       - research/claude-code.md
@@ -169,6 +171,7 @@ nav:
       - research/opencode.md
       - research/openhands.md
       - research/pearai.md
+      - research/pentest-swarm-ai.md
       - research/pi.md
       - research/pydantic-clai.md
       - research/qwen-code.md
@@ -176,10 +179,12 @@ nav:
       - research/roo-code.md
       - research/shared.md
       - research/shellgpt.md
+      - research/strix.md
       - research/tabby.md
       - research/twinny.md
       - research/vscode.md
       - research/windsurf.md
+      - research/xalgorix.md
       - research/zed.md
       - research/frameworks.md
       - research/offensive-frameworks.md

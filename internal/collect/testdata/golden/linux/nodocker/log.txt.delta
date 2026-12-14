@@ -8,5 +8,6 @@
 -Docker volumes in {WORK}/root/var/lib/docker/volumes
 -  [agent-zero] {WORK}/root/var/lib/docker/volumes/a0_usr/_data
 -  [claude-code] {WORK}/root/var/lib/docker/volumes/openclaw_home/_data
+-  [xalgorix] {WORK}/root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data
 -Docker volumes in {WORK}/root/home/alice/.local/share/docker/volumes
 -  [tabby] {WORK}/root/home/alice/.local/share/docker/volumes/tabby_data/_data

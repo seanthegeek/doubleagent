@@ -196,6 +196,75 @@ def test_relocation_variables_subsection_is_required_after_scratch_directories(t
     assert "`Per-user storage` fixed subsections out of order" in output
 
 
+VICTIM_HOST = """\
+## Victim host
+
+### Files written
+
+None found.
+
+### Persistence
+
+None found.
+
+### Services, named pipes and processes
+
+None found.
+
+### Network defaults
+
+None found.
+
+### What the operating system records
+
+None found.
+
+"""
+
+
+def with_victim_host(section: str = VICTIM_HOST, before: str = "## Confidence") -> str:
+    """Return the clean document with `section` inserted before the heading `before`."""
+    clean = document()
+    assert before in clean
+    return clean.replace(before, section + before, 1)
+
+
+def test_victim_host_section_before_confidence_passes(tmp_path, capsys):
+    write_document(tmp_path, with_victim_host())
+    status, output = run(tmp_path, capsys)
+    assert status == 0, output
+
+
+def test_victim_host_section_in_another_place_fails(tmp_path, capsys):
+    write_document(tmp_path, with_victim_host(before="## Parsing"))
+    status, output = run(tmp_path, capsys)
+    assert status == 1
+    assert "H2 headings must be, in order" in output
+
+
+def test_victim_host_section_needs_its_five_subsections_in_order(tmp_path, capsys):
+    persistence = "### Persistence\n\nNone found.\n\n"
+    files = "### Files written\n\nNone found.\n\n"
+    cases = {
+        "missing": VICTIM_HOST.replace(persistence, "", 1),
+        "renamed": VICTIM_HOST.replace("### Network defaults", "### Network", 1),
+        "swapped": VICTIM_HOST.replace(files + persistence, persistence + files, 1),
+    }
+    for name, section in cases.items():
+        assert section != VICTIM_HOST, name
+        write_document(tmp_path, with_victim_host(section))
+        status, output = run(tmp_path, capsys)
+        assert status == 1, name
+        assert "Victim host must hold, in order" in output, name
+
+
+def test_document_without_victim_host_section_is_unchanged(tmp_path, capsys):
+    write_document(tmp_path, document())
+    status, output = run(tmp_path, capsys)
+    assert status == 0, output
+    assert "Victim host" not in output
+
+
 # --- The rules ---------------------------------------------------------------------------------
 
 

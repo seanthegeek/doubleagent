@@ -50,6 +50,8 @@ links the research document and the open issues.
 | [`atlarix`](#atlarix) | backlog | Shipped package strings, docs, vendor statement | [research](../research/atlarix.md); [issue 599](https://github.com/seanthegeek/doubleagent/issues/599); sessions and messages in the SQLite database `sqlite.db` |
 | [`augment`](#augment) | backlog | Shipped bundle, docs | [research](../research/augment.md); [issue 55](https://github.com/seanthegeek/doubleagent/issues/55); full conversations in `.augment/sessions/*.json` and a prompt history |
 | [`autogen-studio`](#autogen-studio) | backlog | Source | [research](../research/autogen-studio.md); [issue 69](https://github.com/seanthegeek/doubleagent/issues/69); SQLite `autogen04203.db` with the `message`, `session` and `run` tables |
+| [`cai`](#cai) | backlog | Source | [research](../research/cai.md); [issue 800](https://github.com/seanthegeek/doubleagent/issues/800); JSONL session transcripts under `.cai/logs`; releases up to 0.5.10 write them to `./logs` in the start folder, which is not collected |
+| [`cairn`](#cairn) | backlog | Source | [research](../research/cairn.md); [issue 802](https://github.com/seanthegeek/doubleagent/issues/802); the server's SQLite `cairn.db` (the shared graph of facts, intents and hints); the conversations are the coding agents' own transcripts |
 | [`camel-ai`](#camel-ai) | collected | Source | [research](../research/camel-ai.md); no transcripts under the home; history is in the working directory |
 | [`chatgpt-desktop`](#chatgpt-desktop) | parsed | real installs: Windows, macOS (October 2026) | [research](../research/chatgpt-desktop.md); ChatGPT conversations are listed only, their text is server-side; Codex threads parse as `codex-cli` |
 | [`claude-code`](#claude-code) | parsed | real installs: Windows, Linux, macOS (October 2026) | [research](../research/claude-code.md) |
@@ -86,6 +88,7 @@ links the research document and the open issues.
 | [`opencode`](#opencode) | parsed | source; fixture only | [research](../research/opencode.md); [issue 194](https://github.com/seanthegeek/doubleagent/issues/194); the desktop app's `drafts.sqlite` and the `shell/` command output are not parsed yet |
 | [`openhands`](#openhands) | parsed | source; fixture only | [research](../research/openhands.md); [issue 205](https://github.com/seanthegeek/doubleagent/issues/205); Agent Canvas browser storage (cloud origin, archive) needs a LevelDB reader |
 | [`pearai`](#pearai) | parsed | source; fixture only | [research](../research/pearai.md) |
+| [`pentest-swarm-ai`](#pentest-swarm-ai) | backlog | Source | [research](../research/pentest-swarm-ai.md); [issue 804](https://github.com/seanthegeek/doubleagent/issues/804); `authorization.log` and `memory.json`; each scan's `audit.jsonl` is in its output folder and not collected |
 | [`pi`](#pi) | parsed | source; fixture only | [research](../research/pi.md) |
 | [`pydantic-clai`](#pydantic-clai) | backlog | Source, PyPI wheel | [research](../research/pydantic-clai.md); [issue 66](https://github.com/seanthegeek/doubleagent/issues/66); CLAI 2.0 `sessions.db` conversations and the prompt histories |
 | [`qwen-code`](#qwen-code) | parsed | source; fixture only | [research](../research/qwen-code.md); the managed local mode's H2 database is not parsed ([issue 411](https://github.com/seanthegeek/doubleagent/issues/411)) |
@@ -93,10 +96,12 @@ links the research document and the open issues.
 | [`roo-code`](#roo-code) | parsed | source; fixture only | [research](../research/roo-code.md) |
 | [`shared`](#shared) | collected | Derived from the per-agent documents | [research](../research/shared.md); cross-agent instruction and skill directories with no transcripts |
 | [`shellgpt`](#shellgpt) | parsed | source; fixture only | [research](../research/shellgpt.md) |
+| [`strix`](#strix) | backlog | Source | [research](../research/strix.md); [issue 801](https://github.com/seanthegeek/doubleagent/issues/801); one SQLite `agents.db` per run in `strix_runs/` under the start folder, collected in discovered projects |
 | [`tabby`](#tabby) | parsed | source; fixture only | [research](../research/tabby.md) |
 | [`twinny`](#twinny) | parsed | source; fixture only | [research](../research/twinny.md) |
 | [`vscode`](#vscode) | parsed | source; fixture only | [research](../research/vscode.md) |
 | [`windsurf`](#windsurf) | backlog | Official docs, community write-ups | [research](../research/windsurf.md); [issue 52](https://github.com/seanthegeek/doubleagent/issues/52); blocked on format research: Cascade's `.pb` files have no published schema |
+| [`xalgorix`](#xalgorix) | backlog | Source | [research](../research/xalgorix.md); [issue 803](https://github.com/seanthegeek/doubleagent/issues/803); each dashboard scan's `events.jsonl`, `scan.json` and `token-usage.jsonl` in the data folder or the `/data` volume |
 | [`zed`](#zed) | parsed | source; fixture only | [research](../research/zed.md) |
 
 Files that no parser reads, such as skills and instruction files, are
@@ -1302,6 +1307,38 @@ Files collected: `.autogenstudio/autogen04203.db` (SQLite with the tables
 
 Validated against: Source.
 
+### `cai`
+
+Files collected: `~/.cai` whole on every platform: the session
+transcripts `logs/cai_<session uuid>_<time>_<user>_<os>_<release>_<IP>.jsonl`,
+the `logs/last` link, the prompt history `history.txt`, the TUI's
+`tui_history.json` and `tui_config.json`, the cost totals `usage.json`
+and its backups, `memory/`, `compaction_logs/`, `sessions/*/errors.jsonl`,
+`debug/`, the agent definitions under `agents/`, the host command folder
+`workspace/` and each continuous-ops run under `continuous_ops/`; the cost
+warning log `.cai_unattributed.log`; and on Linux the continuous-ops
+systemd user unit `.config/systemd/user/cai-cops-*.service`. Flagged
+`secret: true`: `.cai/.env`, each continuous-ops run's `.env`, and the API
+server's `api_auth.json`, its key `api_auth.json.key` and an interrupted
+save's `api_auth.json.tmp`. Nothing is excluded. `CAI_WORKSPACE_DIR` and
+`CAI_UNATTRIBUTED_LOG` move the workspace and the warning log. Releases up
+to 0.5.10 write their transcripts to `logs/` in the start folder, which is
+not collected.
+
+Validated against: Source.
+
+### `cairn`
+
+Files collected: `.local/share/cairn` on Linux and macOS: the server's
+SQLite database `cairn.db` with its `-wal` and `-shm` files, which holds
+the shared graph of facts, intents and hints and what the coding agents
+took from targets. No secret glob flags it, because the secrets in it are
+mixed with the evidence. The coding agents Cairn runs keep their own
+transcripts, collected under their own names; the worker containers, the
+dispatcher's `dispatch.yaml` and a local-mode workspace are not collected.
+
+Validated against: Source.
+
 ### `camel-ai`
 
 Files collected: `.camel/gmail_token.json` (the Gmail toolkit's Google
@@ -1409,6 +1446,22 @@ its Assistant), `.n8n-gateway/settings.json`, and the Docker volumes
 
 Validated against: Source.
 
+### `pentest-swarm-ai`
+
+Files collected: `~/.pentestswarm` whole on every platform: the settings
+file `config.yaml`, the responsible-use receipt `authorization.json`, the
+per-run `authorization.log`, the campaign memory `memory.json`, the exploit
+chains under `chains/` and `fp-share.jsonl`; and the `pentestswarm` folder
+in the configuration directory (`.config/pentestswarm`,
+`Library/Application Support/pentestswarm`, `AppData/Roaming/pentestswarm`)
+with one settings file per workspace under `workspaces/` and the name of
+the active one. Excluded: the scanner binaries in that folder's `tools/`.
+No file is flagged `secret: true`: the settings files can hold API keys,
+but mixed with the model and scope settings. Each scan's `audit.jsonl` and
+reports go to `./reports` under the working folder and are not collected.
+
+Validated against: Source.
+
 ### `pydantic-clai`
 
 Files collected: `.pydantic-ai/prompt-history.txt` (`clai` v1) and
@@ -1443,6 +1496,24 @@ instructions), read by several agents at once.
 
 Validated against: Derived from the per-agent documents.
 
+### `strix`
+
+Files collected: `~/.strix` on every platform: the action-approval
+decisions under `approval-history/`, `cli-identity.json`,
+`update-check.json` and the settings, MCP server list and sign-in files;
+and, in a project that another agent's state or `-p` names, its
+`strix_runs/` folder, with one folder per run holding `run.json`,
+`strix.log`, the SQLite session store `.state/agents.db` with every
+agent's conversation, the agent graph and the reports. Flagged
+`secret: true`: `cli-config.json`, `mcp-servers.json`,
+`platform-auth.json`, `subscription-auth.json` and `viewer-auth.json`, and
+the `.json.tmp` copies an interrupted save leaves. Excluded: the binary
+under `.strix/bin` and the npm cache `.strix/wallet-npm-cache`.
+`STRIX_MCP_CONFIG` moves the MCP server list. A `strix_runs` folder in a
+directory no source names is not collected.
+
+Validated against: Source.
+
 ### `windsurf`
 
 Files collected: `.codeium/windsurf/cascade/<uuid>.pb` (the history of
@@ -1456,3 +1527,22 @@ reaches, but for its caches, its cookies flagged `secret: true`),
 and `credentials.toml` in `AppData/Roaming/devin`.
 
 Validated against: Official docs, community write-ups.
+
+### `xalgorix`
+
+Files collected: on Linux and macOS, `~/.xalgorix` with the data folder
+`data/` (one folder per scan with its `events.jsonl`, `scan.json` and
+`token-usage.jsonl`, the scan queue, schedules, saved scans, uploaded
+context and sources, and report logos), the settings file
+`~/.xalgorix.env`, and `~/xalgorix-data`, the data folder of earlier
+builds; and the Docker volume `xalgorix-data` (Compose names it
+`<project>_xalgorix-data`), which holds the same data folder and settings
+file. Flagged `secret: true`, in the home and in the volume:
+`.xalgorix.env`, and `llm_keys.json` and `auth-profiles.json` with the
+copies and lock files beside them. Excluded: the downloaded Chromium build
+in `.xalgorix/browser`. `XALGORIX_DATA_DIR`, or the deprecated
+`XALGORIX_WORKSPACE`, moves the data folder. `/etc/xalgorix.env`, the
+systemd service and the logs under `/tmp` are outside the home and not
+collected.
+
+Validated against: Source.

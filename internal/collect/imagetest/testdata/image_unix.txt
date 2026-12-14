@@ -59,8 +59,12 @@
 "root/Users/bob/.atlarix/skills/f" file "x\n"
 "root/Users/bob/.bash_it" link "root/Users/bob/helper" from=work
 "root/Users/bob/.bash_login" file "codex_home=/opt/x\n"
-"root/Users/bob/.bashrc" file "export A0_COMPUTER_USE_HOST_ARTIFACT_ROOT=/opt/x\nexport AIDER_ANALYTICS_LOG=/opt/x\nexport AIDER_CHAT_HISTORY_FILE=/opt/x\nexport AIDER_INPUT_HISTORY_FILE=/opt/x\nexport AIDER_LLM_HISTORY_FILE=/opt/x\nexport AMP_HOME=/opt/x\nexport ATLARIX_CLI_STATE_FILE=/opt/x\nexport ATLARIX_HEADLESS_OUTPUT_FILE=/opt/x\nexport ATLARIX_HEADLESS_TRAJECTORY_FILE=/opt/x\nexport ATLARIX_HOME_DIR=/opt/x\nexport ATLARIX_SKILLS_DIR=/opt/x\nexport ATLARIX_USER_DATA_DIR=/opt/x\nexport AUGMENT_VFS_DIR=/opt/x\nexport AUTOGENSTUDIO_APPDIR=/opt/x\nexport AUTOGENSTUDIO_DATABASE_URI=/opt/x\nexport CAMEL_LOG_DIR=/opt/x\nexport CAMEL_WORKDIR=/opt/x\nexport CLAUDE_CODE_TMPDIR=/opt/x\nexport CLAUDE_CONFIG_DIR=/opt/x\nexport CLAUDE_USER_DATA_DIR=/opt/x\nexport CLINE_CONNECTORS_DB_PATH=/opt/x\nexport CLINE_CONNECTOR_DATA_DIR=/opt/x\nexport CLINE_CONNECTOR_SETTINGS_PATH=/opt/x\nexport CLINE_CRON_DB_PATH=/opt/x\nexport CLINE_DATA_DIR=/opt/x\nexport CLINE_DB_DATA_DIR=/opt/x\nexport CLINE_DIR=/opt/x\nexport CLINE_GLOBAL_SETTINGS_PATH=/opt/x\nexport CLINE_HOOKS_LOG_PATH=/opt/x\nexport CLINE_MCP_SETTINGS_PATH=/opt/x\nexport CLINE_PROVIDER_SETTINGS_PATH=/opt/x\nexport CLINE_SESSION_DATA_DIR=/opt/x\nexport CLINE_TASKS_DB_PATH=/opt/x\nexport CLINE_TEAM_DATA_DIR=/opt/x\nexport WORKSPACE_STORAGE_DIR=/opt/x\nexport CODEX_HOME=/opt/x\nexport CODEX_ROLLOUT_TRACE_ROOT=/opt/x\nexport CODEX_SQLITE_HOME=/opt/x\nexport CODEX_TUI_SESSION_LOG_PATH=/opt/x\nexport CONTINUE_GLOBAL_DIR=/opt/x\nexport COPILOT_CACHE_HOME=/opt/x\nexport COPILOT_HOME=/opt/x\nexport COPILOT_PKG_CACHE_HOME=/opt/x\nexport COPILOT_PROVIDERS_CONFIG=/opt/x\nexport COPILOT_HOME_OVERRIDE=/opt/x\nexport CREWAI_STORAGE_DIR=/opt/x\nexport CRUSH_CACHE_DIR=/opt/x\nexport CRUSH_GLOBAL_CONFIG=/opt/x\nexport CRUSH_GLOBAL_DATA=/opt/x\nexport CRUSH_SKILLS_DIR=/opt/x\nexport CURSOR_CONFIG_DIR=/opt/x\nexport CURSOR_DATA_DIR=/opt/x\nexport CURSOR_SANDBOX_POLICY_DIR=/opt/x\nexport CURSOR_WORKTREES_ROOT=/opt/x\nexport DIFY_CONFIG_DIR=/opt/x\nexport FACTORY_HOME_OVERRIDE=/opt/x\nexport FACTORY_LOG_FILE=/opt/x\nexport BLOB_STORAGE_PATH=/opt/x\nexport DATABASE_PATH=/opt/x\nexport LOG_PATH=/opt/x\nexport SECRETKEY_PATH=/opt/x\nexport GEMINI_CLI_ACTIVITY_LOG_TARGET=/opt/x\nexport GEMINI_CLI_HOME=/opt/x\nexport GEMINI_CLI_TRUSTED_FOLDERS_PATH=/opt/x\nexport GEMINI_CONTEXT_TRACE_DIR=/opt/x\nexport GEMINI_DEBUG_LOG_FILE=/opt/x\nexport GEMINI_WRITE_SYSTEM_MD=/opt/x\nexport GOOSE_ADDITIONAL_CONFIG_FILES=/opt/x\nexport GOOSE_PATH_ROOT=/opt/x\nexport GOOSE_RECIPE_PATH=/opt/x\nexport HERMES_DATA_DIR_SUFFIX=/opt/x\nexport HERMES_DESKTOP_USER_DATA_DIR=/opt/x\nexport HERMES_HOME=/opt/x\nexport TERMINAL_SANDBOX_DIR=/opt/x\nexport KILO_CONFIG=/opt/x\nexport KILO_CONFIG_DIR=/opt/x\nexport KILO_DB=/opt/x\nexport KIRO_HOME=/opt/x\nexport LANGFLOW_CONFIG_DIR=/opt/x\nexport LANGFLOW_FS_TOOL_BASE_DIR=/opt/x\nexport LANGFLOW_KNOWLEDGE_BASES_DIR=/opt/x\nexport LANGFLOW_LOG_FILE=/opt/x\nexport LETTA_ARTIFACTS_DIR=/opt/x\nexport LETTA_DEBUG_FILE=/opt/x\nexport LETTA_DIR=/opt/x\nexport LETTA_EXTENSIONS_DIR=/opt/x\nexport LETTA_HOME=/opt/x\nexport LETTA_LOCAL_BACKEND_DIR=/opt/x\nexport LETTA_MODS_DIR=/opt/x\nexport LETTA_TRANSCRIPT_ROOT=/opt/x\nexport MEMGPT_CONFIG_PATH=/opt/x\nexport LITTLE_CODER_EXTENSIONS_DIR=/opt/x\nexport LITTLE_CODER_MODELS_FILE=/opt/x\nexport PI_CODING_AGENT_DIR=/opt/x\nexport LDR_DATA_DIR=/opt/x\nexport METAGPT_PROJECT_ROOT=/opt/x\nexport MUSE_AUTH_PATH=/opt/x\nexport MUSE_PROJECTS_HOME=/opt/x\nexport DB_SQLITE_DATABASE=/opt/x\nexport N8N_BINARY_DATA_STORAGE_PATH=/opt/x\nexport N8N_EVENTBUS_LOGWRITER_LOGFULLPATH=/opt/x\nexport N8N_STORAGE_PATH=/opt/x\nexport N8N_USER_FOLDER=/opt/x\nexport NANOBOT_AGENTS__DEFAULTS__WORKSPACE=/opt/x\nexport OAUTH_CLI_KIT_TOKEN_PATH=/opt/x\nexport OLLAMA_MODELS=/opt/x\nexport INTERPRETER_HOME=/opt/x\nexport OPEN_INTERPRETER_HOME=/opt/x\nexport OPENCLAW_CONFIG_PATH=/opt/x\nexport OPENCLAW_HOME=/opt/x\nexport OPENCLAW_OAUTH_DIR=/opt/x\nexport OPENCLAW_PROFILE=/opt/x\nexport OPENCLAW_STATE_DIR=/opt/x\nexport OPENCLAW_WORKSPACE_DIR=/opt/x\nexport OPENCODE_CONFIG_DIR=/opt/x\nexport OPENCODE_DB=/opt/x\nexport AUTOMATION_WORKSPACE_BASE=/opt/x\nexport FILE_STORE_PATH=/opt/x\nexport LOG_DIR=/opt/x\nexport OH_BASH_EVENTS_DIR=/opt/x\nexport OH_CANVAS_SAFE_STATE_DIR=/opt/x\nexport OH_CONVERSATIONS_PATH=/opt/x\nexport OH_CONVERSATION_WORKTREE_ROOT=/opt/x\nexport OH_PERSISTENCE_DIR=/opt/x\nexport OH_SECRET_KEY_PATH=/opt/x\nexport OH_SESSION_API_KEY_PATH=/opt/x\nexport OPENHANDS_CONVERSATIONS_DIR=/opt/x\nexport OPENHANDS_PERSISTENCE_DIR=/opt/x\nexport VITE_WORKING_DIR=/opt/x\nexport VSCODE_APPDATA=/opt/x\nexport VSCODE_EXTENSIONS=/opt/x\nexport VSCODE_PORTABLE=/opt/x\nexport PI_CODING_AGENT_SESSION_DIR=/opt/x\nexport QWEN_CODE_MCP_APPROVALS_PATH=/opt/x\nexport QWEN_CODE_TRUSTED_FOLDERS_PATH=/opt/x\nexport QWEN_HOME=/opt/x\nexport QWEN_RUNTIME_DIR=/opt/x\nexport WEIXIN_STATE_DIR=/opt/x\nexport QWEN_LIVE_DATA_DIR=/opt/x\nexport QWEN_LIVE_DISCOVERY_DIR=/opt/x\nexport CACHE_PATH=/opt/x\nexport CHAT_CACHE_PATH=/opt/x\nexport OPENAI_FUNCTIONS_PATH=/opt/x\nexport ROLE_STORAGE_PATH=/opt/x\nexport TABBY_MODEL_CACHE_ROOT=/opt/x\nexport TABBY_ROOT=/opt/x\nexport TWINNY_NODE_DIR=/opt/x\nexport VSCODE_AGENT_FOLDER=/opt/x\nexport BASH_ENV=/opt/x\nexport BASH_IT_CUSTOM=/opt/x\nexport ENV=/opt/x\nexport OMF_CONFIG=/opt/x\nexport XDG_CACHE_HOME=/opt/x\nexport XDG_CONFIG_HOME=/opt/x\nexport XDG_DATA_HOME=/opt/x\nexport XDG_STATE_HOME=/opt/x\nexport ZDOTDIR=/opt/x\nexport ZSH_CUSTOM=/opt/x\n"
+"root/Users/bob/.bashrc" file "export A0_COMPUTER_USE_HOST_ARTIFACT_ROOT=/opt/x\nexport AIDER_ANALYTICS_LOG=/opt/x\nexport AIDER_CHAT_HISTORY_FILE=/opt/x\nexport AIDER_INPUT_HISTORY_FILE=/opt/x\nexport AIDER_LLM_HISTORY_FILE=/opt/x\nexport AMP_HOME=/opt/x\nexport ATLARIX_CLI_STATE_FILE=/opt/x\nexport ATLARIX_HEADLESS_OUTPUT_FILE=/opt/x\nexport ATLARIX_HEADLESS_TRAJECTORY_FILE=/opt/x\nexport ATLARIX_HOME_DIR=/opt/x\nexport ATLARIX_SKILLS_DIR=/opt/x\nexport ATLARIX_USER_DATA_DIR=/opt/x\nexport AUGMENT_VFS_DIR=/opt/x\nexport AUTOGENSTUDIO_APPDIR=/opt/x\nexport AUTOGENSTUDIO_DATABASE_URI=/opt/x\nexport CAI_UNATTRIBUTED_LOG=/opt/x\nexport CAI_WORKSPACE_DIR=/opt/x\nexport CAMEL_LOG_DIR=/opt/x\nexport CAMEL_WORKDIR=/opt/x\nexport CLAUDE_CODE_TMPDIR=/opt/x\nexport CLAUDE_CONFIG_DIR=/opt/x\nexport CLAUDE_USER_DATA_DIR=/opt/x\nexport CLINE_CONNECTORS_DB_PATH=/opt/x\nexport CLINE_CONNECTOR_DATA_DIR=/opt/x\nexport CLINE_CONNECTOR_SETTINGS_PATH=/opt/x\nexport CLINE_CRON_DB_PATH=/opt/x\nexport CLINE_DATA_DIR=/opt/x\nexport CLINE_DB_DATA_DIR=/opt/x\nexport CLINE_DIR=/opt/x\nexport CLINE_GLOBAL_SETTINGS_PATH=/opt/x\nexport CLINE_HOOKS_LOG_PATH=/opt/x\nexport CLINE_MCP_SETTINGS_PATH=/opt/x\nexport CLINE_PROVIDER_SETTINGS_PATH=/opt/x\nexport CLINE_SESSION_DATA_DIR=/opt/x\nexport CLINE_TASKS_DB_PATH=/opt/x\nexport CLINE_TEAM_DATA_DIR=/opt/x\nexport WORKSPACE_STORAGE_DIR=/opt/x\nexport CODEX_HOME=/opt/x\nexport CODEX_ROLLOUT_TRACE_ROOT=/opt/x\nexport CODEX_SQLITE_HOME=/opt/x\nexport CODEX_TUI_SESSION_LOG_PATH=/opt/x\nexport CONTINUE_GLOBAL_DIR=/opt/x\nexport COPILOT_CACHE_HOME=/opt/x\nexport COPILOT_HOME=/opt/x\nexport COPILOT_PKG_CACHE_HOME=/opt/x\nexport COPILOT_PROVIDERS_CONFIG=/opt/x\nexport COPILOT_HOME_OVERRIDE=/opt/x\nexport CREWAI_STORAGE_DIR=/opt/x\nexport CRUSH_CACHE_DIR=/opt/x\nexport CRUSH_GLOBAL_CONFIG=/opt/x\nexport CRUSH_GLOBAL_DATA=/opt/x\nexport CRUSH_SKILLS_DIR=/opt/x\nexport CURSOR_CONFIG_DIR=/opt/x\nexport CURSOR_DATA_DIR=/opt/x\nexport CURSOR_SANDBOX_POLICY_DIR=/opt/x\nexport CURSOR_WORKTREES_ROOT=/opt/x\nexport DIFY_CONFIG_DIR=/opt/x\nexport FACTORY_HOME_OVERRIDE=/opt/x\nexport FACTORY_LOG_FILE=/opt/x\nexport BLOB_STORAGE_PATH=/opt/x\nexport DATABASE_PATH=/opt/x\nexport LOG_PATH=/opt/x\nexport SECRETKEY_PATH=/opt/x\nexport GEMINI_CLI_ACTIVITY_LOG_TARGET=/opt/x\nexport GEMINI_CLI_HOME=/opt/x\nexport GEMINI_CLI_TRUSTED_FOLDERS_PATH=/opt/x\nexport GEMINI_CONTEXT_TRACE_DIR=/opt/x\nexport GEMINI_DEBUG_LOG_FILE=/opt/x\nexport GEMINI_WRITE_SYSTEM_MD=/opt/x\nexport GOOSE_ADDITIONAL_CONFIG_FILES=/opt/x\nexport GOOSE_PATH_ROOT=/opt/x\nexport GOOSE_RECIPE_PATH=/opt/x\nexport HERMES_DATA_DIR_SUFFIX=/opt/x\nexport HERMES_DESKTOP_USER_DATA_DIR=/opt/x\nexport HERMES_HOME=/opt/x\nexport TERMINAL_SANDBOX_DIR=/opt/x\nexport KILO_CONFIG=/opt/x\nexport KILO_CONFIG_DIR=/opt/x\nexport KILO_DB=/opt/x\nexport KIRO_HOME=/opt/x\nexport LANGFLOW_CONFIG_DIR=/opt/x\nexport LANGFLOW_FS_TOOL_BASE_DIR=/opt/x\nexport LANGFLOW_KNOWLEDGE_BASES_DIR=/opt/x\nexport LANGFLOW_LOG_FILE=/opt/x\nexport LETTA_ARTIFACTS_DIR=/opt/x\nexport LETTA_DEBUG_FILE=/opt/x\nexport LETTA_DIR=/opt/x\nexport LETTA_EXTENSIONS_DIR=/opt/x\nexport LETTA_HOME=/opt/x\nexport LETTA_LOCAL_BACKEND_DIR=/opt/x\nexport LETTA_MODS_DIR=/opt/x\nexport LETTA_TRANSCRIPT_ROOT=/opt/x\nexport MEMGPT_CONFIG_PATH=/opt/x\nexport LITTLE_CODER_EXTENSIONS_DIR=/opt/x\nexport LITTLE_CODER_MODELS_FILE=/opt/x\nexport PI_CODING_AGENT_DIR=/opt/x\nexport LDR_DATA_DIR=/opt/x\nexport METAGPT_PROJECT_ROOT=/opt/x\nexport MUSE_AUTH_PATH=/opt/x\nexport MUSE_PROJECTS_HOME=/opt/x\nexport DB_SQLITE_DATABASE=/opt/x\nexport N8N_BINARY_DATA_STORAGE_PATH=/opt/x\nexport N8N_EVENTBUS_LOGWRITER_LOGFULLPATH=/opt/x\nexport N8N_STORAGE_PATH=/opt/x\nexport N8N_USER_FOLDER=/opt/x\nexport NANOBOT_AGENTS__DEFAULTS__WORKSPACE=/opt/x\nexport OAUTH_CLI_KIT_TOKEN_PATH=/opt/x\nexport OLLAMA_MODELS=/opt/x\nexport INTERPRETER_HOME=/opt/x\nexport OPEN_INTERPRETER_HOME=/opt/x\nexport OPENCLAW_CONFIG_PATH=/opt/x\nexport OPENCLAW_HOME=/opt/x\nexport OPENCLAW_OAUTH_DIR=/opt/x\nexport OPENCLAW_PROFILE=/opt/x\nexport OPENCLAW_STATE_DIR=/opt/x\nexport OPENCLAW_WORKSPACE_DIR=/opt/x\nexport OPENCODE_CONFIG_DIR=/opt/x\nexport OPENCODE_DB=/opt/x\nexport AUTOMATION_WORKSPACE_BASE=/opt/x\nexport FILE_STORE_PATH=/opt/x\nexport LOG_DIR=/opt/x\nexport OH_BASH_EVENTS_DIR=/opt/x\nexport OH_CANVAS_SAFE_STATE_DIR=/opt/x\nexport OH_CONVERSATIONS_PATH=/opt/x\nexport OH_CONVERSATION_WORKTREE_ROOT=/opt/x\nexport OH_PERSISTENCE_DIR=/opt/x\nexport OH_SECRET_KEY_PATH=/opt/x\nexport OH_SESSION_API_KEY_PATH=/opt/x\nexport OPENHANDS_CONVERSATIONS_DIR=/opt/x\nexport OPENHANDS_PERSISTENCE_DIR=/opt/x\nexport VITE_WORKING_DIR=/opt/x\nexport VSCODE_APPDATA=/opt/x\nexport VSCODE_EXTENSIONS=/opt/x\nexport VSCODE_PORTABLE=/opt/x\nexport PI_CODING_AGENT_SESSION_DIR=/opt/x\nexport QWEN_CODE_MCP_APPROVALS_PATH=/opt/x\nexport QWEN_CODE_TRUSTED_FOLDERS_PATH=/opt/x\nexport QWEN_HOME=/opt/x\nexport QWEN_RUNTIME_DIR=/opt/x\nexport WEIXIN_STATE_DIR=/opt/x\nexport QWEN_LIVE_DATA_DIR=/opt/x\nexport QWEN_LIVE_DISCOVERY_DIR=/opt/x\nexport CACHE_PATH=/opt/x\nexport CHAT_CACHE_PATH=/opt/x\nexport OPENAI_FUNCTIONS_PATH=/opt/x\nexport ROLE_STORAGE_PATH=/opt/x\nexport STRIX_MCP_CONFIG=/opt/x\nexport TABBY_MODEL_CACHE_ROOT=/opt/x\nexport TABBY_ROOT=/opt/x\nexport TWINNY_NODE_DIR=/opt/x\nexport VSCODE_AGENT_FOLDER=/opt/x\nexport XALGORIX_DATA_DIR=/opt/x\nexport XALGORIX_WORKSPACE=/opt/x\nexport BASH_ENV=/opt/x\nexport BASH_IT_CUSTOM=/opt/x\nexport ENV=/opt/x\nexport OMF_CONFIG=/opt/x\nexport XDG_CACHE_HOME=/opt/x\nexport XDG_CONFIG_HOME=/opt/x\nexport XDG_DATA_HOME=/opt/x\nexport XDG_STATE_HOME=/opt/x\nexport ZDOTDIR=/opt/x\nexport ZSH_CUSTOM=/opt/x\n"
 "root/Users/bob/.cache" link "../../opt/linked-cache"
+"root/Users/bob/.cai" dir
+"root/Users/bob/.cai/logs" dir
+"root/Users/bob/.cai/logs/cai_0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5c_20261002_140001_bob_darwin_24.6.0_203_0_113_8.jsonl" file "{\"event\": \"session_start\", \"timestamp\": \"2026-10-02T14:00:01.123456+02:00\", \"session_id\": \"0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b\", \"alias_api_key\": \"sk-REDACTED\"}\n"
+"root/Users/bob/.cai_unattributed.log" file "WARNING unattributed cost\n"
 "root/Users/bob/.camel" link "dotfiles/camel"
 "root/Users/bob/.clawdbot" link ".openclaw"
 "root/Users/bob/.codex" dir
@@ -108,11 +112,20 @@
 "root/Users/bob/.cursor/projects/p/canvases/node_modules" dir
 "root/Users/bob/.cursor/projects/p/canvases/node_modules/x.d.ts" file "declare const x: number;\n"
 "root/Users/bob/.cursor/statsig-cache.json" file "{}\n"
+"root/Users/bob/.local" dir
+"root/Users/bob/.local/share" dir
+"root/Users/bob/.local/share/cairn" dir
+"root/Users/bob/.local/share/cairn/cairn.db" file "sqlite\n"
 "root/Users/bob/.oh-my-zsh" link "root/opt/dotfiles2" from=work
 "root/Users/bob/.openclaw" dir
 "root/Users/bob/.openclaw/openclaw.json" file "{}\n"
 "root/Users/bob/.pi" link "../../opt/linked-pi"
 "root/Users/bob/.profile" file "export MY_CODEX_HOME_X=/opt/x\n"
+"root/Users/bob/.strix" dir
+"root/Users/bob/.strix/update-check.json" file "{\"latest_version\": \"1.0.0\", \"checked_at\": 1790942400}\n"
+"root/Users/bob/.xalgorix" dir
+"root/Users/bob/.xalgorix.env" file "XALGORIX_API_KEY=x\n"
+"root/Users/bob/.xalgorix/last_update_check" file ""
 "root/Users/bob/.zshrc" link "root/opt/dotfiles/zshrc" from=work
 "root/Users/bob/Applications" dir
 "root/Users/bob/Applications/Claude Code URL Handler.app" dir
@@ -338,6 +351,11 @@
 "root/Users/bob/Library/Application Support/open-interpreter/models/f" file "x\n"
 "root/Users/bob/Library/Application Support/open-interpreter/profiles" dir
 "root/Users/bob/Library/Application Support/open-interpreter/profiles/default.yaml" file "x\n"
+"root/Users/bob/Library/Application Support/pentestswarm" dir
+"root/Users/bob/Library/Application Support/pentestswarm/tools" dir
+"root/Users/bob/Library/Application Support/pentestswarm/tools/nuclei" file "x\n"
+"root/Users/bob/Library/Application Support/pentestswarm/workspaces" dir
+"root/Users/bob/Library/Application Support/pentestswarm/workspaces/default.yaml" file "orchestrator:\n  provider: claude\n"
 "root/Users/bob/Library/Caches" dir
 "root/Users/bob/Library/Caches/JetBrains" dir
 "root/Users/bob/Library/Caches/JetBrains/IntelliJIdea2026.2" dir
@@ -855,6 +873,11 @@
 "root/Users/heidi/AppData/Roaming/nushell/config.nu" file "$env.CODEX_HOME = \"/opt/x\"\n"
 "root/Users/heidi/AppData/Roaming/nushell/env.nu" file "$env.CODEX_HOME = \"/opt/x\"\n"
 "root/Users/heidi/AppData/Roaming/nushell/login.nu" file "$env.CODEX_HOME = \"/opt/x\"\n"
+"root/Users/heidi/AppData/Roaming/pentestswarm" dir
+"root/Users/heidi/AppData/Roaming/pentestswarm/tools" dir
+"root/Users/heidi/AppData/Roaming/pentestswarm/tools/nuclei.exe" file "MZ\n"
+"root/Users/heidi/AppData/Roaming/pentestswarm/workspaces" dir
+"root/Users/heidi/AppData/Roaming/pentestswarm/workspaces/default.yaml" file "orchestrator:\n  provider: claude\n"
 "root/Users/heidi/Documents" dir
 "root/Users/heidi/Documents/PowerShell" dir
 "root/Users/heidi/Documents/PowerShell/Microsoft.PowerShell_profile.ps1" file "$env:codex_home = \"/opt/x\"\n"
@@ -1042,6 +1065,18 @@
 "root/home/alice/.cache/little-coder/log.txt" file "x\n"
 "root/home/alice/.cache/open-interpreter" dir
 "root/home/alice/.cache/open-interpreter/telemetry_user_id" file "x\n"
+"root/home/alice/.cai" dir
+"root/home/alice/.cai/.env" file "OPENAI_API_KEY=x\n"
+"root/home/alice/.cai/api_auth.json" file "x\n"
+"root/home/alice/.cai/api_auth.json.key" file "x\n"
+"root/home/alice/.cai/api_auth.json.tmp" file "x\n"
+"root/home/alice/.cai/continuous_ops" dir
+"root/home/alice/.cai/continuous_ops/run_0123456789ab" dir
+"root/home/alice/.cai/continuous_ops/run_0123456789ab/.env" file "OPENAI_API_KEY=x\n"
+"root/home/alice/.cai/history.txt" file "\n# 2026-10-02 14:00:20.401233\n+Scan 192.0.2.10 for open services\n"
+"root/home/alice/.cai/logs" dir
+"root/home/alice/.cai/logs/cai_0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b_20261002_140001_alice_linux_6.8.0_203_0_113_7.jsonl" file "{\"event\": \"session_start\", \"timestamp\": \"2026-10-02T14:00:01.123456+02:00\", \"session_id\": \"0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b\", \"alias_api_key\": \"sk-REDACTED\"}\n"
+"root/home/alice/.cai_unattributed.log" file "WARNING unattributed cost\n"
 "root/home/alice/.camel" dir
 "root/home/alice/.camel/4242-status.json" file "{}\n"
 "root/home/alice/.camel/gmail_token.json" file "x\n"
@@ -1472,6 +1507,12 @@
 "root/home/alice/.config/pearai/User/globalStorage/pearai.pearai-roo-cline/tasks/t1/checkpoints/f" file "x\n"
 "root/home/alice/.config/pearai/User/globalStorage/state.vscdb" file "x\n"
 "root/home/alice/.config/pearai/User/settings.json" file "{}\n"
+"root/home/alice/.config/pentestswarm" dir
+"root/home/alice/.config/pentestswarm/tools" dir
+"root/home/alice/.config/pentestswarm/tools/nuclei" file "ELF\n"
+"root/home/alice/.config/pentestswarm/workspaces" dir
+"root/home/alice/.config/pentestswarm/workspaces/active" file "default\n"
+"root/home/alice/.config/pentestswarm/workspaces/default.yaml" file "orchestrator:\n  provider: claude\n"
 "root/home/alice/.config/plasma-workspace" dir
 "root/home/alice/.config/plasma-workspace/env" dir
 "root/home/alice/.config/plasma-workspace/env/agents.sh" file "#!/usr/bin/env bash\nexport CODEX_HOME=/opt/x\n"
@@ -1489,6 +1530,7 @@
 "root/home/alice/.config/shell_gpt/roles/default.json" file "x\n"
 "root/home/alice/.config/systemd" dir
 "root/home/alice/.config/systemd/user" dir
+"root/home/alice/.config/systemd/user/cai-cops-run_0123456789ab.service" file "[Unit]\nDescription=CAI continuous ops\n"
 "root/home/alice/.config/systemd/user/clawdbot-gateway.service" file "x\n"
 "root/home/alice/.config/systemd/user/openclaw-gateway.service" file "x\n"
 "root/home/alice/.config/xonsh" dir
@@ -1912,6 +1954,10 @@
 "root/home/alice/.local/share/amp/history.jsonl" file "{\"cwd\":\"/srv/ampproj\",\"prompt\":\"hi\"}\n"
 "root/home/alice/.local/share/amp/ide" dir
 "root/home/alice/.local/share/amp/ide/c1.json" file "x\n"
+"root/home/alice/.local/share/cairn" dir
+"root/home/alice/.local/share/cairn/cairn.db" file "sqlite\n"
+"root/home/alice/.local/share/cairn/cairn.db-shm" file "shm\n"
+"root/home/alice/.local/share/cairn/cairn.db-wal" file "wal\n"
 "root/home/alice/.local/share/com.github.githubapp" dir
 "root/home/alice/.local/share/com.github.githubapp/app-skills" dir
 "root/home/alice/.local/share/com.github.githubapp/app-skills/af" dir
@@ -2501,6 +2547,11 @@
 "root/home/alice/.pearai/sessions/sessions.json" file "[{\"sessionId\":\"s1\",\"title\":\"t\",\"workspaceDirectory\":\"/srv/pearproj\"}]\n"
 "root/home/alice/.pearai/types" dir
 "root/home/alice/.pearai/types/f" file "x\n"
+"root/home/alice/.pentestswarm" dir
+"root/home/alice/.pentestswarm/authorization.json" file "{}\n"
+"root/home/alice/.pentestswarm/authorization.log" file "x\n"
+"root/home/alice/.pentestswarm/config.yaml" file "orchestrator:\n  provider: claude\n"
+"root/home/alice/.pentestswarm/memory.json" file "[]\n"
 "root/home/alice/.pi" dir
 "root/home/alice/.pi/agent" dir
 "root/home/alice/.pi/agent/2026-10-01T00-00-00-000Z_u2.jsonl" file "{\"type\":\"session\",\"version\":1,\"id\":\"u2\",\"cwd\":\"/srv/piproj2\"}\n"
@@ -2680,6 +2731,20 @@
 "root/home/alice/.shrc" file "export CODEX_HOME=/opt/x\n"
 "root/home/alice/.sourcegraph" dir
 "root/home/alice/.sourcegraph/cody_settings.json" file "{}\n"
+"root/home/alice/.strix" dir
+"root/home/alice/.strix/approval-history" dir
+"root/home/alice/.strix/approval-history/0123456789abcdef0123456789abcdef.jsonl" file "{\"event\":\"resolved\"}\n"
+"root/home/alice/.strix/bin" dir
+"root/home/alice/.strix/bin/strix" file "ELF\n"
+"root/home/alice/.strix/cli-config.json" file "{\"env\": {}}\n"
+"root/home/alice/.strix/cli-config.json.tmp" file "{\"env\": {}}\n"
+"root/home/alice/.strix/mcp-servers.json" file "[]\n"
+"root/home/alice/.strix/platform-auth.json" file "{}\n"
+"root/home/alice/.strix/subscription-auth.json" file "{}\n"
+"root/home/alice/.strix/viewer-auth.json" file "{}\n"
+"root/home/alice/.strix/wallet-npm-cache" dir
+"root/home/alice/.strix/wallet-npm-cache/_cacache" dir
+"root/home/alice/.strix/wallet-npm-cache/_cacache/index" file "x\n"
 "root/home/alice/.tabby" dir
 "root/home/alice/.tabby-client" dir
 "root/home/alice/.tabby-client/agent" dir
@@ -2743,6 +2808,23 @@
 "root/home/alice/.windsurf" dir
 "root/home/alice/.windsurf/transcripts" dir
 "root/home/alice/.windsurf/transcripts/t1.jsonl" file "{\"step\":1}\n"
+"root/home/alice/.xalgorix" dir
+"root/home/alice/.xalgorix.env" file "XALGORIX_API_KEY=x\n"
+"root/home/alice/.xalgorix/browser" dir
+"root/home/alice/.xalgorix/browser/chromium-1234" dir
+"root/home/alice/.xalgorix/browser/chromium-1234/chrome" file "ELF\n"
+"root/home/alice/.xalgorix/data" dir
+"root/home/alice/.xalgorix/data/auth-profiles.json" file "[]\n"
+"root/home/alice/.xalgorix/data/auth-profiles.json.lock" file ""
+"root/home/alice/.xalgorix/data/auth-profiles.json.tmp.0123456789abcdef" file "[]\n"
+"root/home/alice/.xalgorix/data/https:" dir
+"root/home/alice/.xalgorix/data/https:/app.example" dir
+"root/home/alice/.xalgorix/data/https:/app.example/2026-12-12" dir
+"root/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708" dir
+"root/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/events.jsonl" file "{\"event_id\":\"app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708:1\",\"type\":\"message\",\"content\":\"Starting with the open ports and the login form.\",\"agent_id\":\"agent_1797071399812345678\",\"timestamp\":\"2026-12-12T10:30:00Z\",\"total_tokens\":5321}\n"
+"root/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/scan.json" file "{\"id\":\"app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708\",\"target\":\"https://app.example\",\"status\":\"completed\"}\n"
+"root/home/alice/.xalgorix/data/llm_keys.json" file "[]\n"
+"root/home/alice/.xalgorix/last_update_check" file ""
 "root/home/alice/.xonshrc" file "$CODEX_HOME = \"/opt/x\"\n"
 "root/home/alice/.xsessionrc" file "export CODEX_HOME=/opt/x\n"
 "root/home/alice/.zlogin" file "export CODEX_HOME=/opt/x\n"
@@ -2849,6 +2931,12 @@
 "root/home/alice/scripts/steer" dir
 "root/home/alice/scripts/steer/d" link "root/opt/outside/target" from=work
 "root/home/alice/scripts/steer/d\nx" file "export CODEX_HOME=/opt/x\n"
+"root/home/alice/xalgorix-data" dir
+"root/home/alice/xalgorix-data/https:" dir
+"root/home/alice/xalgorix-data/https:/app.example" dir
+"root/home/alice/xalgorix-data/https:/app.example/2026-09-01" dir
+"root/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9" dir
+"root/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/scan.json" file "{\"id\":\"app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9\",\"target\":\"https://app.example\",\"status\":\"completed\"}\n"
 "root/home/dave" dir
 "root/home/dot" dir
 "root/home/dot/.claude" link "root/home/dot/dotfiles/claude" from=work
@@ -3295,6 +3383,11 @@
 "root/srv/proj/mise/conf.d/agents.toml" file "[env]\nCODEX_HOME = \"/opt/x\"\n"
 "root/srv/proj/mise/config.toml" file "[env]\nCODEX_HOME = \"/opt/x\"\n"
 "root/srv/proj/opencode.json" file "{\"mcpServers\":{\"x\":{\"headers\":{\"Authorization\":\"Bearer t\"}}}}\n"
+"root/srv/proj/strix_runs" dir
+"root/srv/proj/strix_runs/example-com_1a2b" dir
+"root/srv/proj/strix_runs/example-com_1a2b/.state" dir
+"root/srv/proj/strix_runs/example-com_1a2b/.state/agents.db" file "sqlite\n"
+"root/srv/proj/strix_runs/example-com_1a2b/run.json" file "{\"run_name\": \"example-com_1a2b\"}\n"
 "root/srv/qwenproj" dir
 "root/srv/qwenproj/.qwen" dir
 "root/srv/qwenproj/.qwen/settings.json" file "{\"security\":{\"auth\":{\"apiKey\":\"x\"}}}\n"
@@ -3392,3 +3485,44 @@
 "root/var/lib/docker/volumes/pgdata" dir
 "root/var/lib/docker/volumes/pgdata/_data" dir
 "root/var/lib/docker/volumes/pgdata/_data/x" file "pg\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.cache" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.cache/nuclei" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.cache/nuclei/cache.db" file "x\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.config" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.config/nuclei" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.config/nuclei/config.yaml" file "x\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.dispatches" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.dispatches/9b8a7c6d5e4f30211203a4b5c6d7e8f9.json" file "{}\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.legacy-imported" file "nothing-to-import\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.local" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.local/share" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.local/share/nuclei" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.local/share/nuclei/x" file "x\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix-rate" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix-rate/curl" file "#!/bin/sh\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix.env" file "XALGORIX_API_KEY=x\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_saved" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_saved/9b8a7c6d5e4f30211203a4b5c6d7e8f9" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_saved/9b8a7c6d5e4f30211203a4b5c6d7e8f9/scan.json" file "{\"status\":\"saved\"}\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_schedules" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_schedules/s1.json" file "{}\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/auth-profiles.json" file "[]\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/auth-profiles.json.lock" file ""
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/context" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/context/openapi.json" file "{}\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/events.jsonl" file "{\"event_id\":\"app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708:1\",\"type\":\"message\",\"content\":\"Starting with the open ports and the login form.\",\"agent_id\":\"agent_1797071399812345678\",\"timestamp\":\"2026-12-12T10:30:00Z\",\"total_tokens\":5321}\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/llm_keys.json" file "[]\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/logos" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/logos/logo.png" file "PNG\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/queue_state.json" file "{}\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/sources" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/sources/1797071400000_src" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/sources/1797071400000_src/main.go" file "package main\n"
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/tmp" dir
+"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/tmp/main_page.html" file "<html></html>\n"

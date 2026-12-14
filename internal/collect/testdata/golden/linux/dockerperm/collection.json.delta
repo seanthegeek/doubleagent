@@ -1,10 +1,10 @@
 # the base file with these changes: each hunk follows the lines it quotes
 @@ after
    "docker": {
--    "volumes_found": 4,
-+    "volumes_found": 5,
+-    "volumes_found": 5,
++    "volumes_found": 6,
 @@ after
-     "volumes_collected": 3,
+     "volumes_collected": 4,
 -    "unreadable": 0,
 +    "unreadable": 2,
 @@ after

@@ -1,0 +1,32 @@
+# the base file with these changes: each hunk follows the lines it quotes
+@@ at start
+-{"type":"host","host":"{HOST}","collector":"{VERSION}","mode":"image","at":"{TIME}","users_scanned":15,"users_unreadable":0,"docker_volumes":4}
++{"type":"host","host":"{HOST}","collector":"{VERSION}","mode":"image","at":"{TIME}","users_scanned":15,"users_unreadable":0,"docker_volumes":5}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"alice","agent":"autogen-studio","files":3,"bytes":6,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".autogenstudio"}
++{"type":"agent","host":"{HOST}","user":"alice","agent":"cai","files":9,"bytes":331,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".cai,.cai_unattributed.log,.config/systemd/user/cai-cops-*.service"}
++{"type":"agent","host":"{HOST}","user":"alice","agent":"cairn","files":3,"bytes":15,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".local/share/cairn"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"alice","agent":"pearai","files":9,"bytes":87,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/PearAI/User,.pearai"}
++{"type":"agent","host":"{HOST}","user":"alice","agent":"pentest-swarm-ai","files":6,"bytes":82,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/pentestswarm,.pentestswarm"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"alice","agent":"shellgpt","files":2,"bytes":4,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/shell_gpt"}
++{"type":"agent","host":"{HOST}","user":"alice","agent":"strix","files":7,"bytes":57,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".strix"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"alice","agent":"windsurf","files":1,"bytes":11,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".windsurf"}
++{"type":"agent","host":"{HOST}","user":"alice","agent":"xalgorix","files":9,"bytes":474,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".xalgorix,.xalgorix.env,xalgorix-data"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"bob","agent":"atlarix","files":13,"bytes":26,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".atlarix,Library/Application Support/Atlarix"}
++{"type":"agent","host":"{HOST}","user":"bob","agent":"cai","files":2,"bytes":188,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".cai,.cai_unattributed.log"}
++{"type":"agent","host":"{HOST}","user":"bob","agent":"cairn","files":1,"bytes":7,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".local/share/cairn"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"bob","agent":"openhands","files":1,"bytes":31,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":"Library/Application Support/OpenHands Agent Canvas"}
++{"type":"agent","host":"{HOST}","user":"bob","agent":"pentest-swarm-ai","files":1,"bytes":33,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":"Library/Application Support/pentestswarm"}
++{"type":"agent","host":"{HOST}","user":"bob","agent":"strix","files":1,"bytes":54,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".strix"}
++{"type":"agent","host":"{HOST}","user":"bob","agent":"xalgorix","files":2,"bytes":19,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":".xalgorix,.xalgorix.env"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"heidi","agent":"open-interpreter","files":2,"bytes":4,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":"AppData/Local/Open Interpreter*,AppData/Local/open-interpreter"}
++{"type":"agent","host":"{HOST}","user":"heidi","agent":"pentest-swarm-ai","files":1,"bytes":33,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":3,"evidence":"AppData/Roaming/pentestswarm"}
+@@ after
+ {"type":"agent","host":"{HOST}","user":"docker","agent":"claude-code","files":2,"bytes":37,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*openclaw_home"}
++{"type":"agent","host":"{HOST}","user":"docker","agent":"xalgorix","files":18,"bytes":355,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":0,"evidence":"*xalgorix-data"}

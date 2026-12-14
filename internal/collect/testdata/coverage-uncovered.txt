@@ -776,16 +776,24 @@ none SECRET_GLOBS volume|usr/secrets.env
 none SECRET_GLOBS volume|usr/settings.json
 none SECRET_GLOBS volume|whatsapp-auth/*
 unix-only CATALOG antigravity|.config/antigravity/plugin-secrets.json
+unix-only CATALOG cairn|.local/share/cairn
+unix-only CATALOG cai|.config/systemd/user/cai-cops-*.service
 unix-only CATALOG claude-desktop|Library/Application Support/Claude
 unix-only CATALOG cline|Library/Application Support/*/User/globalStorage/saoudrizwan.claude-dev
 unix-only CATALOG cody|.config/JetBrains/*/options/cody*.xml
 unix-only CATALOG ollama|Library/Application Support/Ollama
+unix-only CATALOG pentest-swarm-ai|.config/pentestswarm
+unix-only CATALOG pentest-swarm-ai|Library/Application Support/pentestswarm
 unix-only CATALOG twinny|.config/*/User/workspaceStorage/*/rjmacarthy.twinny
 unix-only CATALOG windsurf|.config/Devin/User
 unix-only CATALOG windsurf|.config/devin
 unix-only CATALOG windsurf|.windsurf
+unix-only CATALOG xalgorix|.xalgorix
+unix-only CATALOG xalgorix|.xalgorix.env
+unix-only CATALOG xalgorix|xalgorix-data
 unix-only CATALOG zed|.config/zed
 unix-only CATALOG zed|Library/Application Support/Zed
+unix-only DOCKER_VOLUMES xalgorix|*xalgorix-data
 unix-only EXCLUDES */Zed/extensions
 unix-only EXCLUDES .claude/image-cache
 unix-only EXCLUDES .config/Cursor/Cache
@@ -803,8 +811,13 @@ unix-only EXCLUDES .config/Devin/CachedProfilesData
 unix-only EXCLUDES .config/Devin/Code Cache
 unix-only EXCLUDES .config/Devin/Crashpad
 unix-only EXCLUDES .config/Devin/GPUCache
+unix-only EXCLUDES .config/pentestswarm/tools
+unix-only EXCLUDES .xalgorix/browser
 unix-only EXCLUDES AppData/Local/agy
+unix-only EXCLUDES Library/Application Support/pentestswarm/tools
 unix-only PROJECT_CATALOG windsurf|.windsurf
+unix-only RELOCATION_VARS xalgorix|XALGORIX_DATA_DIR|.xalgorix/data
+unix-only RELOCATION_VARS xalgorix|XALGORIX_WORKSPACE|.xalgorix/data
 unix-only SECRET_GLOBS --no-secrets .config/Cursor/Cookies*
 unix-only SECRET_GLOBS --no-secrets .config/Devin/Cookies*
 unix-only SECRET_GLOBS --no-secrets .config/JetBrains/*/options/cody.xml
@@ -812,7 +825,13 @@ unix-only SECRET_GLOBS --no-secrets .config/JetBrains/*/options/cody_accounts.xm
 unix-only SECRET_GLOBS --no-secrets .config/antigravity/plugin-secrets.json
 unix-only SECRET_GLOBS --no-secrets .config/zed/settings.json
 unix-only SECRET_GLOBS --no-secrets .cursor/projects/*/mcp-auth.json
+unix-only SECRET_GLOBS --no-secrets .xalgorix.env
+unix-only SECRET_GLOBS --no-secrets .xalgorix/data/auth-profiles.json*
+unix-only SECRET_GLOBS --no-secrets .xalgorix/data/llm_keys.json*
 unix-only SECRET_GLOBS --no-secrets Library/Application Support/Claude*/config.json
+unix-only SECRET_GLOBS --no-secrets volume|.xalgorix.env
+unix-only SECRET_GLOBS --no-secrets volume|auth-profiles.json*
+unix-only SECRET_GLOBS --no-secrets volume|llm_keys.json*
 unix-only SECRET_GLOBS .config/Cursor/Cookies*
 unix-only SECRET_GLOBS .config/Devin/Cookies*
 unix-only SECRET_GLOBS .config/JetBrains/*/options/cody.xml
@@ -820,7 +839,13 @@ unix-only SECRET_GLOBS .config/JetBrains/*/options/cody_accounts.xml
 unix-only SECRET_GLOBS .config/antigravity/plugin-secrets.json
 unix-only SECRET_GLOBS .config/zed/settings.json
 unix-only SECRET_GLOBS .cursor/projects/*/mcp-auth.json
+unix-only SECRET_GLOBS .xalgorix.env
+unix-only SECRET_GLOBS .xalgorix/data/auth-profiles.json*
+unix-only SECRET_GLOBS .xalgorix/data/llm_keys.json*
 unix-only SECRET_GLOBS Library/Application Support/Claude*/config.json
+unix-only SECRET_GLOBS volume|.xalgorix.env
+unix-only SECRET_GLOBS volume|auth-profiles.json*
+unix-only SECRET_GLOBS volume|llm_keys.json*
 windows-only CATALOG antigravity|AppData/Roaming/antigravity/plugin-secrets.json
 windows-only CATALOG claude-desktop|AppData/Roaming/Claude
 windows-only CATALOG cline|AppData/Roaming/*/User/globalStorage/saoudrizwan.claude-dev

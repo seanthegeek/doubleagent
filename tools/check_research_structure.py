@@ -3,12 +3,12 @@
 
 Each agent's document under `research/` (not `SKIP`) follows "Research document structure" in
 research/AGENTS.md. Hard failures, never baselined: the H1 is `# <file stem>` with an intro
-paragraph; the H2s are `SECTIONS` in order, Collection holds `COLLECTION_H3` and Parsing
-`PARSING_H3` or prose alone; the `FIXED` subsections sit under their heading in order, Parser plan's
-eight first; no paragraph opens with a bold label; no line assumes two documents per agent
-(`SPLIT_PHRASE`); no confidence statement stands outside `## Confidence`; no prose line passes
-`--width` (100) unless it holds a URL or is one code span. Baseline findings, each function's
-docstring giving its rule (the first bullet's three skip a "No real install." entry):
+paragraph; the H2s are one of `OUTLINES`, `VICTIM_SECTION` holding `VICTIM_H3`; Collection holds
+`COLLECTION_H3`, Parsing `PARSING_H3` or prose alone; the `FIXED` subsections sit under their
+heading in order, Parser plan's eight first; no paragraph opens with a bold label; no line assumes
+two documents per agent (`SPLIT_PHRASE`); no confidence statement stands outside `## Confidence`; no
+prose line passes `--width` (100) unless it holds a URL or is one code span. Baseline findings, each
+function's docstring giving its rule (the first bullet's three skip a "No real install." entry):
 
 - `observed-label-missing`, `observed-cell-duplicate`, `latest-version-missing`: an Observed
   bullet without a cell label (`observed_label`), with another's label, or with no version.
@@ -55,6 +55,16 @@ SKIP = {
 CHECKER = "check_research_structure"
 
 SECTIONS = ("Source and evidence", "Collection", "Parsing", "Confidence")
+# The optional H2 of an agent that acts on other hosts, between Parsing and Confidence.
+VICTIM_SECTION = "Victim host"
+VICTIM_H3 = (
+    "Files written",
+    "Persistence",
+    "Services, named pipes and processes",
+    "Network defaults",
+    "What the operating system records",
+)
+OUTLINES = (SECTIONS, (*SECTIONS[:3], VICTIM_SECTION, *SECTIONS[3:]))
 COLLECTION_H3 = (
     "Per-user storage",
     "Credentials",
@@ -276,10 +286,21 @@ def parents(heads: list[tuple[int, int, str]]) -> dict[str, list[str]]:
 def check_outline(rel, owner: dict[str, list[str]], sections: list[str]) -> list[str]:
     """Return the problems of the H2 headings `sections` and the `###` headings under them."""
     problems = []
-    if sections != list(SECTIONS):
+    if sections not in [list(outline) for outline in OUTLINES]:
         problems.append(
-            "%s: H2 headings must be, in order: %s; found: %s"
-            % (rel, " | ".join(SECTIONS), " | ".join(sections) or "none")
+            "%s: H2 headings must be, in order: %s (with `%s` before Confidence, optional);"
+            " found: %s"
+            % (rel, " | ".join(SECTIONS), VICTIM_SECTION, " | ".join(sections) or "none")
+        )
+    if VICTIM_SECTION in sections and owner.get(VICTIM_SECTION, []) != list(VICTIM_H3):
+        problems.append(
+            "%s: %s must hold, in order: %s; found: %s"
+            % (
+                rel,
+                VICTIM_SECTION,
+                " | ".join(VICTIM_H3),
+                " | ".join(owner.get(VICTIM_SECTION, [])) or "none",
+            )
         )
     if owner.get("Collection", []) != list(COLLECTION_H3):
         problems.append(
