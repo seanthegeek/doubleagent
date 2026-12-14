@@ -59,6 +59,7 @@
 {"type":"agent","host":"{HOST}","user":"alice","agent":"crewai","files":4,"bytes":4,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/crewai,.crewai,AppData/Local/crewai"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"crush","files":1,"bytes":132,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":"AppData/Local/crush"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"cursor","files":11,"bytes":2100261,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".cursor,AppData/Local/Cursor/AgentStores,AppData/Roaming/Cursor/User,AppData/Roaming/Cursor/update-supervisor"}
+{"type":"agent","host":"{HOST}","user":"alice","agent":"decepticon","files":22,"bytes":526,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".decepticon,decepticon-workspace-backup"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"dify","files":4,"bytes":32,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":"AppData/Local/difyctl,AppData/Roaming/difyctl"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"factory-droid","files":6,"bytes":192,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".factory"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"flowise","files":3,"bytes":3,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".flowise"}
