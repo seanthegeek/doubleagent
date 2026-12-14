@@ -867,6 +867,24 @@ def test_key_table_rows_forms():
 
 
 def test_the_rules_files_beside_the_documents_are_not_research_documents(tmp_path):
-    for name in ("AGENTS.md", "CLAUDE.md", "README.md", "frameworks.md", "zed.md"):
+    for name in (
+        "AGENTS.md",
+        "CLAUDE.md",
+        "README.md",
+        "frameworks.md",
+        "c2-frameworks.md",
+        "offensive-frameworks.md",
+        "zed.md",
+    ):
         (tmp_path / name).write_text("# %s\n" % name, encoding="utf-8")
     assert [path.name for path in checker.research_files(tmp_path)] == ["zed.md"]
+
+
+def test_the_c2_pages_in_the_subfolder_are_not_research_documents(tmp_path):
+    (tmp_path / "c2-frameworks").mkdir()
+    (tmp_path / "c2-frameworks" / "sliver.md").write_text("# sliver\n", encoding="utf-8")
+    (tmp_path / "zed.md").write_text("# zed\n", encoding="utf-8")
+    assert [path.name for path in checker.research_files(tmp_path)] == ["zed.md"]
+    assert not checker.is_agent_document(tmp_path / "c2-frameworks" / "sliver.md", tmp_path)
+    assert not checker.is_agent_document(tmp_path / "c2-frameworks.md", tmp_path)
+    assert not checker.is_agent_document(tmp_path / "offensive-frameworks.md", tmp_path)

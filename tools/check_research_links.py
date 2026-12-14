@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Verify every GitHub blob link in the research documents.
 
-Each citation in research/*.md links to a file and line range at the commit
-the document reviewed. This checks that the path exists at that commit and
+Each citation in research/*.md and research/c2-frameworks/*.md links to a file and line
+range at the commit the document reviewed. This checks that the path exists at that commit and
 that the line range lies inside the file.
 It is the first review gate for a research round: a citation that does not
 resolve, or a claim with no citation, is unverified.
@@ -75,13 +75,19 @@ def line_count_remote(repo: str, sha: str, path: str):
     return data.count(b"\n") + (0 if data.endswith(b"\n") or not data else 1)
 
 
+def research_documents(root: pathlib.Path = ROOT) -> list[pathlib.Path]:
+    """Return `research/*.md`, then `research/c2-frameworks/*.md`, each sorted."""
+    research = root / "research"
+    return sorted(research.glob("*.md")) + sorted((research / "c2-frameworks").glob("*.md"))
+
+
 def main() -> int:
     """Check the citations of the files given, or of every research document."""
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     parser.add_argument("--repos", type=pathlib.Path, help="directory of local checkouts")
     parser.add_argument("files", nargs="*", type=lambda argument: pathlib.Path(argument).resolve())
     args = parser.parse_args()
-    files = args.files or sorted((ROOT / "research").glob("*.md"))
+    files = args.files or research_documents()
     cache = {}
     total = bad = 0
     for document in files:

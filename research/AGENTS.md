@@ -319,8 +319,14 @@ collector scripts or Python analyzer ("the analyzer", "collector 1.18.0",
 
 `research/README.md` is the index (evidence level and parse status per
 agent, and the survival table); `research/frameworks.md` (one section per
-framework) keeps its own shape. This file and its `CLAUDE.md` are not
-research documents, and the checkers skip them.
+framework) and `research/offensive-frameworks.md` (one section per AI
+pentest tool that has no catalog line) are the two sweep documents, and
+each keeps its own shape. `research/c2-frameworks.md` is the landing page
+for C2 frameworks. Pages under `research/c2-frameworks/` describe C2
+frameworks for investigators. They follow the C2 page outline, are not
+catalog agents, and get no catalog lines or parsers. This file and its
+`CLAUDE.md` are not research documents, and the checkers skip them, as
+they skip the two sweep documents and the landing page.
 
 ### Research rounds with subagents
 
