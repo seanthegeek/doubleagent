@@ -11,9 +11,9 @@
 +    "{WORK}/root/srv/relproj",
 @@ after
    "counts": {
--    "collected": 1160,
-+    "collected": 1161,
+-    "collected": 1153,
++    "collected": 1154,
 @@ after
      "error_read": 0,
--    "collected_bytes": 28696
-+    "collected_bytes": 28702
+-    "collected_bytes": 28323
++    "collected_bytes": 28329

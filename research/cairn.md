@@ -721,7 +721,7 @@ or, in local mode, on the operator's host.
   No flag for any of them is fixed, so each leaves its own defaults, described under
   [nuclei and interactsh](offensive-frameworks.md#nuclei-and-interactsh),
   [nikto](offensive-frameworks.md#nikto) and [ffuf](offensive-frameworks.md#ffuf).
-- Flag submission goes to the competition platform at `TSEC_SERVER_HOST`, as a `POST` to
+- Flag submission goes to the competition platform's address, as a `POST` to
   `/api/submit` with an `Agent-Token` header
   ([SKILL.md:14-17](https://github.com/oritera/Cairn/blob/8e7e0ea67552383851dfcabfba0c4e9c8d007878/container/.agents/skills/tsec-actions/SKILL.md#L14-L17)), not to a
   target.

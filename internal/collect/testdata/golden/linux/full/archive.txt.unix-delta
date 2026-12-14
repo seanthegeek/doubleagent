@@ -139,9 +139,7 @@
 +"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/" type 5
 +"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/" type 5
 +"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/events.jsonl" c5854995e2e0abb7b6cca2c69a4c3dce4b6bb55c5e39c06cf7b5765ee6a7bc6b
-+"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/login_session.json" 722d8ae163777b031fc83ab8a0c4d802cf458867805c51bb8d8f0e267601e313
 +"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/scan.json" 20a9e779caf5f46b6a486223b67a73af8654f26f8c5513422f0fa8d19a98a62e
-+"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/session.json" 722d8ae163777b031fc83ab8a0c4d802cf458867805c51bb8d8f0e267601e313
 +"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/source/" type 5
 +"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/source/.git/" type 5
 +"./fs/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/source/.git/config" 0496122fc0b3b595766c41a5b3e8589e6290eb23756053b67a7dcce8fb675ad6
@@ -166,9 +164,7 @@
 +"./fs/home/alice/xalgorix-data/https:/app.example/" type 5
 +"./fs/home/alice/xalgorix-data/https:/app.example/2026-09-01/" type 5
 +"./fs/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/" type 5
-+"./fs/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/login_session.json" 722d8ae163777b031fc83ab8a0c4d802cf458867805c51bb8d8f0e267601e313
 +"./fs/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/scan.json" d266176070703ac7facc035ae97ef0d7c459e84a06fd53583e9bbd57b331d15e
-+"./fs/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/session.json" 722d8ae163777b031fc83ab8a0c4d802cf458867805c51bb8d8f0e267601e313
 +"./fs/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/source/" type 5
 +"./fs/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/source/.git/" type 5
 +"./fs/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/source/.git/config" 0496122fc0b3b595766c41a5b3e8589e6290eb23756053b67a7dcce8fb675ad6
@@ -201,7 +197,6 @@
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix-rate/" type 5
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix-rate/curl" a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix.env" 23983af9da23a58f303ab8851f5d8c323dd218c01331b4f0daba936fe6183d4b
-+"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix.env.tmp-1234567890" 23983af9da23a58f303ab8851f5d8c323dd218c01331b4f0daba936fe6183d4b
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_saved/" type 5
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_saved/9b8a7c6d5e4f30211203a4b5c6d7e8f9/" type 5
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_saved/9b8a7c6d5e4f30211203a4b5c6d7e8f9/scan.json" 98f9600e1bec0c0731c30281bbf586b57af7db8f39301a8e28e6495ef8a8c95e
@@ -216,8 +211,6 @@
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/" type 5
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/" type 5
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/events.jsonl" c5854995e2e0abb7b6cca2c69a4c3dce4b6bb55c5e39c06cf7b5765ee6a7bc6b
-+"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/login_session.json" 722d8ae163777b031fc83ab8a0c4d802cf458867805c51bb8d8f0e267601e313
-+"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/session.json" 722d8ae163777b031fc83ab8a0c4d802cf458867805c51bb8d8f0e267601e313
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/source/" type 5
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/source/.git/" type 5
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/source/.git/config" 0496122fc0b3b595766c41a5b3e8589e6290eb23756053b67a7dcce8fb675ad6

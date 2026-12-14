@@ -2837,9 +2837,7 @@
 "root/home/alice/.xalgorix/data/https:/app.example/2026-12-12" dir
 "root/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708" dir
 "root/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/events.jsonl" file "{\"event_id\":\"app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708:1\",\"type\":\"message\",\"content\":\"Starting with the open ports and the login form.\",\"agent_id\":\"agent_1797071399812345678\",\"timestamp\":\"2026-12-12T10:30:00Z\",\"total_tokens\":5321}\n"
-"root/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/login_session.json" file "[{\"name\":\"sid\",\"value\":\"REDACTED\",\"domain\":\"app.example\"}]\n"
 "root/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/scan.json" file "{\"id\":\"app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708\",\"target\":\"https://app.example\",\"status\":\"completed\"}\n"
-"root/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/session.json" file "[{\"name\":\"sid\",\"value\":\"REDACTED\",\"domain\":\"app.example\"}]\n"
 "root/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/source" dir
 "root/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/source/.git" dir
 "root/home/alice/.xalgorix/data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/source/.git/config" file "[remote \"origin\"]\n\turl = https://x-access-token:REDACTED@git.example/acme/app.git\n"
@@ -2966,9 +2964,7 @@
 "root/home/alice/xalgorix-data/https:/app.example" dir
 "root/home/alice/xalgorix-data/https:/app.example/2026-09-01" dir
 "root/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9" dir
-"root/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/login_session.json" file "[{\"name\":\"sid\",\"value\":\"REDACTED\",\"domain\":\"app.example\"}]\n"
 "root/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/scan.json" file "{\"id\":\"app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9\",\"target\":\"https://app.example\",\"status\":\"completed\"}\n"
-"root/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/session.json" file "[{\"name\":\"sid\",\"value\":\"REDACTED\",\"domain\":\"app.example\"}]\n"
 "root/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/source" dir
 "root/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/source/.git" dir
 "root/home/alice/xalgorix-data/https:/app.example/2026-09-01/app.example_0a1b2c3d4e5f60718293a4b5c6d7e8f9/source/.git/config" file "[remote \"origin\"]\n\turl = https://x-access-token:REDACTED@git.example/acme/app.git\n"
@@ -3540,7 +3536,6 @@
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix-rate" dir
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix-rate/curl" file "#!/bin/sh\n"
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix.env" file "XALGORIX_API_KEY=x\n"
-"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.xalgorix.env.tmp-1234567890" file "XALGORIX_API_KEY=x\n"
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_saved" dir
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_saved/9b8a7c6d5e4f30211203a4b5c6d7e8f9" dir
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/_saved/9b8a7c6d5e4f30211203a4b5c6d7e8f9/scan.json" file "{\"status\":\"saved\"}\n"
@@ -3555,8 +3550,6 @@
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12" dir
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708" dir
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/events.jsonl" file "{\"event_id\":\"app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708:1\",\"type\":\"message\",\"content\":\"Starting with the open ports and the login form.\",\"agent_id\":\"agent_1797071399812345678\",\"timestamp\":\"2026-12-12T10:30:00Z\",\"total_tokens\":5321}\n"
-"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/login_session.json" file "[{\"name\":\"sid\",\"value\":\"REDACTED\",\"domain\":\"app.example\"}]\n"
-"root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/session.json" file "[{\"name\":\"sid\",\"value\":\"REDACTED\",\"domain\":\"app.example\"}]\n"
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/source" dir
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/source/.git" dir
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/https:/app.example/2026-12-12/app.example_3f9c2a7b1d4e6f8091a2b3c4d5e6f708/source/.git/config" file "[remote \"origin\"]\n\turl = https://x-access-token:REDACTED@git.example/acme/app.git\n"

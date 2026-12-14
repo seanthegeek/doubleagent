@@ -1869,8 +1869,6 @@ volume|workdir/*/node_modules
 .vscode-mock/global-storage/settings/*mcp_settings.json
 .vscode/mcp.json
 .xalgorix.env*
-.xalgorix/data/*/session.json
-.xalgorix/data/*_session.json
 .xalgorix/data/auth-profiles.json*
 .xalgorix/data/llm_keys.json*
 AppData/Local/Claude*/Cookies*
@@ -2058,8 +2056,6 @@ crushrc
 diagnostics_[0-9]*_*.json
 kilo.json*
 opencode.json*
-xalgorix-data/*/session.json
-xalgorix-data/*_session.json
 xalgorix-data/auth-profiles.json*
 xalgorix-data/llm_keys.json*
 volume|.anthropic_oauth.json
@@ -2082,8 +2078,6 @@ volume|.op.env
 volume|.secret_key
 volume|.ssh/*
 volume|.xalgorix.env*
-volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/*_session.json
-volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/session.json
 volume|[0-9a-f]*-*-*-*-*/_mcp_servers_*.json
 volume|agent-canvas/*/acp/codex/auth.json
 volume|agent-canvas/api-key.txt

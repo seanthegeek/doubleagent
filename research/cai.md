@@ -695,7 +695,7 @@ Expected rows (UTC): `system` session start at `12:00:01.123Z`; `user` at `12:00
 
 CAI's agents run commands the model writes. Almost nothing a target sees is fixed by CAI's code,
 so no single scanner run or file on a target can be tied to CAI from its source alone. Commands
-reach another host only in SSH mode, when `SSH_USER` and `SSH_HOST` are set
+reach another host only in SSH mode, which the operator turns on by naming a user and host
 ([`generic_linux_command.py:349-354`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/reconnaissance/generic_linux_command.py#L349-L354)),
 or through a shell the model opened there; otherwise they run on the operator's host or in a
 container.
@@ -720,7 +720,7 @@ container.
   ([`webshell_suit.py:6-68`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/web/webshell_suit.py#L6-L68)). Where the file lands
   on a target is the target's upload handler's choice. The helpers are plain functions in the tool
   registry ([`webshell_suit.py:71-75`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/web/webshell_suit.py#L71-L75)), which
-  adds registry tools to an agent only when `CAI_TOOL_REGISTRY_AUTO=true`, off by default
+  adds registry tools to an agent only when the operator turns that on; it is off by default
   ([`factory.py:85-109`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/agents/factory.py#L85-L109),
   [`config.py:238`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/config.py#L238)); no shipped agent lists them.
 - Everything else on a target is what the model's commands write. The APT agent's prompt
@@ -757,11 +757,11 @@ runs `loginctl enable-linger` for the user
 
 ### Services, named pipes and processes
 
-- SSH mode: one `ssh <SSH_USER>@<SSH_HOST> <command>` process per command, preceded by
-  `sshpass -p <SSH_PASS>` when a password is set, so the password is on the operator's process
+- SSH mode: one `ssh <user>@<host> <command>` process per command, preceded by
+  `sshpass -p <password>` when a password is set, so the password is on the operator's process
   command line ([`executor.py:507-518`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/executor.py#L507-L518),
   [`executor.py:1788-1793`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/executor.py#L1788-L1793)). The SSH-mode timeout
-  is `CAI_TOOL_TIMEOUT`, 120 seconds by default
+  is 120 seconds by default, which the operator can change
   ([`executor.py:500-506`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/executor.py#L500-L506),
   [`config.py:225`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/config.py#L225)); a local command defaults to 100 seconds
   ([`executor.py:1030-1033`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/executor.py#L1030-L1033)).
@@ -792,7 +792,7 @@ runs `loginctl enable-linger` for the user
   [`fetch_url.py:305-313`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/web/fetch_url.py#L305-L313)). It follows at most 5
   redirects ([`fetch_url.py:85`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/web/fetch_url.py#L85)), times out at 20
   seconds ([`config.py:144`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/config.py#L144)), refuses private addresses unless
-  `CAI_FETCH_ALLOW_INTERNAL` is set and cloud metadata addresses always
+  the operator allows them, and cloud metadata addresses always
   ([`fetch_url.py:15-16`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/web/fetch_url.py#L15-L16),
   [`fetch_url.py:145-146`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/tools/web/fetch_url.py#L145-L146)). The operator can set
   another User-Agent ([`config.py:245`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/config.py#L245)). The

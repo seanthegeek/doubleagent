@@ -834,19 +834,13 @@ unix-only SECRET_GLOBS --no-secrets .config/zed/settings.json
 unix-only SECRET_GLOBS --no-secrets .config/zed/settings.json.bak
 unix-only SECRET_GLOBS --no-secrets .cursor/projects/*/mcp-auth.json
 unix-only SECRET_GLOBS --no-secrets .xalgorix.env*
-unix-only SECRET_GLOBS --no-secrets .xalgorix/data/*/session.json
-unix-only SECRET_GLOBS --no-secrets .xalgorix/data/*_session.json
 unix-only SECRET_GLOBS --no-secrets .xalgorix/data/auth-profiles.json*
 unix-only SECRET_GLOBS --no-secrets .xalgorix/data/llm_keys.json*
 unix-only SECRET_GLOBS --no-secrets Library/Application Support/Claude*/config.json
 unix-only SECRET_GLOBS --no-secrets Library/Application Support/pentestswarm/workspaces/*.yaml
 unix-only SECRET_GLOBS --no-secrets volume|.xalgorix.env*
-unix-only SECRET_GLOBS --no-secrets volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/*_session.json
-unix-only SECRET_GLOBS --no-secrets volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/session.json
 unix-only SECRET_GLOBS --no-secrets volume|auth-profiles.json*
 unix-only SECRET_GLOBS --no-secrets volume|llm_keys.json*
-unix-only SECRET_GLOBS --no-secrets xalgorix-data/*/session.json
-unix-only SECRET_GLOBS --no-secrets xalgorix-data/*_session.json
 unix-only SECRET_GLOBS --no-secrets xalgorix-data/auth-profiles.json*
 unix-only SECRET_GLOBS --no-secrets xalgorix-data/llm_keys.json*
 unix-only SECRET_GLOBS .config/Cursor/Cookies*
@@ -859,19 +853,13 @@ unix-only SECRET_GLOBS .config/zed/settings.json
 unix-only SECRET_GLOBS .config/zed/settings.json.bak
 unix-only SECRET_GLOBS .cursor/projects/*/mcp-auth.json
 unix-only SECRET_GLOBS .xalgorix.env*
-unix-only SECRET_GLOBS .xalgorix/data/*/session.json
-unix-only SECRET_GLOBS .xalgorix/data/*_session.json
 unix-only SECRET_GLOBS .xalgorix/data/auth-profiles.json*
 unix-only SECRET_GLOBS .xalgorix/data/llm_keys.json*
 unix-only SECRET_GLOBS Library/Application Support/Claude*/config.json
 unix-only SECRET_GLOBS Library/Application Support/pentestswarm/workspaces/*.yaml
 unix-only SECRET_GLOBS volume|.xalgorix.env*
-unix-only SECRET_GLOBS volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/*_session.json
-unix-only SECRET_GLOBS volume|?*/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/*_????????????????????????????????/session.json
 unix-only SECRET_GLOBS volume|auth-profiles.json*
 unix-only SECRET_GLOBS volume|llm_keys.json*
-unix-only SECRET_GLOBS xalgorix-data/*/session.json
-unix-only SECRET_GLOBS xalgorix-data/*_session.json
 unix-only SECRET_GLOBS xalgorix-data/auth-profiles.json*
 unix-only SECRET_GLOBS xalgorix-data/llm_keys.json*
 unix-only STARTUP_FILES home|.xalgorix.env
