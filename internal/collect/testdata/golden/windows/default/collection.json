@@ -130,7 +130,7 @@
     "error_copy": 0,
     "skipped_unmatched_volume": 1,
     "error_read": 0,
-    "collected_bytes": 26379
+    "collected_bytes": 26474
   },
   "docker": {
     "volumes_found": 4,
@@ -2442,6 +2442,22 @@
         "line": 1,
         "variable": "GEMINI_CLI_HOME",
         "agent": "gemini-cli",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.cai\\.env",
+        "line": 2,
+        "variable": "CAI_WORKSPACE_DIR",
+        "agent": "cai",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.cai\\continuous_ops\\run_0123456789ab\\.env",
+        "line": 2,
+        "variable": "CAI_UNATTRIBUTED_LOG",
+        "agent": "cai",
         "value": ""
       },
       {

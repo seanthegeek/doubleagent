@@ -20,8 +20,8 @@
 +    "collected": 1095,
 @@ after
      "error_read": 0,
--    "collected_bytes": 26379
-+    "collected_bytes": 27181
+-    "collected_bytes": 26474
++    "collected_bytes": 27276
 @@ after
          "source": "{WORK}\\root\\etc\\zshrc",
          "line": 1,

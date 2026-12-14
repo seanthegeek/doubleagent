@@ -706,6 +706,8 @@ relocation hint: {WORK}\root\Users\alice\.bashrc:97 names PI_CODING_AGENT_DIR (l
 relocation hint: {WORK}\root\Users\alice\.bashrc:97 names PI_CODING_AGENT_DIR (pi)
 relocation hint: {WORK}\root\Users\alice\.bashrc:98 names LDR_DATA_DIR (local-deep-research)
 relocation hint: {WORK}\root\Users\alice\.bashrc:99 names METAGPT_PROJECT_ROOT (metagpt)
+relocation hint: {WORK}\root\Users\alice\.cai\.env:2 names CAI_WORKSPACE_DIR (cai)
+relocation hint: {WORK}\root\Users\alice\.cai\continuous_ops\run_0123456789ab\.env:2 names CAI_UNATTRIBUTED_LOG (cai)
 relocation hint: {WORK}\root\Users\alice\.config\direnv\direnv.toml:1 names CODEX_HOME (codex-cli)
 relocation hint: {WORK}\root\Users\alice\.config\direnv\direnvrc:1 names CODEX_HOME (codex-cli)
 relocation hint: {WORK}\root\Users\alice\.config\direnv\lib\agents.sh:1 names CODEX_HOME (codex-cli)

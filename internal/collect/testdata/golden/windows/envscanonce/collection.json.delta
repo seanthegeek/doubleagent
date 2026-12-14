@@ -9,8 +9,8 @@
 +    "collected": 1096,
 @@ after
      "error_read": 0,
--    "collected_bytes": 26379
-+    "collected_bytes": 26890
+-    "collected_bytes": 26474
++    "collected_bytes": 26985
 @@ after
          "line": 1,
          "variable": "GEMINI_CLI_HOME",

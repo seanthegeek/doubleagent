@@ -17,7 +17,7 @@
 +    "skipped_secret": 842,
 @@ after
      "error_read": 0,
--    "collected_bytes": 26379
+-    "collected_bytes": 26474
 +    "collected_bytes": 8173
 @@ after
    "docker": {
