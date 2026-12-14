@@ -102,12 +102,12 @@
 "root/Users/alice/.cache/open-interpreter" dir
 "root/Users/alice/.cache/open-interpreter/telemetry_user_id" file "x"
 "root/Users/alice/.cai" dir
-"root/Users/alice/.cai/.env" file "OPENAI_API_KEY=x\n"
+"root/Users/alice/.cai/.env" file "OPENAI_API_KEY=x\nCAI_WORKSPACE_DIR=C:\\Users\\alice\\engagements\n"
 "root/Users/alice/.cai/api_auth.json" file "x\n"
 "root/Users/alice/.cai/api_auth.json.key" file "x\n"
 "root/Users/alice/.cai/continuous_ops" dir
 "root/Users/alice/.cai/continuous_ops/run_0123456789ab" dir
-"root/Users/alice/.cai/continuous_ops/run_0123456789ab/.env" file "OPENAI_API_KEY=x\n"
+"root/Users/alice/.cai/continuous_ops/run_0123456789ab/.env" file "OPENAI_API_KEY=x\nCAI_UNATTRIBUTED_LOG=C:\\Users\\alice\\cai-costs.log\n"
 "root/Users/alice/.cai/logs" dir
 "root/Users/alice/.cai/logs/cai_0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b_20261002_140001_alice_windows_10_203_0_113_7.jsonl" file "{\"event\": \"session_start\", \"timestamp\": \"2026-10-02T14:00:01.123456+02:00\", \"session_id\": \"0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b\", \"alias_api_key\": \"sk-REDACTED\"}\n"
 "root/Users/alice/.cai_unattributed.log" file "WARNING unattributed cost\n"
