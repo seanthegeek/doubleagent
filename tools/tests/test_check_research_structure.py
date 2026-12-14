@@ -782,6 +782,59 @@ def test_victim_host_allows_text_that_is_not_a_setting_name(tmp_path, capsys):
         assert (status, kinds(output)) == (0, []), (name, output)
 
 
+def test_victim_host_name_guards_each_hold_alone(tmp_path, capsys):
+    """Each case isolates one guard of `ENV_NAME` or of the blanking of link targets."""
+    cases = {
+        "link target without a URL": "See [a](x.md#FOO_BAR) for it.",
+        "after a slash": "It writes `/opt/FOO_BAR`.",
+        "before a slash": "It reads FOO_BAR/x here.",
+        "after a hyphen": "It reads x-FOO_BAR here.",
+        "before a hyphen": "It reads FOO_BAR-x here.",
+        "after a period": "It reads x.FOO_BAR here.",
+        "before a period and a word": "It reads FOO_BAR.md here.",
+        "after a backslash": "It reads `C:\\FOO_BAR` here.",
+        "before a backslash": "It reads `FOO_BAR\\x` here.",
+        "inside a word": "It reads FooBAR_BAZ and xFOO_BAR here.",
+        "followed by a lower-case letter": "It reads FOO_BARx here.",
+    }
+    for name, body in cases.items():
+        write_document(tmp_path, victim_files(body))
+        status, output = run(tmp_path, capsys)
+        assert (status, kinds(output)) == (0, []), (name, output)
+
+
+def test_victim_host_name_at_the_end_of_a_sentence_is_reported(tmp_path, capsys):
+    for body in ("It reads FOO_BAR.", "It reads FOO_BAR, then stops.", "It reads (FOO_BAR)."):
+        write_document(tmp_path, victim_files(body))
+        assert setting_details(tmp_path) == ["FOO_BAR"], body
+        assert run(tmp_path, capsys)[0] == 1, body
+
+
+def test_victim_host_name_is_reported_on_its_line(tmp_path, capsys):
+    write_document(tmp_path, victim_files("First line.\nSecond line sets FOO_BAR here."))
+    _, output = run(tmp_path, capsys)
+    line = next(line for line in output.splitlines() if "victim-setting-name" in line)
+    number = int(line.split(":")[1])
+    text = (tmp_path / "research" / "alpha.md").read_text(encoding="utf-8").split("\n")
+    assert "Second line sets FOO_BAR" in text[number - 1]
+
+
+def test_victim_host_flags_span_broken_across_lines_is_one_line_of_text(tmp_path, capsys):
+    write_document(tmp_path, victim_files("It adds `--dry-run\n  -sV   -T4` to it."))
+    assert setting_details(tmp_path) == ["--dry-run -sV -T4"]
+    assert run(tmp_path, capsys)[0] == 1
+
+
+def test_victim_host_file_mode_is_not_a_flag(tmp_path, capsys):
+    modes = ("-rw-------", "-rwxr-xr-x root", "-rwsr-xr-x.", "-rw-r--r--@")
+    for mode in modes:
+        write_document(tmp_path, victim_files("Mode `%s` on the key file." % mode))
+        status, output = run(tmp_path, capsys)
+        assert (status, kinds(output)) == (0, []), (mode, output)
+    write_document(tmp_path, victim_files("It adds `-rwx` to it."))
+    assert setting_details(tmp_path) == ["-rwx"]
+
+
 def test_setting_names_outside_the_victim_host_section_pass(tmp_path, capsys):
     clean = document(storage="The home holds `.alpha`, read through `FOO_BAR` and `--dry-run`.")
     write_document(tmp_path, clean)
