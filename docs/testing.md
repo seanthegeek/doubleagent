@@ -210,6 +210,16 @@ case directory that names no case of the platform fails the test, and an
 update removes it. A case with no expected files fails with a message
 naming the variable to set.
 
+A session on one platform can have the macOS and Windows files written for
+it by a workflow that changes nothing by itself. Run it on the branch with
+`gh workflow run regenerate-expected-output.yml --ref <branch>` and wait
+for it to finish. Fetch the patch with
+`gh run download <run id> -n expected-output`, apply it with
+`git apply --binary expected-output.patch`, read the diff as for any
+update, and commit it. The workflow runs the same command as above, on
+macOS and then on Windows, so the patch holds both platforms' changes;
+Linux's files are still written by a run on Linux.
+
 ## Catalog coverage
 
 `TestEveryCatalogLineLeavesItsEvidence` in `internal/collect` runs the
@@ -351,6 +361,12 @@ still going for its previous commit; on `main` and the integration
 branches a run in progress finishes first. A second workflow,
 `.github/workflows/govulncheck.yml`, runs `govulncheck` once a week, on
 demand and when `go.mod`, `go.sum` or `vendor/` change, and records what
-it finds among the repository's code scanning alerts.
+it finds among the repository's code scanning alerts. A third workflow,
+`.github/workflows/regenerate-expected-output.yml`, runs only when
+started by hand on a branch: it rewrites the expected output of `collect`
+on macOS and then on Windows and uploads the result as a patch (see
+[Expected output of `collect`](#expected-output-of-collect)). It changes
+nothing in the repository, and a change to it sets no classifier
+category.
 [Validation and testing in `AGENTS.md`](../AGENTS.md#validation-and-testing)
 gives the rule each change follows.

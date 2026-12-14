@@ -1,0 +1,137 @@
+# Writes the macOS and Windows expected output of `doubleagent collect` for
+# a branch and uploads it as a patch. It changes nothing in the repository:
+# a person downloads the patch, applies it and commits it
+# (docs/testing.md, "Expected output of `collect`").
+#
+# Start it by hand against the branch to update:
+#   gh workflow run regenerate-expected-output.yml --ref <branch>
+# GitHub's documentation (workflow_dispatch) says "This event will only
+# trigger a workflow run if the workflow file exists on the default branch."
+# and "Once a workflow has run at least once, you can dispatch it against
+# any branch or tag via the GitHub API or GitHub CLI." So the file must be
+# on main first; after that, --ref names any branch that has the update
+# tests to run.
+name: Regenerate expected output
+
+on:
+  workflow_dispatch:
+
+# Nothing here writes to the repository, pushes, comments or opens a pull
+# request; the result is an artifact.
+permissions:
+  contents: read
+
+env:
+  # Every go command builds the zstd module without assembly or unchecked
+  # memory reads, as the CI workflow sets for all of them.
+  GOFLAGS: "-tags=noasm,nounsafe"
+
+jobs:
+  # The two jobs run one after the other, not as a matrix: an update on one
+  # platform can rewrite a file the other platforms share, such as
+  # internal/collect/testdata/coverage-uncovered.txt ("rewrites the reasons
+  # this platform derives and keeps the other platforms' unreached lines",
+  # docs/testing.md). The Windows job starts from the macOS result, so its
+  # patch holds both platforms' changes.
+  macos:
+    name: Expected output on macOS
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Rewrite the expected output
+        run: |
+          DOUBLEAGENT_UPDATE_GOLDEN=1 go test ./internal/collect -run 'TestCollectWritesItsGoldenOutput|TestEveryCatalogLineLeavesItsEvidence'
+      # add -N lists a new file in the diff without staging its content.
+      - name: Write the patch
+        run: |
+          git add -N internal/collect/testdata
+          git diff --binary -- internal/collect/testdata > "$RUNNER_TEMP/expected-output-macos.patch"
+          git diff --stat -- internal/collect/testdata
+          if [ -s "$RUNNER_TEMP/expected-output-macos.patch" ]; then
+            printf 'patch: %s bytes\n' "$(wc -c < "$RUNNER_TEMP/expected-output-macos.patch")"
+          else
+            echo 'The macOS output is unchanged: the patch is empty.'
+          fi
+      # An empty patch is a file with no bytes, which the action still
+      # finds and uploads; if-no-files-found applies only when the path
+      # matches no file.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: expected-output-macos
+          path: ${{ runner.temp }}/expected-output-macos.patch
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: Expected output on Windows
+    needs: macos
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      # Line endings: the runner's Git for Windows may check files out with
+      # CRLF (core.autocrlf), but .gitattributes sets `text eol=lf` for
+      # internal/collect/testdata/**, so those files are LF on this
+      # checkout whatever the setting, and the test writes them LF. The
+      # patch is also made by git diff, which compares files after the
+      # attribute's end-of-line conversion, so it holds no whole-file
+      # CRLF change. The patch step below prints how many carriage returns
+      # the patch holds, to show it.
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: expected-output-macos
+          path: ${{ runner.temp }}/macos
+      - name: Apply the macOS result
+        run: |
+          patch="$RUNNER_TEMP/macos/expected-output-macos.patch"
+          if [ ! -f "$patch" ]; then
+            echo "ERROR: $patch is missing from the macOS artifact"
+            exit 1
+          fi
+          if [ -s "$patch" ]; then
+            git apply --binary --check "$patch"
+            git apply --binary "$patch"
+            git status --short -- internal/collect/testdata
+          else
+            echo 'The macOS patch is empty; nothing to apply.'
+          fi
+      - name: Rewrite the expected output
+        run: |
+          DOUBLEAGENT_UPDATE_GOLDEN=1 go test ./internal/collect -run 'TestCollectWritesItsGoldenOutput|TestEveryCatalogLineLeavesItsEvidence'
+      # The patch is taken against the checked-out commit, so it holds the
+      # macOS changes and the Windows ones together.
+      - name: Write the patch
+        run: |
+          git add -N internal/collect/testdata
+          git diff --binary -- internal/collect/testdata > "$RUNNER_TEMP/expected-output.patch"
+          git diff --stat -- internal/collect/testdata
+          if [ -s "$RUNNER_TEMP/expected-output.patch" ]; then
+            printf 'patch: %s bytes, %s lines with a carriage return\n' \
+              "$(wc -c < "$RUNNER_TEMP/expected-output.patch")" \
+              "$(grep -c "$(printf '\r')" "$RUNNER_TEMP/expected-output.patch" || true)"
+          else
+            echo 'The expected output is unchanged on both platforms: the patch is empty.'
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: expected-output
+          path: ${{ runner.temp }}/expected-output.patch
+          if-no-files-found: error
+          retention-days: 7
