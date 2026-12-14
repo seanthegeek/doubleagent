@@ -369,6 +369,7 @@ state, and have no catalog line (observed):
   `~/.gemini/antigravity` DOES exist"); on the observed install `main.log`
   records `[IDE Wizard] <path> not found — user was not migrated, skipping.`
   Bundle-derived, not observed on any real install.
+
 - `~/.gemini/antigravity-backup/` is the backup taken during that copy
   (bundle-derived, not observed on any real install),
   `app.asar:dist/paths.js@4313949`:
@@ -891,6 +892,7 @@ The variables that move a store are in [Relocation variables](#relocation-variab
   `AppData/Roaming/antigravity/plugin-secrets.json` flag them in either
   case, since whichever product creates the directory first fixes its
   spelling.
+
 - `GEMINI_API_KEY` with `modelProvider: "gemini"` in `settings.json`
   (binary changelog; docs/cli/install); the key is env-only.
 - `~/.gemini/config/mcp_config.json` can embed MCP `env` and `headers`

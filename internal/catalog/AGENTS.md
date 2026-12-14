@@ -146,7 +146,8 @@ parser's agent name are the same string.
      (a dated backup, a `.corrupted` copy such as
      `.claude.json.corrupted.<ts>`, a snapshot, a rotated log). A settings
      file that can hold MCP server `env` or `headers` values is a
-     credential file.
+     credential file. The kinds of copy to look for are listed under
+     [Research checks](../../research/AGENTS.md#research-checks).
    - Exclude what the agent copied, collect what it made: worktrees,
      clones, marketplace checkouts, `node_modules`, caches, embedding
      indexes, model weights, extension binaries and downloaded binaries are

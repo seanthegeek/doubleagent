@@ -106,8 +106,8 @@ Evidence is the **shipped bundle**; each claim names its evidence level:
   [`workspace.yaml`](#workspaceyaml)), rewrote `open-sessions-state.json` (373 bytes) and the
   sidebar file (169 bytes), touched `config.json` at the same size, and added
   `managed-settings\<sha256>.json` (252 bytes) to the cache, with
-  `managed-settings.<sha256>.order.json` at 101 bytes and `memory-enablement-cache-config.json` at
-  532. At 22:11:04 the user started `copilot` again in `demo` (a new session whose directory held
+  `managed-settings.<sha256>.order.json` at 101 bytes and `memory-enablement-cache-config.json`
+  at 532. At 22:11:04 the user started `copilot` again in `demo` (a new session whose directory held
   `workspace.yaml` of 212 bytes and a 1,162-byte `events.jsonl` with `session.start`,
   `session.model_change` and `session.shutdown` only, and no `session.db` or
   `rewind-file-snapshots`) and deleted the first session from it with `/session delete <id> --yes

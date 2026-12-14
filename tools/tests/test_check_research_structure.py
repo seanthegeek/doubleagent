@@ -700,6 +700,227 @@ def test_not_observed_marker_passes_beside_an_observed_cell(tmp_path, capsys):
         assert (status, kinds(output)) == (0, []), case
 
 
+# --- Setting names in a Victim host section ----------------------------------------------------
+
+
+def victim_files(body: str) -> str:
+    """Return the clean document whose Victim host `Files written` text is `body`."""
+    host = VICTIM_HOST.replace("### Files written\n\nNone found.", "### Files written\n\n" + body)
+    assert host != VICTIM_HOST
+    return with_victim_host(host)
+
+
+def setting_details(root: pathlib.Path) -> list[str]:
+    """Return the details of the `victim-setting-name` findings of `alpha`, in order."""
+    return details(root, "victim-setting-name")
+
+
+def reported(root: pathlib.Path, capsys, body: str) -> list[str]:
+    """Return the setting-name details of a document whose `Files written` text is `body`.
+
+    The run's exit status is checked to agree: 1 when anything is reported, else 0.
+    """
+    write_document(root, victim_files(body))
+    status, output = run(root, capsys)
+    found = setting_details(root)
+    assert set(kinds(output)) <= {"victim-setting-name"}, output
+    assert status == (1 if found else 0), (body, output)
+    return found
+
+
+def assert_guarded(root: pathlib.Path, capsys, guarded: str, control: str) -> None:
+    """Assert that `guarded` passes while `control`, the same text without the guard, is reported.
+
+    The control is what makes a pass case prove its guard: without it, a case could pass because
+    nothing in it was ever a candidate.
+    """
+    assert reported(root, capsys, control), ("control not reported", control)
+    assert reported(root, capsys, guarded) == [], guarded
+
+
+def test_victim_host_reports_setting_names(tmp_path, capsys):
+    cases = {
+        "The unit sets `FOO_BAR` for the service.": ["FOO_BAR"],
+        "The unit sets FOO_BAR for it.": ["FOO_BAR"],
+        "It writes `STRIX_DISABLE_PROXY=1` to a file.": ["STRIX_DISABLE_PROXY"],
+        "It runs `ssh <SSH_USER>@<SSH_HOST>` by hand.": ["SSH_USER", "SSH_HOST"],
+        "It reads S3_BUCKET and S3_BUCKET_V2 here.": ["S3_BUCKET", "S3_BUCKET_V2"],
+        "The JVM reads _JAVA_OPTIONS and `__FOO_BAR` here.": ["_JAVA_OPTIONS", "__FOO_BAR"],
+        "It reads FOO_BAR.": ["FOO_BAR"],
+        "It reads FOO_BAR, then stops.": ["FOO_BAR"],
+        "It reads (FOO_BAR).": ["FOO_BAR"],
+        "It reads $FOO_BAR and %BAZ_QUX% here.": ["FOO_BAR", "BAZ_QUX"],
+    }
+    for body, wanted in cases.items():
+        assert reported(tmp_path, capsys, body) == wanted, body
+
+
+def test_victim_host_reports_code_spans_that_start_with_a_flag(tmp_path, capsys):
+    flags = ("--dry-run", "-sV -T4 -Pn", "--output=/tmp/x", "-p 80,443", "-Wl,-z", "-T4")
+    for flag in flags:
+        assert reported(tmp_path, capsys, "The scan adds `%s` to it." % flag) == [flag], flag
+    for flag in ("-rwx", "-rwxr-xr-xr"):
+        assert reported(tmp_path, capsys, "It adds `%s` to it." % flag) == [flag], flag
+
+
+def test_victim_host_name_guards_each_hold_alone(tmp_path, capsys):
+    """Each guard of `ENV_NAME` passes its case, and the same text without it is reported."""
+    cases = {
+        "after a letter": ("It reads xFOO_BAR here.", "It reads x FOO_BAR here."),
+        "after a digit": ("It reads 2FOO_BAR here.", "It reads 2 FOO_BAR here."),
+        "after an underscore": ("It reads x_FOO_BAR here.", "It reads x FOO_BAR here."),
+        "after a slash": ("It writes `/opt/FOO_BAR`.", "It writes `opt FOO_BAR`."),
+        "after a backslash": ("It reads `C:\\FOO_BAR` here.", "It reads `C: FOO_BAR` here."),
+        "after a period": ("It reads x.FOO_BAR here.", "It reads x. FOO_BAR here."),
+        "after a hyphen": ("It reads x-FOO_BAR here.", "It reads x FOO_BAR here."),
+        "before a letter": ("It reads FOO_BARx here.", "It reads FOO_BAR x here."),
+        "before an underscore": ("It reads FOO_BAR_ here.", "It reads FOO_BAR here."),
+        "before a slash": ("It reads FOO_BAR/x here.", "It reads FOO_BAR x here."),
+        "before a backslash": ("It reads `FOO_BAR\\x` here.", "It reads `FOO_BAR x` here."),
+        "before a hyphen": ("It reads FOO_BAR-x here.", "It reads FOO_BAR x here."),
+        "before a period and a word": ("It reads FOO_BAR.md here.", "It reads FOO_BAR. md here."),
+        "a registry root": ("It writes HKEY_CURRENT_USER keys.", "It writes HKEX_CURRENT_USER."),
+        "a digit first": ("It reads 2FA_CODE here.", "It reads FA_CODE here."),
+        "two underscores together": ("It reads FOO__BAR here.", "It reads FOO_BAR here."),
+        "no underscore": ("It reads PATH and HOME here.", "It reads PATH_HOME here."),
+        "lower case": ("It reads Foo_Bar here.", "It reads FOO_BAR here."),
+    }
+    for guarded, control in cases.values():
+        assert_guarded(tmp_path, capsys, guarded, control)
+
+
+def test_victim_host_name_in_a_link_target_or_url_passes(tmp_path, capsys):
+    cases = {
+        "link target": ("See [doc](FOO_BAR) here.", "See [doc] FOO_BAR here."),
+        "fragment": ("See [a](x.md#FOO_BAR) for it.", "See [a] x.md#FOO_BAR for it."),
+        "target across lines": (
+            'See [a](https://example.com/x\n  "FOO_BAR") here.',
+            'See [a] https://example.com/x\n  "FOO_BAR" here.',
+        ),
+        "url": (
+            "See https://example.com/path?FOO_BAR=1 for it.",
+            "See example.com/path?FOO_BAR=1 for it.",
+        ),
+    }
+    for guarded, control in cases.values():
+        assert_guarded(tmp_path, capsys, guarded, control)
+
+
+def test_victim_host_line_numbers_survive_a_link_target_across_lines(tmp_path, capsys):
+    body = 'See [a](x.md\n  "title") and FOO_BAR.\nThen FOO_BAR again with `--dry-run`.'
+    write_document(tmp_path, victim_files(body))
+    _, output = run(tmp_path, capsys)
+    text = (tmp_path / "research" / "alpha.md").read_text(encoding="utf-8").split("\n")
+    lines = [line for line in output.splitlines() if "victim-setting-name" in line]
+    assert len(lines) == 2, output
+    for line in lines:
+        number = int(line.split(":")[1])
+        wanted = "and FOO_BAR." if "FOO_BAR" in line else "--dry-run"
+        assert wanted in text[number - 1], (line, text[number - 1])
+
+
+def test_victim_host_flag_guards_each_hold_alone(tmp_path, capsys):
+    """Each case passes, and the same span with its first word made a flag is reported."""
+    cases = {
+        "program first": ("Stopped with `xalgorix --stop`.", "Stopped with `--stop`."),
+        "a number": ("It returns `-1` then.", "It returns `-x` then."),
+        "a file name": ("It writes `--config.json` then.", "It writes `--config` then."),
+        "two hyphens and a digit": ("It prints `--1` then.", "It prints `--x` then."),
+        "three hyphens": ("It prints `---x` then.", "It prints `--x` then."),
+    }
+    for guarded, control in cases.values():
+        assert_guarded(tmp_path, capsys, guarded, control)
+
+
+def test_victim_host_file_mode_is_not_a_flag(tmp_path, capsys):
+    modes = ("-rw-------", "-rwxr-xr-x root", "-rwsr-xr-x", "-rwxrwxrwt", "-rwSr-Sr-T")
+    for mode in modes:
+        assert checker.FLAG_SPAN.fullmatch(mode), mode
+        control = mode.replace("-rw", "-rq", 1)
+        assert_guarded(tmp_path, capsys, "Mode `%s` on the file." % mode, "Mode `%s`." % control)
+
+
+def test_victim_host_fenced_text_passes(tmp_path, capsys):
+    fenced = "Starts with:\n\n```text\n--no-sandbox\nSTRIX_DISABLE_PROXY=1\n```"
+    control = "Starts with:\n\n`--no-sandbox`\nSTRIX_DISABLE_PROXY=1"
+    assert_guarded(tmp_path, capsys, fenced, control)
+
+
+def test_victim_host_allows_text_that_is_not_a_setting_name(tmp_path, capsys):
+    cases = {
+        "file and header names": "Adds to `authorized_keys`, sends POST with `User-Agent`.",
+        "payload": "The shell reads `$_GET['cmd']` from the request.",
+    }
+    for name, body in cases.items():
+        assert reported(tmp_path, capsys, body) == [], name
+
+
+def test_victim_host_setting_is_reported_on_its_line(tmp_path, capsys):
+    body = "First line.\nSecond line with `--dry-run` and FOO_BAR.\nThird: FOO_BAR, `--dry-run`."
+    write_document(tmp_path, victim_files(body))
+    _, output = run(tmp_path, capsys)
+    lines = [line for line in output.splitlines() if "victim-setting-name" in line]
+    assert len(lines) == 2, output
+    text = (tmp_path / "research" / "alpha.md").read_text(encoding="utf-8").split("\n")
+    for line in lines:
+        assert line.startswith("research/alpha.md:")
+        assert "Second line" in text[int(line.split(":")[1]) - 1], line
+
+
+def test_victim_host_setting_is_reported_once_for_each_name(tmp_path, capsys):
+    write_document(
+        tmp_path, victim_files("Sets `FOO_BAR`.\n\nSets FOO_BAR again, and `--dry-run`.")
+    )
+    status, output = run(tmp_path, capsys, "--update-baseline")
+    assert status == 0, output
+    lines = baseline(tmp_path).read_text(encoding="utf-8").splitlines()
+    assert lines == [
+        "check_research_structure|victim-setting-name|--dry-run",
+        "check_research_structure|victim-setting-name|FOO_BAR",
+    ]
+
+
+def test_victim_host_flags_span_broken_across_lines_is_one_line_of_text(tmp_path, capsys):
+    assert reported(tmp_path, capsys, "It adds `--dry-run\n  -sV   -T4` to it.") == [
+        "--dry-run -sV -T4"
+    ]
+
+
+def test_setting_names_outside_the_victim_host_section_pass(tmp_path, capsys):
+    clean = document(storage="The home holds `.alpha`, read through `FOO_BAR` and `--dry-run`.")
+    write_document(tmp_path, clean)
+    assert run(tmp_path, capsys)[0] == 0
+    storage = "The home holds `.alpha`, read through `FOO_BAR`."
+    write_document(tmp_path, with_victim_host().replace("The home holds `.alpha`.", storage))
+    assert "FOO_BAR" in (tmp_path / "research" / "alpha.md").read_text(encoding="utf-8")
+    status, output = run(tmp_path, capsys)
+    assert (status, kinds(output)) == (0, []), output
+
+
+def test_victim_host_name_on_the_section_last_line_is_reported(tmp_path, capsys):
+    head, _ = VICTIM_HOST.rsplit("None found.\n\n", 1)
+    write_document(tmp_path, with_victim_host(head + "It reads `FOO_BAR`.\n"))
+    assert "`FOO_BAR`.\n## Confidence" in (tmp_path / "research" / "alpha.md").read_text("utf-8")
+    status, output = run(tmp_path, capsys)
+    assert (status, setting_details(tmp_path)) == (1, ["FOO_BAR"]), output
+
+
+def test_names_and_flags_in_the_section_after_victim_host_pass(tmp_path, capsys):
+    after = "## Confidence\n\nIt reads `FOO_BAR` and `--dry-run`.\n"
+    text = with_victim_host().replace("## Confidence\n", after, 1)
+    write_document(tmp_path, text)
+    assert "`FOO_BAR` and `--dry-run`" in (tmp_path / "research" / "alpha.md").read_text("utf-8")
+    status, output = run(tmp_path, capsys)
+    assert (status, kinds(output)) == (0, []), output
+
+
+def test_a_baselined_victim_setting_passes(tmp_path, capsys):
+    write_document(tmp_path, victim_files("It sets `FOO_BAR`."))
+    assert run(tmp_path, capsys)[0] == 1
+    assert run(tmp_path, capsys, "--update-baseline")[0] == 0
+    assert run(tmp_path, capsys)[0] == 0
+
+
 # --- The baseline ------------------------------------------------------------------------------
 
 

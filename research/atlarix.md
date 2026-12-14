@@ -36,6 +36,7 @@ Closed source. Evidence, best first:
    in as a default. The desktop app itself (an Electron app) is not in the package: the CLI
    shares its code and its data directory, and what only the app writes rests on the vendor
    statement.
+
 2. The vendor's public release repository, AmariahAK/atlarix-releases, at
    [`01a1f03`](https://github.com/AmariahAK/atlarix-releases/commit/01a1f03411d29365420f1f4f77fddfb8dd91f8f4)
    (level: vendor documentation).

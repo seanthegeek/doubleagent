@@ -127,6 +127,7 @@ the rollout transcript still goes under the Codex home.
   ([instance_manager.py:77-114](https://github.com/Stanford-Trinity/ARTEMIS/blob/f309242d2a74493cd41aa3f8b02cec4d3fdd479d/supervisor/orchestration/instance_manager.py#L77-L114)).
   The whole command line is in the operator host's process records (see
   [Process creation](#process-creation)).
+
 - `run_docker.sh` runs `docker run -it --env-file .env` with no `--rm` and no `--name`, bind-mounts
   `$(pwd)/logs` into the container and, in OpenRouter mode, `~/.codex/config.toml` read-only
   ([run_docker.sh:23-38](https://github.com/Stanford-Trinity/ARTEMIS/blob/f309242d2a74493cd41aa3f8b02cec4d3fdd479d/run_docker.sh#L23-L38)).

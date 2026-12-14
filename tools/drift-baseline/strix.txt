@@ -1,0 +1,6 @@
+check_research_structure|victim-setting-name|--output=/tmp/x
+check_research_structure|victim-setting-name|ALL_PROXY
+check_research_structure|victim-setting-name|HTTPS_PROXY
+check_research_structure|victim-setting-name|HTTP_PROXY
+check_research_structure|victim-setting-name|NODE_OPTIONS
+check_research_structure|victim-setting-name|NO_PROXY
