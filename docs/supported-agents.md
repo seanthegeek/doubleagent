@@ -1327,7 +1327,7 @@ which by default is under the system temporary folder; on Windows that
 folder is `AppData\Local\Temp` in the profile, and no line collects it.
 A continuous-ops run loads its own `.env` and `.cai/.env` into its
 environment before its workers start, so both are read as startup files:
-one that names any of these variables gives a relocation hint. It loads
+one that names any of these variables gives a relocation hint. The run loads
 the `.env` beside its `cai_env` virtual environment before them, and that
 file, which has no fixed path, is not searched
 ([issue 808](https://github.com/seanthegeek/doubleagent/issues/808)).

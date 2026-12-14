@@ -157,7 +157,7 @@ virtual environment that the run's command or Python interpreter lives in, the r
 `.env`, and then `~/.cai/.env` into the environment before its workers start; a variable already
 set is not replaced, so the first file that sets one wins
 ([`loop_runner.py:127-145`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L127-L145),
-([`loop_runner.py:511-516`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L511-L516),
+[`loop_runner.py:511-516`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L511-L516),
 [`loop_runner.py:148-168`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/loop_runner.py#L148-L168),
 [`scriptgen.py:62-72`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/scriptgen.py#L62-L72),
 [`systemd_unit.py:68`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/continuous_ops/systemd_unit.py#L68),
@@ -168,7 +168,8 @@ and a file that names one gives a relocation hint
 ([Startup and environment files in `research/shared.md`](shared.md#startup-and-environment-files)).
 Both files are already collected by `cai|.cai` and flagged ([Credentials](#credentials)). The
 `.env` beside `cai_env` is not searched: it has no fixed path, though CAI's install steps make the
-virtual environment and the `.env` in the same folder, often the home, and the run's
+virtual environment and the `.env` in the same folder, the one the steps are run from
+([`README.md:422-427`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/README.md#L422-L427)), and the run's
 `run_loop_config.json` names the command and interpreter it was found from
 ([issue 808](https://github.com/seanthegeek/doubleagent/issues/808)). The `cai`
 command's own startup loads `.env` in the folder it was started from, not `~/.cai/.env`

@@ -850,7 +850,8 @@ with the Caido proxy listening on port 48080 inside it
   `127.0.0.1:48080`, with `NO_PROXY=localhost,127.0.0.1`) in `/etc/profile.d/proxy.sh`,
   `/etc/environment`, `/etc/wgetrc` and the shells' startup files
   ([docker-entrypoint.sh:86-120](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/containers/docker-entrypoint.sh#L86-L120)),
-  and in the container's own environment, which every process the agents start inherits
+  and `http_proxy`, `https_proxy`, `ALL_PROXY` and `NO_PROXY` in the container's own environment,
+  which every process the agents start inherits
   ([session_manager.py:70-78](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/runtime/session_manager.py#L70-L78),
   [session_manager.py:356-372](https://github.com/usestrix/strix/blob/6fd105fb8ed968a7c9f1a9e850c720f64f6e8053/strix/runtime/session_manager.py#L356-L372)),
   unless the operator turns the proxy off
