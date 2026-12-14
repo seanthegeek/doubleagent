@@ -210,14 +210,12 @@ case directory that names no case of the platform fails the test, and an
 update removes it. A case with no expected files fails with a message
 naming the variable to set.
 
-A session on one platform can have the macOS and Windows files written for
-it by a workflow that changes nothing by itself. First commit and push the
-Linux update: the runner checks out the pushed head of the branch, and the
-macOS update builds on `unix/` and `coverage-uncovered.txt` as committed,
-so a Linux update left only on your machine makes the result rest on stale
-shared files and the patch may not apply. Then run the workflow on the
-branch with `gh workflow run regenerate-expected-output.yml --ref <branch>`
-and wait for it to finish. The run id is in the output of
+A session on one platform can have all three platforms' files written for
+it by a workflow that changes nothing by itself. Push the branch with the
+code change, then run the workflow on it with
+`gh workflow run regenerate-expected-output.yml --ref <branch>` and wait
+for it to finish. The runner checks out the pushed head, so a change only
+on your machine is not seen. The run id is in the output of
 `gh run list --workflow regenerate-expected-output.yml`. Fetch the patch
 into a temporary directory, so no file lands in the repository, and apply
 it:
@@ -231,8 +229,10 @@ git apply --binary "$dir/expected-output.patch"
 An empty patch means nothing changed and there is nothing to apply
 (`git apply` refuses empty input). Otherwise read the diff as for any
 update, and commit it. The workflow runs the same command as above, on
-macOS and then on Windows, so the patch holds both platforms' changes;
-Linux's files are still written by a run on Linux.
+Linux, then macOS, then Windows, each job starting from the one before's
+result, so the patch holds all three platforms' changes. A branch that
+already holds the Linux (or macOS) files simply gets an empty part from
+that job.
 
 ## Catalog coverage
 
@@ -378,7 +378,7 @@ demand and when `go.mod`, `go.sum` or `vendor/` change, and records what
 it finds among the repository's code scanning alerts. A third workflow,
 `.github/workflows/regenerate-expected-output.yml`, runs only when
 started by hand on a branch: it rewrites the expected output of `collect`
-on macOS and then on Windows and uploads the result as a patch (see
+on Linux, macOS and then Windows and uploads the result as a patch (see
 [Expected output of `collect`](#expected-output-of-collect)). It changes
 nothing in the repository, and a change to it sets no classifier
 category.

@@ -1,6 +1,7 @@
-# Writes the macOS and Windows expected output of `doubleagent collect` for
-# a branch and uploads it as a patch. It changes nothing in the repository:
-# a person downloads the patch, applies it and commits it
+# Writes the Linux, macOS and Windows expected output of
+# `doubleagent collect` for a branch and uploads it as a patch. It changes
+# nothing in the repository: a person downloads the patch, applies it and
+# commits it
 # (docs/testing.md, "Expected output of `collect`").
 #
 # Start it by hand against the branch to update:
@@ -27,15 +28,21 @@ env:
   GOFLAGS: "-tags=noasm,nounsafe"
 
 jobs:
-  # The two jobs run one after the other, not as a matrix: an update on one
-  # platform can rewrite a file the other platforms share, such as
+  # The jobs run one after the other, in the order docs/testing.md gives
+  # (Linux, macOS, Windows), not as a matrix: an update on one platform can
+  # rewrite a file the others share, such as the `unix/` directory or
   # internal/collect/testdata/coverage-uncovered.txt ("rewrites the reasons
   # this platform derives and keeps the other platforms' unreached lines",
-  # docs/testing.md). The Windows job starts from the macOS result, so its
-  # patch holds both platforms' changes.
-  macos:
-    name: Expected output on macOS
-    runs-on: macos-latest
+  # docs/testing.md). Each job starts from the previous job's result, so the
+  # last patch holds all three platforms' changes.
+  #
+  # Each job writes and uploads its patch even when its update step fails
+  # (`!cancelled()`), so a failing update still shows what it wrote. The
+  # next job uses plain `needs:`, which runs only after success, so nothing
+  # builds on a failed result.
+  linux:
+    name: Expected output on Linux
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
       run:
@@ -43,8 +50,10 @@ jobs:
     env:
       CGO_ENABLED: "0"
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: Rewrite the expected output
@@ -55,6 +64,74 @@ jobs:
       # vanish from a diff of the working tree against the index, so the
       # diff is taken against HEAD.
       - name: Write the patch
+        if: ${{ !cancelled() }}
+        run: |
+          git add -N internal/collect/testdata
+          git diff HEAD --binary -- internal/collect/testdata > "$RUNNER_TEMP/expected-output-linux.patch"
+          git diff HEAD --stat -- internal/collect/testdata
+          if [ -s "$RUNNER_TEMP/expected-output-linux.patch" ]; then
+            printf 'patch: %s bytes\n' "$(wc -c < "$RUNNER_TEMP/expected-output-linux.patch")"
+          else
+            echo 'The Linux output is unchanged: the patch is empty.'
+          fi
+      # An empty patch is a file with no bytes, which the action still
+      # finds and uploads; if-no-files-found applies only when the path
+      # matches no file.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: expected-output-linux
+          path: ${{ runner.temp }}/expected-output-linux.patch
+          if-no-files-found: error
+          retention-days: 7
+
+  macos:
+    needs: linux
+    name: Expected output on macOS
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: expected-output-linux
+          path: ${{ runner.temp }}/linux
+      - name: Apply the Linux result
+        run: |
+          patch="$RUNNER_TEMP/linux/expected-output-linux.patch"
+          if [ ! -f "$patch" ]; then
+            echo "ERROR: $patch is missing from the Linux artifact"
+            exit 1
+          fi
+          if [ -s "$patch" ]; then
+            git apply --binary --check "$patch"
+            git apply --binary "$patch"
+            git status --short -- internal/collect/testdata
+          else
+            echo 'The Linux patch is empty; nothing to apply.'
+          fi
+      - name: Rewrite the expected output
+        run: |
+          DOUBLEAGENT_UPDATE_GOLDEN=1 go test ./internal/collect -run 'TestCollectWritesItsGoldenOutput|TestEveryCatalogLineLeavesItsEvidence'
+      # The patch is taken against the checked-out commit, so it holds the
+      # Linux changes and the macOS ones together.
+      #
+      # add -N makes a new file visible to git diff. It also stages every
+      # deletion (git add <pathspec> does since Git 2.0), and those would
+      # vanish from a diff of the working tree against the index, so the
+      # diff is taken against HEAD.
+      - name: Write the patch
+        if: ${{ !cancelled() }}
         run: |
           git add -N internal/collect/testdata
           git diff HEAD --binary -- internal/collect/testdata > "$RUNNER_TEMP/expected-output-macos.patch"
@@ -62,12 +139,13 @@ jobs:
           if [ -s "$RUNNER_TEMP/expected-output-macos.patch" ]; then
             printf 'patch: %s bytes\n' "$(wc -c < "$RUNNER_TEMP/expected-output-macos.patch")"
           else
-            echo 'The macOS output is unchanged: the patch is empty.'
+            echo 'The Linux and macOS output is unchanged: the patch is empty.'
           fi
       # An empty patch is a file with no bytes, which the action still
       # finds and uploads; if-no-files-found applies only when the path
       # matches no file.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
         with:
           name: expected-output-macos
           path: ${{ runner.temp }}/expected-output-macos.patch
@@ -93,8 +171,10 @@ jobs:
       # attribute's end-of-line conversion, so it holds no whole-file
       # CRLF change. The patch step below prints how many carriage returns
       # the patch holds, to show it.
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -119,8 +199,9 @@ jobs:
         run: |
           DOUBLEAGENT_UPDATE_GOLDEN=1 go test ./internal/collect -run 'TestCollectWritesItsGoldenOutput|TestEveryCatalogLineLeavesItsEvidence'
       # The patch is taken against the checked-out commit, so it holds the
-      # macOS changes and the Windows ones together.
+      # Linux, macOS and Windows changes together.
       - name: Write the patch
+        if: ${{ !cancelled() }}
         run: |
           git add -N internal/collect/testdata
           git diff HEAD --binary -- internal/collect/testdata > "$RUNNER_TEMP/expected-output.patch"
@@ -130,9 +211,10 @@ jobs:
               "$(wc -c < "$RUNNER_TEMP/expected-output.patch")" \
               "$(grep -c "$(printf '\r')" "$RUNNER_TEMP/expected-output.patch" || true)"
           else
-            echo 'The expected output is unchanged on both platforms: the patch is empty.'
+            echo 'The expected output is unchanged on all three platforms: the patch is empty.'
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
         with:
           name: expected-output
           path: ${{ runner.temp }}/expected-output.patch
