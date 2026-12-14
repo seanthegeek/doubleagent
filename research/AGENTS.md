@@ -32,6 +32,14 @@ before any install.
    cwd  workspace  project  worktree  mcp  rules  AGENTS.md
    ```
 
+   Terms that find the copies an agent makes of a file
+   ([Research checks](#research-checks)):
+
+   ```text
+   .bak  .tmp  mkstemp  NamedTemporaryFile  rename  copyFile  shutil.copy
+   backup  .corrupted
+   ```
+
    Likely file names: `paths.ts`, `paths.rs`, `global.ts`, `storage.ts`,
    `home.go`, `config/load.go`, `env.ts`, `directories.rs`.
 3. **Require a fixed report structure:** the outline of
@@ -77,7 +85,9 @@ before any install.
    document cites for it, one at a time in the evidence order above, and
    corrects the document in the same commit where they disagree. Before
    review, its report (the subagent's report or the commit body) lists each
-   claim with the sources checked and the result, and answers each bullet of
+   claim with the sources checked and the result (for a file the agent
+   writes, the production caller of its writer, as file and line), and
+   answers each bullet of
    step 3 of [Adding a parser](../internal/parsers/AGENTS.md#adding-a-parser)
    and each step of
    [Adding an agent to the catalog](../internal/catalog/AGENTS.md#adding-an-agent-to-the-catalog)
@@ -168,11 +178,12 @@ and the placement of confidence paragraphs, and reports, against its
 baseline ([Quality gates](../AGENTS.md#quality-gates)), breaches of the
 Observed bullet rules (label, build and earlier-builds sentence), the
 unobserved-marker rule and the version, duplication and documentation-link
-rules below, and each name of the earlier programs that its lists hold
+rules below, each name of the earlier programs that its lists hold
 (`EARLIER_IDENTIFIERS` and `EARLIER_SCHEMA` in a code span, `EARLIER_WORDS`
-in prose); with `--before <dir>` holding the previous copies it lists every
-citation, code span, fenced line, number, label, Observed label and
-key-table row a rewrite dropped.
+in prose), and, in a Victim host section, each environment-variable name and
+each code span that is only a flag; with `--before <dir>` holding the
+previous copies it lists every citation, code span, fenced line, number,
+label, Observed label and key-table row a rewrite dropped.
 
 The document opens with `# <agent>` (the catalog name) and one unheaded
 intro paragraph: what the agent is, its surfaces, its lineage and the
@@ -308,7 +319,14 @@ the page has one.
    [`research/offensive-frameworks.md`](offensive-frameworks.md) on where the
    operating system records traces, and its scanner sections, rather than
    copying them. The section describes defaults and what they leave, never
-   how to change a default to avoid detection.
+   how to change a default to avoid detection, so it names no environment
+   variable and no flag on its own:
+   - A fixed command line is written whole, program first
+     (`nmap -sV ...`, `xalgorix --stop`).
+   - Text that lands on a target and names a variable or a flag (a unit file,
+     an environment-file line, a payload, a browser's argument list) goes in
+     a fenced block, language `text`.
+   - Everything else is described in words: the default and what it leaves.
 5. `## Confidence`: one list for both halves, confidence per item and what
    could not be determined, holding no fact the body states and no item it
    has answered. A confidence paragraph elsewhere is a defect.
@@ -423,6 +441,20 @@ checkers, `make check` and the catalog coverage test.
 - Auth tokens and chat history can share one SQLite file: such a store is
   listed in Secrets with the keys to redact, as the outline's
   `### Credentials` item says.
+- For each file that holds keys, the Credentials section names the file and
+  each copy the agent makes of it, and each gets a secret glob:
+  - a temporary file from an atomic save (write, then rename);
+  - a `.bak` or dated backup;
+  - a `.corrupted` or rotated copy;
+  - a workspace or per-project copy;
+  - a lock or sidecar file that holds the value;
+  - a copy written into another agent's directory.
+
+  Clones and copied source are excluded, not flagged. Find the copies with
+  the copy grep terms of step 2.
+- A file is recorded as written only when a production (non-test) caller
+  reaches its writer, cited at file and line. A writer no such caller
+  reaches is recorded as never called and gets no catalog line.
 - Forks drift and repositories move or stop being the product: confirm
   what the current commit ships before reading paths, and follow a move.
 - A wrapper around another agent needs that agent in the catalog;
