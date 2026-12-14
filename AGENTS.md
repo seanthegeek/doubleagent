@@ -362,6 +362,14 @@ The `make` targets pass the build tags; a `go` command run directly needs
   them many times over: the line that
   `git diff --shortstat origin/main...HEAD -- '*.go' '*.py' '*.sh' '*.ps1' ':(exclude)vendor'`
   prints.
+- Work on one agent at a time. A branch, its review rounds and its pull
+  request cover a single agent: its research page, catalog lines,
+  fixtures, parser and documentation rows. Work that several agents
+  share, such as a checker rule, a workflow or a shared table, is its own
+  pull request and lands first. An issue or plan that names several
+  agents is split into one pull request per agent. Bundled agents hold
+  each other back: a review finding on one agent stops the others from
+  merging, and each fix round re-opens all of them.
 - Every pull request's base is `main`; the CI `Base branch is main` job
   fails one opened against any other branch. A change that depends on an
   unmerged pull request is folded into it or waits for it to merge and
