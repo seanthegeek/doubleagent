@@ -3,7 +3,16 @@ max_file_size=256MB full=0 no_secrets=0 no_docker=0 env_scan_home=0 env_scan_max
 NOTE: --inventory writes nothing; -o {OUT}/inv-o ignored
 Docker volumes in {WORK}/root/var/lib/docker/volumes
   [agent-zero] {WORK}/root/var/lib/docker/volumes/a0_usr/_data
+  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_langgraph_data/_data
+  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_neo4j_data/_data
+  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_postgres_data/_data
+  [letta] {WORK}/root/var/lib/docker/volumes/letta-data/_data
+  [nebula] {WORK}/root/var/lib/docker/volumes/nebula_nebula-data/_data
   [claude-code] {WORK}/root/var/lib/docker/volumes/openclaw_home/_data
+  [claude-code] {WORK}/root/var/lib/docker/volumes/pentestgpt-claude/_data
+  [codex-cli] {WORK}/root/var/lib/docker/volumes/pentestgpt-codex/_data
+  [pentestgpt] {WORK}/root/var/lib/docker/volumes/pentestgpt_ccr-config/_data
+  [claude-code] {WORK}/root/var/lib/docker/volumes/pentestgpt_claude-config/_data
   [xalgorix] {WORK}/root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data
 Docker volumes in {WORK}/root/home/alice/.local/share/docker/volumes
   [tabby] {WORK}/root/home/alice/.local/share/docker/volumes/tabby_data/_data
@@ -85,6 +94,9 @@ User alice ({WORK}/root/home/alice)
   [cursor] {WORK}/root/home/alice/.config/cursor
   [cursor] {WORK}/root/home/alice/.cursor
   [cursor] {WORK}/root/home/alice/.local/state/cursor/agent-stores
+  [decepticon] {WORK}/root/home/alice/.config/systemd/user/decepticon-opscontrol.service
+  [decepticon] {WORK}/root/home/alice/.decepticon
+  [decepticon] {WORK}/root/home/alice/decepticon-workspace-backup
   [dify] {WORK}/root/home/alice/.config/difyctl
   [factory-droid] {WORK}/root/home/alice/.factory
   [flowise] {WORK}/root/home/alice/.flowise
@@ -139,6 +151,9 @@ User alice ({WORK}/root/home/alice)
   [nanobot] {WORK}/root/home/alice/.local/share/oauth-cli-kit/auth
   [nanobot] {WORK}/root/home/alice/.nanobot
   [nanobot] {WORK}/root/home/alice/.nanobot-work
+  [nebula] {WORK}/root/home/alice/.config/nebula/chat.json
+  [nebula] {WORK}/root/home/alice/.local/share/io.nebula.security
+  [nebula] {WORK}/root/home/alice/.local/share/nebula/v3
   [ollama] {WORK}/root/home/alice/.ollama
   [open-interpreter] {WORK}/root/home/alice/.cache/open-interpreter
   [open-interpreter] {WORK}/root/home/alice/.config/Open Interpreter
@@ -165,6 +180,7 @@ User alice ({WORK}/root/home/alice)
   [pearai] {WORK}/root/home/alice/.pearai
   [pentest-swarm-ai] {WORK}/root/home/alice/.config/pentestswarm
   [pentest-swarm-ai] {WORK}/root/home/alice/.pentestswarm
+  [pentestgpt] {WORK}/root/home/alice/.pentestgpt
   [pi] {WORK}/root/home/alice/.pi
   [pydantic-clai] {WORK}/root/home/alice/.config/pydantic-clai2
   [pydantic-clai] {WORK}/root/home/alice/.local/state/pydantic-clai2
@@ -260,6 +276,9 @@ User bob ({WORK}/root/Users/bob)
   [cursor] {WORK}/root/Users/bob/Library/Application Support/Cursor/AgentStores
   [cursor] {WORK}/root/Users/bob/Library/Application Support/Cursor/User
   [cursor] {WORK}/root/Users/bob/Library/Application Support/Cursor/update-supervisor
+  [decepticon] {WORK}/root/Users/bob/.decepticon
+  [decepticon] {WORK}/root/Users/bob/Library/LaunchAgents/red.decepticon.opscontrol.plist
+  [decepticon] {WORK}/root/Users/bob/decepticon-workspace-backup
   [gemini-cli] {WORK}/root/Users/bob/.gemini
   [goose] {WORK}/root/Users/bob/Library/Application Support/Block/goose
   [goose] {WORK}/root/Users/bob/Library/Application Support/Goose
@@ -277,6 +296,9 @@ User bob ({WORK}/root/Users/bob)
   [nanobot] {WORK}/root/Users/bob/Library/Application Support/nanobot/auth
   [nanobot] {WORK}/root/Users/bob/Library/Application Support/oauth-cli-kit/auth
   [nanobot] {WORK}/root/Users/bob/Library/LaunchAgents/ai.nanobot.gateway.plist
+  [nebula] {WORK}/root/Users/bob/.config/nebula/chat.json
+  [nebula] {WORK}/root/Users/bob/.local/share/nebula/v3
+  [nebula] {WORK}/root/Users/bob/Library/Application Support/io.nebula.security
   [ollama] {WORK}/root/Users/bob/Library/Application Support/Ollama
   [open-interpreter] {WORK}/root/Users/bob/Library/Application Support/Open Interpreter Terminal
   [open-interpreter] {WORK}/root/Users/bob/Library/Application Support/open-interpreter
@@ -287,6 +309,7 @@ User bob ({WORK}/root/Users/bob)
   [opencode] {WORK}/root/Users/bob/Library/Application Support/ai.opencode.desktop
   [openhands] {WORK}/root/Users/bob/Library/Application Support/OpenHands Agent Canvas
   [pentest-swarm-ai] {WORK}/root/Users/bob/Library/Application Support/pentestswarm
+  [pentestgpt] {WORK}/root/Users/bob/.pentestgpt
   [pi] {WORK}/root/Users/bob/.pi
   [strix] {WORK}/root/Users/bob/.strix
   [vscode] {WORK}/root/Users/bob/Library/Application Support/Code/User
@@ -311,6 +334,7 @@ User heidi ({WORK}/root/Users/heidi)
   [copilot-desktop] {WORK}/root/Users/heidi/AppData/Local/com.github.githubapp
   [crewai] {WORK}/root/Users/heidi/AppData/Local/CrewAI
   [crush] {WORK}/root/Users/heidi/AppData/Local/crush
+  [decepticon] {WORK}/root/Users/heidi/.decepticon
   [dify] {WORK}/root/Users/heidi/AppData/Local/difyctl
   [dify] {WORK}/root/Users/heidi/AppData/Roaming/difyctl
   [goose] {WORK}/root/Users/heidi/AppData/Local/Block/goose/cache/computer_controller
@@ -334,6 +358,7 @@ User heidi ({WORK}/root/Users/heidi)
   [muse-code] {WORK}/root/Users/heidi/AppData/LocalLow/muse-shell-sandbox-01a0f000-0000-7000-8000-000000000001
   [nanobot] {WORK}/root/Users/heidi/AppData/Local/nanobot/auth
   [nanobot] {WORK}/root/Users/heidi/AppData/Local/oauth-cli-kit/auth
+  [nebula] {WORK}/root/Users/heidi/AppData/Roaming/io.nebula.security
   [open-interpreter] {WORK}/root/Users/heidi/AppData/Local/Open Interpreter
   [open-interpreter] {WORK}/root/Users/heidi/AppData/Local/open-interpreter
   [opencode] {WORK}/root/Users/heidi/AppData/Roaming/ai.opencode.desktop

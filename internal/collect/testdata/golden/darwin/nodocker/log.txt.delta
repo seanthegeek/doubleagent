@@ -7,7 +7,16 @@
    [windsurf] {WORK}/root/Users/ivan/AppData/Roaming/devin/mcp_config.json
 -Docker volumes in {WORK}/root/var/lib/docker/volumes
 -  [agent-zero] {WORK}/root/var/lib/docker/volumes/a0_usr/_data
+-  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_langgraph_data/_data
+-  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_neo4j_data/_data
+-  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_postgres_data/_data
+-  [letta] {WORK}/root/var/lib/docker/volumes/letta-data/_data
+-  [nebula] {WORK}/root/var/lib/docker/volumes/nebula_nebula-data/_data
 -  [claude-code] {WORK}/root/var/lib/docker/volumes/openclaw_home/_data
+-  [claude-code] {WORK}/root/var/lib/docker/volumes/pentestgpt-claude/_data
+-  [codex-cli] {WORK}/root/var/lib/docker/volumes/pentestgpt-codex/_data
+-  [pentestgpt] {WORK}/root/var/lib/docker/volumes/pentestgpt_ccr-config/_data
+-  [claude-code] {WORK}/root/var/lib/docker/volumes/pentestgpt_claude-config/_data
 -  [xalgorix] {WORK}/root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data
 -Docker volumes in {WORK}/root/home/alice/.local/share/docker/volumes
 -  [tabby] {WORK}/root/home/alice/.local/share/docker/volumes/tabby_data/_data

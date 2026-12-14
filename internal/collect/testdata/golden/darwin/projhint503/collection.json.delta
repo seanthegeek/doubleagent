@@ -16,12 +16,12 @@
 +    "{WORK}/root/home/dot/.claude/proj",
 @@ after
    "counts": {
--    "collected": 1153,
-+    "collected": 1162,
+-    "collected": 1390,
++    "collected": 1399,
 @@ after
      "error_read": 0,
--    "collected_bytes": 28412
-+    "collected_bytes": 28952
+-    "collected_bytes": 32631
++    "collected_bytes": 33171
 @@ after
          "source": "{WORK}/root/home/alice/.zshrc",
          "line": 1,
@@ -121,7 +121,7 @@
 +      {
 @@ after
      },
--    "files_searched": 156,
+-    "files_searched": 157,
 -    "files_skipped_size": 0
-+    "files_searched": 195,
++    "files_searched": 196,
 +    "files_skipped_size": 1

@@ -6,6 +6,6 @@
      "{WORK}/root/home/dot",
 +    "{WORK}/root/home/erin",
 @@ after
-     "skipped_unmatched_volume": 1,
+     "skipped_unmatched_volume": 2,
 -    "error_read": 0,
 +    "error_read": 3,

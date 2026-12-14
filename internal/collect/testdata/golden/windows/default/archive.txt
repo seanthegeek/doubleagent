@@ -56,7 +56,7 @@
 "./fs/Users/alice/.bash_it/custom/plugins/agents.bash" 71ef92f95ab09ab922c55eb628cd3b613b7b0e3391a90a6ace278e0873a8d418
 "./fs/Users/alice/.bash_login" 4e653816d9db95d462e802cb8e8f7202821d11f53e4a7d7d563c3a4530079e49
 "./fs/Users/alice/.bash_profile" 97bba246b444a2d4a5c523e945013bf86f418e656fe3370e11373a96e5ae77f3
-"./fs/Users/alice/.bashrc" 0198cc77606faeee7f05d07121013ea9bb72a34ef00cabe613de8bc651335e95
+"./fs/Users/alice/.bashrc" ffdb4211c3a9fe7df03f2855fab71052efc8532289fd5445cdef09ea0e1f378f
 "./fs/Users/alice/.bashrc.d/" type 5
 "./fs/Users/alice/.bashrc.d/agents.sh" fea396b077b6b55eac6dbb874d42e7812773bcefbd083d428d6173f6f7be7c26
 "./fs/Users/alice/.cache/" type 5
@@ -226,6 +226,8 @@
 "./fs/Users/alice/.config/muse/auth.json" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.config/muse/settings.json" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.config/muse/trust.json" 10479aefca401a9aa0babd9632b47620e9223e7f2a4daf33720d462096151066
+"./fs/Users/alice/.config/nebula/" type 5
+"./fs/Users/alice/.config/nebula/chat.json" cbba5b702ee13432b256cb33560cbd1815d29015a43bee630a4752878339d558
 "./fs/Users/alice/.config/openclaw/" type 5
 "./fs/Users/alice/.config/openclaw/gateway.env" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.config/opencode/" type 5
@@ -310,6 +312,35 @@
 "./fs/Users/alice/.cursor/projects/p/agent-transcripts/" type 5
 "./fs/Users/alice/.cursor/projects/p/agent-transcripts/u/" type 5
 "./fs/Users/alice/.cursor/projects/p/agent-transcripts/u/u.jsonl" 01bb3abd68de5a259076aa14bd58a782a122e52bc9220fbb2788bb8bb505f81b
+"./fs/Users/alice/.decepticon/" type 5
+"./fs/Users/alice/.decepticon/.credential-migration-0123456789abcdef.complete" 37a40f08d8548dba289b9b0bb35bcf63b359f6d37ee86044ebc6b6da080b9ec1
+"./fs/Users/alice/.decepticon/.credential-migration.json" 048c26cbda00c0f6dd4bcfd6c8e5bc15314a67328d495f9e9dcb8f3f014884ac
+"./fs/Users/alice/.decepticon/.empty-credential" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+"./fs/Users/alice/.decepticon/.env" ea5d281f891ba0e82084ef3ea7263c2ca34e88a0a406b92ad6af95f278eb7172
+"./fs/Users/alice/.decepticon/.env.bak" d9399764010c178117f1b6858d158acb299e37c3fe6890a6490fed4c72cf62b9
+"./fs/Users/alice/.decepticon/.env.before-credential-migration" 8debd4e7bb23804dad7c2cb29ccf726d604617413538ace5c49bf82b3cfd8a6d
+"./fs/Users/alice/.decepticon/.env.example" 5918a714392dbdb9ce84042d14daa178ca1026e6cf4c9af8297b44b4b68c1d63
+"./fs/Users/alice/.decepticon/.env.tmp-3141592653" d9399764010c178117f1b6858d158acb299e37c3fe6890a6490fed4c72cf62b9
+"./fs/Users/alice/.decepticon/.migrations.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
+"./fs/Users/alice/.decepticon/.version" 78b591400c56b7b67b8cb3b2b8a8e65e9093897f02ce0878e6b5405c68620fa7
+"./fs/Users/alice/.decepticon/composer/" type 5
+"./fs/Users/alice/.decepticon/composer/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.json" b92e0bab0b29b49fb04246df64711a62f0a0d2b24b5e0b62619901629e564a80
+"./fs/Users/alice/.decepticon/config/" type 5
+"./fs/Users/alice/.decepticon/config/litellm.yaml" 383e57317bf395f53fff20e92f8dd4d8242deca8baf234a85c7d0982f709a91c
+"./fs/Users/alice/.decepticon/docker-compose.yml" fa6ccea1ca4e3a031d9e99f25cc05db803aa9bac642c000ddab14f6d9da54b52
+"./fs/Users/alice/.decepticon/mcp-servers.json" d7a33397f269330145155927133f85fab8d021e40f13339a20088b3cba9e5228
+"./fs/Users/alice/.decepticon/run/" type 5
+"./fs/Users/alice/.decepticon/run/opscontrol.pid" 859f0b154fdb2d630f45e1ecae4a862915435e663248bb8461d914696fc047cd
+"./fs/Users/alice/.decepticon/run/opscontrol.pid.log" eff64b343dcb2b1dc113648e7089b9ce9f8a7f6c7808a03a2cffb4ad7302f606
+"./fs/Users/alice/.decepticon/telemetry/" type 5
+"./fs/Users/alice/.decepticon/telemetry/install_id" 529fd7be6186b5592eabadca866d5a035db94b3595f0cc4de166861d7e797f94
+"./fs/Users/alice/.decepticon/telemetry-deploy.env" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/.decepticon/workspace/" type 5
+"./fs/Users/alice/.decepticon/workspace/acme-q4/" type 5
+"./fs/Users/alice/.decepticon/workspace/acme-q4/events.jsonl" 746e8cac2da154fef5933f04c10a9a73f5036ab3908ff829f0042166291fa74f
+"./fs/Users/alice/.decepticon/workspace/acme-q4/plan/" type 5
+"./fs/Users/alice/.decepticon/workspace/acme-q4/plan/.started" 2bf07855b8d07f7d38451e1700a8763809ad0dd8c25312043609660869bcac24
+"./fs/Users/alice/.decepticon/workspace/acme-q4/plan/roe.json" 30d11416fea03711aebbf0c3ba544fbcb3323926569c3335b72bdf77f03ef157
 "./fs/Users/alice/.elvish/" type 5
 "./fs/Users/alice/.elvish/rc.elv" 65c0ae3d1b91df4329b58bfc694dfe22bb4dce0203eefe748164abc9c9bda84f
 "./fs/Users/alice/.factory/" type 5
@@ -568,6 +599,38 @@
 "./fs/Users/alice/.local/share/muse/sessions/2026/10/04/" type 5
 "./fs/Users/alice/.local/share/muse/sessions/2026/10/04/01a0f000-0000-7000-8000-000000000001/" type 5
 "./fs/Users/alice/.local/share/muse/sessions/2026/10/04/01a0f000-0000-7000-8000-000000000001/session.jsonl" aa949c6cc49aadcd605e3a58b6d5a37421c584121dc83943906d3a7c22552052
+"./fs/Users/alice/.local/share/nebula/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/agent-security-browser/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/agent-security-browser/profiles/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/agent-security-browser/profiles/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/agent-security-browser/profiles/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/Default/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/agent-security-browser/profiles/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/Default/Cookies" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/.local/share/nebula/v3/butler-supervisor-audit.jsonl" be91df742af6fdd032f3c0388a83f7a6c03ad08d8d134f4d540f3141d2eb2681
+"./fs/Users/alice/.local/share/nebula/v3/credentials/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/credentials/0123456789abcdef0123456789abcdef" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/.local/share/nebula/v3/credentials/key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/.local/share/nebula/v3/logs/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/logs/runtime.log" dc7b0df34903495e0dcb039f1e504815f57056b10c7f6a63f9b67cfa9c02ec05
+"./fs/Users/alice/.local/share/nebula/v3/managed-browser/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/managed-browser/proxies/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/managed-browser/proxies/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/managed-browser/proxies/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/config.yaml" be61da22ee4db97144677579cafd6b59d489026c4c0c28a543901b24ffa350a3
+"./fs/Users/alice/.local/share/nebula/v3/nebula.db" 698b5de538ef432f94c475e03545eaaee5a55949d72ca159942ef7c3955d4742
+"./fs/Users/alice/.local/share/nebula/v3/nebula.db-shm" f57f17f84b14a632cb3be782bc030b74a9cd2dca69591dd7dd3725ab5eb47d74
+"./fs/Users/alice/.local/share/nebula/v3/nebula.db-wal" b9c9ac96e37196b87b4b0a3a242e516109031c4e4c75a2a602a0374f4e6e84cc
+"./fs/Users/alice/.local/share/nebula/v3/runtime/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/runtime/.private-k2j3h4" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/.local/share/nebula/v3/runtime/browser-bridge.json" ea56d474f564cdcaf7a91039014ad17532d45560afba78766fa06dccc5489a46
+"./fs/Users/alice/.local/share/nebula/v3/runtime/connection.json" 06334fa767aa2e1f0d8eac4d1cdb48f5973a193d6c87b5ef5ad55a895909def7
+"./fs/Users/alice/.local/share/nebula/v3/runtime/credentials/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/runtime/credentials/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/.local/share/nebula/v3/runtime/operator-token" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/.local/share/nebula/v3/runtime/payloads/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/runtime/payloads/key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/.local/share/nebula/v3/search/" type 5
+"./fs/Users/alice/.local/share/nebula/v3/search/secret" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/.local/share/nebula/v3/search/settings.yml" 90775afd0281a6f1bcbb26b1164b4c02adde3a8d0ecc0cb252c4ff94c4bf40aa
 "./fs/Users/alice/.local/share/opencode/" type 5
 "./fs/Users/alice/.local/share/opencode/auth.json" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.local/share/opencode/mcp-auth.json" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
@@ -802,6 +865,10 @@
 "./fs/Users/alice/.pearai/sessions/" type 5
 "./fs/Users/alice/.pearai/sessions/s1.json" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/.pearai/sessions/sessions.json" b52d4568835e91d7778037ce1eb5ee140f8702c4933d3d24d1c00c03851c3bcf
+"./fs/Users/alice/.pentestgpt/" type 5
+"./fs/Users/alice/.pentestgpt/sessions/" type 5
+"./fs/Users/alice/.pentestgpt/sessions/3f2a1b4c.json" 3bfbd08e3f4b312d429ee35f25e07f53460063d21c5e82ae5dcb123b08d2ddb2
+"./fs/Users/alice/.pentestgpt/user_id" 529fd7be6186b5592eabadca866d5a035db94b3595f0cc4de166861d7e797f94
 "./fs/Users/alice/.pentestswarm/" type 5
 "./fs/Users/alice/.pentestswarm/authorization.log" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 "./fs/Users/alice/.pentestswarm/config.yaml" a08d4d0b1ebaeb2bbedb8841f57c2e55694b1f2b90bf8567288cbcb66ac4626a
@@ -1272,6 +1339,50 @@
 "./fs/Users/alice/AppData/Roaming/difyctl/tokens.yml" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/AppData/Roaming/elvish/" type 5
 "./fs/Users/alice/AppData/Roaming/elvish/rc.elv" 65c0ae3d1b91df4329b58bfc694dfe22bb4dce0203eefe748164abc9c9bda84f
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/browser-ca/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/browser-ca/0a1b2c/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/browser-ca/0a1b2c/nebula-browser-ca-key.pem" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/browser-ca/0a1b2c/nebula-browser-ca.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/browser-ca/0a1b2c/nebula-browser-ca.pem" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/browser-profiles/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/browser-profiles/0a1b2c/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/browser-profiles/0a1b2c/Cookies" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/agent-security-browser/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/agent-security-browser/profiles/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/agent-security-browser/profiles/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/agent-security-browser/profiles/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/Default/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/agent-security-browser/profiles/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/Default/Cookies" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/butler-supervisor-audit.jsonl" be91df742af6fdd032f3c0388a83f7a6c03ad08d8d134f4d540f3141d2eb2681
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/credentials/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/credentials/0123456789abcdef0123456789abcdef" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/credentials/key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/logs/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/logs/runtime.log" dc7b0df34903495e0dcb039f1e504815f57056b10c7f6a63f9b67cfa9c02ec05
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/managed-browser/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/managed-browser/proxies/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/managed-browser/proxies/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/managed-browser/proxies/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/config.yaml" be61da22ee4db97144677579cafd6b59d489026c4c0c28a543901b24ffa350a3
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/nebula.db" 698b5de538ef432f94c475e03545eaaee5a55949d72ca159942ef7c3955d4742
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/nebula.db-shm" f57f17f84b14a632cb3be782bc030b74a9cd2dca69591dd7dd3725ab5eb47d74
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/nebula.db-wal" b9c9ac96e37196b87b4b0a3a242e516109031c4e4c75a2a602a0374f4e6e84cc
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/.private-k2j3h4" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/browser-bridge.json" ea56d474f564cdcaf7a91039014ad17532d45560afba78766fa06dccc5489a46
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/connection.json" 06334fa767aa2e1f0d8eac4d1cdb48f5973a193d6c87b5ef5ad55a895909def7
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/credentials/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/credentials/0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/operator-token" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/payloads/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/runtime/payloads/key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/search/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/search/secret" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core/search/settings.yml" 90775afd0281a6f1bcbb26b1164b4c02adde3a8d0ecc0cb252c4ff94c4bf40aa
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/core-connection.json" a4adf9e4b112f1f9969aa92f9111bd57c55554c6d5d1637d845f5c6753ffcac1
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/desktop-connect.log" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/logs/" type 5
+"./fs/Users/alice/AppData/Roaming/io.nebula.security/logs/desktop.log" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 "./fs/Users/alice/AppData/Roaming/nushell/" type 5
 "./fs/Users/alice/AppData/Roaming/nushell/autoload/" type 5
 "./fs/Users/alice/AppData/Roaming/nushell/autoload/agents.nu" ff6eb73eaab239ecbf99326999efca8a79ed3784807597910d19650b08cdef43
@@ -1351,6 +1462,9 @@
 "./fs/Users/alice/agent-zero/main/usr/projects/p1/.a0proj/" type 5
 "./fs/Users/alice/agent-zero/main/usr/projects/p1/.a0proj/secrets.env" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/agent-zero/main/usr/secrets.env" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
+"./fs/Users/alice/decepticon-workspace-backup/" type 5
+"./fs/Users/alice/decepticon-workspace-backup/acme-q3/" type 5
+"./fs/Users/alice/decepticon-workspace-backup/acme-q3/events.jsonl" f4451df78563cbaa131f8f34e573c7035247d39b45cf8c473620b53614b86262
 "./fs/Users/alice/strix_runs/" type 5
 "./fs/Users/alice/strix_runs/example-com_1a2b/" type 5
 "./fs/Users/alice/strix_runs/example-com_1a2b/run.json" df74ae5f87b05e1d6b7d1e0348bcbb62584fa1fea1c1cedc54f28007a547b101

@@ -174,6 +174,8 @@ User alice ({WORK}\root\Users\alice)
   [cursor] {WORK}\root\Users\alice\AppData\Local\Cursor\AgentStores
   [cursor] {WORK}\root\Users\alice\AppData\Roaming\Cursor\User
   [cursor] {WORK}\root\Users\alice\AppData\Roaming\Cursor\update-supervisor
+  [decepticon] {WORK}\root\Users\alice\.decepticon
+  [decepticon] {WORK}\root\Users\alice\decepticon-workspace-backup
   [dify] {WORK}\root\Users\alice\AppData\Local\difyctl
   [dify] {WORK}\root\Users\alice\AppData\Roaming\difyctl
   [factory-droid] {WORK}\root\Users\alice\.factory
@@ -231,6 +233,9 @@ User alice ({WORK}\root\Users\alice)
   [nanobot] {WORK}\root\Users\alice\.nanobot-work
   [nanobot] {WORK}\root\Users\alice\AppData\Local\nanobot\auth
   [nanobot] {WORK}\root\Users\alice\AppData\Local\oauth-cli-kit\auth
+  [nebula] {WORK}\root\Users\alice\.config\nebula\chat.json
+  [nebula] {WORK}\root\Users\alice\.local\share\nebula\v3
+  [nebula] {WORK}\root\Users\alice\AppData\Roaming\io.nebula.security
   [ollama] {WORK}\root\Users\alice\.ollama
   [open-interpreter] {WORK}\root\Users\alice\.cache\open-interpreter
   [open-interpreter] {WORK}\root\Users\alice\.openinterpreter
@@ -253,6 +258,7 @@ User alice ({WORK}\root\Users\alice)
   [pearai] {WORK}\root\Users\alice\.pearai
   [pentest-swarm-ai] {WORK}\root\Users\alice\.pentestswarm
   [pentest-swarm-ai] {WORK}\root\Users\alice\AppData\Roaming\pentestswarm
+  [pentestgpt] {WORK}\root\Users\alice\.pentestgpt
   [pi] {WORK}\root\Users\alice\.pi
   [pydantic-clai] {WORK}\root\Users\alice\.config\pydantic-clai2
   [pydantic-clai] {WORK}\root\Users\alice\.local\state\pydantic-clai2

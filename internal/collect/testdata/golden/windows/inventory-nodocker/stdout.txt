@@ -59,6 +59,7 @@
 {"type":"agent","host":"{HOST}","user":"alice","agent":"crewai","files":4,"bytes":4,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/crewai,.crewai,AppData/Local/crewai"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"crush","files":1,"bytes":132,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":"AppData/Local/crush"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"cursor","files":11,"bytes":2100261,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".cursor,AppData/Local/Cursor/AgentStores,AppData/Roaming/Cursor/User,AppData/Roaming/Cursor/update-supervisor"}
+{"type":"agent","host":"{HOST}","user":"alice","agent":"decepticon","files":22,"bytes":468,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".decepticon,decepticon-workspace-backup"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"dify","files":4,"bytes":32,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":"AppData/Local/difyctl,AppData/Roaming/difyctl"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"factory-droid","files":6,"bytes":192,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".factory"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"flowise","files":3,"bytes":3,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".flowise"}
@@ -75,6 +76,7 @@
 {"type":"agent","host":"{HOST}","user":"alice","agent":"muse-code","files":10,"bytes":302,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/muse,.local/share/muse,.muse,AppData/Local/Programs/muse,AppData/LocalLow/muse-shell-sandbox-*"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"n8n","files":5,"bytes":5,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".n8n,.n8n-gateway,.n8n-local-gateway"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"nanobot","files":12,"bytes":78,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".nanobot,.nanobot-*,AppData/Local/nanobot/auth,AppData/Local/oauth-cli-kit/auth"}
+{"type":"agent","host":"{HOST}","user":"alice","agent":"nebula","files":42,"bytes":630,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/nebula/chat.json,.local/share/nebula/v3,AppData/Roaming/io.nebula.security"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"ollama","files":3,"bytes":129,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".ollama"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"open-interpreter","files":15,"bytes":221,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".cache/open-interpreter,.openinterpreter,AppData/Local/Open Interpreter*,AppData/Local/open-interpreter"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"openclaw","files":56,"bytes":512,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".clawdbot,.config/openclaw,.moltbot,.openclaw,.openclaw-*"}
@@ -82,6 +84,7 @@
 {"type":"agent","host":"{HOST}","user":"alice","agent":"openhands","files":20,"bytes":284,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".openhands,AppData/Roaming/OpenHands Agent Canvas"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"pearai","files":6,"bytes":73,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".pearai"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"pentest-swarm-ai","files":3,"bytes":68,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".pentestswarm,AppData/Roaming/pentestswarm"}
+{"type":"agent","host":"{HOST}","user":"alice","agent":"pentestgpt","files":2,"bytes":106,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".pentestgpt"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"pi","files":15,"bytes":225,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".pi"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"pydantic-clai","files":9,"bytes":73,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/pydantic-clai2,.local/state/pydantic-clai2,.pydantic-ai"}
 {"type":"agent","host":"{HOST}","user":"alice","agent":"qwen-code","files":29,"bytes":309,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".qwen"}

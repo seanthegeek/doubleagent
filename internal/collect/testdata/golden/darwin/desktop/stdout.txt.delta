@@ -1,5 +1,5 @@
 # the base file with these changes: each hunk follows the lines it quotes
 @@ after
- relocation: 379 hints in 156 files searched, 28 resolved; see docs/relocation.md
--docker:     5 volumes found, 4 collected, 0 unreadable
-+docker:     5 volumes found, 4 collected, 0 unreadable; Docker Desktop VM disk not collected
+ relocation: 393 hints in 157 files searched, 28 resolved; see docs/relocation.md
+-docker:     15 volumes found, 13 collected, 0 unreadable
++docker:     15 volumes found, 13 collected, 0 unreadable; Docker Desktop VM disk not collected
