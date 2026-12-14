@@ -592,11 +592,16 @@ On the operator side, the multiplayer listener that clients connect to defaults 
 ([server/configs/server.go:345](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/server/configs/server.go#L345)).
 Each value below is changeable per build, per listener or in the HTTP C2 profile.
 
-- HTTP and HTTPS: the `default` profile builds request paths from 2 to 4 random segments of 2 to 4
-  characters and a file name from a built-in word list, ending in `.js`, `.php` or no extension;
-  there is no fixed URI, because the server routes by an encoded nonce carried in a query argument
-  whose name is one lowercase letter
+- HTTP and HTTPS: with the `default` profile, each build draws 2 to 4 path words and 2 to 4 file
+  words from built-in lists of common web names (`js`, `assets`, `static`, `jquery.min`, `bootstrap`
+  and the like). A request path is 2 to 4 of those path words, then `<file word>.js` or
+  `<file word>.php`, or no file name when the empty extension is picked; there is no fixed URI,
+  because the server routes by an encoded nonce carried in a query argument whose name is one
+  lowercase letter
   ([server/configs/http-c2.go:141-194](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/server/configs/http-c2.go#L141-L194),
+  [server/configs/http-c2.go:319-497](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/server/configs/http-c2.go#L319-L497),
+  [server/db/models/http-c2.go:428-449](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/server/db/models/http-c2.go#L428-L449),
+  [implant/sliver/transports/httpclient/httpclient.go:653-675](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/implant/sliver/transports/httpclient/httpclient.go#L653-L675),
   [server/c2/http.go:566-590](https://github.com/BishopFox/sliver/blob/3811cd819c475ef0f76d080721e9c0129b77e78e/server/c2/http.go#L566-L590)).
   The User-Agent is generated per build:
   `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/<106 to 108>.0.<1000 to 9998>.<0 to 998> Safari/537.36`,
@@ -677,8 +682,9 @@ implant file named with two upper-case words joined by `_`; the `MUX/1` bytes at
 mTLS or WireGuard stream (visible only to something that can see inside the TLS); DNS labels drawn
 from the custom base32 alphabet; and on the operator host the `~/.sliver` and `~/.sliver-client`
 trees, `sliver.db` and `audit.json`. Weaker pointers, shared with many tools and benign sites: a
-`notepad.exe` or `spoolsv.exe` child of an unknown process; short random HTTP paths ending `.js` or
-`.php` with a one-letter query argument; a Chrome-like User-Agent stuck at a Chrome version near
+`notepad.exe` or `spoolsv.exe` child of an unknown process; HTTP paths built from common web words,
+ending `.js` or `.php`, with a one-letter query argument; a Chrome-like User-Agent stuck at a Chrome
+version near
 106. The source says nothing about how often operators change these defaults, and this page makes no
 claim about it.
 

@@ -354,13 +354,13 @@ The other persistence modules (among them Linux `at_job` and `desktopfile`) were
   `$K=...GetBytes('<staging key>')`, a `Cookie` header carrying the first request,
   `$data=$wc.DownloadData($ser+$t)` and `IEX ([Text.Encoding]::UTF8.GetString($data))`
   ([listener.py](https://github.com/BC-SECURITY/Empire/blob/51d6a6a59c6b596b11acf8d305887c58c89b9a2e/empire/server/listeners/http/listener.py#L123-L205)).
-  It is encoded as UTF-16LE base64 after the `Launcher` option, giving a `powershell` process
-  whose command line starts `powershell -noP -sta -w 1 -enc`
+  It is encoded as UTF-16LE base64 after the `Launcher` option, giving a `powershell` process whose
+  command line starts `powershell -noP -sta -w 1 -enc`
   ([http.yaml](https://github.com/BC-SECURITY/Empire/blob/51d6a6a59c6b596b11acf8d305887c58c89b9a2e/empire/server/listeners/http/http.yaml#L35-L38),
   [helpers.py](https://github.com/BC-SECURITY/Empire/blob/51d6a6a59c6b596b11acf8d305887c58c89b9a2e/empire/server/common/helpers.py#L204-L221)).
   The PowerShell agent then runs inside that process; its parent is whatever ran the launcher
-  (`cmd.exe` for `launcher.bat`, `wscript.exe` or `mshta.exe` for the script stagers, by
-  inference from the file types). For the C# and IronPython agents, `launcher_bat` writes
+  (`cmd.exe` for `launcher.bat`, `wscript.exe` or `mshta.exe` for the script stagers, by inference
+  from the file types). For the C# and IronPython agents, `launcher_bat` writes
   `powershell.exe -nop -ep bypass -w 1 -enc <base64>` instead
   ([launcher_bat.py](https://github.com/BC-SECURITY/Empire/blob/51d6a6a59c6b596b11acf8d305887c58c89b9a2e/empire/server/stagers/windows/launcher_bat.py#L98-L107)).
   Launcher obfuscation is off by default
@@ -428,8 +428,7 @@ results, and the configured cookie name elsewhere
 The `http_malleable` listener takes its paths, headers and user agent from a profile the
 operator supplies (`Profile`, empty by default), so it has no fixed set
 ([http_malleable.yaml](https://github.com/BC-SECURITY/Empire/blob/51d6a6a59c6b596b11acf8d305887c58c89b9a2e/empire/server/listeners/http_malleable/http_malleable.yaml#L35-L38));
-the shipped profiles were not read. Example values in reports use addresses such as
-`192.0.2.10` and names such as `c2.example`.
+the shipped profiles were not read.
 
 ### What the operating system records
 

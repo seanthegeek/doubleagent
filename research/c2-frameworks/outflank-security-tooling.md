@@ -80,7 +80,7 @@ default name, path or value.
   2025). The In-Phase Builder, a tool for initial-access payloads, gained a "Linux Python payload
   building option" (26 June 2025). Default file names and paths: not determined.
 - **Dropped drivers.** KernelTool "Operators can now specify custom driver paths for dropping"
-  (28 August 2025), so a vulnerable driver file is written to a path the operator chooses; the
+  (28 August 2025), so a driver file is written to a path the operator chooses; the
   default path is not given.
 - **Shortcut files.** A "Shortcut BOF" lets operators use Windows shortcut (`.lnk`) files (28
   August 2025). A BOF (Beacon Object File) is a small compiled module run inside the implant.

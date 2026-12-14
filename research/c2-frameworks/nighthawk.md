@@ -14,7 +14,7 @@ during the day:
 | --- | --- |
 | `https://www.mdsec.co.uk/nighthawk/` | HTTP 522 (the vendor's content-delivery network reports that the site did not answer), no content |
 | `https://www.mdsec.co.uk/` | HTTP 522, or no answer within the time limit |
-| `https://nighthawkc2.io/` | the name did not resolve |
+| `https://nighthawkc2.io/` | the name did not resolve; this address came from a search-engine summary and is not confirmed as the vendor's |
 
 No archive copy, third-party copy, leaked material or search-engine summary was used as evidence.
 No build or sample was obtained.
@@ -64,7 +64,7 @@ Not determined.
 
 ### What the operating system records
 
-No Nighthawk value is known. For the record kinds any Windows implant can leave, see
+No Nighthawk value is known. For the record kinds any implant can leave, see
 [Process creation](../offensive-frameworks.md#process-creation),
 [Service install](../offensive-frameworks.md#service-install),
 [Named pipes](../offensive-frameworks.md#named-pipes) and

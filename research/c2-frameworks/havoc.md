@@ -77,7 +77,8 @@ The teamserver takes its working folder from `os.Getwd()`
     ([logger.go:43-49](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/teamserver/pkg/logger/logger.go#L43-L49),
     [server.go:62](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/teamserver/cmd/server.go#L62)). It records the start time in full
     ([server.go:80](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/teamserver/cmd/server.go#L80)), each operator login as
-    `User <name> Authenticated` ([teamserver.go:569](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/teamserver/cmd/server/teamserver.go#L569)),
+    `User <name> Authenticated`, where the angle brackets are literal and surround the name
+    ([teamserver.go:569](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/teamserver/cmd/server/teamserver.go#L569)),
     each listener started, and a warning for each HTTP request a listener turned away, naming the
     bad header, path or User-Agent it carried
     ([http.go:143-170](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/teamserver/pkg/handlers/http.go#L143-L170)).
@@ -179,7 +180,9 @@ None found. `git grep -i` over the whole repository for `mcp`, `openai`, `anthro
 ### Relocation
 
 No environment variable, home folder or registry value moves a store; `Getenv` and `os.environ`
-have no hit in `teamserver/`, `client/src/` or `payloads/`. The working folder decides every path,
+have no hit in `teamserver/`, `client/src/` or `payloads/` outside a vendored documentation script,
+whose only hits read `READTHEDOCS_VERSION`
+([conf.py:11-12](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/teamserver/pkg/profile/yaotl/guide/conf.py#L11-L12)). The working folder decides every path,
 so on a disk image look for the start command in shell history, a service unit or a start script.
 
 | Method | Name | Moves | Replaces | Source |
@@ -311,7 +314,8 @@ host as its Common Name ([teamserver.go:135](https://github.com/HavocFramework/H
   [Service install](../offensive-frameworks.md#service-install) and
   [Persistence locations](../offensive-frameworks.md#persistence-locations).
 - A delivered `.exe` or `.dll` that runs:
-  [Execution records](../offensive-frameworks.md#execution-records) and [File creation](../offensive-frameworks.md#file-creation).
+  [Execution records](../offensive-frameworks.md#execution-records) and
+  [File creation](../offensive-frameworks.md#file-creation).
 - The User-Agent, method and path on a web proxy or redirector in front of the teamserver:
   [Web server access logs](../offensive-frameworks.md#web-server-access-logs).
 

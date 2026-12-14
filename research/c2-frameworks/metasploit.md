@@ -169,7 +169,7 @@ only in the database, loot and `framework.log`; the console history keeps the `l
 **MetasploitMCP** is a single Python file that drives `msfrpcd` through the `pymetasploit3`
 library. It keeps no record of its calls: it logs to standard error only
 ([MetasploitMCP.py:35-40](https://github.com/GH05TCREW/MetasploitMCP/blob/afc792d9ee17540f8a94349b20a3b203e6961a92/MetasploitMCP.py#L35-L40)), which reaches the MCP client when it runs over standard input and
-output. Its one file under a home is `~/payloads`, where `generate_payload` writes
+output. Its one place under a home is the folder `~/payloads`, where `generate_payload` writes
 `payload_<payload type>_<YYYYmmdd_HHMMSS>.<format>` in local time, or a sanitized name the AI
 chose ([MetasploitMCP.py:32](https://github.com/GH05TCREW/MetasploitMCP/blob/afc792d9ee17540f8a94349b20a3b203e6961a92/MetasploitMCP.py#L32), [MetasploitMCP.py:939-957](https://github.com/GH05TCREW/MetasploitMCP/blob/afc792d9ee17540f8a94349b20a3b203e6961a92/MetasploitMCP.py#L939-L957)). Its default transport is HTTP on
 127.0.0.1, port 8085 or the next free one ([MetasploitMCP.py:1716-1729](https://github.com/GH05TCREW/MetasploitMCP/blob/afc792d9ee17540f8a94349b20a3b203e6961a92/MetasploitMCP.py#L1716-L1729)). For `run_exploit`
@@ -347,17 +347,21 @@ time-provider persistence modules were not read.
   ([uri_checksum.rb:12-36](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/rex/payloads/meterpreter/uri_checksum.rb#L12-L36)). With payload UUIDs on, the path
   starts with a 22-character identifier ([uuid.rb:86](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/payload/uuid.rb#L86)). `LURI` adds a
   prefix and is empty by default ([reverse_http.rb:50](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/handler/reverse_http.rb#L50)).
-- `HttpUserAgent` defaults to one picked at random from a built-in list of current browser strings
-  ([reverse_http.rb:70-74](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/handler/reverse_http.rb#L70-L74), [user_agent.rb:11-17](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/rex/user_agent.rb#L11-L17)).
+- `HttpUserAgent` defaults to one picked at random from a fixed built-in list of browser strings,
+  whose Chrome strings are pinned at Chrome 131
+  ([reverse_http.rb:70-74](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/handler/reverse_http.rb#L70-L74), [user_agent.rb:11-17](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/rex/user_agent.rb#L11-L17),
+  [user_agent.rb:12-15](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/rex/user_agent.rb#L12-L15)).
 - The handler answers with `Server: Apache`, and a request that is not from a payload gets
   `<html><body><h1>It works!</h1></body></html>` ([reverse_http.rb:75-83](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/handler/reverse_http.rb#L75-L83));
   stages are sent as `application/octet-stream` ([reverse_http.rb:539](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/handler/reverse_http.rb#L539)).
 - The default TLS certificate is self-signed, RSA 2048 with SHA-256, a random 64-bit serial,
-  starting one to four years in the past and valid for four to nine years, with a subject built
-  from fake-data generators: `/C=US/ST=<state>/O=<company>/OU=<word>/CN=<company>.<suffix>/emailAddress=<word>@<cn>`
-  ([cert_provider.rb:7-28](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/cert_provider.rb#L7-L28), [cert_provider.rb:47-93](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/cert_provider.rb#L47-L93)). By the
-  grouping of the expression on line 53, a certificate made with no issuing certificate is marked
-  `CA:TRUE`; that is a reading of the code, not a run. `HandlerSSLCert` replaces it
+  starting one to four years in the past and valid for four to nine years, with a subject built from
+  fake-data generators:
+  `/C=US/ST=<state>/O=<company>/OU=<word>/CN=<company>.<suffix>/emailAddress=<word>@<cn>`
+  ([cert_provider.rb:7-28](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/cert_provider.rb#L7-L28),
+  [cert_provider.rb:47-93](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/core/cert_provider.rb#L47-L93)).
+  By the grouping of the expression on line 53, a certificate made with no issuing certificate is
+  marked `CA:TRUE`; that is a reading of the code, not a run. `HandlerSSLCert` replaces it
   ([common.rb:46-49](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msf/base/sessions/meterpreter_options/common.rb#L46-L49)).
 - Meterpreter session timing: the session ends after one week, a silent session after 300 seconds,
   and a lost connection is retried every 10 seconds for an hour
@@ -384,10 +388,12 @@ Every value above is an option the operator can set.
 - Run keys, Startup folder, cron, systemd, `rc.local`, `.bashrc`, autostart and launchd entries:
   [Persistence locations](../offensive-frameworks.md#persistence-locations) and
   [Shells](../offensive-frameworks.md#shells).
-- Running the dropped executables: [Execution records](../offensive-frameworks.md#execution-records).
+- Running the dropped executables:
+  [Execution records](../offensive-frameworks.md#execution-records).
 - The staging paths and User-Agent in a web or proxy log:
   [Web server access logs](../offensive-frameworks.md#web-server-access-logs). psexec and
-  `ssh_key` log in to the target: [Authentication logs](../offensive-frameworks.md#authentication-logs).
+  `ssh_key` log in to the target:
+  [Authentication logs](../offensive-frameworks.md#authentication-logs).
 
 ### When the server runs on a compromised host
 

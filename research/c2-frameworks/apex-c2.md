@@ -13,7 +13,7 @@ No real install. No vendor documentation could be read. Tried on 2026-12-13:
 | --- | --- |
 | `https://phantomsec.tools/apex` | the TLS certificate presented did not verify, so no page was fetched |
 | `https://phantomsec.tools/apex/agentic-operations` | the same failure |
-| `https://www.phantomsec.tools/` | the name did not resolve |
+| `https://www.phantomsec.tools/` | the name did not resolve; this address is a guessed variant of `phantomsec.tools` and is not confirmed as the vendor's |
 
 The certificate received for `phantomsec.tools` was issued by a Fortinet firewall appliance, not a
 public certificate authority, and had expired on 2026-12-10, which points to a device on this

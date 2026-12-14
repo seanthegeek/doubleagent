@@ -208,8 +208,8 @@ the process the pasted command starts:
 - **`cmd-curl` types.** `cmd /V:ON /C` runs an endless `for /L` loop that calls `curl`, `findstr`
   and `timeout` every second ([cmd_curl.py:29](https://github.com/t3l3machus/Villain/blob/87e5dd18927febcd0fbad91bb1ebc10583be1766/Core/payload_templates/windows/hoaxshell/cmd_curl.py#L29)).
 - **`sh-curl` types (Linux).** `nohup bash -c '...' & disown` (or a `nohup` backtick form over
-  HTTPS with `curl -s -k`) loops on `curl` and runs each reply with `eval`; the reply `byee` ends it
-  with `pkill -P $$`
+  HTTPS with `curl -s -k`) loops on `curl` and runs each reply with `eval`; when a command's output
+  is `byee`, it ends with `pkill -P $$`
   ([sh_curl.py:29](https://github.com/t3l3machus/Villain/blob/87e5dd18927febcd0fbad91bb1ebc10583be1766/Core/payload_templates/linux/hoaxshell/sh_curl.py#L29),
   [sh_curl_https.py:29](https://github.com/t3l3machus/Villain/blob/87e5dd18927febcd0fbad91bb1ebc10583be1766/Core/payload_templates/linux/hoaxshell/sh_curl_https.py#L29)).
 - **Reverse shells.** On Windows, a hidden `powershell.exe` started the same way with a

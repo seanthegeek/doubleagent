@@ -73,11 +73,10 @@ determined; the unpacked package folder is the likely place, since the posts spe
   listener script in an `adhoc_scripts` directory (release notes, line 20).
 - **Commander.** The operator can change the theme and font "as well as store them in a local json
   file, so that the configuration of the Commander can be auto-read during startup" (v1.7); the
-  file's name and
-  folder are not given. "The Pivot, Mitre and Team Graphs are now directly exported to html for
-  reporting purposes" (v1.7); where the exports go is not given. The Commander runs on Linux (v0.6
-  names Kali, Debian 11 and Ubuntu 20.04), on Windows through `commander-runme.bat` (v1.6), and on
-  macOS including Apple Silicon (v1.7).
+  file's name and folder are not given. "The Pivot, Mitre and Team Graphs are now directly exported
+  to html for reporting purposes" (v1.7); where the exports go is not given. The Commander runs on
+  Linux (v0.6 names Kali, Debian 11 and Ubuntu 20.04), on Windows through `commander-runme.bat`
+  (v1.6), and on macOS including Apple Silicon (v1.7).
 - **Server privilege.** "The Brute Ratel server binary now requires the operator to run the server
   as a root user" (v2.0), so its files are likely owned by root (inference).
 

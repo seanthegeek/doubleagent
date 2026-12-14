@@ -293,7 +293,9 @@ Each runs only when the operator issues the command; none is installed by defaul
 | Python implant `install-persistence` | Hidden folder `~/.<uuid hex>/` with `<uuid hex>_psh.sh` and a user crontab line `* 10 * * * sh <file>`, which cron runs every minute from 10:00 to 10:59; `remove-persistence` removes lines containing `_psh.sh` and leaves the files | [Implant-Core.py:66-82](https://github.com/nettitude/PoshC2/blob/44ed6c056bab73c9326e536fa64322c1bbb812fc/resources/payload-templates/Implant-Core.py#L66-L82) |
 
 The Python implant's own messages describe that crontab line as "everyday at 10am" and "every hour
-at 10 minutes past the hour" ([PyHandler.py:340](https://github.com/nettitude/PoshC2/blob/44ed6c056bab73c9326e536fa64322c1bbb812fc/poshc2/client/command_handlers/PyHandler.py#L340));
+at 10 minutes past the hour"
+([Implant-Core.py:77](https://github.com/nettitude/PoshC2/blob/44ed6c056bab73c9326e536fa64322c1bbb812fc/resources/payload-templates/Implant-Core.py#L77),
+[PyHandler.py:340](https://github.com/nettitude/PoshC2/blob/44ed6c056bab73c9326e536fa64322c1bbb812fc/poshc2/client/command_handlers/PyHandler.py#L340));
 the line itself is what cron runs. No macOS persistence (LaunchAgent, `launchctl`) was found in
 the JXA or Python implant source. What the native Linux implant does is not determined.
 

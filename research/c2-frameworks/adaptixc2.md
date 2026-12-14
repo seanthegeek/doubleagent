@@ -280,7 +280,8 @@ Beacon over HTTP (each value is a default in the listener's form and can be chan
 | Sleep and jitter | 4 seconds, jitter 0 | [ax_config.axs:312-317](https://github.com/Adaptix-Framework/AdaptixC2/blob/e99535c9ef4642190f7ea125c2983d1611f1a3f3/AdaptixServer/extenders/beacon_agent/ax_config.axs#L312-L317) |
 
 Beacon over DNS: the listener defaults to port 53, packet size 4096 and TTL 5, with an empty domain
-field whose placeholder is `ns1.c2[.]com,ns2.backup[.]com`
+field whose placeholder is `ns1.c2[.]com,ns2.backup[.]com` (defanged here; the source has the
+plain domains)
 ([dns ax_config.axs:15-30](https://github.com/Adaptix-Framework/AdaptixC2/blob/e99535c9ef4642190f7ea125c2983d1611f1a3f3/AdaptixServer/extenders/beacon_listener_dns/ax_config.axs#L15-L30)).
 Each query name has the fixed shape `<session id>.<op>.<seq>.<idx>.<data>.<domain>`, where `op` is
 `hb`, `www`, `cdn` or `api`, `seq` and `idx` are eight hex digits XORed with `0x39913991`, and
@@ -338,8 +339,10 @@ certificate with the subject `/C=US/ST=State/L=City/O=AdaptixC2/CN=localhost`
   [Web server access logs](../offensive-frameworks.md#web-server-access-logs).
 - A delivered implant that runs: [Execution records](../offensive-frameworks.md#execution-records);
   Gopher's `sh -c` on Linux and macOS: [Shells](../offensive-frameworks.md#shells).
-- The UAC bypass registry key: [Persistence locations](../offensive-frameworks.md#persistence-locations).
-- Temporary folders on a teamserver host: [Temp directories](../offensive-frameworks.md#temp-directories).
+- The UAC bypass registry key:
+  [Persistence locations](../offensive-frameworks.md#persistence-locations).
+- Temporary folders on a teamserver host:
+  [Temp directories](../offensive-frameworks.md#temp-directories).
 
 ### When the server runs on a compromised host
 

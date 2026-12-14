@@ -156,7 +156,7 @@ added to [open-interpreter.md](open-interpreter.md).
 
 AI penetration-testing tools, programs that let a language model run
 attack tools, were swept the same way, and none has a default per-user
-path. The sweep is one document,
+path of its own that holds records. The sweep is one document,
 [offensive-frameworks.md](offensive-frameworks.md), with no row in the
 table: for each tool (ARTEMIS, HexStrike AI, MCP-Kali-Server, Villager and
 CyberStrikeAI) it holds the evidence, the reason for no catalog line, and

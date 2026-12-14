@@ -210,9 +210,16 @@ Tasks that write files on the target:
   ([GhostPack.yaml:460-472](https://github.com/cobbr/Covenant/blob/5decc3ccfab04e6e881ed00c9de649740dac8ad1/Covenant/Data/Tasks/GhostPack.yaml#L460-L472)). That the dump is
   written there is an inference from that check; the dump's file name is in the SharpDump library,
   which is a submodule and was not read.
-- No other temp-file path was found in the implant templates or task definitions (`git grep` for
-  `GetTempPath`, `GetTempFileName`, `%TEMP%` and `\Temp` over `Covenant/Data/Grunt` and
-  `Covenant/Data/Tasks`).
+- `SafetyKatz` dumps LSASS to `C:\WINDOWS\Temp\debug<number>.bin`, where the number is drawn
+  from 999 to 9998 (`random.Next(999, 9999)`), reads the dump with Mimikatz, then deletes it. The
+  delete is the last step inside the `try` block, so the dump is left behind if the Mimikatz step
+  throws
+  ([SharpSploit.Credentials.yaml:1402](https://github.com/cobbr/Covenant/blob/5decc3ccfab04e6e881ed00c9de649740dac8ad1/Covenant/Data/Tasks/SharpSploit.Credentials.yaml#L1402),
+  [SharpSploit.Credentials.yaml:1427-1436](https://github.com/cobbr/Covenant/blob/5decc3ccfab04e6e881ed00c9de649740dac8ad1/Covenant/Data/Tasks/SharpSploit.Credentials.yaml#L1427-L1436)).
+- No other temp-file path was found in the implant templates or task definitions: a
+  case-insensitive `git grep` for `GetTempPath`, `GetTempFileName`, `%TEMP%` and `\Temp` over
+  `Covenant/Data/Grunt` and `Covenant/Data/Tasks` finds only the `SharpDump` and `SafetyKatz`
+  lines above.
 
 ### Persistence
 
@@ -293,7 +300,7 @@ value is changeable in the profile; listener values in the listener form.
 | Listener TLS | no default certificate, so no default subject; the operator uploads one; TLS 1.0, 1.1 and 1.2 are allowed | [HttpListenerForm.razor:156-166](https://github.com/cobbr/Covenant/blob/5decc3ccfab04e6e881ed00c9de649740dac8ad1/Covenant/Components/Listeners/HttpListenerForm.razor#L156-L166), [HttpListener.cs:211-221](https://github.com/cobbr/Covenant/blob/5decc3ccfab04e6e881ed00c9de649740dac8ad1/Covenant/Models/Listeners/HttpListener.cs#L211-L221) |
 | Check-in timing | every 10 seconds with 10 percent jitter; 5000 connect attempts; no kill date | [Grunt.cs:70-77](https://github.com/cobbr/Covenant/blob/5decc3ccfab04e6e881ed00c9de649740dac8ad1/Covenant/Models/Grunts/Grunt.cs#L70-L77) |
 | Certificate checks in the implant | validation and pinning both on | [Grunt.cs:57-60](https://github.com/cobbr/Covenant/blob/5decc3ccfab04e6e881ed00c9de649740dac8ad1/Covenant/Models/Grunts/Grunt.cs#L57-L60) |
-| Admin web interface (operator side) | port 7443, TLS 1.2, a self-signed certificate with subject `CN=Covenant`, 2048-bit RSA, valid from one day before creation for 3650 days | [Common.cs:18](https://github.com/cobbr/Covenant/blob/5decc3ccfab04e6e881ed00c9de649740dac8ad1/Covenant/Core/Common.cs#L18), [Covenant.cs:199-214](https://github.com/cobbr/Covenant/blob/5decc3ccfab04e6e881ed00c9de649740dac8ad1/Covenant/Covenant.cs#L199-L214), [Utilities.cs:110-124](https://github.com/cobbr/Covenant/blob/5decc3ccfab04e6e881ed00c9de649740dac8ad1/Covenant/Core/Utilities.cs#L110-L124) |
+| Admin web interface (operator side) | port 7443, TLS 1.2, a self-signed certificate with subject `CN=Covenant`, 2048-bit RSA, valid from one day before creation until 3650 days after it | [Common.cs:18](https://github.com/cobbr/Covenant/blob/5decc3ccfab04e6e881ed00c9de649740dac8ad1/Covenant/Core/Common.cs#L18), [Covenant.cs:199-214](https://github.com/cobbr/Covenant/blob/5decc3ccfab04e6e881ed00c9de649740dac8ad1/Covenant/Covenant.cs#L199-L214), [Utilities.cs:110-124](https://github.com/cobbr/Covenant/blob/5decc3ccfab04e6e881ed00c9de649740dac8ad1/Covenant/Core/Utilities.cs#L110-L124) |
 
 An example request, with a reserved address standing in for the server:
 
@@ -345,6 +352,7 @@ operators change it is an inference, since Covenant keeps no record of it.
   `Server: Microsoft-IIS/7.5` header, the "Hello World!" page and the fixed `i=`, `data=` and
   `session=` POST body; the cookie `SESSIONID=1552332971750`; the pipe name `gruntsvc`; file names
   that carry the template name (`GruntHTTP.exe`, `GruntSMB.exe`, `GruntHTTP.bin`, `Brute.exe`);
+  a leftover LSASS dump named `C:\WINDOWS\Temp\debug<999-9998>.bin` from `SafetyKatz`;
   the prefilled persistence values `Evil Persistence` and `Updater`; on the operator side, the
   `CN=Covenant` certificate on port 7443, the `Data/` folder layout with `covenant.db`, and the
   listener certificate password `CovenantDev`. All of these are editable options, so their absence

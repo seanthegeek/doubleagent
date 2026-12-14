@@ -179,9 +179,10 @@ AI operator, and only its opening was read.
   `./teamserver <ip_address> <password> [<malleableC2profile> <kill_date> --experimental-db]`
   (Starting a Cobalt Strike Team Server), so it is in the process's arguments while it runs and in
   the shell history or service unit that started it. No file holding it is documented.
-- **REST API server password**: `./csrestapi --pass <password> [--user <username>] [--host <host>] [--port <port>]`,
-  "The shared password for the Team Server", with user default `csrestapi` (Starting the REST API
-  Server); same places.
+- **REST API server password**:
+  `./csrestapi --pass <password> [--user <username>] [--host <host>] [--port <port>]`, "The shared
+  password for the Team Server", with user default `csrestapi` (Starting the REST API Server); same
+  places.
 - **Saved client profiles**: the client remembers the team servers it connects to (Alias, Host,
   Port, User and Password in the Connect dialog). The PDF ("Team Server access security") says
   "Treat saved connection profiles and client configuration files as sensitive" and to "remove
@@ -205,7 +206,7 @@ AI operator, and only its opening was read.
 | Method | Name | Moves | Replaces | Source |
 | --- | --- | --- | --- | --- |
 | Start folder | the folder `./teamserver` is run from | `data/` and `logs/`, both created in the start folder; a service unit's `WorkingDirectory=` or the shell history shows it | none (not under a home) | Maintenance; [Logging](https://hstechdocs.helpsystems.com/manuals/cobaltstrike/current/userguide/content/topics/reports-logs_logs.htm) (fetched 2026-12-13): "These logs are located in the logs/ folder in the same directory where you started your Team Server." |
-| Settings file | `TeamServer.prop` in "the Cobalt Strike installation directory" | No store: it holds `logfile.*`, `limits.*` and `payloadstore.*` settings and no path setting, but `logfile.timezone` changes the date in each `logs/<date>/` folder name | none | Starting a Cobalt Strike Team Server; [TeamServer.prop](https://github.com/Cobalt-Strike/teamserver-prop/blob/c5e7ad9fa303eda19d462d9cdff47b5d65084a22/TeamServer.prop#L80-L89) |
+| Settings file | `TeamServer.prop` in "the Cobalt Strike installation directory" | No store: it holds `logfile.*`, `limits.*` and `payloadstore.*` settings and no path setting, but `logfile.timezone` changes the date in each `logs/<date>/` folder name | none | Starting a Cobalt Strike Team Server; [TeamServer.prop](https://github.com/Cobalt-Strike/teamserver-prop/blob/c5e7ad9fa303eda19d462d9cdff47b5d65084a22/TeamServer.prop#L80-L89), [TeamServer.prop:103-118](https://github.com/Cobalt-Strike/teamserver-prop/blob/c5e7ad9fa303eda19d462d9cdff47b5d65084a22/TeamServer.prop#L103-L118) |
 | Client settings | not documented | The client's saved profiles, fingerprints and `.mpo` files; no variable or flag is documented | not determined | Starting a Cobalt Strike Client; PDF "Malleable Profile Override Dialog" |
 | MCP flag and variable | `--config`, `CS_MCP_CONFIG` | The MCP server's settings file | `config.yml` in the working folder | [`__main__.py`](https://github.com/Cobalt-Strike/cobaltstrike-mcp-server/blob/267a9cad5af0219764a0761d690aca47d51785b6/src/cs_server_mcp/__main__.py#L16-L18), [config.py](https://github.com/Cobalt-Strike/cobaltstrike-mcp-server/blob/267a9cad5af0219764a0761d690aca47d51785b6/src/cs_server_mcp/config.py#L400-L412) |
 | MCP variable | `CS_MCP_ARTIFACTS_DIRECTORY` (key `artifacts.directory`) | The artifacts folder | `../server/rest-server/restapi/artifacts` against the working folder | [README.md](https://github.com/Cobalt-Strike/cobaltstrike-mcp-server/blob/267a9cad5af0219764a0761d690aca47d51785b6/README.md#L44-L61), [config.py](https://github.com/Cobalt-Strike/cobaltstrike-mcp-server/blob/267a9cad5af0219764a0761d690aca47d51785b6/src/cs_server_mcp/config.py#L269) |
@@ -215,8 +216,8 @@ AI operator, and only its opening was read.
 The other `CS_MCP_*` variables in the [README](https://github.com/Cobalt-Strike/cobaltstrike-mcp-server/blob/267a9cad5af0219764a0761d690aca47d51785b6/README.md#L44-L61) change the login, limits
 and command policy, and `--port`, `--mcp-path`, `CS_MCP_PORT` and `CS_MCP_PATH` change the
 listener ([`__main__.py`](https://github.com/Cobalt-Strike/cobaltstrike-mcp-server/blob/267a9cad5af0219764a0761d690aca47d51785b6/src/cs_server_mcp/__main__.py#L19-L22),
-[app.py](https://github.com/Cobalt-Strike/cobaltstrike-mcp-server/blob/267a9cad5af0219764a0761d690aca47d51785b6/src/cs_server_mcp/app.py#L26-L30)); none moves a store. Neither Fortra nor the MCP
-repository ships a Docker or Compose file.
+[app.py](https://github.com/Cobalt-Strike/cobaltstrike-mcp-server/blob/267a9cad5af0219764a0761d690aca47d51785b6/src/cs_server_mcp/app.py#L26-L30)); none moves a store. The MCP repository ships no Docker or Compose file;
+whether Fortra ships one elsewhere was not checked.
 
 ### Logs and temp files
 
@@ -267,7 +268,10 @@ an SSH login from a host where Beacon runs, and the commands run in that session
   Artifact Kit changes the executable.
 - **Other payload files**: the executables and DLLs an operator generates take names the operator
   chooses; no default file name is documented.
-- **Temp files**: none documented. Whether Beacon writes any is not determined.
+- **Temp files**: the guide documents one case: "Covert VPN will remove its temporary files on
+  reboot and it automatically undoes any system changes right away." (PDF, "Covert VPN", under
+  "Manage Interfaces"). It gives no names or folder for those files. Whether Beacon itself writes
+  any is not determined.
 
 ### Persistence
 
@@ -350,6 +354,7 @@ Framework attribution:
 | DNS labels `cdn.`, `www6.`, `api.`, `www.`, `post.` and `.stage.123456.` together | network | High together | Settable per profile |
 | SSH banner `Cobalt Strike 4.2` | network | High, only on SSH sessions | Settable |
 | TCP port `4444` | network | Low: common to many tools | Settable |
+| Customer ID: "a 4-byte number associated with a Cobalt Strike license key", which "Cobalt Strike 3.9 and later embed ... into the payload stagers and stages"; it is "the last 4-bytes of a Cobalt Strike payload stager", "The trial has a Customer ID value of 0", and in a stage it is there "but it's more steps to recover" | victim (delivered stagers and stages) | High: the guide says "Each authorization file has a unique ID" and "Cobalt Strike only propagates the Team Server's ID", so a shared value links artifacts to one team server's authorization file (inference: not by itself to a named customer). "Cobalt Strike does not use the Customer ID value in its network traffic or other parts of the tool." | "Cobalt Strike's update server generates a new authorization file each time the update program is run", so the value changes with each new authorization file (PDF, "License Authorization Files": "What is the Customer ID value?" and the two questions after it) |
 
 AI-driven operation. On the team server, a command sent through the MCP server enters the same
 console path as one an operator types. That it then lands in the same `beacon_<id>.log` input
@@ -375,6 +380,7 @@ what reaches Beacon.
   `data/`; the parent folder and names of downloaded files; the line layout of each log; whether
   clearing data removes `logs/`; where the `--experimental-db` task store lives; the default
   post-exploitation pipe names, HTTP URIs and HTTPS certificate subject; the default file name and
-  share of the service executable; whether Beacon writes temp files; how REST-issued commands are
-  attributed in the logs; whether any operator-side log records the MCP server's User-Agent;
-  which build renamed `weblog.log` to `weblog_<port>.log`.
+  share of the service executable; the names and folder of Covert VPN's temporary files; whether
+  Beacon itself writes temp files; how REST-issued commands are attributed in the logs; whether
+  any operator-side log records the MCP server's User-Agent; which build renamed `weblog.log` to
+  `weblog_<port>.log`.

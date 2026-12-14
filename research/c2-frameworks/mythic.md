@@ -83,7 +83,9 @@ installed service too ([Changelog.md:132](https://github.com/its-a-feature/Mythi
 `true`, the Compose file mounts a named volume instead. Each volume is declared with an explicit
 `name:` equal to its key, so the names below are the names Docker shows; the Compose project name,
 `mythic` ([env.go:364](https://github.com/its-a-feature/Mythic/blob/94fc3df4dbfe78c7e8208099d157f48c9723b5d8/Mythic_CLI/src/cmd/config/env.go#L364)), is not added to them
-(Compose's rule for an explicit name, from Compose's documentation, which was not opened here).
+(Compose's documentation on a volume's `name`: "The name is used as is and is not scoped with the
+stack name."; [Volumes top-level element](https://docs.docker.com/reference/compose-file/volumes/#name),
+fetched 2026-12-13).
 
 | Volume | Mount in the container | Source | Replaces |
 | --- | --- | --- | --- |

