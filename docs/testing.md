@@ -226,13 +226,13 @@ gh run download <run id> -n expected-output -D "$dir"
 git apply --binary "$dir/expected-output.patch"
 ```
 
-An empty patch means nothing changed and there is nothing to apply
-(`git apply` refuses empty input). Otherwise read the diff as for any
-update, and commit it. The workflow runs the same command as above, on
-Linux, then macOS, then Windows, each job starting from the one before's
-result, so the patch holds all three platforms' changes. A branch that
-already holds the Linux (or macOS) files simply gets an empty part from
-that job.
+A run that fails uploads no `expected-output`. An empty patch means
+nothing changed and there is nothing to apply (`git apply` refuses empty
+input). Otherwise read the diff as for any update, and commit it. The
+workflow runs the same command as above, on Linux, then macOS, then
+Windows, each job starting from the previous job's result, so the patch
+holds all three platforms' changes. A branch that already holds the Linux
+(or macOS) files gets nothing added to the patch by that job.
 
 ## Catalog coverage
 

@@ -36,10 +36,10 @@ jobs:
   # docs/testing.md). Each job starts from the previous job's result, so the
   # last patch holds all three platforms' changes.
   #
-  # Each job writes and uploads its patch even when its update step fails
-  # (`!cancelled()`), so a failing update still shows what it wrote. The
-  # next job uses plain `needs:`, which runs only after success, so nothing
-  # builds on a failed result.
+  # A failed step ends its job before the patch is written, so that job
+  # uploads nothing, and the next job, which uses plain `needs:`, does not
+  # run. So `expected-output`, the last job's artifact, exists only when
+  # all three updates succeeded.
   linux:
     name: Expected output on Linux
     runs-on: ubuntu-latest
@@ -64,7 +64,6 @@ jobs:
       # vanish from a diff of the working tree against the index, so the
       # diff is taken against HEAD.
       - name: Write the patch
-        if: ${{ !cancelled() }}
         run: |
           git add -N internal/collect/testdata
           git diff HEAD --binary -- internal/collect/testdata > "$RUNNER_TEMP/expected-output-linux.patch"
@@ -78,7 +77,6 @@ jobs:
       # finds and uploads; if-no-files-found applies only when the path
       # matches no file.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
         with:
           name: expected-output-linux
           path: ${{ runner.temp }}/expected-output-linux.patch
@@ -131,7 +129,6 @@ jobs:
       # vanish from a diff of the working tree against the index, so the
       # diff is taken against HEAD.
       - name: Write the patch
-        if: ${{ !cancelled() }}
         run: |
           git add -N internal/collect/testdata
           git diff HEAD --binary -- internal/collect/testdata > "$RUNNER_TEMP/expected-output-macos.patch"
@@ -145,7 +142,6 @@ jobs:
       # finds and uploads; if-no-files-found applies only when the path
       # matches no file.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
         with:
           name: expected-output-macos
           path: ${{ runner.temp }}/expected-output-macos.patch
@@ -201,7 +197,6 @@ jobs:
       # The patch is taken against the checked-out commit, so it holds the
       # Linux, macOS and Windows changes together.
       - name: Write the patch
-        if: ${{ !cancelled() }}
         run: |
           git add -N internal/collect/testdata
           git diff HEAD --binary -- internal/collect/testdata > "$RUNNER_TEMP/expected-output.patch"
@@ -214,7 +209,6 @@ jobs:
             echo 'The expected output is unchanged on all three platforms: the patch is empty.'
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
         with:
           name: expected-output
           path: ${{ runner.temp }}/expected-output.patch
