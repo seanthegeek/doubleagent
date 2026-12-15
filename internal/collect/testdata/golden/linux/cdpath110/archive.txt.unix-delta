@@ -2,7 +2,7 @@
 @@ after
  "./fs/Users/bob/.atlarix/skills/f" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 -"./fs/Users/bob/.bashrc" 03875828dc7618620888194f6b45770ec864c37ab0b879b2470856ed2d3d5399
-+"./fs/Users/bob/.bashrc" e0288224a9c97dc5c68e4face37a25d57f8955ff3e5d07665097d5fd5f5982da
++"./fs/Users/bob/.bashrc" 21eb84a7100582602039c11741522c54d302ff66441e8751ccd77eb979b9ae96
 @@ after
  "./fs/Users/bob/.cache" link "../../opt/linked-cache"
 +"./fs/Users/bob/.cai/" type 5
@@ -192,10 +192,55 @@
 +"./fs/home/alice/.xalgorix.env" 8513831a9e8e5188cbed6bb5cfa9586a587a817a75ea8e23a494c74aa7313596
 +"./fs/home/alice/.xalgorix.env.tmp-1234567890" 23983af9da23a58f303ab8851f5d8c323dd218c01331b4f0daba936fe6183d4b
 @@ after
+ "./fs/home/alice/.zshrc" 81084b642d8a0141acd898c12eca54699fdb8e64af89f015dd712ac5dd33b75f
++"./fs/home/alice/ARTEX/" type 5
++"./fs/home/alice/ARTEX/.env" 9c082bb675897b8fc199a01166393a544efc6463940c1bb1db06fdd47996ad9a
++"./fs/home/alice/ARTEX/.env.bak" 8e82c053e5c28bdc3159af42fa7aa3d212e7ef69bf1e20e4f3e0f5ad9da5c3ad
++"./fs/home/alice/ARTEX/.env.local" faeb7595c0d86c1c1723a2caf83ddb5854b3493a72e502e64c8a4f5a3f14404e
++"./fs/home/alice/ARTEX/.env.safe" c9663142a1475e8445c7a2556a0956ec2312a4c79223a1ff8e160008d2543230
++"./fs/home/alice/ARTEX/.local-runtime/" type 5
++"./fs/home/alice/ARTEX/.local-runtime/jwt.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/ARTEX/artex.log" 4bf38989f7cf7888ac31b9e1b5d9d5b65911d6733d47e1ffe5d044d84d715663
++"./fs/home/alice/ARTEX/config.json" 202c4a2fdc42b2c3d58815cb89df5885eba7ac1d6c64d841eaeb72187451985f
++"./fs/home/alice/ARTEX/data/" type 5
++"./fs/home/alice/ARTEX/data/tasks/" type 5
++"./fs/home/alice/ARTEX/data/tasks/3/" type 5
++"./fs/home/alice/ARTEX/data/tasks/3/notes.txt" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/ARTEX/data/traffic/" type 5
++"./fs/home/alice/ARTEX/data/traffic/_ca/" type 5
++"./fs/home/alice/ARTEX/data/traffic/_ca/mitmproxy-ca-cert.pem" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/ARTEX/data/transcripts/" type 5
++"./fs/home/alice/ARTEX/data/transcripts/conv-4.jsonl" dbbea0267efbbfd3788874c41718404fe9f65200e62c9e7016fd6a5fbd734a26
++"./fs/home/alice/ARTEX/data/transcripts/exp12-planner/" type 5
++"./fs/home/alice/ARTEX/data/transcripts/exp12-planner/subagents/" type 5
++"./fs/home/alice/ARTEX/data/transcripts/exp12-planner/subagents/agent-c0ffee.jsonl" dbbea0267efbbfd3788874c41718404fe9f65200e62c9e7016fd6a5fbd734a26
++"./fs/home/alice/ARTEX/jwt.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/ARTEX/keys/" type 5
++"./fs/home/alice/ARTEX/keys/jwt.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/ARTEX/keys/secret.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/ARTEX/secret.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/ARTEX/skills/" type 5
++"./fs/home/alice/ARTEX/skills/api-recon/" type 5
++"./fs/home/alice/ARTEX/skills/api-recon/SKILL.md" bda9c27d9818549e0d50dce2618cc2ffef2a628c4d32637515f8f9aa8a0fa878
+@@ after
  "./fs/home/alice/agent-zero/main/usr/secrets.env" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/home/alice/decepticon-workspace-backup/" type 5
 +"./fs/home/alice/decepticon-workspace-backup/acme-q3/" type 5
 +"./fs/home/alice/decepticon-workspace-backup/acme-q3/events.jsonl" f4451df78563cbaa131f8f34e573c7035247d39b45cf8c473620b53614b86262
++"./fs/home/alice/scopeweaver/" type 5
++"./fs/home/alice/scopeweaver/.env" 50344d7818157f231fd4758b4ba36cc3af0c2362760f9efc1aa9f2e5722e3225
++"./fs/home/alice/scopeweaver/config.json" 202c4a2fdc42b2c3d58815cb89df5885eba7ac1d6c64d841eaeb72187451985f
++"./fs/home/alice/scopeweaver/data/" type 5
++"./fs/home/alice/scopeweaver/data/traffic/" type 5
++"./fs/home/alice/scopeweaver/data/traffic/_ca/" type 5
++"./fs/home/alice/scopeweaver/data/traffic/_ca/mitmproxy-ca.pem" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/scopeweaver/data/transcripts/" type 5
++"./fs/home/alice/scopeweaver/data/transcripts/conv-8.jsonl" dbbea0267efbbfd3788874c41718404fe9f65200e62c9e7016fd6a5fbd734a26
++"./fs/home/alice/scopeweaver/jwt.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/scopeweaver/scopeweaver.log" 4bf38989f7cf7888ac31b9e1b5d9d5b65911d6733d47e1ffe5d044d84d715663
++"./fs/home/alice/scopeweaver/skills/" type 5
++"./fs/home/alice/scopeweaver/skills/api-recon/" type 5
++"./fs/home/alice/scopeweaver/skills/api-recon/SKILL.md" bda9c27d9818549e0d50dce2618cc2ffef2a628c4d32637515f8f9aa8a0fa878
 +"./fs/home/alice/strix_runs/" type 5
 +"./fs/home/alice/strix_runs/example-com_1a2b/" type 5
 +"./fs/home/alice/strix_runs/example-com_1a2b/.state/" type 5

@@ -23,6 +23,11 @@ specific as `*tabby*` and whose name sorts first:
 | Pattern | Agent | Source of the name | Mounted at |
 | --- | --- | --- | --- |
 | `*a0_usr`, `a0-launcher-*-usr` | `agent-zero` | README `docker run`; A0 Launcher named-volume mode | `/a0/usr` |
+| `artex*_pgdata`, `failsafe-artex_pgdata`, `scopeweaver*_pgdata` | `artex` | the `docker-compose.yml` of ARTEX and of its renamed fork ScopeWeaver, and the failsafe fork's `docker-compose.safe.yml` (Compose names them `<project>_pgdata`, the failsafe fork's project `failsafe-artex`) | `/var/lib/postgresql/data`, a PostgreSQL cluster |
+| `artex-pg`, `scopeweaver-pg` | `artex` | the `install.sh` of ARTEX and of ScopeWeaver, which starts the database with `docker run` | `/var/lib/postgresql/data`, a PostgreSQL cluster |
+| `failsafe-artex_artex_data`, `artex_data` | `artex` | the failsafe fork's `docker-compose.safe.yml`; the BaaRai fork's Docker Desktop file `docker-compose.desktop.yml`, for a clone named `ARTEX` | `/app/data`, the data folder, with the transcripts |
+| `failsafe-artex_artex_key`, `artex_keys` | `artex` | the same two files | `/app/keys`, the key folder |
+| `artex_skills` | `artex` | the BaaRai fork's `docker-compose.desktop.yml` | `/app/skills`, the skills folder |
 | `*openclaw_home` | `claude-code` | OpenClaw's `scripts/docker/setup.sh` and Docker guide (`OPENCLAW_HOME_VOLUME`), which keep a Claude Code install in it | `/home/node`, the container user's home |
 | `decepticon*_langgraph_data`, `decepticon*_neo4j_data`, `decepticon*_postgres_data` | `decepticon` | `docker-compose.yml` (Compose names them `<project>_...`, the project `decepticon` or `decepticon-<stack>`) | `/app/.langgraph_api`, the pickled transcripts; `/data`, a Neo4j data folder; `/var/lib/postgresql/data`, a PostgreSQL cluster |
 | `*dify_agent_local_sandbox_home`, `*dify_agent_local_sandbox_workspace` | `dify` | `docker/docker-compose.yaml` (Compose names them `docker_...`) | `/home/dify`, `/workspace` |
@@ -42,6 +47,10 @@ whole PostgreSQL clusters; none of these is matched
 
 Some matched volumes are whole database clusters:
 
+- ARTEX's `artex*_pgdata`, `artex-pg`, `failsafe-artex_pgdata`,
+  `scopeweaver*_pgdata` and `scopeweaver-pg`, each a PostgreSQL cluster
+  holding the tasks, the agents' steps as display rows, the findings, the
+  model API keys and the console's password hash;
 - Decepticon's `decepticon*_postgres_data`, a PostgreSQL cluster holding the
   model proxy's keys and spend log (and BloodHound's database with its `ad`
   profile), and `decepticon*_neo4j_data`, a Neo4j data folder holding the

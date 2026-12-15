@@ -7,11 +7,11 @@ by a `codex autonomous` mode the supervisor does not run
 ([ARTEMIS](offensive-frameworks/artemis.md)). Other tools of the same kind do keep their state in
 default per-user paths or named Docker volumes and are catalog agents, each with an agent document
 that holds its victim-host traces: [CAI](cai.md), [Strix](strix.md), [Cairn](cairn.md),
-[Xalgorix](xalgorix.md), [Pentest Swarm AI](pentest-swarm-ai.md), [Decepticon](decepticon.md) and
-[PentAGI](pentagi.md); the [Summary](#summary) lists them after the tools this sweep covers. This
-page is not an agent document. Each tool the sweep covers has a page under `offensive-frameworks/`,
-linked from the Summary, that holds the evidence for it, the reason it gets no catalog line, and
-what it leaves on the hosts an investigator may be examining:
+[Xalgorix](xalgorix.md), [Pentest Swarm AI](pentest-swarm-ai.md), [Decepticon](decepticon.md),
+[PentAGI](pentagi.md) and [ARTEX](artex.md); the [Summary](#summary) lists them after the tools
+this sweep covers. This page is not an agent document. Each tool the sweep covers has a page
+under `offensive-frameworks/`, linked from the Summary, that holds the evidence for it, the reason
+it gets no catalog line, and what it leaves on the hosts an investigator may be examining:
 
 - the **operator host**, the machine that ran the tool and its model, which DoubleAgent collects
   from;
@@ -52,3 +52,4 @@ because it has no fixed place on disk.
 | Pentest Swarm AI | [Armur-Ai/Pentest-Swarm-AI](https://github.com/Armur-Ai/Pentest-Swarm-AI) [`f21dce5`](https://github.com/Armur-Ai/Pentest-Swarm-AI/commit/f21dce59403738fa06cfe1107f5bfb39c9a9cbd3) | `~/.pentestswarm/` and `pentestswarm` in the configuration folder; each scan's `audit.jsonl` in `./reports` | the swarm runner's Chrome 141 macOS User-Agent; host `evil.pentestswarm.invalid` in its probes; on a crAPI target, an account `atk_<nonce>@example.com` | `pentest-swarm-ai`; see [pentest-swarm-ai.md](pentest-swarm-ai.md#victim-host) | source |
 | Decepticon | [BitterSecurity/Decepticon](https://github.com/BitterSecurity/Decepticon) [`76849b1`](https://github.com/BitterSecurity/Decepticon/commit/76849b10439139fd3e04c2dfab62aacfedc9da08) | `~/.decepticon/`, `~/decepticon-workspace-backup/`, the operations daemon's systemd unit or launch agent; the Compose volumes `decepticon_langgraph_data`, `decepticon_postgres_data` and `decepticon_neo4j_data` | none fixed: the model writes each command, run in a Kali sandbox container with pinned recon tools (subfinder, httpx, katana, nuclei, naabu, gobuster) and an interactsh client at its own default server | `decepticon`; see [decepticon.md](decepticon.md#victim-host) | source |
 | PentAGI | [vxcontrol/pentagi](https://github.com/vxcontrol/pentagi) [`bfe9bf1`](https://github.com/vxcontrol/pentagi/commit/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b) (`v2.3.0`) | nothing under a home; the Docker volumes `<project>_pentagi-data`, `<project>_pentagi-postgres-data` (every conversation, in PostgreSQL) and one `pentagi-terminal-<N>-data` per engagement | none fixed: the model writes each command, run in a Kali worker container on the operator's host; callbacks reach the operator's address on two ports per engagement from 28000 to 29999 | `pentagi`; see [pentagi.md](pentagi.md#victim-host) | source |
+| ARTEX | the mirror [Hinln/ARTEX](https://github.com/Hinln/ARTEX) [`e6ec569`](https://github.com/Hinln/ARTEX/commit/e6ec56999175509551a1e43a3ee3b053d0941bd9) of the deleted original (0.3.15), and six forks ([artex.md](artex.md#source-and-evidence)) | the install folder, `ARTEX` as the README clones it or `artex-<version>-<os>-<arch>` from a release package, with `config.json`, `jwt.key` and the data folder `data/`; the Compose volume `<project>_pgdata` or `install.sh`'s `artex-pg` | third parties report files and jobs named `artx*` and `zz*` and intent IDs such as `i34211`; the asset prober's User-Agent `artex-enrich/1.0` in 0.3.15, and Norma's `norma/0.4` | `artex`; see [artex.md](artex.md#victim-host) | source |

@@ -3,7 +3,7 @@
  "./fs/Users/alice/.bashrc.d/agents.sh" fea396b077b6b55eac6dbb874d42e7812773bcefbd083d428d6173f6f7be7c26
 +"./fs/Users/alice/.bashrc.d/once.sh" 81084b642d8a0141acd898c12eca54699fdb8e64af89f015dd712ac5dd33b75f
 @@ after
- "./fs/Users/alice/agent-zero/main/usr/secrets.env" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
+ "./fs/Users/alice/artex-0.7.2-windows-amd64/skills/api-recon/SKILL.md" bda9c27d9818549e0d50dce2618cc2ffef2a628c4d32637515f8f9aa8a0fa878
 +"./fs/Users/alice/backup/" type 5
 +"./fs/Users/alice/backup/Library/" type 5
 +"./fs/Users/alice/backup/Library/LaunchDaemons/" type 5

@@ -10,9 +10,9 @@
 +    "{WORK}/root/home/dot/code/proj",
 @@ after
    "counts": {
--    "collected": 1231,
-+    "collected": 1232,
+-    "collected": 1309,
++    "collected": 1310,
 @@ after
      "error_read": 0,
--    "collected_bytes": 30864
-+    "collected_bytes": 30870
+-    "collected_bytes": 31875
++    "collected_bytes": 31881

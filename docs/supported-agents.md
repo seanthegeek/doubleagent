@@ -47,6 +47,7 @@ links the research document and the open issues.
 | [`aider`](#aider) | parsed | source; fixture only | [research](../research/aider.md) |
 | [`amp`](#amp) | backlog | Shipped binary strings, docs | [research](../research/amp.md); [issue 53](https://github.com/seanthegeek/doubleagent/issues/53); prompt history and thread logs; full threads are server-side |
 | [`antigravity`](#antigravity) | parsed | real installs: WSL, macOS, Ubuntu, Windows (October 2026) | [research](../research/antigravity.md) |
+| [`artex`](#artex) | backlog | Source | [research](../research/artex.md); [issue 834](https://github.com/seanthegeek/doubleagent/issues/834); the agents' JSONL transcripts under `data/transcripts/` in the install folder or a data-folder Docker volume |
 | [`atlarix`](#atlarix) | backlog | Shipped package strings, docs, vendor statement | [research](../research/atlarix.md); [issue 599](https://github.com/seanthegeek/doubleagent/issues/599); sessions and messages in the SQLite database `sqlite.db` |
 | [`augment`](#augment) | backlog | Shipped bundle, docs | [research](../research/augment.md); [issue 55](https://github.com/seanthegeek/doubleagent/issues/55); full conversations in `.augment/sessions/*.json` and a prompt history |
 | [`autogen-studio`](#autogen-studio) | backlog | Source | [research](../research/autogen-studio.md); [issue 69](https://github.com/seanthegeek/doubleagent/issues/69); SQLite `autogen04203.db` with the `message`, `session` and `run` tables |
@@ -1265,6 +1266,44 @@ and `cli.log`, the terminal tool's shell history
 and `secrets.json`; full threads are stored server-side by ampcode.com.
 
 Validated against: Shipped binary strings, docs.
+
+### `artex`
+
+Files collected: in a home's `ARTEX*` folder, the install folder of a clone
+named `ARTEX` or of a release folder such as `artex-0.7.2-windows-amd64`:
+`config.json`, the environment file `.env` and the files named `.env*`
+beside it, `jwt.key`, the server log `artex.log`, the skills folder
+`skills/`, and the data folder `data/` whole, with the agents' transcripts
+(`ARTEX/data/transcripts/conv-4.jsonl`); and the BaaRai fork's key folder
+`keys/` and its key `secret.key`, and the artex-ko-plus fork's key
+`.local-runtime/jwt.key` (`ARTEX/.local-runtime/jwt.key`). ScopeWeaver, a
+renamed fork collected under this agent, in a home's `scopeweaver*` folder:
+`config.json`, `.env*`, `jwt.key`, `scopeweaver.log`, `skills/` and `data/`
+(`scopeweaver/data/transcripts/conv-8.jsonl`). Docker volumes, each whole
+([Matching and collection](docker.md#matching-and-collection)):
+`artex*_pgdata`, `artex-pg`, `failsafe-artex_pgdata`, `scopeweaver*_pgdata`
+and `scopeweaver-pg`, a PostgreSQL cluster with the costs
+[docker.md](docker.md) gives for a database volume
+(`artex_pgdata/_data/PG_VERSION`); `failsafe-artex_artex_data` and
+`artex_data`, a data folder (`artex_data/_data/transcripts/conv-9.jsonl`);
+`failsafe-artex_artex_key` and `artex_keys`, a key folder; and
+`artex_skills`, a skills folder. Flagged `secret: true`: in the install
+folder, `config.json`, `.env*`, `jwt.key`, `secret.key`,
+`.local-runtime/jwt.key` and the recording proxy's certificate authority
+under `data/traffic/_ca/` (`ARTEX/data/traffic/_ca/mitmproxy-ca-cert.pem`);
+in a volume, `jwt.key` and `secret.key` at its root
+(`artex_keys/_data/secret.key`) and the files under `traffic/_ca/`
+(`artex_data/_data/traffic/_ca/mitmproxy-ca.pem`). A
+startup file, including `.env`, `.env.local` and `.env.safe` in a home's
+`ARTEX*` folder and `.env` in its `scopeweaver*` folder (`ARTEX/.env`), that sets `ARTEX_CONFIG`,
+`ARTEX_HOST_DATA_DIR`, `ARTEX_JWT_KEY_DIR`, `ARTEX_MCP_PROFILES_FILE`,
+`ARTEX_OFFENSIVE_TOKEN_FILE`, `ARTEX_PG_DSN`, `ARTEX_RANGE_BRIDGE_TOKEN_FILE`,
+`ARTEX_SKILL_DIR`, `SCOPEWEAVER_CONFIG`, `SCOPEWEAVER_PG_DSN` or
+`SCOPEWEAVER_SKILL_DIR` gives a relocation hint.
+What to copy by hand is on the
+[coverage page](coverage.md#agent-frameworks-and-self-hosted-platforms).
+
+Validated against: Source.
 
 ### `atlarix`
 

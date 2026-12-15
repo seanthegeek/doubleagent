@@ -794,6 +794,16 @@ unix-only CATALOG xalgorix|.xalgorix.env*
 unix-only CATALOG xalgorix|xalgorix-data
 unix-only CATALOG zed|.config/zed
 unix-only CATALOG zed|Library/Application Support/Zed
+unix-only DOCKER_VOLUMES artex|artex*_pgdata
+unix-only DOCKER_VOLUMES artex|artex-pg
+unix-only DOCKER_VOLUMES artex|artex_data
+unix-only DOCKER_VOLUMES artex|artex_keys
+unix-only DOCKER_VOLUMES artex|artex_skills
+unix-only DOCKER_VOLUMES artex|failsafe-artex_artex_data
+unix-only DOCKER_VOLUMES artex|failsafe-artex_artex_key
+unix-only DOCKER_VOLUMES artex|failsafe-artex_pgdata
+unix-only DOCKER_VOLUMES artex|scopeweaver*_pgdata
+unix-only DOCKER_VOLUMES artex|scopeweaver-pg
 unix-only DOCKER_VOLUMES decepticon|decepticon*_langgraph_data
 unix-only DOCKER_VOLUMES decepticon|decepticon*_neo4j_data
 unix-only DOCKER_VOLUMES decepticon|decepticon*_postgres_data
@@ -851,7 +861,10 @@ unix-only SECRET_GLOBS --no-secrets Library/Application Support/Claude*/config.j
 unix-only SECRET_GLOBS --no-secrets Library/Application Support/pentestswarm/workspaces/*.yaml
 unix-only SECRET_GLOBS --no-secrets volume|.xalgorix.env*
 unix-only SECRET_GLOBS --no-secrets volume|auth-profiles.json*
+unix-only SECRET_GLOBS --no-secrets volume|jwt.key
 unix-only SECRET_GLOBS --no-secrets volume|llm_keys.json*
+unix-only SECRET_GLOBS --no-secrets volume|secret.key
+unix-only SECRET_GLOBS --no-secrets volume|traffic/_ca/*
 unix-only SECRET_GLOBS --no-secrets xalgorix-data/auth-profiles.json*
 unix-only SECRET_GLOBS --no-secrets xalgorix-data/llm_keys.json*
 unix-only SECRET_GLOBS .config/Cursor/Cookies*
@@ -873,10 +886,15 @@ unix-only SECRET_GLOBS Library/Application Support/Claude*/config.json
 unix-only SECRET_GLOBS Library/Application Support/pentestswarm/workspaces/*.yaml
 unix-only SECRET_GLOBS volume|.xalgorix.env*
 unix-only SECRET_GLOBS volume|auth-profiles.json*
+unix-only SECRET_GLOBS volume|jwt.key
 unix-only SECRET_GLOBS volume|llm_keys.json*
+unix-only SECRET_GLOBS volume|secret.key
+unix-only SECRET_GLOBS volume|traffic/_ca/*
 unix-only SECRET_GLOBS xalgorix-data/auth-profiles.json*
 unix-only SECRET_GLOBS xalgorix-data/llm_keys.json*
 unix-only STARTUP_FILES home|.xalgorix.env
+unix-only STARTUP_FILES home|ARTEX*/.env.local
+unix-only STARTUP_FILES home|ARTEX*/.env.safe
 unix-only STARTUP_FILES system|/etc/xalgorix.env
 windows-only CATALOG antigravity|AppData/Roaming/antigravity/plugin-secrets.json
 windows-only CATALOG claude-desktop|AppData/Roaming/Claude

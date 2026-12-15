@@ -478,6 +478,14 @@ checkers, `make check` and the catalog coverage test.
 - A file is recorded as written only when a production (non-test) caller
   reaches its writer, cited at file and line. A writer no such caller
   reaches is recorded as never called and gets no catalog line.
+- Before pinning a source, check on the day, not from memory or an earlier
+  report, the latest release
+  (`gh api repos/<owner>/<repo>/releases/latest`), whether the repository
+  was archived, moved or deleted, and its forks by stars with each fork's
+  `pushed_at` (`gh api "repos/<owner>/<repo>/forks?sort=stargazers"`); a
+  maintained, widely used fork or renamed copy is researched beside the
+  original, pinned at its own commit. Source and evidence records the date
+  of the check.
 - Forks drift and repositories move or stop being the product: confirm
   what the current commit ships before reading paths, and follow a move.
 - A wrapper around another agent needs that agent in the catalog;

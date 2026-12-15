@@ -16,8 +16,8 @@ import (
 
 // catalogAgents are the agents of the bundled catalog that a home, project or
 // volume line names, except project, in byte order of the name, each once.
-var catalogAgents = []string{"agent-zero", "aider", "amp", "antigravity", "atlarix", "augment",
-	"autogen-studio", "cai", "cairn", "camel-ai", "chatgpt-desktop", "claude-code",
+var catalogAgents = []string{"agent-zero", "aider", "amp", "antigravity", "artex", "atlarix",
+	"augment", "autogen-studio", "cai", "cairn", "camel-ai", "chatgpt-desktop", "claude-code",
 	"claude-desktop", "cline", "codex-cli", "cody", "continue", "copilot", "copilot-cli",
 	"copilot-desktop", "crewai", "crush", "cursor", "decepticon", "dify", "factory-droid",
 	"flowise", "gemini-cli", "goose", "hermes", "kilo-code", "kiro", "langflow", "letta",

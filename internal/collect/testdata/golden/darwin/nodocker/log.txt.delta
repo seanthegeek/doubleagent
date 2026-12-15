@@ -7,13 +7,23 @@
    [windsurf] {WORK}/root/Users/ivan/AppData/Roaming/devin/mcp_config.json
 -Docker volumes in {WORK}/root/var/lib/docker/volumes
 -  [agent-zero] {WORK}/root/var/lib/docker/volumes/a0_usr/_data
+-  [artex] {WORK}/root/var/lib/docker/volumes/artex-pg/_data
+-  [artex] {WORK}/root/var/lib/docker/volumes/artex_data/_data
+-  [artex] {WORK}/root/var/lib/docker/volumes/artex_keys/_data
+-  [artex] {WORK}/root/var/lib/docker/volumes/artex_pgdata/_data
+-  [artex] {WORK}/root/var/lib/docker/volumes/artex_skills/_data
 -  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_langgraph_data/_data
 -  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_neo4j_data/_data
 -  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_postgres_data/_data
+-  [artex] {WORK}/root/var/lib/docker/volumes/failsafe-artex_artex_data/_data
+-  [artex] {WORK}/root/var/lib/docker/volumes/failsafe-artex_artex_key/_data
+-  [artex] {WORK}/root/var/lib/docker/volumes/failsafe-artex_pgdata/_data
 -  [claude-code] {WORK}/root/var/lib/docker/volumes/openclaw_home/_data
 -  [pentagi] {WORK}/root/var/lib/docker/volumes/pentagi-terminal-7-data/_data
 -  [pentagi] {WORK}/root/var/lib/docker/volumes/pentagi_pentagi-data/_data
 -  [pentagi] {WORK}/root/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data
+-  [artex] {WORK}/root/var/lib/docker/volumes/scopeweaver-pg/_data
+-  [artex] {WORK}/root/var/lib/docker/volumes/scopeweaver_pgdata/_data
 -  [xalgorix] {WORK}/root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data
 -Docker volumes in {WORK}/root/home/alice/.local/share/docker/volumes
 -  [tabby] {WORK}/root/home/alice/.local/share/docker/volumes/tabby_data/_data

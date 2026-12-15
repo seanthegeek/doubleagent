@@ -2,7 +2,7 @@
 @@ after
  "./fs/Users/bob/.atlarix/skills/f" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 -"./fs/Users/bob/.bashrc" 03875828dc7618620888194f6b45770ec864c37ab0b879b2470856ed2d3d5399
-+"./fs/Users/bob/.bashrc" e0288224a9c97dc5c68e4face37a25d57f8955ff3e5d07665097d5fd5f5982da
++"./fs/Users/bob/.bashrc" 21eb84a7100582602039c11741522c54d302ff66441e8751ccd77eb979b9ae96
 @@ after
  "./fs/Users/bob/.cache" link "../../opt/linked-cache"
 +"./fs/Users/bob/.cai/" type 5
@@ -53,6 +53,56 @@
 +"./fs/etc/xalgorix.env" d900a27009ab4cc43c92a4045f4e0e3f322a2b2db23b212bf7841d3c2842fc74
 @@ after
  "./fs/var/lib/docker/volumes/a0_usr/_data/usr/plugins/_telegram_integration/config.json" 4e9a591df03033fd35e173d49046b9a698bbcbb5f8def1059696d043a555d23e
++"./fs/var/lib/docker/volumes/artex-pg/" type 5
++"./fs/var/lib/docker/volumes/artex-pg/_data/" type 5
++"./fs/var/lib/docker/volumes/artex-pg/_data/PG_VERSION" e6c21e8d260fe71882debdb339d2402a2ca7648529bc2303f48649bce0380017
++"./fs/var/lib/docker/volumes/artex-pg/_data/base/" type 5
++"./fs/var/lib/docker/volumes/artex-pg/_data/base/1/" type 5
++"./fs/var/lib/docker/volumes/artex-pg/_data/base/1/1259" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex-pg/_data/global/" type 5
++"./fs/var/lib/docker/volumes/artex-pg/_data/global/pg_control" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex-pg/_data/pg_hba.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex-pg/_data/pg_wal/" type 5
++"./fs/var/lib/docker/volumes/artex-pg/_data/pg_wal/000000010000000000000001" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex-pg/_data/pg_xact/" type 5
++"./fs/var/lib/docker/volumes/artex-pg/_data/pg_xact/0000" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex-pg/_data/postgresql.auto.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex-pg/_data/postgresql.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex-pg/_data/postmaster.pid" 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
++"./fs/var/lib/docker/volumes/artex_data/" type 5
++"./fs/var/lib/docker/volumes/artex_data/_data/" type 5
++"./fs/var/lib/docker/volumes/artex_data/_data/tasks/" type 5
++"./fs/var/lib/docker/volumes/artex_data/_data/tasks/3/" type 5
++"./fs/var/lib/docker/volumes/artex_data/_data/tasks/3/notes.txt" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex_data/_data/traffic/" type 5
++"./fs/var/lib/docker/volumes/artex_data/_data/traffic/_ca/" type 5
++"./fs/var/lib/docker/volumes/artex_data/_data/traffic/_ca/mitmproxy-ca.pem" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex_data/_data/transcripts/" type 5
++"./fs/var/lib/docker/volumes/artex_data/_data/transcripts/conv-9.jsonl" dbbea0267efbbfd3788874c41718404fe9f65200e62c9e7016fd6a5fbd734a26
++"./fs/var/lib/docker/volumes/artex_keys/" type 5
++"./fs/var/lib/docker/volumes/artex_keys/_data/" type 5
++"./fs/var/lib/docker/volumes/artex_keys/_data/jwt.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex_keys/_data/secret.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex_pgdata/" type 5
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/" type 5
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/PG_VERSION" e6c21e8d260fe71882debdb339d2402a2ca7648529bc2303f48649bce0380017
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/base/" type 5
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/base/1/" type 5
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/base/1/1259" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/global/" type 5
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/global/pg_control" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/pg_hba.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/pg_wal/" type 5
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/pg_wal/000000010000000000000001" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/pg_xact/" type 5
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/pg_xact/0000" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/postgresql.auto.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/postgresql.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/artex_pgdata/_data/postmaster.pid" 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
++"./fs/var/lib/docker/volumes/artex_skills/" type 5
++"./fs/var/lib/docker/volumes/artex_skills/_data/" type 5
++"./fs/var/lib/docker/volumes/artex_skills/_data/api-recon/" type 5
++"./fs/var/lib/docker/volumes/artex_skills/_data/api-recon/SKILL.md" bda9c27d9818549e0d50dce2618cc2ffef2a628c4d32637515f8f9aa8a0fa878
 +"./fs/var/lib/docker/volumes/decepticon_langgraph_data/" type 5
 +"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/" type 5
 +"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_checkpoint.1.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
@@ -99,6 +149,35 @@
 +"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/postgresql.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/postmaster.opts" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/postmaster.pid" 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
++"./fs/var/lib/docker/volumes/failsafe-artex_artex_data/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_artex_data/_data/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_artex_data/_data/tasks/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_artex_data/_data/tasks/3/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_artex_data/_data/tasks/3/notes.txt" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/failsafe-artex_artex_data/_data/traffic/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_artex_data/_data/traffic/_ca/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_artex_data/_data/traffic/_ca/mitmproxy-ca.pem" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/failsafe-artex_artex_data/_data/transcripts/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_artex_data/_data/transcripts/conv-9.jsonl" dbbea0267efbbfd3788874c41718404fe9f65200e62c9e7016fd6a5fbd734a26
++"./fs/var/lib/docker/volumes/failsafe-artex_artex_key/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_artex_key/_data/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_artex_key/_data/jwt.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/PG_VERSION" e6c21e8d260fe71882debdb339d2402a2ca7648529bc2303f48649bce0380017
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/base/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/base/1/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/base/1/1259" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/global/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/global/pg_control" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/pg_hba.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/pg_wal/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/pg_wal/000000010000000000000001" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/pg_xact/" type 5
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/pg_xact/0000" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/postgresql.auto.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/postgresql.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/failsafe-artex_pgdata/_data/postmaster.pid" 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
 @@ after
  "./fs/var/lib/docker/volumes/openclaw_home/_data/.claude.json" 94cf848b1ac40e59078d50dd00b31b34667d04fcac9304735722fa57a8761f8e
 +"./fs/var/lib/docker/volumes/pentagi-terminal-7-data/" type 5
@@ -141,6 +220,38 @@
 +"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/postgresql.auto.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/postgresql.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/postmaster.pid" 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
++"./fs/var/lib/docker/volumes/scopeweaver-pg/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/PG_VERSION" e6c21e8d260fe71882debdb339d2402a2ca7648529bc2303f48649bce0380017
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/base/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/base/1/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/base/1/1259" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/global/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/global/pg_control" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/pg_hba.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/pg_wal/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/pg_wal/000000010000000000000001" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/pg_xact/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/pg_xact/0000" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/postgresql.auto.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/postgresql.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver-pg/_data/postmaster.pid" 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/PG_VERSION" e6c21e8d260fe71882debdb339d2402a2ca7648529bc2303f48649bce0380017
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/base/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/base/1/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/base/1/1259" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/global/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/global/pg_control" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/pg_hba.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/pg_wal/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/pg_wal/000000010000000000000001" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/pg_xact/" type 5
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/pg_xact/0000" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/postgresql.auto.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/postgresql.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/scopeweaver_pgdata/_data/postmaster.pid" 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/" type 5
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/" type 5
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.cache/" type 5

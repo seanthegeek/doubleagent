@@ -5,17 +5,16 @@
 +    "env_scan_home": true,
 @@ after
    "counts": {
--    "collected": 1111,
-+    "collected": 1116,
+-    "collected": 1128,
++    "collected": 1133,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27325
-+    "collected_bytes": 27786
+-    "collected_bytes": 28054
++    "collected_bytes": 28515
 @@ after
-         "source": "{WORK}\\root\\Users\\alice\\Documents\\WindowsPowerShell\\Microsoft.PowerShell_profile.ps1",
-         "line": 1,
-         "variable": "CODEX_HOME",
-         "agent": "codex-cli",
+         "line": 2,
+         "variable": "ARTEX_JWT_KEY_DIR",
+         "agent": "artex",
          "value": ""
        },
        {
@@ -28,6 +27,8 @@
 +      },
 +      {
 +        "user": "alice",
+@@ after
+         "user": "alice",
 +        "source": "{WORK}\\root\\Users\\alice\\tools\\agent-env.sh",
 +        "line": 1,
 +        "variable": "CODEX_HOME",
@@ -68,7 +69,7 @@
 +      {
 @@ after
      },
--    "files_searched": 154,
+-    "files_searched": 156,
 -    "files_skipped_size": 0
-+    "files_searched": 190,
++    "files_searched": 192,
 +    "files_skipped_size": 1

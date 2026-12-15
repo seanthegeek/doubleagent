@@ -576,9 +576,25 @@
 "./fs/Users/alice/agent-zero/main/usr/chats/acp1/chat.json" 2a961ab8f87b068a5aec0502de7d27d84ea528cb474c0a67e600a611fb039e8f
 "./fs/Users/alice/agent-zero/main/usr/chats/c1/" type 5
 "./fs/Users/alice/agent-zero/main/usr/chats/c1/chat.json" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
+"./fs/Users/alice/artex-0.7.2-windows-amd64/" type 5
+"./fs/Users/alice/artex-0.7.2-windows-amd64/artex.log" 4bf38989f7cf7888ac31b9e1b5d9d5b65911d6733d47e1ffe5d044d84d715663
+"./fs/Users/alice/artex-0.7.2-windows-amd64/data/" type 5
+"./fs/Users/alice/artex-0.7.2-windows-amd64/data/transcripts/" type 5
+"./fs/Users/alice/artex-0.7.2-windows-amd64/data/transcripts/conv-4.jsonl" dbbea0267efbbfd3788874c41718404fe9f65200e62c9e7016fd6a5fbd734a26
+"./fs/Users/alice/artex-0.7.2-windows-amd64/skills/" type 5
+"./fs/Users/alice/artex-0.7.2-windows-amd64/skills/api-recon/" type 5
+"./fs/Users/alice/artex-0.7.2-windows-amd64/skills/api-recon/SKILL.md" bda9c27d9818549e0d50dce2618cc2ffef2a628c4d32637515f8f9aa8a0fa878
 "./fs/Users/alice/decepticon-workspace-backup/" type 5
 "./fs/Users/alice/decepticon-workspace-backup/acme-q3/" type 5
 "./fs/Users/alice/decepticon-workspace-backup/acme-q3/events.jsonl" f4451df78563cbaa131f8f34e573c7035247d39b45cf8c473620b53614b86262
+"./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/" type 5
+"./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/data/" type 5
+"./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/data/transcripts/" type 5
+"./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/data/transcripts/conv-8.jsonl" dbbea0267efbbfd3788874c41718404fe9f65200e62c9e7016fd6a5fbd734a26
+"./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/scopeweaver.log" 4bf38989f7cf7888ac31b9e1b5d9d5b65911d6733d47e1ffe5d044d84d715663
+"./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/skills/" type 5
+"./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/skills/api-recon/" type 5
+"./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/skills/api-recon/SKILL.md" bda9c27d9818549e0d50dce2618cc2ffef2a628c4d32637515f8f9aa8a0fa878
 "./fs/Users/alice/strix_runs/" type 5
 "./fs/Users/alice/strix_runs/example-com_1a2b/" type 5
 "./fs/Users/alice/strix_runs/example-com_1a2b/run.json" df74ae5f87b05e1d6b7d1e0348bcbb62584fa1fea1c1cedc54f28007a547b101

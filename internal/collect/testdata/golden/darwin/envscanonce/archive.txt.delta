@@ -13,6 +13,8 @@
 +"./fs/home/alice/nested/" type 5
 +"./fs/home/alice/nested/deep/" type 5
 +"./fs/home/alice/nested/deep/helper.sh" 81084b642d8a0141acd898c12eca54699fdb8e64af89f015dd712ac5dd33b75f
+@@ after
+ "./fs/home/alice/scopeweaver/skills/api-recon/SKILL.md" bda9c27d9818549e0d50dce2618cc2ffef2a628c4d32637515f8f9aa8a0fa878
 +"./fs/home/alice/scripts/" type 5
 +"./fs/home/alice/scripts/agent-env/" type 5
 +"./fs/home/alice/scripts/agent-env/deep/" type 5

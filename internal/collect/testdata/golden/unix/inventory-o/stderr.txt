@@ -3,13 +3,23 @@ max_file_size=256MB full=0 no_secrets=0 no_docker=0 env_scan_home=0 env_scan_max
 NOTE: --inventory writes nothing; -o {OUT}/inv-o ignored
 Docker volumes in {WORK}/root/var/lib/docker/volumes
   [agent-zero] {WORK}/root/var/lib/docker/volumes/a0_usr/_data
+  [artex] {WORK}/root/var/lib/docker/volumes/artex-pg/_data
+  [artex] {WORK}/root/var/lib/docker/volumes/artex_data/_data
+  [artex] {WORK}/root/var/lib/docker/volumes/artex_keys/_data
+  [artex] {WORK}/root/var/lib/docker/volumes/artex_pgdata/_data
+  [artex] {WORK}/root/var/lib/docker/volumes/artex_skills/_data
   [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_langgraph_data/_data
   [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_neo4j_data/_data
   [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_postgres_data/_data
+  [artex] {WORK}/root/var/lib/docker/volumes/failsafe-artex_artex_data/_data
+  [artex] {WORK}/root/var/lib/docker/volumes/failsafe-artex_artex_key/_data
+  [artex] {WORK}/root/var/lib/docker/volumes/failsafe-artex_pgdata/_data
   [claude-code] {WORK}/root/var/lib/docker/volumes/openclaw_home/_data
   [pentagi] {WORK}/root/var/lib/docker/volumes/pentagi-terminal-7-data/_data
   [pentagi] {WORK}/root/var/lib/docker/volumes/pentagi_pentagi-data/_data
   [pentagi] {WORK}/root/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data
+  [artex] {WORK}/root/var/lib/docker/volumes/scopeweaver-pg/_data
+  [artex] {WORK}/root/var/lib/docker/volumes/scopeweaver_pgdata/_data
   [xalgorix] {WORK}/root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data
 Docker volumes in {WORK}/root/home/alice/.local/share/docker/volumes
   [tabby] {WORK}/root/home/alice/.local/share/docker/volumes/tabby_data/_data
@@ -27,6 +37,24 @@ User alice ({WORK}/root/home/alice)
   [antigravity] {WORK}/root/home/alice/.gemini/antigravity-cli
   [antigravity] {WORK}/root/home/alice/.gemini/antigravity-ide
   [antigravity] {WORK}/root/home/alice/.gemini/config
+  [artex] {WORK}/root/home/alice/ARTEX/.env
+  [artex] {WORK}/root/home/alice/ARTEX/.env.bak
+  [artex] {WORK}/root/home/alice/ARTEX/.env.local
+  [artex] {WORK}/root/home/alice/ARTEX/.env.safe
+  [artex] {WORK}/root/home/alice/ARTEX/.local-runtime/jwt.key
+  [artex] {WORK}/root/home/alice/ARTEX/artex.log
+  [artex] {WORK}/root/home/alice/ARTEX/config.json
+  [artex] {WORK}/root/home/alice/ARTEX/data
+  [artex] {WORK}/root/home/alice/ARTEX/jwt.key
+  [artex] {WORK}/root/home/alice/ARTEX/keys
+  [artex] {WORK}/root/home/alice/ARTEX/secret.key
+  [artex] {WORK}/root/home/alice/ARTEX/skills
+  [artex] {WORK}/root/home/alice/scopeweaver/.env
+  [artex] {WORK}/root/home/alice/scopeweaver/config.json
+  [artex] {WORK}/root/home/alice/scopeweaver/data
+  [artex] {WORK}/root/home/alice/scopeweaver/jwt.key
+  [artex] {WORK}/root/home/alice/scopeweaver/scopeweaver.log
+  [artex] {WORK}/root/home/alice/scopeweaver/skills
   [atlarix] {WORK}/root/home/alice/.atlarix
   [atlarix] {WORK}/root/home/alice/.config/Atlarix
   [autogen-studio] {WORK}/root/home/alice/.autogenstudio

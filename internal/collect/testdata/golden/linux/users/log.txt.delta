@@ -15,6 +15,24 @@
 -  [antigravity] {WORK}/root/home/alice/.gemini/antigravity-cli
 -  [antigravity] {WORK}/root/home/alice/.gemini/antigravity-ide
 -  [antigravity] {WORK}/root/home/alice/.gemini/config
+-  [artex] {WORK}/root/home/alice/ARTEX/.env
+-  [artex] {WORK}/root/home/alice/ARTEX/.env.bak
+-  [artex] {WORK}/root/home/alice/ARTEX/.env.local
+-  [artex] {WORK}/root/home/alice/ARTEX/.env.safe
+-  [artex] {WORK}/root/home/alice/ARTEX/.local-runtime/jwt.key
+-  [artex] {WORK}/root/home/alice/ARTEX/artex.log
+-  [artex] {WORK}/root/home/alice/ARTEX/config.json
+-  [artex] {WORK}/root/home/alice/ARTEX/data
+-  [artex] {WORK}/root/home/alice/ARTEX/jwt.key
+-  [artex] {WORK}/root/home/alice/ARTEX/keys
+-  [artex] {WORK}/root/home/alice/ARTEX/secret.key
+-  [artex] {WORK}/root/home/alice/ARTEX/skills
+-  [artex] {WORK}/root/home/alice/scopeweaver/.env
+-  [artex] {WORK}/root/home/alice/scopeweaver/config.json
+-  [artex] {WORK}/root/home/alice/scopeweaver/data
+-  [artex] {WORK}/root/home/alice/scopeweaver/jwt.key
+-  [artex] {WORK}/root/home/alice/scopeweaver/scopeweaver.log
+-  [artex] {WORK}/root/home/alice/scopeweaver/skills
 -  [atlarix] {WORK}/root/home/alice/.atlarix
 -  [atlarix] {WORK}/root/home/alice/.config/Atlarix
 -  [autogen-studio] {WORK}/root/home/alice/.autogenstudio
@@ -512,6 +530,10 @@
 -relocation hint: {WORK}/root/home/alice/.zprofile:1 names CODEX_HOME (codex-cli)
 -relocation hint: {WORK}/root/home/alice/.zshenv:1 names CODEX_HOME (codex-cli)
 -relocation hint: {WORK}/root/home/alice/.zshrc:1 names CODEX_HOME (codex-cli)
+-relocation hint: {WORK}/root/home/alice/ARTEX/.env.local:2 names ARTEX_SKILL_DIR (artex)
+-relocation hint: {WORK}/root/home/alice/ARTEX/.env.safe:2 names ARTEX_CONFIG (artex)
+-relocation hint: {WORK}/root/home/alice/ARTEX/.env:2 names ARTEX_HOST_DATA_DIR (artex)
+-relocation hint: {WORK}/root/home/alice/scopeweaver/.env:2 names SCOPEWEAVER_SKILL_DIR (artex)
 -Relocation hints for u[1] ({WORK}/root/home/u[1])
 -relocation hint: {WORK}/root/home/u[1]/.profile:1 names CODEX_HOME (codex-cli)
 @@ after

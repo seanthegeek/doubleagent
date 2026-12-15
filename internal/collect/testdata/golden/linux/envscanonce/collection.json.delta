@@ -9,12 +9,12 @@
 +    "nested",
 @@ after
    "counts": {
--    "collected": 1231,
-+    "collected": 1239,
+-    "collected": 1309,
++    "collected": 1317,
 @@ after
      "error_read": 0,
--    "collected_bytes": 30864
-+    "collected_bytes": 31402
+-    "collected_bytes": 31875
++    "collected_bytes": 32413
 @@ after
          "source": "{WORK}/root/home/alice/.bashrc.d/agents",
          "line": 1,
@@ -33,10 +33,8 @@
 +      {
 +        "user": "alice",
 @@ after
-         "source": "{WORK}/root/home/alice/.zshrc",
-         "line": 1,
-         "variable": "CODEX_HOME",
-         "agent": "codex-cli",
+         "variable": "ARTEX_CONFIG",
+         "agent": "artex",
          "value": ""
        },
        {
@@ -49,6 +47,8 @@
 +      },
 +      {
 +        "user": "alice",
+@@ after
+         "user": "alice",
 +        "source": "{WORK}/root/home/alice/scripts/agent-env/deep/helper.ps1",
 +        "line": 1,
 +        "variable": "CODEX_HOME",
@@ -115,7 +115,7 @@
 +      {
 @@ after
      },
--    "files_searched": 157,
+-    "files_searched": 161,
 -    "files_skipped_size": 0
-+    "files_searched": 196,
++    "files_searched": 200,
 +    "files_skipped_size": 1
