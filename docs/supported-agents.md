@@ -1402,9 +1402,8 @@ the OpenShell gateway's keys under `.decepticon/openshell/tls/`, the
 browser descriptors `browser.json` and `browser.pending` under
 `.decepticon/run/browser-runs/`, and `.decepticon/telemetry-deploy.env`,
 the PostHog key file of the project's telemetry scripts. Excluded: the
-Windows launcher in
-`.decepticon/bin`, the fetched reference repositories in
-`.decepticon/references` and the CVE cache in `.decepticon/cache`.
+Windows launcher in `.decepticon/bin`, the fetched reference repositories
+in `.decepticon/references` and the CVE cache in `.decepticon/cache`.
 `DECEPTICON_HOME`, `DECEPTICON_STATE_DIR`, `DECEPTICON_OPSCONTROL_RUN_DIR`,
 `DECEPTICON_REFERENCES_ROOT` and `DECEPTICON_CVE_CACHE` move the home and
 its folders. The Claude Code and Codex sign-in files it mounts into its
