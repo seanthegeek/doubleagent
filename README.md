@@ -32,7 +32,8 @@ DoubleAgent is one program, `doubleagent`, with these commands:
 - `doubleagent fleet` merges the saved output of many hosts'
   `collect --inventory` runs into one CSV.
 - `doubleagent catalog` prints the bundled catalog: the agents, and the
-  paths under a home directory where each keeps its state.
+  places each keeps its state (paths under a home directory or in a
+  project, or Docker volume names).
 
 `doubleagent --help` and `doubleagent <command> --help` print each
 command's options.

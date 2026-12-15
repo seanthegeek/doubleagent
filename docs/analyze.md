@@ -11,7 +11,7 @@ the input.
 | `doubleagent detect` | See which users and agents an input holds, with file counts and sizes and whether a parser reads each agent. | stdout only; `--json` prints one JSON object |
 | `doubleagent timeline` | Parse every transcript it can read into one timeline of prompts, responses, tool calls, tool results and system events, optionally cut to a time window or a text pattern. | `timeline.jsonl`, `sessions.jsonl` and `inventory.json` in the output directory, and a summary on stdout |
 | `doubleagent fleet` | Merge the saved outputs of `doubleagent collect --inventory` from many hosts into one CSV. | one CSV, and a summary per agent on stdout |
-| `doubleagent catalog` | Print the catalog the commands detect agents with: the table of agents and the paths under a home directory where each keeps its state. | stdout only |
+| `doubleagent catalog` | Print the catalog the commands detect agents with: the table of agents and the places each keeps its state (paths under a home directory or in a project, or Docker volume names). | stdout only |
 
 An input to `detect` or `timeline` can be the archive a collection run
 wrote, that archive already extracted, or a loose tree such as a copied

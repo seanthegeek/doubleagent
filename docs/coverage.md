@@ -5,8 +5,9 @@ a mounted disk image, what it leaves behind, and what a responder has to
 copy by hand. Use it before a collection, to know what the archive will
 hold, and while reading one, to know why a file is or is not in it.
 
-What is taken comes from the catalog, a table of agents and the paths
-under a home directory where each keeps its state, with the subtrees to
+What is taken comes from the catalog, a table of agents and the places
+each keeps its state (paths under a home directory or in a project, or
+Docker volume names), with the subtrees to
 skip and the files to flag as credentials. `doubleagent collect --list`
 (or `doubleagent catalog`) prints it in full, so you can see before a run
 which files will be taken, excluded or flagged. Every catalog entry is

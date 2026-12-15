@@ -141,7 +141,7 @@ set
 [`tenant.go:47-55`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/config/tenant.go#L47-L55)).
 Its working folder is `/work`
 ([`client.go:328-329`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/docker/client.go#L328-L329)).
-When the server finds no bind mount of its own data folder, the default, the server creates the
+By default the server's data folder is not a bind mount, and the server then creates the
 named volume `<container name>-data` and binds it at `/work`
 ([`client.go:352-365`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/docker/client.go#L352-L365)),
 so the volume is `pentagi-terminal-<N>-data` or `<tenant>-pentagi-terminal-<N>-data`, which
@@ -154,8 +154,15 @@ The production path is the engagement's start, which prepares its tools
 which starts the worker
 ([`tools.go:525-533`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/tools/tools.go#L525-L533)).
 
-The volume holds `uploads/` and `resources/`, copies of the engagement's files in the data volume
-([`files.go:756-760`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/flowfiles/files.go#L756-L760)),
+The volume holds `uploads/` and `resources/`, copies of the engagement's files in the data
+volume. The server writes them with `CopyToContainer` to `/work`, when it prepares the tools
+([`tools.go:703-712`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/tools/tools.go#L703-L712),
+reached from `Prepare` at
+[`tools.go:483`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/tools/tools.go#L483)
+through `syncMissingFiles` at
+[`tools.go:558`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/tools/tools.go#L558)),
+and again on each upload
+([`flow_files.go:1296-1314`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/server/services/flow_files.go#L1296-L1314)),
 and whatever the agents wrote in their working folder: scan output, downloaded files, cracked
 hashes, keys and tools. The server removes a worker with the Go client's `RemoveVolumes` option
 ([`client.go:701-704`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/docker/client.go#L701-L704),
@@ -170,11 +177,11 @@ which take only this installation's names
 ([`docker.go:61-67`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/cmd/installer/processor/docker.go#L61-L67)).
 
 The volume's root is the agents' working folder, so its top-level names are whatever the agents
-chose. Every `volume|` exclusion drops a top-level folder of its name from every collected volume,
-as one `skipped_excluded` row, unless `--full` is given, and the catalog cannot exempt one volume
-from them. So an agent-made folder at `/work` with such a name (`tools`, `bin`, `backups`,
-`models`, `index` and others) is not collected without `--full`, and `--full` is the way to keep
-it. The complete list is printed by
+chose. Each `volume|` exclusion is tried below every volume's root, and so are the unprefixed
+exclusions (as [docker.md](../docs/docker.md) says), and the catalog cannot exempt one volume from
+them. So a folder the agent makes at `/work` that matches one (a top-level `tools`, `bin`,
+`backups`, `models` or `index`, for example) is skipped, as one `skipped_excluded` row, unless
+`--full` is given, and `--full` is the way to keep it. The complete list is printed by
 `sed -n '/^# excluded unless/,/^# credential files/p' internal/catalog/catalog.txt | grep '^volume|'`.
 In the same way, every `volume|` secret glob marks a matching top-level file `secret: true` (and
 `--no-secrets` skips it), for example a `.env`, `credentials` or anything under `.ssh/`, and
@@ -385,9 +392,9 @@ Every table's key is `id`, `BIGINT GENERATED ALWAYS AS IDENTITY`.
 
 #### What survives a delete
 
-Deleting an engagement sets `flows.deleted_at` and nothing else
+The delete statement sets `flows.deleted_at` and changes no other column
 ([`flows.sql:85-89`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/sqlc/models/flows.sql#L85-L89)).
-The handler first finishes the engagement, then deletes its memory documents from
+The handler first finishes the engagement, and the server then deletes its memory documents from
 `langchain_pg_embedding`
 ([`schema.resolvers.go:203-231`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/graph/schema.resolvers.go#L203-L231)).
 Every task, step, conversation, tool call, message, terminal line, search, delegation and

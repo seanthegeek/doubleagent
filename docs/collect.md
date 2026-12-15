@@ -10,8 +10,9 @@ analysis commands (`doubleagent timeline` and the others on the
 [Analysing page](analyze.md)) read the archive later, on the analyst's
 workstation.
 
-What to look for comes from the catalog, the list of agents and where
-under a home each keeps its state (`doubleagent collect --list` prints
+What to look for comes from the catalog, the list of agents and the
+places each keeps its state: paths under a home directory or in a
+project, or Docker volume names (`doubleagent collect --list` prints
 it). Every catalog line is tried in every home, so an agent's macOS, Linux
 and Windows locations are all tried on every host, and a Windows image
 mounted on Linux or macOS is collected like a live Windows host. Besides
