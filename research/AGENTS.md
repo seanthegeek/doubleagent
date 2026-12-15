@@ -367,9 +367,9 @@ collector scripts or Python analyzer ("the analyzer", "collector 1.18.0",
 `research/README.md` is the index (evidence level and parse status per
 agent, and the survival table). `research/frameworks.md` and
 `research/offensive-frameworks.md` are the landing pages of the two sweeps;
-each has a summary table of what its sweep looked at. The evidence for what
-got no catalog line is on the pages under `research/frameworks/` and
-`research/offensive-frameworks/`. Each sweep keeps its own shape.
+each has a summary table. The evidence for what got no catalog line is on the
+pages under `research/frameworks/` and `research/offensive-frameworks/`. Each
+sweep keeps its own shape.
 `research/scanners.md` (the scanners the agents drive) and
 `research/os-traces.md` (where the operating system records these traces) are
 the two shared reference pages.
