@@ -365,11 +365,11 @@ collector scripts or Python analyzer ("the analyzer", "collector 1.18.0",
 `iter_jsonl`).
 
 `research/README.md` is the index (evidence level and parse status per
-agent, and the survival table); `research/frameworks.md` (the sixteen
-frameworks swept, with a summary table) and `research/offensive-frameworks.md`
-(AI pentest tools that have no catalog line) are the landing pages of the two
-sweeps, each with one page per framework or tool under `research/frameworks/`
-or `research/offensive-frameworks/`, and each keeps its own shape.
+agent, and the survival table). `research/frameworks.md` and
+`research/offensive-frameworks.md` are the landing pages of the two sweeps;
+each has a summary table of what its sweep looked at. The evidence for what
+got no catalog line is on the pages under `research/frameworks/` and
+`research/offensive-frameworks/`. Each sweep keeps its own shape.
 `research/scanners.md` (the scanners the agents drive) and
 `research/os-traces.md` (where the operating system records these traces) are
 the two shared reference pages.
