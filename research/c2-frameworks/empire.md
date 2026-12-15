@@ -262,7 +262,7 @@ Temporary files on the server host, in the system temp folder unless named other
 | `<data>/empire-compiler/.partial/<random>` | compiler download scratch | removed when the download ends | [data_manager.py](https://github.com/BC-SECURITY/Empire/blob/51d6a6a59c6b596b11acf8d305887c58c89b9a2e/empire/server/core/config/data_manager.py#L406-L410) |
 
 A run that stops partway leaves the Go and .NET outputs above. How long the temp folder keeps
-them is in [Temp directories](../offensive-frameworks.md#temp-directories).
+them is in [Temp directories](../os-traces.md#temp-directories).
 
 No telemetry was found: a search for `telemetry`, `posthog`, `sentry` and `analytics` finds only
 the .NET setting `DOTNET_CLI_TELEMETRY_OPTOUT=1` in the image
@@ -325,7 +325,7 @@ Module option defaults that name a file on the target:
 
 Whether each module removes its file afterwards was not read, except the self-deleting
 `launcher.bat` and `launcher.sh`. A temp file's survival across a reboot depends on the system:
-see [Temp directories](../offensive-frameworks.md#temp-directories).
+see [Temp directories](../os-traces.md#temp-directories).
 
 ### Persistence
 
@@ -434,23 +434,23 @@ the shipped profiles were not read.
 
 - The launcher's full command line, base64 included, in process-creation records, and its
   decoded script in PowerShell script-block records where that logging is on: see
-  [Process creation](../offensive-frameworks.md#process-creation) and
-  [Script execution](../offensive-frameworks.md#script-execution).
+  [Process creation](../os-traces.md#process-creation) and
+  [Script execution](../os-traces.md#script-execution).
 - Scheduled tasks from the `schtasks` modules: see
-  [Scheduled tasks](../offensive-frameworks.md#scheduled-tasks).
+  [Scheduled tasks](../os-traces.md#scheduled-tasks).
 - Run values, WMI subscriptions, crontab lines and LaunchAgents: see
-  [Persistence locations](../offensive-frameworks.md#persistence-locations).
+  [Persistence locations](../os-traces.md#persistence-locations).
 - The `invoke_psexec` and `invoke_smbexec` services: see
-  [Service install](../offensive-frameworks.md#service-install).
-- The `empire_pipe` pipe: see [Named pipes](../offensive-frameworks.md#named-pipes).
+  [Service install](../os-traces.md#service-install).
+- The `empire_pipe` pipe: see [Named pipes](../os-traces.md#named-pipes).
 - Stager files run on the host (`.bat`, `.vbs`, `.hta`, `.dll`): see
-  [Execution records](../offensive-frameworks.md#execution-records) and
-  [File creation](../offensive-frameworks.md#file-creation).
+  [Execution records](../os-traces.md#execution-records) and
+  [File creation](../os-traces.md#file-creation).
 - The request paths, user agent and `?stager=` query, when the listener sits behind a web
   server or proxy that logs: see
-  [Web server access logs](../offensive-frameworks.md#web-server-access-logs).
+  [Web server access logs](../os-traces.md#web-server-access-logs).
 - Temp files from the modules above: see
-  [Temp directories](../offensive-frameworks.md#temp-directories).
+  [Temp directories](../os-traces.md#temp-directories).
 
 ### When the server runs on a compromised host
 

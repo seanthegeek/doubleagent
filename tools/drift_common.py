@@ -49,15 +49,18 @@ UNATTRIBUTED = "unattributed"
 CATALOG_TEXT = pathlib.PurePosixPath("internal/catalog/catalog.txt")
 AGENTS_PAGE = pathlib.PurePosixPath("docs/supported-agents.md")
 RESEARCH_INDEX = pathlib.PurePosixPath("research/README.md")
-# Files under research/ that are not one catalog agent's document: the index, the sweeps
-# (frameworks and the offensive tools), the C2 landing page, the shared lines' document and the
-# rules files for researchers.
+# Files under research/ that are not one catalog agent's document: the index,
+# the landing pages of the sweeps (frameworks and the offensive tools), the two
+# shared reference pages (scanners and the operating system's traces), the C2
+# landing page, the shared lines' document and the rules files for researchers.
 NOT_AGENT_DOCUMENTS = frozenset(
     {
         "README.md",
         "frameworks.md",
         "c2-frameworks.md",
         "offensive-frameworks.md",
+        "os-traces.md",
+        "scanners.md",
         "shared.md",
         "AGENTS.md",
         "CLAUDE.md",

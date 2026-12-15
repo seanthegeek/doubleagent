@@ -386,21 +386,21 @@ The quickstart one-liner that fetches `_rp` turns off certificate checking with
 These actions leave records described in the operating-system map:
 
 - `powershell.exe` command lines from the batch payload, the one-liners and the persistence
-  entries: [Process creation](../offensive-frameworks.md#process-creation) and
-  [Script execution](../offensive-frameworks.md#script-execution).
+  entries: [Process creation](../os-traces.md#process-creation) and
+  [Script execution](../os-traces.md#script-execution).
 - Services `CPUpdater`, `CPUpdaterMisc` and the random 20-letter PsExec service:
-  [Service install](../offensive-frameworks.md#service-install).
-- Task `IEUpdate`: [Scheduled tasks](../offensive-frameworks.md#scheduled-tasks).
+  [Service install](../os-traces.md#service-install).
+- Task `IEUpdate`: [Scheduled tasks](../os-traces.md#scheduled-tasks).
 - Run value `IEUpdate`, the Startup shortcuts, the WMI subscription and the Python implant's
-  crontab line: [Persistence locations](../offensive-frameworks.md#persistence-locations).
-- The PBind pipe: [Named pipes](../offensive-frameworks.md#named-pipes).
+  crontab line: [Persistence locations](../os-traces.md#persistence-locations).
+- The PBind pipe: [Named pipes](../os-traces.md#named-pipes).
 - `Public.ost`, the share-lure files and the `/tmp` files:
-  [File creation](../offensive-frameworks.md#file-creation) and
-  [Temp directories](../offensive-frameworks.md#temp-directories).
-- Droppers run from disk: [Execution records](../offensive-frameworks.md#execution-records).
+  [File creation](../os-traces.md#file-creation) and
+  [Temp directories](../os-traces.md#temp-directories).
+- Droppers run from disk: [Execution records](../os-traces.md#execution-records).
 - The beacon's User-Agent, cookie and paths, where a proxy or web server logs them:
-  [Web server access logs](../offensive-frameworks.md#web-server-access-logs).
-- The Python implant's commands run through `sh`: [Shells](../offensive-frameworks.md#shells).
+  [Web server access logs](../os-traces.md#web-server-access-logs).
+- The Python implant's commands run through `sh`: [Shells](../os-traces.md#shells).
 
 ### When the server runs on a compromised host
 

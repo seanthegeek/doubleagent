@@ -315,21 +315,21 @@ Cookie: ASPSESSIONID=3f2a9c01be; SESSIONID=1552332971750
 - The launchers' command lines (`powershell -Sta -Nop -Window Hidden -EncodedCommand`,
   `InstallUtil.exe /U`, `msbuild.exe`, `mshta`, `cscript`, `wscript`, `regsvr32 ... scrobj.dll`,
   `wmic os get /format:`) and `ShellCmd`'s `cmd.exe /c` or `bash -c`:
-  [Process creation](../offensive-frameworks.md#process-creation) and, for PowerShell,
-  [Script execution](../offensive-frameworks.md#script-execution).
-- The `gruntsvc` pipe: [Named pipes](../offensive-frameworks.md#named-pipes).
+  [Process creation](../os-traces.md#process-creation) and, for PowerShell,
+  [Script execution](../os-traces.md#script-execution).
+- The `gruntsvc` pipe: [Named pipes](../os-traces.md#named-pipes).
 - The persistence tasks (startup folder file, autorun value, COM key, WMI subscription):
-  [Persistence locations](../offensive-frameworks.md#persistence-locations) and
-  [File creation](../offensive-frameworks.md#file-creation).
+  [Persistence locations](../os-traces.md#persistence-locations) and
+  [File creation](../os-traces.md#file-creation).
 - Lateral movement over WMI, PowerShell Remoting and DCOM:
-  [Authentication logs](../offensive-frameworks.md#authentication-logs) and
-  [Process creation](../offensive-frameworks.md#process-creation) on the remote host; a service
-  made with `SharpSC`: [Service install](../offensive-frameworks.md#service-install).
-- A memory dump in `%SystemRoot%\Temp`: [File creation](../offensive-frameworks.md#file-creation)
-  and [Temp directories](../offensive-frameworks.md#temp-directories).
-- The launcher programs run: [Execution records](../offensive-frameworks.md#execution-records).
+  [Authentication logs](../os-traces.md#authentication-logs) and
+  [Process creation](../os-traces.md#process-creation) on the remote host; a service
+  made with `SharpSC`: [Service install](../os-traces.md#service-install).
+- A memory dump in `%SystemRoot%\Temp`: [File creation](../os-traces.md#file-creation)
+  and [Temp directories](../os-traces.md#temp-directories).
+- The launcher programs run: [Execution records](../os-traces.md#execution-records).
 - The URL paths, User-Agent and cookie, where a proxy or web server in the path logs them:
-  [Web server access logs](../offensive-frameworks.md#web-server-access-logs).
+  [Web server access logs](../os-traces.md#web-server-access-logs).
 
 ### When the server runs on a compromised host
 

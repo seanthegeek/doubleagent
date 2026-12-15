@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Verify every GitHub blob link in the research documents.
 
-Each citation in research/*.md and research/c2-frameworks/*.md links to a file and line
+Each citation in research/*.md and the pages in research/c2-frameworks/,
+research/frameworks/ and research/offensive-frameworks/ links to a file and line
 range at the commit the document reviewed. This checks that the path exists at that commit and
 that the line range lies inside the file.
 It is the first review gate for a research round: a citation that does not
@@ -76,9 +77,12 @@ def line_count_remote(repo: str, sha: str, path: str):
 
 
 def research_documents(root: pathlib.Path = ROOT) -> list[pathlib.Path]:
-    """Return `research/*.md`, then `research/c2-frameworks/*.md`, each sorted."""
+    """Return `research/*.md`, then the pages in each of the three page folders, each sorted."""
     research = root / "research"
-    return sorted(research.glob("*.md")) + sorted((research / "c2-frameworks").glob("*.md"))
+    pages = [sorted(research.glob("*.md"))]
+    for folder in ("c2-frameworks", "frameworks", "offensive-frameworks"):
+        pages.append(sorted((research / folder).glob("*.md")))
+    return [path for group in pages for path in group]
 
 
 def main() -> int:

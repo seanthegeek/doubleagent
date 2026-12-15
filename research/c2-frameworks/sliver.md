@@ -663,16 +663,16 @@ Each value below is changeable per build, per listener or in the HTTP C2 profile
 
 | Action | Where it is recorded |
 | --- | --- |
-| `psexec` service create and start | [Service install](../offensive-frameworks.md#service-install) |
-| `psexec` upload over the `C$` share | [File creation](../offensive-frameworks.md#file-creation) |
-| `notepad.exe` or `spoolsv.exe` started by the implant; `shell` starting PowerShell or `cmd.exe` | [Process creation](../offensive-frameworks.md#process-creation) |
-| PowerShell from `shell` | [Script execution](../offensive-frameworks.md#script-execution), only where PowerShell logging is on |
-| Named-pipe pivot | [Named pipes](../offensive-frameworks.md#named-pipes) |
-| First run of the implant or an uploaded tool | [Execution records](../offensive-frameworks.md#execution-records) |
-| `shell` on Linux or macOS | [Shells](../offensive-frameworks.md#shells); a shell started this way writes history only if the shell itself does |
-| HTTP C2 requests through a web proxy or redirector | [Web server access logs](../offensive-frameworks.md#web-server-access-logs) |
-| DNS C2 queries | [DNS queries](../offensive-frameworks.md#dns-queries) |
-| Temp files above | [Temp directories](../offensive-frameworks.md#temp-directories) |
+| `psexec` service create and start | [Service install](../os-traces.md#service-install) |
+| `psexec` upload over the `C$` share | [File creation](../os-traces.md#file-creation) |
+| `notepad.exe` or `spoolsv.exe` started by the implant; `shell` starting PowerShell or `cmd.exe` | [Process creation](../os-traces.md#process-creation) |
+| PowerShell from `shell` | [Script execution](../os-traces.md#script-execution), only where PowerShell logging is on |
+| Named-pipe pivot | [Named pipes](../os-traces.md#named-pipes) |
+| First run of the implant or an uploaded tool | [Execution records](../os-traces.md#execution-records) |
+| `shell` on Linux or macOS | [Shells](../os-traces.md#shells); a shell started this way writes history only if the shell itself does |
+| HTTP C2 requests through a web proxy or redirector | [Web server access logs](../os-traces.md#web-server-access-logs) |
+| DNS C2 queries | [DNS queries](../os-traces.md#dns-queries) |
+| Temp files above | [Temp directories](../os-traces.md#temp-directories) |
 
 ### When the server runs on a compromised host
 

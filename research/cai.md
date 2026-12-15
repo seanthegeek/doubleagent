@@ -843,28 +843,28 @@ runs `loginctl enable-linger` for the user
 ### What the operating system records
 
 - SSH mode: one login per command from the operator's address in the target's
-  [authentication log](offensive-frameworks.md#authentication-logs), each running one command with
+  [authentication log](os-traces.md#authentication-logs), each running one command with
   no terminal; a one-command `ssh` starts a non-interactive shell, which normally writes no history
-  ([Shells](offensive-frameworks.md#shells)). That each command is its own login follows from one
+  ([Shells](os-traces.md#shells)). That each command is its own login follows from one
   `ssh` process per command; it is an inference.
 - A web shell upload and its `?cmd=` requests appear in the
-  [web server access log](offensive-frameworks.md#web-server-access-logs), with the command in the
+  [web server access log](os-traces.md#web-server-access-logs), with the command in the
   query string; `fetch_url` requests show its User-Agent there.
 - Persistence the model sets up from the prompt's examples appears in the
-  [persistence locations](offensive-frameworks.md#persistence-locations); the systemd user unit on
+  [persistence locations](os-traces.md#persistence-locations); the systemd user unit on
   the operator's host does too.
-- Commands the model runs locally appear in [process creation](offensive-frameworks.md#process-creation)
+- Commands the model runs locally appear in [process creation](os-traces.md#process-creation)
   records where the host keeps them; files left under `/tmp` and `/dev/shm` are subject to
-  [temp directory](offensive-frameworks.md#temp-directories) cleaning.
+  [temp directory](os-traces.md#temp-directories) cleaning.
 - The APT prompt shows history and log clearing lines as examples
   ([`system_apt_agent.md:597-599`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/prompts/system_apt_agent.md#L597-L599),
   [`system_apt_agent.md:678`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/prompts/system_apt_agent.md#L678)), so a missing shell
   history or a gap in `auth.log` on a target is not by itself a sign that nothing ran.
-- Scanners the prompts name, with the model choosing the flags: [nmap](offensive-frameworks.md#nmap),
-  [nikto](offensive-frameworks.md#nikto), [gobuster](offensive-frameworks.md#gobuster),
-  [ffuf](offensive-frameworks.md#ffuf), [sqlmap](offensive-frameworks.md#sqlmap),
-  [nuclei](offensive-frameworks.md#nuclei-and-interactsh) and
-  [hydra](offensive-frameworks.md#hydra)
+- Scanners the prompts name, with the model choosing the flags: [nmap](scanners.md#nmap),
+  [nikto](scanners.md#nikto), [gobuster](scanners.md#gobuster),
+  [ffuf](scanners.md#ffuf), [sqlmap](scanners.md#sqlmap),
+  [nuclei](scanners.md#nuclei-and-interactsh) and
+  [hydra](scanners.md#hydra)
   ([`system_apt_agent.md:142`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/prompts/system_apt_agent.md#L142),
   [`system_apt_agent.md:428-445`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/prompts/system_apt_agent.md#L428-L445),
   [`_intel_tools.py:60-65`](https://github.com/aliasrobotics/cai/blob/6dc79257777f5f1c9500b4d2319935d34a47412e/src/cai/agents/_intel_tools.py#L60-L65)).

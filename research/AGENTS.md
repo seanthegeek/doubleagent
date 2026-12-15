@@ -141,10 +141,10 @@ before any install.
      named exactly as in the catalog, keeping citations and fixtures and
      dropping the proposed lines. Every agent with a catalog line gets its
      own document; [`research/frameworks.md`](frameworks.md) keeps only the
-     sweep's summary table and the evidence for what got no line. Agents
-     sharing a lineage each say so and link the other; the later tool's
-     pull request adds both links. The reports
-     themselves are never committed.
+     sweep's summary table, and the pages under `research/frameworks/` hold
+     the evidence for what got no line. Agents sharing a lineage each say
+     so and link the other; the later tool's pull request adds both links.
+     The reports themselves are never committed.
    - The research README index lists every document, alphabetically by
      agent name, and holds the cross-agent observations; each tool's pull
      request adds its own rows.
@@ -323,20 +323,20 @@ the page has one.
    was searched when it has nothing: `Files written`, `Persistence`,
    `Services, named pipes and processes`, `Network defaults` and
    `What the operating system records`. The last links the sections of
-   [`research/offensive-frameworks.md`](offensive-frameworks.md) on where the
-   operating system records traces, and its scanner sections, rather than
-   copying them. The section describes defaults and what they leave, never
-   how to change a default to avoid detection. Outside fenced blocks, the
-   checker reports each code span that starts with a flag (one or two
-   hyphens, an ASCII letter, then letters, digits, `_` and `-`, up to the
-   span's end, `=`, a space or a comma) unless its first word is a regular
-   file's mode such as `-rw-r--r--`, and, outside link targets and URLs too,
-   each setting name: any underscores, an ASCII capital, then ASCII capitals
-   and digits, joined by one or more single underscores (`S3_BUCKET`,
+   [`research/os-traces.md`](os-traces.md) on where the operating system
+   records traces, and those of [`research/scanners.md`](scanners.md) on
+   scanners, rather than copying them. The section describes defaults and
+   what they leave, never how to change a default to avoid detection. Outside
+   fenced blocks, the checker reports each code span that starts with a flag
+   (one or two hyphens, an ASCII letter, then letters, digits, `_` and `-`, up
+   to the span's end, `=`, a space or a comma) unless its first word is a
+   regular file's mode such as `-rw-r--r--`, and, outside link targets and
+   URLs too, each setting name: any underscores, an ASCII capital, then ASCII
+   capitals and digits, joined by one or more single underscores (`S3_BUCKET`,
    `_JAVA_OPTIONS`), not starting `HKEY_`, with no letter, digit, `_`, `\`,
-   `/`, `.` or `-` before it and none after it but a `.` that no letter,
-   digit or `_` follows, so path parts, file names, dotted names and
-   hyphenated words pass. Everything else passes.
+   `/`, `.` or `-` before it and none after it but a `.` that no letter, digit
+   or `_` follows, so path parts, file names, dotted names and hyphenated
+   words pass. Everything else passes.
    - A fixed command line is written whole, program first
      (`nmap -sV ...`, `xalgorix --stop`); its flags pass, but a setting name
      in it such as `<SSH_USER>` is reported.
@@ -365,11 +365,14 @@ collector scripts or Python analyzer ("the analyzer", "collector 1.18.0",
 `iter_jsonl`).
 
 `research/README.md` is the index (evidence level and parse status per
-agent, and the survival table); `research/frameworks.md` (one section per
-framework) and `research/offensive-frameworks.md` (one section per AI
-pentest tool that has no catalog line, then two shared sections: the
-scanners the agents drive, and where the operating system records these
-traces) are the two sweep documents, and each keeps its own shape.
+agent, and the survival table). `research/frameworks.md` and
+`research/offensive-frameworks.md` are the landing pages of the two sweeps;
+each has a summary table. The evidence for what got no catalog line is on the
+pages under `research/frameworks/` and `research/offensive-frameworks/`. Each
+sweep keeps its own shape.
+`research/scanners.md` (the scanners the agents drive) and
+`research/os-traces.md` (where the operating system records these traces) are
+the two shared reference pages.
 `research/c2-frameworks.md` is the landing page for C2 frameworks. Pages
 under `research/c2-frameworks/` describe C2 frameworks for investigators.
 They follow the C2 page outline, are not catalog agents, and get no
@@ -401,16 +404,18 @@ the section holds when that is not plain from its name:
 
 The operator host and the victim host are recorded at the same depth. A
 page names no catalog line, parser or proposed line, and links the
-sections of `research/offensive-frameworks.md` on where the operating
-system records traces rather than copying them. It describes defaults and
-what they leave, never how to change a default to avoid detection.
+sections of `research/os-traces.md` on where the operating system records
+traces rather than copying them. It describes defaults and what they
+leave, never how to change a default to avoid detection.
 
 This file and its `CLAUDE.md` are not research documents. The structure
 checker (`tools/check_research_structure.py`) and the drift checkers
-(through `tools/drift_common.py`) skip them, the two sweep documents, the
-landing page and the pages under `research/c2-frameworks/`; the link
-checkers (`tools/check_research_links.py` and `tools/check_doc_links.py`)
-read all of them.
+(through `tools/drift_common.py`) skip them, the landing pages of the two
+sweeps and of the C2 frameworks, the two reference pages, and the pages
+under `research/c2-frameworks/`, `research/frameworks/` and
+`research/offensive-frameworks/`; the link checkers
+(`tools/check_research_links.py` and `tools/check_doc_links.py`) read all
+of them.
 
 ### Research rounds with subagents
 

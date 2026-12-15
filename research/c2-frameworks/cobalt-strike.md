@@ -315,18 +315,18 @@ uploads `evil.exe` and runs `sc create evil binpath= "c:\\windows\\system32\\evi
 ### What the operating system records
 
 - The service commands ("These commands use Win32 APIs to create and manipulate services") leave
-  a service install: [Service install](../offensive-frameworks.md#service-install).
+  a service install: [Service install](../os-traces.md#service-install).
 - The service executable starting `rundll32.exe` with no arguments, spawn-to processes,
-  `powershell.exe` and `cmd.exe`: [Process creation](../offensive-frameworks.md#process-creation).
-- PowerShell content: [Script execution](../offensive-frameworks.md#script-execution).
-- The pipes above: [Named pipes](../offensive-frameworks.md#named-pipes).
-- The uploaded service executable: [File creation](../offensive-frameworks.md#file-creation) and
-  [Execution records](../offensive-frameworks.md#execution-records).
-- DNS Beacon labels: [DNS queries](../offensive-frameworks.md#dns-queries).
+  `powershell.exe` and `cmd.exe`: [Process creation](../os-traces.md#process-creation).
+- PowerShell content: [Script execution](../os-traces.md#script-execution).
+- The pipes above: [Named pipes](../os-traces.md#named-pipes).
+- The uploaded service executable: [File creation](../os-traces.md#file-creation) and
+  [Execution records](../os-traces.md#execution-records).
+- DNS Beacon labels: [DNS queries](../os-traces.md#dns-queries).
 - HTTP Beacon requests through a proxy or web server:
-  [Web server access logs](../offensive-frameworks.md#web-server-access-logs).
+  [Web server access logs](../os-traces.md#web-server-access-logs).
 - SSH sessions to a Linux or macOS target:
-  [Authentication logs](../offensive-frameworks.md#authentication-logs). Whether the target's SSH
+  [Authentication logs](../os-traces.md#authentication-logs). Whether the target's SSH
   server records the client banner depends on its own logging settings.
 
 ### When the server runs on a compromised host

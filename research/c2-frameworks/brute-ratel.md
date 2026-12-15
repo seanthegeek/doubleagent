@@ -192,16 +192,16 @@ Default URIs, user agents, ports and certificate fields: not determined.
 ### What the operating system records
 
 - Services started or created through `psexec`, `scstart` or a custom service executable:
-  [Service install](../offensive-frameworks.md#service-install).
-- The SMB Badger's pipe: [Named pipes](../offensive-frameworks.md#named-pipes).
+  [Service install](../os-traces.md#service-install).
+- The SMB Badger's pipe: [Named pipes](../os-traces.md#named-pipes).
 - The child process and any process the Badger starts:
-  [Process creation](../offensive-frameworks.md#process-creation); code run inside the Badger's own
+  [Process creation](../os-traces.md#process-creation); code run inside the Badger's own
   memory creates no such record.
-- A payload file run on the host: [Execution records](../offensive-frameworks.md#execution-records)
-  and [File creation](../offensive-frameworks.md#file-creation).
+- A payload file run on the host: [Execution records](../os-traces.md#execution-records)
+  and [File creation](../os-traces.md#file-creation).
 - HTTP traffic through a proxy or web server:
-  [Web server access logs](../offensive-frameworks.md#web-server-access-logs); DNS listeners:
-  [DNS queries](../offensive-frameworks.md#dns-queries).
+  [Web server access logs](../os-traces.md#web-server-access-logs); DNS listeners:
+  [DNS queries](../os-traces.md#dns-queries).
 
 ### When the server runs on a compromised host
 

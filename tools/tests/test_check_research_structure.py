@@ -1164,6 +1164,8 @@ def test_the_rules_files_beside_the_documents_are_not_research_documents(tmp_pat
         "frameworks.md",
         "c2-frameworks.md",
         "offensive-frameworks.md",
+        "os-traces.md",
+        "scanners.md",
         "zed.md",
     ):
         (tmp_path / name).write_text("# %s\n" % name, encoding="utf-8")
@@ -1178,3 +1180,13 @@ def test_the_c2_pages_in_the_subfolder_are_not_research_documents(tmp_path):
     assert not checker.is_agent_document(tmp_path / "c2-frameworks" / "sliver.md", tmp_path)
     assert not checker.is_agent_document(tmp_path / "c2-frameworks.md", tmp_path)
     assert not checker.is_agent_document(tmp_path / "offensive-frameworks.md", tmp_path)
+
+
+def test_the_sweep_pages_in_the_subfolders_are_not_research_documents(tmp_path):
+    for folder in ("frameworks", "offensive-frameworks"):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "page.md").write_text("# page\n", encoding="utf-8")
+    (tmp_path / "zed.md").write_text("# zed\n", encoding="utf-8")
+    assert [path.name for path in checker.research_files(tmp_path)] == ["zed.md"]
+    for folder in ("frameworks", "offensive-frameworks"):
+        assert not checker.is_agent_document(tmp_path / folder / "page.md", tmp_path)

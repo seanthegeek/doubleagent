@@ -4,7 +4,8 @@ The catalog agent `pydantic-clai` covers the Pydantic AI CLIs: `clai` v1, a chat
 CLAI 2.0 (`pydantic-clai2`), a terminal coding agent; both come from the Pydantic AI
 repository. It came into the catalog from the agent framework sweep; the Pydantic AI library
 itself and Logfire (Pydantic's hosted tracing service), which got no catalog line, are covered
-in [`research/frameworks.md`](frameworks.md). Its parser is in the backlog
+in [`research/frameworks/pydantic-ai-library.md`](frameworks/pydantic-ai-library.md) and
+[`research/frameworks/logfire.md`](frameworks/logfire.md). Its parser is in the backlog
 ([issue 66](https://github.com/seanthegeek/doubleagent/issues/66)).
 
 ## Source and evidence
@@ -56,8 +57,8 @@ and the harness ships a shell toolset
 ### Per-user storage
 
 The library has no default path under the home; message history is
-returned to the caller (see [`research/frameworks.md`](frameworks.md)). The CLIs
-write:
+returned to the caller (see
+[`research/frameworks/pydantic-ai-library.md`](frameworks/pydantic-ai-library.md)). The CLIs write:
 
 | Path (home-relative, all OSes) | Holds | Default or opt-in |
 | --- | --- | --- |

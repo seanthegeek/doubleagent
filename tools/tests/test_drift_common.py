@@ -860,6 +860,8 @@ def test_the_rules_files_beside_the_documents_are_no_agent_documents(tmp_path):
         "frameworks.md",
         "c2-frameworks.md",
         "offensive-frameworks.md",
+        "os-traces.md",
+        "scanners.md",
         "shared.md",
         "zed.md",
     ):
@@ -871,5 +873,14 @@ def test_the_c2_pages_in_the_subfolder_are_no_agent_documents(tmp_path):
     research = tmp_path / "research"
     (research / "c2-frameworks").mkdir(parents=True)
     (research / "c2-frameworks" / "sliver.md").write_text("# sliver\n", encoding="utf-8")
+    (research / "zed.md").write_text("# zed\n", encoding="utf-8")
+    assert list(drift_common.agent_documents(tmp_path)) == ["zed"]
+
+
+def test_the_sweep_pages_in_the_subfolders_are_no_agent_documents(tmp_path):
+    research = tmp_path / "research"
+    for folder in ("frameworks", "offensive-frameworks"):
+        (research / folder).mkdir(parents=True)
+        (research / folder / "page.md").write_text("# page\n", encoding="utf-8")
     (research / "zed.md").write_text("# zed\n", encoding="utf-8")
     assert list(drift_common.agent_documents(tmp_path)) == ["zed"]

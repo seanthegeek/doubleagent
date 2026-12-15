@@ -285,20 +285,20 @@ name of its own, so it answers with the Python standard library's default `Serve
 
 - The hidden `powershell.exe` and `cmd.exe` loops, the `curl`, `wget` and `certutil` downloads, and
   the Linux one-liners are process starts with their command lines:
-  [Process creation](../offensive-frameworks.md#process-creation).
+  [Process creation](../os-traces.md#process-creation).
 - The PowerShell payloads, the `inject` scripts and `conptyshell` run script text:
-  [Script execution](../offensive-frameworks.md#script-execution).
+  [Script execution](../os-traces.md#script-execution).
 - `haxor.ps1`, `cmd.bat`, `out.txt` and uploaded files:
-  [File creation](../offensive-frameworks.md#file-creation) and
-  [Temp directories](../offensive-frameworks.md#temp-directories).
+  [File creation](../os-traces.md#file-creation) and
+  [Temp directories](../os-traces.md#temp-directories).
 - A Linux one-liner typed into an interactive shell can reach that shell's history:
-  [Shells](../offensive-frameworks.md#shells).
+  [Shells](../os-traces.md#shells).
 - `curl.exe`, `certutil.exe`, `powershell.exe` and `python.exe` runs:
-  [Execution records](../offensive-frameworks.md#execution-records).
+  [Execution records](../os-traces.md#execution-records).
 - HoaxShell and file smuggler requests seen by a proxy or a web server in the path:
-  [Web server access logs](../offensive-frameworks.md#web-server-access-logs).
+  [Web server access logs](../os-traces.md#web-server-access-logs).
 - Name lookups when the operator gave a host name as `lhost`:
-  [DNS queries](../offensive-frameworks.md#dns-queries).
+  [DNS queries](../os-traces.md#dns-queries).
 
 Villain creates no service, task, named pipe or persistence entry, so those records apply only to
 what the operator does by hand.

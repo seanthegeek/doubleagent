@@ -46,11 +46,11 @@ The cells are short forms of the pages; each page gives the paths, values and ci
 | [Sliver](c2-frameworks/sliver.md) | open (GPL-3.0) | [BishopFox/sliver](https://github.com/BishopFox/sliver) [`3811cd8`](https://github.com/BishopFox/sliver/commit/3811cd819c475ef0f76d080721e9c0129b77e78e) | the client's MCP server; a built-in AI agent whose conversations are kept in `sliver.db` | `~/.sliver/` (`sliver.db`, `logs/audit.json`) and `~/.sliver-client/` | `psexec` service `Sliver`, implant names of two upper-case words joined by `_` | source |
 | [Villain](c2-frameworks/villain.md) | open (CC BY-NC-ND 4.0) | [t3l3machus/Villain](https://github.com/t3l3machus/Villain) [`87e5dd1`](https://github.com/t3l3machus/Villain/commit/87e5dd18927febcd0fbad91bb1ebc10583be1766) | none | `~/.local/Villain_meta/hoaxshell_generated_implants.txt` | `Authorization` header of three hex groups, `.local\haxor.ps1`, hidden `powershell.exe` polling loop | source |
 
-## Shared sections
+## Shared pages
 
 What Linux, macOS and Windows record for each kind of trace these frameworks leave (a service
 install, a scheduled task, a named pipe, a DNS query, a web server log line) is described once, in
-[Where the operating system records these traces in `offensive-frameworks.md`](offensive-frameworks.md#where-the-operating-system-records-these-traces);
+[Where the operating system records these traces](os-traces.md);
 each page links the sections it needs. The scanners that AI penetration-testing tools drive against
 a target, often beside a C2 framework, and the traces each leaves are in
-[Scanners the agents drive in `offensive-frameworks.md`](offensive-frameworks.md#scanners-the-agents-drive).
+[Scanners the agents drive](scanners.md).

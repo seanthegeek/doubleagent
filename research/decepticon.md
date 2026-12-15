@@ -1300,29 +1300,29 @@ a target would come from a C2 framework ([C2 frameworks](c2-frameworks.md)).
 ### What the operating system records
 
 - Requests to a web target, with the scanners' User-Agents, appear in its
-  [web server access logs](offensive-frameworks.md#web-server-access-logs); callback lookups in
-  [DNS queries](offensive-frameworks.md#dns-queries).
+  [web server access logs](os-traces.md#web-server-access-logs); callback lookups in
+  [DNS queries](os-traces.md#dns-queries).
 - A file the model writes through a shell or implant on a target appears in
-  [file creation](offensive-frameworks.md#file-creation) records, and a cron or `authorized_keys`
-  change in [persistence locations](offensive-frameworks.md#persistence-locations).
+  [file creation](os-traces.md#file-creation) records, and a cron or `authorized_keys`
+  change in [persistence locations](os-traces.md#persistence-locations).
 - On a Windows target, the defense-evasion skill describes in-memory patches that stop AMSI
   scanning and Event Tracing for Windows (ETW, the system's event feed) in the patched process,
   which it says ends that process's .NET assembly load events and PowerShell script block logging
   ([`SKILL.md:40-58`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/skills/shared/defense-evasion/SKILL.md#L40-L58),
   [`SKILL.md:98-124`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/skills/shared/defense-evasion/SKILL.md#L98-L124)).
   Records made outside that process, such as its creation, still appear in
-  [script execution](offensive-frameworks.md#script-execution) and
-  [process creation](offensive-frameworks.md#process-creation) records.
+  [script execution](os-traces.md#script-execution) and
+  [process creation](os-traces.md#process-creation) records.
 - On the operator's host, the daemon's unit or launch agent in
-  [persistence locations](offensive-frameworks.md#persistence-locations), the startup file edits
-  under [shells](offensive-frameworks.md#shells), the launcher's processes in
-  [process creation](offensive-frameworks.md#process-creation), and its temporary files under
-  [temp directories](offensive-frameworks.md#temp-directories).
-- Scanners the sandbox carries: [nmap](offensive-frameworks.md#nmap),
-  [nuclei](offensive-frameworks.md#nuclei-and-interactsh),
-  [gobuster](offensive-frameworks.md#gobuster), [ffuf](offensive-frameworks.md#ffuf),
-  [sqlmap](offensive-frameworks.md#sqlmap), [nikto](offensive-frameworks.md#nikto) and
-  [hydra](offensive-frameworks.md#hydra).
+  [persistence locations](os-traces.md#persistence-locations), the startup file edits
+  under [shells](os-traces.md#shells), the launcher's processes in
+  [process creation](os-traces.md#process-creation), and its temporary files under
+  [temp directories](os-traces.md#temp-directories).
+- Scanners the sandbox carries: [nmap](scanners.md#nmap),
+  [nuclei](scanners.md#nuclei-and-interactsh),
+  [gobuster](scanners.md#gobuster), [ffuf](scanners.md#ffuf),
+  [sqlmap](scanners.md#sqlmap), [nikto](scanners.md#nikto) and
+  [hydra](scanners.md#hydra).
 
 Little on a target separates Decepticon from a person running the same tools; the records that tie
 a target's logs to Decepticon are on the operator's side, in the threads' commands and times.

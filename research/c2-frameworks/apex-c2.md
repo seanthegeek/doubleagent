@@ -70,10 +70,10 @@ Not determined.
 ### What the operating system records
 
 No ApeX value is known. For the record kinds any implant can leave, see
-[Process creation](../offensive-frameworks.md#process-creation),
-[Service install](../offensive-frameworks.md#service-install),
-[Named pipes](../offensive-frameworks.md#named-pipes) and
-[Execution records](../offensive-frameworks.md#execution-records).
+[Process creation](../os-traces.md#process-creation),
+[Service install](../os-traces.md#service-install),
+[Named pipes](../os-traces.md#named-pipes) and
+[Execution records](../os-traces.md#execution-records).
 
 ### When the server runs on a compromised host
 

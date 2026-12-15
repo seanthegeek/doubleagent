@@ -914,20 +914,20 @@ vendor's platform, whose traffic is not in this repository.
 ### What the operating system records
 
 - Web requests and scanner traffic: the target's access logs
-  ([Web server access logs](offensive-frameworks.md#web-server-access-logs)) and each scanner's
-  own traces ([nmap](offensive-frameworks.md#nmap), [sqlmap](offensive-frameworks.md#sqlmap),
-  [ffuf](offensive-frameworks.md#ffuf),
-  [nuclei and interactsh](offensive-frameworks.md#nuclei-and-interactsh)).
-- Callback names: the target's resolver log ([DNS queries](offensive-frameworks.md#dns-queries)).
-- A file an exploit writes: [File creation](offensive-frameworks.md#file-creation) and, under
-  `/tmp`, [Temp directories](offensive-frameworks.md#temp-directories).
+  ([Web server access logs](os-traces.md#web-server-access-logs)) and each scanner's
+  own traces ([nmap](scanners.md#nmap), [sqlmap](scanners.md#sqlmap),
+  [ffuf](scanners.md#ffuf),
+  [nuclei and interactsh](scanners.md#nuclei-and-interactsh)).
+- Callback names: the target's resolver log ([DNS queries](os-traces.md#dns-queries)).
+- A file an exploit writes: [File creation](os-traces.md#file-creation) and, under
+  `/tmp`, [Temp directories](os-traces.md#temp-directories).
 - A command an exploit runs or an SSH login the model makes:
-  [Process creation](offensive-frameworks.md#process-creation) and
-  [Authentication logs](offensive-frameworks.md#authentication-logs).
+  [Process creation](os-traces.md#process-creation) and
+  [Authentication logs](os-traces.md#authentication-logs).
 - On the operator's host: the `strix` process and the container runtime's children
-  ([Process creation](offensive-frameworks.md#process-creation)), the installer's start-up file
-  edit ([Shells](offensive-frameworks.md#shells)) and the scratch folders under `/tmp`
-  ([Temp directories](offensive-frameworks.md#temp-directories)).
+  ([Process creation](os-traces.md#process-creation)), the installer's start-up file
+  edit ([Shells](os-traces.md#shells)) and the scratch folders under `/tmp`
+  ([Temp directories](os-traces.md#temp-directories)).
 
 ## Confidence
 

@@ -334,25 +334,25 @@ certificate with the subject `/C=US/ST=State/L=City/O=AdaptixC2/CN=localhost`
 ### What the operating system records
 
 - `shell`, `powershell` and Gopher `shell` start processes:
-  [Process creation](../offensive-frameworks.md#process-creation) and, for PowerShell,
-  [Script execution](../offensive-frameworks.md#script-execution).
+  [Process creation](../os-traces.md#process-creation) and, for PowerShell,
+  [Script execution](../os-traces.md#script-execution).
 - `jump psexec` and `jump scshell` create or change a service and write a file over the `ADMIN$`
-  share: [Service install](../offensive-frameworks.md#service-install),
-  [File creation](../offensive-frameworks.md#file-creation) and
-  [Authentication logs](../offensive-frameworks.md#authentication-logs).
+  share: [Service install](../os-traces.md#service-install),
+  [File creation](../os-traces.md#file-creation) and
+  [Authentication logs](../os-traces.md#authentication-logs).
 - `token make`, `token steal`, `runas-user` and `invoke winrm` log on with other credentials:
-  [Authentication logs](../offensive-frameworks.md#authentication-logs)
+  [Authentication logs](../os-traces.md#authentication-logs)
   ([lateral.axs:70-182](https://github.com/Adaptix-Framework/Extension-Kit/blob/31283a722d0254df0e0db9d8c30d1bffba365466/LateralMovement-BOF/lateral.axs#L70-L182)).
-- An SMB pipe: [Named pipes](../offensive-frameworks.md#named-pipes).
-- Beacon DNS traffic: [DNS queries](../offensive-frameworks.md#dns-queries).
+- An SMB pipe: [Named pipes](../os-traces.md#named-pipes).
+- Beacon DNS traffic: [DNS queries](../os-traces.md#dns-queries).
 - HTTP Beacon requests, where they pass a proxy or web server that logs:
-  [Web server access logs](../offensive-frameworks.md#web-server-access-logs).
-- A delivered implant that runs: [Execution records](../offensive-frameworks.md#execution-records);
-  Gopher's `sh -c` on Linux and macOS: [Shells](../offensive-frameworks.md#shells).
+  [Web server access logs](../os-traces.md#web-server-access-logs).
+- A delivered implant that runs: [Execution records](../os-traces.md#execution-records);
+  Gopher's `sh -c` on Linux and macOS: [Shells](../os-traces.md#shells).
 - The UAC bypass registry key:
-  [Persistence locations](../offensive-frameworks.md#persistence-locations).
+  [Persistence locations](../os-traces.md#persistence-locations).
 - Temporary folders on a teamserver host:
-  [Temp directories](../offensive-frameworks.md#temp-directories).
+  [Temp directories](../os-traces.md#temp-directories).
 
 ### When the server runs on a compromised host
 
