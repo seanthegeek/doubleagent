@@ -128,9 +128,9 @@ the telemetry folder, which is mounted
 | `.decepticon/mcp-servers.json` | MCP servers the agents may call, with their headers and environment, read and never written by the Python package ([`registry.py:27-46`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/mcp/registry.py#L27-L46)); the operator writes it, and in the default stack the package reads the container's copy, so a host file matters only when the package runs on the host |
 | `.decepticon/references/<slug>/`, `.decepticon/cache/cve.json` | Fetched reference repositories and a CVE cache, written by the Python package ([`fetch.py:26-30`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/references/fetch.py#L26-L30), [`cve.py:58-61`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/research/cve.py#L58-L61)), so in a container unless the package runs on the host |
 
-`.decepticon/telemetry-deploy.env` is flagged as a secret. No code in the repository writes or reads it: it is named only in the
-docstrings of the project's own telemetry scripts, which tell their maintainers to load it into a
-shell by hand
+`.decepticon/telemetry-deploy.env` is flagged as a secret. No code in the repository writes or reads
+it: it is named only in the docstrings of the project's own telemetry scripts, which tell their
+maintainers to load it into a shell by hand
 ([`build_dashboard.py:13`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/telemetry-gateway/build_dashboard.py#L13),
 [`export_corpus.py:20-21`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/telemetry-gateway/export_corpus.py#L20-L21),
 [`redact_corpus.py:34-35`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/telemetry-gateway/redact_corpus.py#L34-L35)),
