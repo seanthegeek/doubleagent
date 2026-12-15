@@ -13,9 +13,10 @@
 +    "collected": 1315,
 @@ after
      "error_read": 0,
--    "collected_bytes": 31791
-+    "collected_bytes": 32279
+-    "collected_bytes": 31875
++    "collected_bytes": 32363
 @@ after
+         "variable": "ARTEX_CONFIG",
          "agent": "artex",
          "value": ""
        },
@@ -89,7 +90,7 @@
 +      {
 @@ after
      },
--    "files_searched": 162,
+-    "files_searched": 161,
 -    "files_skipped_size": 0
-+    "files_searched": 199,
++    "files_searched": 198,
 +    "files_skipped_size": 1

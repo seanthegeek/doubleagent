@@ -530,6 +530,8 @@
 -relocation hint: {WORK}/root/home/alice/.zprofile:1 names CODEX_HOME (codex-cli)
 -relocation hint: {WORK}/root/home/alice/.zshenv:1 names CODEX_HOME (codex-cli)
 -relocation hint: {WORK}/root/home/alice/.zshrc:1 names CODEX_HOME (codex-cli)
+-relocation hint: {WORK}/root/home/alice/ARTEX/.env.local:2 names ARTEX_SKILL_DIR (artex)
+-relocation hint: {WORK}/root/home/alice/ARTEX/.env.safe:2 names ARTEX_CONFIG (artex)
 -relocation hint: {WORK}/root/home/alice/ARTEX/.env:2 names ARTEX_HOST_DATA_DIR (artex)
 -relocation hint: {WORK}/root/home/alice/scopeweaver/.env:2 names SCOPEWEAVER_SKILL_DIR (artex)
 -Relocation hints for u[1] ({WORK}/root/home/u[1])

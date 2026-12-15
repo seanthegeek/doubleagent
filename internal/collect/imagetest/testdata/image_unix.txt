@@ -2914,8 +2914,8 @@
 "root/home/alice/ARTEX" dir
 "root/home/alice/ARTEX/.env" file "ARTEX_PG_PASSWORD=x\nARTEX_HOST_DATA_DIR=/home/alice/ARTEX/data\n"
 "root/home/alice/ARTEX/.env.bak" file "ARTEX_PG_PASSWORD=x\n"
-"root/home/alice/ARTEX/.env.local" file "POSTGRES_PASSWORD=x\n"
-"root/home/alice/ARTEX/.env.safe" file "POSTGRES_PASSWORD=x\n"
+"root/home/alice/ARTEX/.env.local" file "POSTGRES_PASSWORD=x\nARTEX_SKILL_DIR=/home/alice/ARTEX/skills\n"
+"root/home/alice/ARTEX/.env.safe" file "POSTGRES_PASSWORD=x\nARTEX_CONFIG=/home/alice/ARTEX/config.json\n"
 "root/home/alice/ARTEX/.local-runtime" dir
 "root/home/alice/ARTEX/.local-runtime/jwt.key" file "x\n"
 "root/home/alice/ARTEX/artex.log" file "listening on :8787\n"

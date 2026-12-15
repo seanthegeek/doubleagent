@@ -18,7 +18,7 @@
 @@ after
      "error_read": 0,
 -    "collected_bytes": 26017
-+    "collected_bytes": 31791
++    "collected_bytes": 31875
 @@ after
    "docker": {
 -    "volumes_found": 4,
@@ -186,6 +186,22 @@
 +        "source": "{WORK}/root/home/alice/ARTEX/.env",
 +        "line": 2,
 +        "variable": "ARTEX_HOST_DATA_DIR",
++        "agent": "artex",
++        "value": ""
++      },
++      {
++        "user": "alice",
++        "source": "{WORK}/root/home/alice/ARTEX/.env.local",
++        "line": 2,
++        "variable": "ARTEX_SKILL_DIR",
++        "agent": "artex",
++        "value": ""
++      },
++      {
++        "user": "alice",
++        "source": "{WORK}/root/home/alice/ARTEX/.env.safe",
++        "line": 2,
++        "variable": "ARTEX_CONFIG",
 +        "agent": "artex",
 +        "value": ""
 +      },
@@ -1410,4 +1426,4 @@
 @@ after
      },
 -    "files_searched": 151,
-+    "files_searched": 162,
++    "files_searched": 161,

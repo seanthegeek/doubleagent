@@ -13,8 +13,8 @@
 +    "collected": 1317,
 @@ after
      "error_read": 0,
--    "collected_bytes": 31791
-+    "collected_bytes": 32329
+-    "collected_bytes": 31875
++    "collected_bytes": 32413
 @@ after
          "source": "{WORK}/root/home/alice/.bashrc.d/agents",
          "line": 1,
@@ -33,6 +33,7 @@
 +      {
 +        "user": "alice",
 @@ after
+         "variable": "ARTEX_CONFIG",
          "agent": "artex",
          "value": ""
        },
@@ -114,7 +115,7 @@
 +      {
 @@ after
      },
--    "files_searched": 162,
+-    "files_searched": 161,
 -    "files_skipped_size": 0
-+    "files_searched": 201,
++    "files_searched": 200,
 +    "files_skipped_size": 1

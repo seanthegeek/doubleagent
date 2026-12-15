@@ -893,6 +893,8 @@ unix-only SECRET_GLOBS volume|traffic/_ca/*
 unix-only SECRET_GLOBS xalgorix-data/auth-profiles.json*
 unix-only SECRET_GLOBS xalgorix-data/llm_keys.json*
 unix-only STARTUP_FILES home|.xalgorix.env
+unix-only STARTUP_FILES home|ARTEX*/.env.local
+unix-only STARTUP_FILES home|ARTEX*/.env.safe
 unix-only STARTUP_FILES system|/etc/xalgorix.env
 windows-only CATALOG antigravity|AppData/Roaming/antigravity/plugin-secrets.json
 windows-only CATALOG claude-desktop|AppData/Roaming/Claude

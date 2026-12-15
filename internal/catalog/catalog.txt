@@ -2606,7 +2606,9 @@ home|.zlogin
 home|.zprofile
 home|.zshenv
 home|.zshrc
-home|ARTEX*/.env*
+home|ARTEX*/.env
+home|ARTEX*/.env.local
+home|ARTEX*/.env.safe
 home|AppData/Roaming/elvish/rc.elv
 home|AppData/Roaming/nushell/autoload/*.nu
 home|AppData/Roaming/nushell/config.nu
@@ -2619,7 +2621,7 @@ home|Library/Application Support/nushell/config.nu
 home|Library/Application Support/nushell/env.nu
 home|Library/Application Support/nushell/login.nu
 home|Library/LaunchAgents/*.plist
-home|scopeweaver*/.env*
+home|scopeweaver*/.env
 project|.config/mise.toml
 project|.config/mise/conf.d/*.toml
 project|.config/mise/config.toml

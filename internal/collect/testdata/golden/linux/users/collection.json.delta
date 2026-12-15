@@ -128,7 +128,7 @@
 +    "skipped_special": 0,
 @@ after
      "error_read": 0,
--    "collected_bytes": 31791
+-    "collected_bytes": 31875
 +    "collected_bytes": 13214
 @@ after
    "docker": {
@@ -561,6 +561,22 @@
 -      },
 -      {
 -        "user": "alice",
+-        "source": "{WORK}/root/home/alice/ARTEX/.env.local",
+-        "line": 2,
+-        "variable": "ARTEX_SKILL_DIR",
+-        "agent": "artex",
+-        "value": ""
+-      },
+-      {
+-        "user": "alice",
+-        "source": "{WORK}/root/home/alice/ARTEX/.env.safe",
+-        "line": 2,
+-        "variable": "ARTEX_CONFIG",
+-        "agent": "artex",
+-        "value": ""
+-      },
+-      {
+-        "user": "alice",
 -        "source": "{WORK}/root/home/alice/scopeweaver/.env",
 -        "line": 2,
 -        "variable": "SCOPEWEAVER_SKILL_DIR",
@@ -752,5 +768,5 @@
 -        "value": ""
 @@ after
      },
--    "files_searched": 162,
+-    "files_searched": 161,
 +    "files_searched": 84,

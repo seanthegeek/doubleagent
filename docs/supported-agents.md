@@ -1294,8 +1294,8 @@ under `data/traffic/_ca/` (`ARTEX/data/traffic/_ca/mitmproxy-ca-cert.pem`);
 in a volume, `jwt.key` and `secret.key` at its root
 (`artex_keys/_data/secret.key`) and the files under `traffic/_ca/`
 (`artex_data/_data/traffic/_ca/mitmproxy-ca.pem`). A
-startup file, including the `.env*` files of a home's `ARTEX*` or
-`scopeweaver*` folder (`ARTEX/.env`), that sets `ARTEX_CONFIG`,
+startup file, including `.env`, `.env.local` and `.env.safe` in a home's
+`ARTEX*` folder and `.env` in its `scopeweaver*` folder (`ARTEX/.env`), that sets `ARTEX_CONFIG`,
 `ARTEX_HOST_DATA_DIR`, `ARTEX_JWT_KEY_DIR`, `ARTEX_MCP_PROFILES_FILE`,
 `ARTEX_OFFENSIVE_TOKEN_FILE`, `ARTEX_PG_DSN`, `ARTEX_RANGE_BRIDGE_TOKEN_FILE`,
 `ARTEX_SKILL_DIR`, `SCOPEWEAVER_CONFIG`, `SCOPEWEAVER_PG_DSN` or
