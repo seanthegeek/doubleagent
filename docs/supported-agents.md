@@ -1509,8 +1509,10 @@ and credential patterns like any volume's
 top-level `tools` folder is skipped unless `--full` is given, and a
 top-level `.env` is flagged `secret: true`. A startup file that sets
 `PENTAGI_DATA_DIR` gives a relocation hint. The install folder has no line of
-PentAGI's own; its `.env`, which holds every key, is taken by `project|.env`,
-flagged as a secret, only when the folder is collected as a project
+PentAGI's own. Its `.env`, which holds every key, is taken by `project|.env`,
+flagged as a secret, only when the folder is collected as a project and the
+file names a catalog relocation variable, such as `PENTAGI_DATA_DIR`, which
+PentAGI's template sets; otherwise copy it by hand
 ([coverage page](coverage.md#agent-frameworks-and-self-hosted-platforms)).
 
 Validated against: Source.
