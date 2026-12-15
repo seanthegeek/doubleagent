@@ -1,5 +1,0 @@
-# the base file with these changes: each hunk follows the lines it quotes
-@@ after
- {"type":"agent","host":"{HOST}","user":"alice","agent":"cursor","files":6,"bytes":133,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/cursor,.cursor,.local/state/cursor/agent-stores"}
--{"type":"agent","host":"{HOST}","user":"alice","agent":"decepticon","files":29,"bytes":1696,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/systemd/user/decepticon-opscontrol*.service,.decepticon,decepticon-workspace-backup"}
-+{"type":"agent","host":"{HOST}","user":"alice","agent":"decepticon","files":30,"bytes":1804,"first":"2026-10-01T00:00:00Z","last":"2026-10-01T00:00:00Z","projects":42,"evidence":".config/systemd/user/decepticon-opscontrol*.service,.decepticon,decepticon-workspace-backup"}

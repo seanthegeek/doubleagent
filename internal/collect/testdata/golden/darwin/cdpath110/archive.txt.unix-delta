@@ -137,6 +137,7 @@
 +"./fs/home/alice/.decepticon/run/opscontrol.pid.log" eff64b343dcb2b1dc113648e7089b9ce9f8a7f6c7808a03a2cffb4ad7302f606
 +"./fs/home/alice/.decepticon/telemetry/" type 5
 +"./fs/home/alice/.decepticon/telemetry/install_id" 529fd7be6186b5592eabadca866d5a035db94b3595f0cc4de166861d7e797f94
++"./fs/home/alice/.decepticon/telemetry-deploy.env" e31a6ea6a9348517eeb71d730ccae6da0d6e03a4390c1312f9c9c74a36ee75a3
 +"./fs/home/alice/.decepticon/workspace/" type 5
 +"./fs/home/alice/.decepticon/workspace/acme-q4/" type 5
 +"./fs/home/alice/.decepticon/workspace/acme-q4/events.jsonl" 746e8cac2da154fef5933f04c10a9a73f5036ab3908ff829f0042166291fa74f
