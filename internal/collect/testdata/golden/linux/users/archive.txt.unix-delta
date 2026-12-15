@@ -2,7 +2,7 @@
 @@ after
  "./fs/Users/bob/.atlarix/skills/f" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 -"./fs/Users/bob/.bashrc" 03875828dc7618620888194f6b45770ec864c37ab0b879b2470856ed2d3d5399
-+"./fs/Users/bob/.bashrc" 7699cf41b76f062d3192425df0bbd70315d7d0dc0cd3f967d7cfc87197a8ab83
++"./fs/Users/bob/.bashrc" 21eb84a7100582602039c11741522c54d302ff66441e8751ccd77eb979b9ae96
 @@ after
  "./fs/Users/bob/.cache" link "../../opt/linked-cache"
 +"./fs/Users/bob/.cai/" type 5

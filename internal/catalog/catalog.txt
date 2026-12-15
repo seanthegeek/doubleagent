@@ -2370,7 +2370,10 @@ amp|AMP_HOME|.amp
 artex|ARTEX_CONFIG|
 artex|ARTEX_HOST_DATA_DIR|
 artex|ARTEX_JWT_KEY_DIR|
+artex|ARTEX_MCP_PROFILES_FILE|
+artex|ARTEX_OFFENSIVE_TOKEN_FILE|
 artex|ARTEX_PG_DSN|
+artex|ARTEX_RANGE_BRIDGE_TOKEN_FILE|
 artex|ARTEX_SKILL_DIR|
 artex|SCOPEWEAVER_CONFIG|
 artex|SCOPEWEAVER_PG_DSN|
@@ -2603,6 +2606,7 @@ home|.zlogin
 home|.zprofile
 home|.zshenv
 home|.zshrc
+home|ARTEX*/.env*
 home|AppData/Roaming/elvish/rc.elv
 home|AppData/Roaming/nushell/autoload/*.nu
 home|AppData/Roaming/nushell/config.nu
@@ -2615,6 +2619,7 @@ home|Library/Application Support/nushell/config.nu
 home|Library/Application Support/nushell/env.nu
 home|Library/Application Support/nushell/login.nu
 home|Library/LaunchAgents/*.plist
+home|scopeweaver*/.env*
 project|.config/mise.toml
 project|.config/mise/conf.d/*.toml
 project|.config/mise/config.toml

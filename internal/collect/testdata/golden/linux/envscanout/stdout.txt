@@ -6,8 +6,8 @@ summary:    {WORK}/root/home/alice/{NAME}.collection.json
 log:        {WORK}/root/home/alice/{NAME}.log
 users:      13
 projects:   59
-collected:  1315 files, 32060 bytes (31.3 KiB)
+collected:  1315 files, 32279 bytes (31.5 KiB)
 skipped:    447 excluded, 1 too large, 0 secret, 2 special
 errors:     0 (0 error_copy, 0 error_read)
-relocation: 388 hints in 194 files searched, 1 skipped for size, 20 resolved; see docs/relocation.md
+relocation: 393 hints in 199 files searched, 1 skipped for size, 20 resolved; see docs/relocation.md
 docker:     23 volumes found, 20 collected, 0 unreadable

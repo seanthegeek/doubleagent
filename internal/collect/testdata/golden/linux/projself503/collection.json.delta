@@ -16,5 +16,5 @@
 +    "symlink": 19,
 @@ after
      "error_read": 0,
--    "collected_bytes": 31572
-+    "collected_bytes": 31579
+-    "collected_bytes": 31791
++    "collected_bytes": 31798
