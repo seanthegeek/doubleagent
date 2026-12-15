@@ -128,9 +128,9 @@ the telemetry folder, which is mounted
 | `.decepticon/mcp-servers.json` | MCP servers the agents may call, with their headers and environment, read and never written by the Python package ([`registry.py:27-46`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/mcp/registry.py#L27-L46)); the operator writes it, and in the default stack the package reads the container's copy, so a host file matters only when the package runs on the host |
 | `.decepticon/references/<slug>/`, `.decepticon/cache/cve.json` | Fetched reference repositories and a CVE cache, written by the Python package ([`fetch.py:26-30`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/references/fetch.py#L26-L30), [`cve.py:58-61`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/packages/decepticon/decepticon/tools/research/cve.py#L58-L61)), so in a container unless the package runs on the host |
 
-`.decepticon/telemetry-deploy.env` has no line. No code in the repository writes or reads it: it is
-named only in the docstrings of the project's own telemetry scripts, which tell their maintainers to
-load it into a shell by hand
+`.decepticon/telemetry-deploy.env` is flagged as a secret. No code in the repository writes or reads it: it is named only in the
+docstrings of the project's own telemetry scripts, which tell their maintainers to load it into a
+shell by hand
 ([`build_dashboard.py:13`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/telemetry-gateway/build_dashboard.py#L13),
 [`export_corpus.py:20-21`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/telemetry-gateway/export_corpus.py#L20-L21),
 [`redact_corpus.py:34-35`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/telemetry-gateway/redact_corpus.py#L34-L35)),
@@ -139,6 +139,15 @@ and those scripts are not among the files the installers download
 [`install.ps1:124-127`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/scripts/install.ps1#L124-L127))
 or the launcher updates
 ([`updater.go:350-359`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/updater/updater.go#L350-L359)).
+The scripts read `POSTHOG_CLI_API_KEY`, `POSTHOG_CLI_PROJECT_ID` and `POSTHOG_HOST` from the
+environment the file is loaded into
+([`build_dashboard.py:23-25`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/telemetry-gateway/build_dashboard.py#L23-L25),
+[`export_corpus.py:207-209`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/telemetry-gateway/export_corpus.py#L207-L209)),
+and the first is a personal PostHog API key. The rule that a writer no production caller reaches
+gets no catalog line is set aside here on purpose, as it is for the browser descriptors ([Run
+folder](#run-folder)): the project's own scripts name this fixed path in the home, the file holds an
+API key, and a secret glob on a fixed path costs nothing when the file is absent. A person makes
+the file by hand, following the docstrings.
 
 #### Run folder
 
@@ -439,6 +448,7 @@ no table line; the Compose file does not pass it to the `cli` container.
 | `.decepticon/openshell/tls/jwt/signing.pem` | Under Podman: the private key among the gateway's supervisor JWT signing keys, beside `public.pem` and `kid`, written by the gateway's `generate-certs`, which can write more files under `tls/` ([`docker-compose.yml:329-333`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docker-compose.yml#L329-L333), [`gateway.podman.toml.tmpl:18-22`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/internal/openshell/gateway.podman.toml.tmpl#L18-L22)) | `.decepticon/openshell/tls/*` |
 | `.decepticon/run/browser-runs/<run UUID>/browser.json` | The owned browser's descriptor, with `bootstrap_token`, valid for 60 seconds or less after it is written; `run_with_native_browser` removes it when the run ends, so a run killed partway leaves it; flagged although no production code in this repository calls that writer, for the reason in [Run folder](#run-folder) | `.decepticon/run/browser-runs/*/browser.json` |
 | `.decepticon/run/browser-runs/<run UUID>/browser.pending` | The same descriptor before it is renamed to `browser.json`, left by a run killed between the write and the rename; flagged for the same reason ([Run folder](#run-folder)) | `.decepticon/run/browser-runs/*/browser.pending` |
+| `.decepticon/telemetry-deploy.env` | `POSTHOG_CLI_API_KEY`, a personal PostHog API key, with `POSTHOG_CLI_PROJECT_ID` and `POSTHOG_HOST`, made by hand for the project's telemetry scripts, which tell their user to load it into a shell ([`build_dashboard.py:13`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/telemetry-gateway/build_dashboard.py#L13); [Per-user storage](#per-user-storage)) | `.decepticon/telemetry-deploy.env` |
 | `.decepticon/run/<name chosen by the caller>` | The single descriptor `decepticon serve --browser-descriptor` reads, with the same short-lived `bootstrap_token` ([Run folder](#run-folder)); the host that writes it decides when it is removed, and the `.desktop-browser-*.yml` override names its path while that override exists. A known gap: the launcher's reader requires only a private regular file directly in `run/` and leaves the name, with no fixed part or extension, to the caller ([`desktop_browser.go:35-50`](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/clients/launcher/cmd/desktop_browser.go#L35-L50)), so no glob can name it. It is collected under `.decepticon`, and no glob can mark it as a secret | none |
 
 `.decepticon/.env*` also flags `.env.example`, a template with placeholder values. The database
@@ -1320,7 +1330,7 @@ a target's logs to Decepticon are on the operator's side, in the threads' comman
 ## Confidence
 
 - High: the home layout, the run folder, the engagement folders, the Compose volumes, the
-  credential files and their copies (except the two items below), `events.jsonl`, the sub-agent
+  credential files and their copies (except the three items below), `events.jsonl`, the sub-agent
   transcript and the composer store, each read from its writer and production caller.
 - Medium for `run/browser-runs/<run UUID>/browser.json` and `browser.pending`: the writer, its file
   format and its removal were read, and the launcher's reader of the folder was read, but the
@@ -1328,6 +1338,9 @@ a target's logs to Decepticon are on the operator's side, in the threads' comman
   `openshell/tls/jwt/signing.pem`: the compose file and [the gateway's deployment page](https://github.com/BitterSecurity/Decepticon/blob/76849b10439139fd3e04c2dfab62aacfedc9da08/docs/deploy/openshell-gateway.md#L131) say the gateway
   image's `generate-certs` writes it, but that image is not in this repository, so the writer was
   not read.
+- Medium for `telemetry-deploy.env`: the three scripts' docstrings name the path and the scripts'
+  code reads `POSTHOG_CLI_API_KEY` and `POSTHOG_CLI_PROJECT_ID` from the environment, but no code
+  writes the file or sources it, so its exact contents were not seen.
 - High for the thread, run and checkpoint stores and the thread delete (the pinned wheels and the
   pinned `langgraph-checkpoint` source); medium for a build that resolves other versions. Medium
   for the pending writes a delete leaves in `.2`, which rests on reading the code, not running it.

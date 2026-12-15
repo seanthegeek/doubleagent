@@ -1653,6 +1653,7 @@ volume|workdir/*/node_modules
 .decepticon/openshell/tls/*
 .decepticon/run/browser-runs/*/browser.json
 .decepticon/run/browser-runs/*/browser.pending
+.decepticon/telemetry-deploy.env
 .factory/auth.encrypted
 .factory/auth.json
 .factory/auth.v2.*

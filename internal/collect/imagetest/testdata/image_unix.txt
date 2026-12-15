@@ -1671,6 +1671,7 @@
 "root/home/alice/.decepticon/run/opscontrol.pid" file "4242\n"
 "root/home/alice/.decepticon/run/opscontrol.pid.log" file "started\n"
 "root/home/alice/.decepticon/telemetry" dir
+"root/home/alice/.decepticon/telemetry-deploy.env" file "POSTHOG_CLI_API_KEY=phx_example_not_a_real_key\nPOSTHOG_CLI_PROJECT_ID=0\nPOSTHOG_HOST=https://us.posthog.com\n"
 "root/home/alice/.decepticon/telemetry/install_id" file "0b5e7f2a-1c3d-4e5f-8a9b-0c1d2e3f4a5b\n"
 "root/home/alice/.decepticon/workspace" dir
 "root/home/alice/.decepticon/workspace/acme-q4" dir
