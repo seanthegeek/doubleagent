@@ -42,9 +42,9 @@ from dataclasses import dataclass
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESEARCH = ROOT / "research"
-# The research index, the landing pages of the sweeps (frameworks and the offensive tools), the
-# two shared reference pages (scanners and the operating system's traces), the C2
-# landing page and the rules files for researchers.
+# The research index, the landing pages of the sweeps (frameworks and the
+# offensive tools), the two shared reference pages (scanners and the operating
+# system's traces), the C2 landing page and the rules files for researchers.
 SKIP = {
     "README.md",
     "frameworks.md",
