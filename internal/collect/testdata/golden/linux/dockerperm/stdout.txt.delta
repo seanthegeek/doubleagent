@@ -1,5 +1,5 @@
 # the base file with these changes: each hunk follows the lines it quotes
 @@ after
- relocation: 374 hints in 157 files searched, 20 resolved; see docs/relocation.md
--docker:     13 volumes found, 10 collected, 0 unreadable
-+docker:     14 volumes found, 10 collected, 2 unreadable (run as root to collect)
+ relocation: 382 hints in 157 files searched, 20 resolved; see docs/relocation.md
+-docker:     23 volumes found, 20 collected, 0 unreadable
++docker:     24 volumes found, 20 collected, 2 unreadable (run as root to collect)

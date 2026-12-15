@@ -59,7 +59,7 @@
 "root/Users/bob/.atlarix/skills/f" file "x\n"
 "root/Users/bob/.bash_it" link "root/Users/bob/helper" from=work
 "root/Users/bob/.bash_login" file "codex_home=/opt/x\n"
-"root/Users/bob/.bashrc" file "export A0_COMPUTER_USE_HOST_ARTIFACT_ROOT=/opt/x\nexport AIDER_ANALYTICS_LOG=/opt/x\nexport AIDER_CHAT_HISTORY_FILE=/opt/x\nexport AIDER_INPUT_HISTORY_FILE=/opt/x\nexport AIDER_LLM_HISTORY_FILE=/opt/x\nexport AMP_HOME=/opt/x\nexport ATLARIX_CLI_STATE_FILE=/opt/x\nexport ATLARIX_HEADLESS_OUTPUT_FILE=/opt/x\nexport ATLARIX_HEADLESS_TRAJECTORY_FILE=/opt/x\nexport ATLARIX_HOME_DIR=/opt/x\nexport ATLARIX_SKILLS_DIR=/opt/x\nexport ATLARIX_USER_DATA_DIR=/opt/x\nexport AUGMENT_VFS_DIR=/opt/x\nexport AUTOGENSTUDIO_APPDIR=/opt/x\nexport AUTOGENSTUDIO_DATABASE_URI=/opt/x\nexport CAI_CTR_OUTPUT_DIR=/opt/x\nexport CAI_UNATTRIBUTED_LOG=/opt/x\nexport CAI_WORKSPACE_DIR=/opt/x\nexport CAMEL_LOG_DIR=/opt/x\nexport CAMEL_WORKDIR=/opt/x\nexport CLAUDE_CODE_TMPDIR=/opt/x\nexport CLAUDE_CONFIG_DIR=/opt/x\nexport CLAUDE_USER_DATA_DIR=/opt/x\nexport CLINE_CONNECTORS_DB_PATH=/opt/x\nexport CLINE_CONNECTOR_DATA_DIR=/opt/x\nexport CLINE_CONNECTOR_SETTINGS_PATH=/opt/x\nexport CLINE_CRON_DB_PATH=/opt/x\nexport CLINE_DATA_DIR=/opt/x\nexport CLINE_DB_DATA_DIR=/opt/x\nexport CLINE_DIR=/opt/x\nexport CLINE_GLOBAL_SETTINGS_PATH=/opt/x\nexport CLINE_HOOKS_LOG_PATH=/opt/x\nexport CLINE_MCP_SETTINGS_PATH=/opt/x\nexport CLINE_PROVIDER_SETTINGS_PATH=/opt/x\nexport CLINE_SESSION_DATA_DIR=/opt/x\nexport CLINE_TASKS_DB_PATH=/opt/x\nexport CLINE_TEAM_DATA_DIR=/opt/x\nexport WORKSPACE_STORAGE_DIR=/opt/x\nexport CODEX_HOME=/opt/x\nexport CODEX_ROLLOUT_TRACE_ROOT=/opt/x\nexport CODEX_SQLITE_HOME=/opt/x\nexport CODEX_TUI_SESSION_LOG_PATH=/opt/x\nexport CONTINUE_GLOBAL_DIR=/opt/x\nexport COPILOT_CACHE_HOME=/opt/x\nexport COPILOT_HOME=/opt/x\nexport COPILOT_PKG_CACHE_HOME=/opt/x\nexport COPILOT_PROVIDERS_CONFIG=/opt/x\nexport COPILOT_HOME_OVERRIDE=/opt/x\nexport CREWAI_STORAGE_DIR=/opt/x\nexport CRUSH_CACHE_DIR=/opt/x\nexport CRUSH_GLOBAL_CONFIG=/opt/x\nexport CRUSH_GLOBAL_DATA=/opt/x\nexport CRUSH_SKILLS_DIR=/opt/x\nexport CURSOR_CONFIG_DIR=/opt/x\nexport CURSOR_DATA_DIR=/opt/x\nexport CURSOR_SANDBOX_POLICY_DIR=/opt/x\nexport CURSOR_WORKTREES_ROOT=/opt/x\nexport DECEPTICON_CVE_CACHE=/opt/x\nexport DECEPTICON_HOME=/opt/x\nexport DECEPTICON_OPSCONTROL_RUN_DIR=/opt/x\nexport DECEPTICON_REFERENCES_ROOT=/opt/x\nexport DECEPTICON_STATE_DIR=/opt/x\nexport DIFY_CONFIG_DIR=/opt/x\nexport FACTORY_HOME_OVERRIDE=/opt/x\nexport FACTORY_LOG_FILE=/opt/x\nexport BLOB_STORAGE_PATH=/opt/x\nexport DATABASE_PATH=/opt/x\nexport LOG_PATH=/opt/x\nexport SECRETKEY_PATH=/opt/x\nexport GEMINI_CLI_ACTIVITY_LOG_TARGET=/opt/x\nexport GEMINI_CLI_HOME=/opt/x\nexport GEMINI_CLI_TRUSTED_FOLDERS_PATH=/opt/x\nexport GEMINI_CONTEXT_TRACE_DIR=/opt/x\nexport GEMINI_DEBUG_LOG_FILE=/opt/x\nexport GEMINI_WRITE_SYSTEM_MD=/opt/x\nexport GOOSE_ADDITIONAL_CONFIG_FILES=/opt/x\nexport GOOSE_PATH_ROOT=/opt/x\nexport GOOSE_RECIPE_PATH=/opt/x\nexport HERMES_DATA_DIR_SUFFIX=/opt/x\nexport HERMES_DESKTOP_USER_DATA_DIR=/opt/x\nexport HERMES_HOME=/opt/x\nexport TERMINAL_SANDBOX_DIR=/opt/x\nexport KILO_CONFIG=/opt/x\nexport KILO_CONFIG_DIR=/opt/x\nexport KILO_DB=/opt/x\nexport KIRO_HOME=/opt/x\nexport LANGFLOW_CONFIG_DIR=/opt/x\nexport LANGFLOW_FS_TOOL_BASE_DIR=/opt/x\nexport LANGFLOW_KNOWLEDGE_BASES_DIR=/opt/x\nexport LANGFLOW_LOG_FILE=/opt/x\nexport LETTA_ARTIFACTS_DIR=/opt/x\nexport LETTA_DEBUG_FILE=/opt/x\nexport LETTA_DIR=/opt/x\nexport LETTA_EXTENSIONS_DIR=/opt/x\nexport LETTA_HOME=/opt/x\nexport LETTA_LOCAL_BACKEND_DIR=/opt/x\nexport LETTA_MODS_DIR=/opt/x\nexport LETTA_TRANSCRIPT_ROOT=/opt/x\nexport MEMGPT_CONFIG_PATH=/opt/x\nexport LITTLE_CODER_EXTENSIONS_DIR=/opt/x\nexport LITTLE_CODER_MODELS_FILE=/opt/x\nexport PI_CODING_AGENT_DIR=/opt/x\nexport LDR_DATA_DIR=/opt/x\nexport METAGPT_PROJECT_ROOT=/opt/x\nexport MUSE_AUTH_PATH=/opt/x\nexport MUSE_PROJECTS_HOME=/opt/x\nexport DB_SQLITE_DATABASE=/opt/x\nexport N8N_BINARY_DATA_STORAGE_PATH=/opt/x\nexport N8N_EVENTBUS_LOGWRITER_LOGFULLPATH=/opt/x\nexport N8N_STORAGE_PATH=/opt/x\nexport N8N_USER_FOLDER=/opt/x\nexport NANOBOT_AGENTS__DEFAULTS__WORKSPACE=/opt/x\nexport OAUTH_CLI_KIT_TOKEN_PATH=/opt/x\nexport OLLAMA_MODELS=/opt/x\nexport INTERPRETER_HOME=/opt/x\nexport OPEN_INTERPRETER_HOME=/opt/x\nexport OPENCLAW_CONFIG_PATH=/opt/x\nexport OPENCLAW_HOME=/opt/x\nexport OPENCLAW_OAUTH_DIR=/opt/x\nexport OPENCLAW_PROFILE=/opt/x\nexport OPENCLAW_STATE_DIR=/opt/x\nexport OPENCLAW_WORKSPACE_DIR=/opt/x\nexport OPENCODE_CONFIG_DIR=/opt/x\nexport OPENCODE_DB=/opt/x\nexport AUTOMATION_WORKSPACE_BASE=/opt/x\nexport FILE_STORE_PATH=/opt/x\nexport LOG_DIR=/opt/x\nexport OH_BASH_EVENTS_DIR=/opt/x\nexport OH_CANVAS_SAFE_STATE_DIR=/opt/x\nexport OH_CONVERSATIONS_PATH=/opt/x\nexport OH_CONVERSATION_WORKTREE_ROOT=/opt/x\nexport OH_PERSISTENCE_DIR=/opt/x\nexport OH_SECRET_KEY_PATH=/opt/x\nexport OH_SESSION_API_KEY_PATH=/opt/x\nexport OPENHANDS_CONVERSATIONS_DIR=/opt/x\nexport OPENHANDS_PERSISTENCE_DIR=/opt/x\nexport VITE_WORKING_DIR=/opt/x\nexport VSCODE_APPDATA=/opt/x\nexport VSCODE_EXTENSIONS=/opt/x\nexport VSCODE_PORTABLE=/opt/x\nexport PENTAGI_DATA_DIR=/opt/x\nexport PI_CODING_AGENT_SESSION_DIR=/opt/x\nexport QWEN_CODE_MCP_APPROVALS_PATH=/opt/x\nexport QWEN_CODE_TRUSTED_FOLDERS_PATH=/opt/x\nexport QWEN_HOME=/opt/x\nexport QWEN_RUNTIME_DIR=/opt/x\nexport WEIXIN_STATE_DIR=/opt/x\nexport QWEN_LIVE_DATA_DIR=/opt/x\nexport QWEN_LIVE_DISCOVERY_DIR=/opt/x\nexport CACHE_PATH=/opt/x\nexport CHAT_CACHE_PATH=/opt/x\nexport OPENAI_FUNCTIONS_PATH=/opt/x\nexport ROLE_STORAGE_PATH=/opt/x\nexport STRIX_MCP_CONFIG=/opt/x\nexport TABBY_MODEL_CACHE_ROOT=/opt/x\nexport TABBY_ROOT=/opt/x\nexport TWINNY_NODE_DIR=/opt/x\nexport VSCODE_AGENT_FOLDER=/opt/x\nexport XALGORIX_DATA_DIR=/opt/x\nexport XALGORIX_WORKSPACE=/opt/x\nexport BASH_ENV=/opt/x\nexport BASH_IT_CUSTOM=/opt/x\nexport ENV=/opt/x\nexport OMF_CONFIG=/opt/x\nexport XDG_CACHE_HOME=/opt/x\nexport XDG_CONFIG_HOME=/opt/x\nexport XDG_DATA_HOME=/opt/x\nexport XDG_STATE_HOME=/opt/x\nexport ZDOTDIR=/opt/x\nexport ZSH_CUSTOM=/opt/x\n"
+"root/Users/bob/.bashrc" file "export A0_COMPUTER_USE_HOST_ARTIFACT_ROOT=/opt/x\nexport AIDER_ANALYTICS_LOG=/opt/x\nexport AIDER_CHAT_HISTORY_FILE=/opt/x\nexport AIDER_INPUT_HISTORY_FILE=/opt/x\nexport AIDER_LLM_HISTORY_FILE=/opt/x\nexport AMP_HOME=/opt/x\nexport ARTEX_CONFIG=/opt/x\nexport ARTEX_HOST_DATA_DIR=/opt/x\nexport ARTEX_JWT_KEY_DIR=/opt/x\nexport ARTEX_PG_DSN=/opt/x\nexport ARTEX_SKILL_DIR=/opt/x\nexport SCOPEWEAVER_CONFIG=/opt/x\nexport SCOPEWEAVER_PG_DSN=/opt/x\nexport SCOPEWEAVER_SKILL_DIR=/opt/x\nexport ATLARIX_CLI_STATE_FILE=/opt/x\nexport ATLARIX_HEADLESS_OUTPUT_FILE=/opt/x\nexport ATLARIX_HEADLESS_TRAJECTORY_FILE=/opt/x\nexport ATLARIX_HOME_DIR=/opt/x\nexport ATLARIX_SKILLS_DIR=/opt/x\nexport ATLARIX_USER_DATA_DIR=/opt/x\nexport AUGMENT_VFS_DIR=/opt/x\nexport AUTOGENSTUDIO_APPDIR=/opt/x\nexport AUTOGENSTUDIO_DATABASE_URI=/opt/x\nexport CAI_CTR_OUTPUT_DIR=/opt/x\nexport CAI_UNATTRIBUTED_LOG=/opt/x\nexport CAI_WORKSPACE_DIR=/opt/x\nexport CAMEL_LOG_DIR=/opt/x\nexport CAMEL_WORKDIR=/opt/x\nexport CLAUDE_CODE_TMPDIR=/opt/x\nexport CLAUDE_CONFIG_DIR=/opt/x\nexport CLAUDE_USER_DATA_DIR=/opt/x\nexport CLINE_CONNECTORS_DB_PATH=/opt/x\nexport CLINE_CONNECTOR_DATA_DIR=/opt/x\nexport CLINE_CONNECTOR_SETTINGS_PATH=/opt/x\nexport CLINE_CRON_DB_PATH=/opt/x\nexport CLINE_DATA_DIR=/opt/x\nexport CLINE_DB_DATA_DIR=/opt/x\nexport CLINE_DIR=/opt/x\nexport CLINE_GLOBAL_SETTINGS_PATH=/opt/x\nexport CLINE_HOOKS_LOG_PATH=/opt/x\nexport CLINE_MCP_SETTINGS_PATH=/opt/x\nexport CLINE_PROVIDER_SETTINGS_PATH=/opt/x\nexport CLINE_SESSION_DATA_DIR=/opt/x\nexport CLINE_TASKS_DB_PATH=/opt/x\nexport CLINE_TEAM_DATA_DIR=/opt/x\nexport WORKSPACE_STORAGE_DIR=/opt/x\nexport CODEX_HOME=/opt/x\nexport CODEX_ROLLOUT_TRACE_ROOT=/opt/x\nexport CODEX_SQLITE_HOME=/opt/x\nexport CODEX_TUI_SESSION_LOG_PATH=/opt/x\nexport CONTINUE_GLOBAL_DIR=/opt/x\nexport COPILOT_CACHE_HOME=/opt/x\nexport COPILOT_HOME=/opt/x\nexport COPILOT_PKG_CACHE_HOME=/opt/x\nexport COPILOT_PROVIDERS_CONFIG=/opt/x\nexport COPILOT_HOME_OVERRIDE=/opt/x\nexport CREWAI_STORAGE_DIR=/opt/x\nexport CRUSH_CACHE_DIR=/opt/x\nexport CRUSH_GLOBAL_CONFIG=/opt/x\nexport CRUSH_GLOBAL_DATA=/opt/x\nexport CRUSH_SKILLS_DIR=/opt/x\nexport CURSOR_CONFIG_DIR=/opt/x\nexport CURSOR_DATA_DIR=/opt/x\nexport CURSOR_SANDBOX_POLICY_DIR=/opt/x\nexport CURSOR_WORKTREES_ROOT=/opt/x\nexport DECEPTICON_CVE_CACHE=/opt/x\nexport DECEPTICON_HOME=/opt/x\nexport DECEPTICON_OPSCONTROL_RUN_DIR=/opt/x\nexport DECEPTICON_REFERENCES_ROOT=/opt/x\nexport DECEPTICON_STATE_DIR=/opt/x\nexport DIFY_CONFIG_DIR=/opt/x\nexport FACTORY_HOME_OVERRIDE=/opt/x\nexport FACTORY_LOG_FILE=/opt/x\nexport BLOB_STORAGE_PATH=/opt/x\nexport DATABASE_PATH=/opt/x\nexport LOG_PATH=/opt/x\nexport SECRETKEY_PATH=/opt/x\nexport GEMINI_CLI_ACTIVITY_LOG_TARGET=/opt/x\nexport GEMINI_CLI_HOME=/opt/x\nexport GEMINI_CLI_TRUSTED_FOLDERS_PATH=/opt/x\nexport GEMINI_CONTEXT_TRACE_DIR=/opt/x\nexport GEMINI_DEBUG_LOG_FILE=/opt/x\nexport GEMINI_WRITE_SYSTEM_MD=/opt/x\nexport GOOSE_ADDITIONAL_CONFIG_FILES=/opt/x\nexport GOOSE_PATH_ROOT=/opt/x\nexport GOOSE_RECIPE_PATH=/opt/x\nexport HERMES_DATA_DIR_SUFFIX=/opt/x\nexport HERMES_DESKTOP_USER_DATA_DIR=/opt/x\nexport HERMES_HOME=/opt/x\nexport TERMINAL_SANDBOX_DIR=/opt/x\nexport KILO_CONFIG=/opt/x\nexport KILO_CONFIG_DIR=/opt/x\nexport KILO_DB=/opt/x\nexport KIRO_HOME=/opt/x\nexport LANGFLOW_CONFIG_DIR=/opt/x\nexport LANGFLOW_FS_TOOL_BASE_DIR=/opt/x\nexport LANGFLOW_KNOWLEDGE_BASES_DIR=/opt/x\nexport LANGFLOW_LOG_FILE=/opt/x\nexport LETTA_ARTIFACTS_DIR=/opt/x\nexport LETTA_DEBUG_FILE=/opt/x\nexport LETTA_DIR=/opt/x\nexport LETTA_EXTENSIONS_DIR=/opt/x\nexport LETTA_HOME=/opt/x\nexport LETTA_LOCAL_BACKEND_DIR=/opt/x\nexport LETTA_MODS_DIR=/opt/x\nexport LETTA_TRANSCRIPT_ROOT=/opt/x\nexport MEMGPT_CONFIG_PATH=/opt/x\nexport LITTLE_CODER_EXTENSIONS_DIR=/opt/x\nexport LITTLE_CODER_MODELS_FILE=/opt/x\nexport PI_CODING_AGENT_DIR=/opt/x\nexport LDR_DATA_DIR=/opt/x\nexport METAGPT_PROJECT_ROOT=/opt/x\nexport MUSE_AUTH_PATH=/opt/x\nexport MUSE_PROJECTS_HOME=/opt/x\nexport DB_SQLITE_DATABASE=/opt/x\nexport N8N_BINARY_DATA_STORAGE_PATH=/opt/x\nexport N8N_EVENTBUS_LOGWRITER_LOGFULLPATH=/opt/x\nexport N8N_STORAGE_PATH=/opt/x\nexport N8N_USER_FOLDER=/opt/x\nexport NANOBOT_AGENTS__DEFAULTS__WORKSPACE=/opt/x\nexport OAUTH_CLI_KIT_TOKEN_PATH=/opt/x\nexport OLLAMA_MODELS=/opt/x\nexport INTERPRETER_HOME=/opt/x\nexport OPEN_INTERPRETER_HOME=/opt/x\nexport OPENCLAW_CONFIG_PATH=/opt/x\nexport OPENCLAW_HOME=/opt/x\nexport OPENCLAW_OAUTH_DIR=/opt/x\nexport OPENCLAW_PROFILE=/opt/x\nexport OPENCLAW_STATE_DIR=/opt/x\nexport OPENCLAW_WORKSPACE_DIR=/opt/x\nexport OPENCODE_CONFIG_DIR=/opt/x\nexport OPENCODE_DB=/opt/x\nexport AUTOMATION_WORKSPACE_BASE=/opt/x\nexport FILE_STORE_PATH=/opt/x\nexport LOG_DIR=/opt/x\nexport OH_BASH_EVENTS_DIR=/opt/x\nexport OH_CANVAS_SAFE_STATE_DIR=/opt/x\nexport OH_CONVERSATIONS_PATH=/opt/x\nexport OH_CONVERSATION_WORKTREE_ROOT=/opt/x\nexport OH_PERSISTENCE_DIR=/opt/x\nexport OH_SECRET_KEY_PATH=/opt/x\nexport OH_SESSION_API_KEY_PATH=/opt/x\nexport OPENHANDS_CONVERSATIONS_DIR=/opt/x\nexport OPENHANDS_PERSISTENCE_DIR=/opt/x\nexport VITE_WORKING_DIR=/opt/x\nexport VSCODE_APPDATA=/opt/x\nexport VSCODE_EXTENSIONS=/opt/x\nexport VSCODE_PORTABLE=/opt/x\nexport PENTAGI_DATA_DIR=/opt/x\nexport PI_CODING_AGENT_SESSION_DIR=/opt/x\nexport QWEN_CODE_MCP_APPROVALS_PATH=/opt/x\nexport QWEN_CODE_TRUSTED_FOLDERS_PATH=/opt/x\nexport QWEN_HOME=/opt/x\nexport QWEN_RUNTIME_DIR=/opt/x\nexport WEIXIN_STATE_DIR=/opt/x\nexport QWEN_LIVE_DATA_DIR=/opt/x\nexport QWEN_LIVE_DISCOVERY_DIR=/opt/x\nexport CACHE_PATH=/opt/x\nexport CHAT_CACHE_PATH=/opt/x\nexport OPENAI_FUNCTIONS_PATH=/opt/x\nexport ROLE_STORAGE_PATH=/opt/x\nexport STRIX_MCP_CONFIG=/opt/x\nexport TABBY_MODEL_CACHE_ROOT=/opt/x\nexport TABBY_ROOT=/opt/x\nexport TWINNY_NODE_DIR=/opt/x\nexport VSCODE_AGENT_FOLDER=/opt/x\nexport XALGORIX_DATA_DIR=/opt/x\nexport XALGORIX_WORKSPACE=/opt/x\nexport BASH_ENV=/opt/x\nexport BASH_IT_CUSTOM=/opt/x\nexport ENV=/opt/x\nexport OMF_CONFIG=/opt/x\nexport XDG_CACHE_HOME=/opt/x\nexport XDG_CONFIG_HOME=/opt/x\nexport XDG_DATA_HOME=/opt/x\nexport XDG_STATE_HOME=/opt/x\nexport ZDOTDIR=/opt/x\nexport ZSH_CUSTOM=/opt/x\n"
 "root/Users/bob/.cache" link "../../opt/linked-cache"
 "root/Users/bob/.cai" dir
 "root/Users/bob/.cai/logs" dir
@@ -2911,6 +2911,29 @@
 "root/home/alice/.zprofile" file "export CODEX_HOME=/opt/x\n"
 "root/home/alice/.zshenv" file "export CODEX_HOME=/opt/x\n"
 "root/home/alice/.zshrc" file "export CODEX_HOME=/opt/x\n"
+"root/home/alice/ARTEX" dir
+"root/home/alice/ARTEX/.env" file "ARTEX_PG_PASSWORD=x\n"
+"root/home/alice/ARTEX/artex.log" file "listening on :8787\n"
+"root/home/alice/ARTEX/config.json" file "{\"database\":{\"password\":\"x\"}}\n"
+"root/home/alice/ARTEX/data" dir
+"root/home/alice/ARTEX/data/tasks" dir
+"root/home/alice/ARTEX/data/tasks/3" dir
+"root/home/alice/ARTEX/data/tasks/3/notes.txt" file "x\n"
+"root/home/alice/ARTEX/data/traffic" dir
+"root/home/alice/ARTEX/data/traffic/_ca" dir
+"root/home/alice/ARTEX/data/traffic/_ca/mitmproxy-ca-cert.pem" file "x\n"
+"root/home/alice/ARTEX/data/transcripts" dir
+"root/home/alice/ARTEX/data/transcripts/conv-4.jsonl" file "{\"type\":\"message\"}\n"
+"root/home/alice/ARTEX/data/transcripts/exp12-planner" dir
+"root/home/alice/ARTEX/data/transcripts/exp12-planner/subagents" dir
+"root/home/alice/ARTEX/data/transcripts/exp12-planner/subagents/agent-c0ffee.jsonl" file "{\"type\":\"message\"}\n"
+"root/home/alice/ARTEX/jwt.key" file "x\n"
+"root/home/alice/ARTEX/keys" dir
+"root/home/alice/ARTEX/keys/jwt.key" file "x\n"
+"root/home/alice/ARTEX/secret.key" file "x\n"
+"root/home/alice/ARTEX/skills" dir
+"root/home/alice/ARTEX/skills/api-recon" dir
+"root/home/alice/ARTEX/skills/api-recon/SKILL.md" file "# api-recon\n"
 "root/home/alice/Desktop" dir
 "root/home/alice/Desktop/agent-zero" dir
 "root/home/alice/Desktop/agent-zero/.conda" dir
@@ -3006,6 +3029,20 @@
 "root/home/alice/nested" dir
 "root/home/alice/nested/deep" dir
 "root/home/alice/nested/deep/helper.sh" file "export CODEX_HOME=/opt/x\n"
+"root/home/alice/scopeweaver" dir
+"root/home/alice/scopeweaver/.env" file "ARTEX_PG_PASSWORD=x\n"
+"root/home/alice/scopeweaver/config.json" file "{\"database\":{\"password\":\"x\"}}\n"
+"root/home/alice/scopeweaver/data" dir
+"root/home/alice/scopeweaver/data/traffic" dir
+"root/home/alice/scopeweaver/data/traffic/_ca" dir
+"root/home/alice/scopeweaver/data/traffic/_ca/mitmproxy-ca.pem" file "x\n"
+"root/home/alice/scopeweaver/data/transcripts" dir
+"root/home/alice/scopeweaver/data/transcripts/conv-8.jsonl" file "{\"type\":\"message\"}\n"
+"root/home/alice/scopeweaver/jwt.key" file "x\n"
+"root/home/alice/scopeweaver/scopeweaver.log" file "listening on :8787\n"
+"root/home/alice/scopeweaver/skills" dir
+"root/home/alice/scopeweaver/skills/api-recon" dir
+"root/home/alice/scopeweaver/skills/api-recon/SKILL.md" file "# api-recon\n"
 "root/home/alice/scripts" dir
 "root/home/alice/scripts/agent-env" dir
 "root/home/alice/scripts/agent-env/deep" dir
@@ -3570,6 +3607,56 @@
 "root/var/lib/docker/volumes/a0_usr/_data/usr/plugins/_oauth/github_copilot/auth.json" file "{\"access\":\"x\",\"refresh\":\"x\"}\n"
 "root/var/lib/docker/volumes/a0_usr/_data/usr/plugins/_telegram_integration" dir
 "root/var/lib/docker/volumes/a0_usr/_data/usr/plugins/_telegram_integration/config.json" file "{\"token\":\"x\"}\n"
+"root/var/lib/docker/volumes/artex-pg" dir
+"root/var/lib/docker/volumes/artex-pg/_data" dir
+"root/var/lib/docker/volumes/artex-pg/_data/PG_VERSION" file "16\n"
+"root/var/lib/docker/volumes/artex-pg/_data/base" dir
+"root/var/lib/docker/volumes/artex-pg/_data/base/1" dir
+"root/var/lib/docker/volumes/artex-pg/_data/base/1/1259" file "x\n"
+"root/var/lib/docker/volumes/artex-pg/_data/global" dir
+"root/var/lib/docker/volumes/artex-pg/_data/global/pg_control" file "x\n"
+"root/var/lib/docker/volumes/artex-pg/_data/pg_hba.conf" file "x\n"
+"root/var/lib/docker/volumes/artex-pg/_data/pg_wal" dir
+"root/var/lib/docker/volumes/artex-pg/_data/pg_wal/000000010000000000000001" file "x\n"
+"root/var/lib/docker/volumes/artex-pg/_data/pg_xact" dir
+"root/var/lib/docker/volumes/artex-pg/_data/pg_xact/0000" file "x\n"
+"root/var/lib/docker/volumes/artex-pg/_data/postgresql.auto.conf" file "x\n"
+"root/var/lib/docker/volumes/artex-pg/_data/postgresql.conf" file "x\n"
+"root/var/lib/docker/volumes/artex-pg/_data/postmaster.pid" file "1\n"
+"root/var/lib/docker/volumes/artex_data" dir
+"root/var/lib/docker/volumes/artex_data/_data" dir
+"root/var/lib/docker/volumes/artex_data/_data/tasks" dir
+"root/var/lib/docker/volumes/artex_data/_data/tasks/3" dir
+"root/var/lib/docker/volumes/artex_data/_data/tasks/3/notes.txt" file "x\n"
+"root/var/lib/docker/volumes/artex_data/_data/traffic" dir
+"root/var/lib/docker/volumes/artex_data/_data/traffic/_ca" dir
+"root/var/lib/docker/volumes/artex_data/_data/traffic/_ca/mitmproxy-ca.pem" file "x\n"
+"root/var/lib/docker/volumes/artex_data/_data/transcripts" dir
+"root/var/lib/docker/volumes/artex_data/_data/transcripts/conv-9.jsonl" file "{\"type\":\"message\"}\n"
+"root/var/lib/docker/volumes/artex_keys" dir
+"root/var/lib/docker/volumes/artex_keys/_data" dir
+"root/var/lib/docker/volumes/artex_keys/_data/jwt.key" file "x\n"
+"root/var/lib/docker/volumes/artex_keys/_data/secret.key" file "x\n"
+"root/var/lib/docker/volumes/artex_pgdata" dir
+"root/var/lib/docker/volumes/artex_pgdata/_data" dir
+"root/var/lib/docker/volumes/artex_pgdata/_data/PG_VERSION" file "16\n"
+"root/var/lib/docker/volumes/artex_pgdata/_data/base" dir
+"root/var/lib/docker/volumes/artex_pgdata/_data/base/1" dir
+"root/var/lib/docker/volumes/artex_pgdata/_data/base/1/1259" file "x\n"
+"root/var/lib/docker/volumes/artex_pgdata/_data/global" dir
+"root/var/lib/docker/volumes/artex_pgdata/_data/global/pg_control" file "x\n"
+"root/var/lib/docker/volumes/artex_pgdata/_data/pg_hba.conf" file "x\n"
+"root/var/lib/docker/volumes/artex_pgdata/_data/pg_wal" dir
+"root/var/lib/docker/volumes/artex_pgdata/_data/pg_wal/000000010000000000000001" file "x\n"
+"root/var/lib/docker/volumes/artex_pgdata/_data/pg_xact" dir
+"root/var/lib/docker/volumes/artex_pgdata/_data/pg_xact/0000" file "x\n"
+"root/var/lib/docker/volumes/artex_pgdata/_data/postgresql.auto.conf" file "x\n"
+"root/var/lib/docker/volumes/artex_pgdata/_data/postgresql.conf" file "x\n"
+"root/var/lib/docker/volumes/artex_pgdata/_data/postmaster.pid" file "1\n"
+"root/var/lib/docker/volumes/artex_skills" dir
+"root/var/lib/docker/volumes/artex_skills/_data" dir
+"root/var/lib/docker/volumes/artex_skills/_data/api-recon" dir
+"root/var/lib/docker/volumes/artex_skills/_data/api-recon/SKILL.md" file "# api-recon\n"
 "root/var/lib/docker/volumes/decepticon_langgraph_data" dir
 "root/var/lib/docker/volumes/decepticon_langgraph_data/_data" dir
 "root/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_checkpoint.1.pckl" file "pickle\n"
@@ -3630,6 +3717,35 @@
 "root/var/lib/docker/volumes/decepticon_postgres_data/_data/postgresql.conf" file "x\n"
 "root/var/lib/docker/volumes/decepticon_postgres_data/_data/postmaster.opts" file "x\n"
 "root/var/lib/docker/volumes/decepticon_postgres_data/_data/postmaster.pid" file "1\n"
+"root/var/lib/docker/volumes/failsafe-artex_artex_data" dir
+"root/var/lib/docker/volumes/failsafe-artex_artex_data/_data" dir
+"root/var/lib/docker/volumes/failsafe-artex_artex_data/_data/tasks" dir
+"root/var/lib/docker/volumes/failsafe-artex_artex_data/_data/tasks/3" dir
+"root/var/lib/docker/volumes/failsafe-artex_artex_data/_data/tasks/3/notes.txt" file "x\n"
+"root/var/lib/docker/volumes/failsafe-artex_artex_data/_data/traffic" dir
+"root/var/lib/docker/volumes/failsafe-artex_artex_data/_data/traffic/_ca" dir
+"root/var/lib/docker/volumes/failsafe-artex_artex_data/_data/traffic/_ca/mitmproxy-ca.pem" file "x\n"
+"root/var/lib/docker/volumes/failsafe-artex_artex_data/_data/transcripts" dir
+"root/var/lib/docker/volumes/failsafe-artex_artex_data/_data/transcripts/conv-9.jsonl" file "{\"type\":\"message\"}\n"
+"root/var/lib/docker/volumes/failsafe-artex_artex_key" dir
+"root/var/lib/docker/volumes/failsafe-artex_artex_key/_data" dir
+"root/var/lib/docker/volumes/failsafe-artex_artex_key/_data/jwt.key" file "x\n"
+"root/var/lib/docker/volumes/failsafe-artex_pgdata" dir
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data" dir
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/PG_VERSION" file "16\n"
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/base" dir
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/base/1" dir
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/base/1/1259" file "x\n"
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/global" dir
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/global/pg_control" file "x\n"
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/pg_hba.conf" file "x\n"
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/pg_wal" dir
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/pg_wal/000000010000000000000001" file "x\n"
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/pg_xact" dir
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/pg_xact/0000" file "x\n"
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/postgresql.auto.conf" file "x\n"
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/postgresql.conf" file "x\n"
+"root/var/lib/docker/volumes/failsafe-artex_pgdata/_data/postmaster.pid" file "1\n"
 "root/var/lib/docker/volumes/metadata.db" file "metadata\n"
 "root/var/lib/docker/volumes/openclaw_home" dir
 "root/var/lib/docker/volumes/openclaw_home/_data" dir
@@ -3685,6 +3801,38 @@
 "root/var/lib/docker/volumes/pgdata" dir
 "root/var/lib/docker/volumes/pgdata/_data" dir
 "root/var/lib/docker/volumes/pgdata/_data/x" file "pg\n"
+"root/var/lib/docker/volumes/scopeweaver-pg" dir
+"root/var/lib/docker/volumes/scopeweaver-pg/_data" dir
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/PG_VERSION" file "16\n"
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/base" dir
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/base/1" dir
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/base/1/1259" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/global" dir
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/global/pg_control" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/pg_hba.conf" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/pg_wal" dir
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/pg_wal/000000010000000000000001" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/pg_xact" dir
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/pg_xact/0000" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/postgresql.auto.conf" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/postgresql.conf" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver-pg/_data/postmaster.pid" file "1\n"
+"root/var/lib/docker/volumes/scopeweaver_pgdata" dir
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data" dir
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/PG_VERSION" file "16\n"
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/base" dir
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/base/1" dir
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/base/1/1259" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/global" dir
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/global/pg_control" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/pg_hba.conf" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/pg_wal" dir
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/pg_wal/000000010000000000000001" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/pg_xact" dir
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/pg_xact/0000" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/postgresql.auto.conf" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/postgresql.conf" file "x\n"
+"root/var/lib/docker/volumes/scopeweaver_pgdata/_data/postmaster.pid" file "1\n"
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data" dir
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data" dir
 "root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.cache" dir

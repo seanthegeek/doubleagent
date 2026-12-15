@@ -53,6 +53,25 @@ antigravity|Library/Application Support/Antigravity IDE/User
 antigravity|Library/Application Support/Antigravity IDE/logs
 antigravity|Library/Application Support/antigravity/plugin-secrets.json
 antigravity|Library/Logs/Antigravity
+# ARTEX (research/artex.md): the install folder, a clone named ARTEX or a release folder
+# artex-<version>-<os>-<arch>, with config.json, the environment file, jwt.key, the skills
+# folder and the data folder that holds the transcripts; scopeweaver* is the same folder
+# of the ScopeWeaver fork. keys and secret.key are the BaaRai fork's key folder and the key
+# of its encrypted database columns
+artex|ARTEX*/.env*
+artex|ARTEX*/artex.log
+artex|ARTEX*/config.json
+artex|ARTEX*/data
+artex|ARTEX*/jwt.key
+artex|ARTEX*/keys
+artex|ARTEX*/secret.key
+artex|ARTEX*/skills
+artex|scopeweaver*/.env*
+artex|scopeweaver*/config.json
+artex|scopeweaver*/data
+artex|scopeweaver*/jwt.key
+artex|scopeweaver*/scopeweaver.log
+artex|scopeweaver*/skills
 # Atlarix (research/atlarix.md). The CLI shares the desktop app's data directory, its
 # Electron user-data folder Atlarix under Library/Application Support, AppData/Roaming or
 # .config; ~/.atlarix is the CLI's home directory on every OS
@@ -1888,6 +1907,11 @@ volume|workdir/*/node_modules
 .xalgorix.env*
 .xalgorix/data/auth-profiles.json*
 .xalgorix/data/llm_keys.json*
+ARTEX*/.env*
+ARTEX*/config.json
+ARTEX*/data/traffic/_ca/*
+ARTEX*/jwt.key
+ARTEX*/secret.key
 AppData/Local/Claude*/Cookies*
 AppData/Local/Claude*/ccd-session-secrets/*
 AppData/Local/Claude*/config.json
@@ -2073,6 +2097,10 @@ crushrc
 diagnostics_[0-9]*_*.json
 kilo.json*
 opencode.json*
+scopeweaver*/.env*
+scopeweaver*/config.json
+scopeweaver*/data/traffic/_ca/*
+scopeweaver*/jwt.key
 xalgorix-data/auth-profiles.json*
 xalgorix-data/llm_keys.json*
 volume|.anthropic_oauth.json
@@ -2127,6 +2155,7 @@ volume|google_chat_user_tokens/*
 volume|home/*
 volume|honcho.json
 volume|id_ed25519
+volume|jwt.key
 volume|launch/muse-config/muse/settings.json
 volume|lc-local-backend/providers/auth.json
 volume|llm_keys.json*
@@ -2201,6 +2230,7 @@ volume|provider-connections/*
 volume|proxy/*
 volume|runtime-control/*
 volume|runtime/photon-sidecar.json
+volume|secret.key
 volume|secret_key
 volume|secrets.env
 volume|secrets.json
@@ -2217,6 +2247,7 @@ volume|teams_pipeline_store.json
 volume|tmp/secrets.env
 volume|tmp/settings.json
 volume|tmp/whatsapp/session/*
+volume|traffic/_ca/*
 volume|usr/.env
 volume|usr/plugins/*/config.json
 volume|usr/plugins/_desktop/profiles/*/.gnupg/*
@@ -2245,6 +2276,22 @@ volume|workspace/meetings/node_token.json
 # /a0/usr
 agent-zero|*a0_usr
 agent-zero|a0-launcher-*-usr
+# ARTEX (research/artex.md): pgdata in its docker-compose.yml, which Compose prefixes with
+# the project name, and artex-pg (scopeweaver-pg in ScopeWeaver) from its install.sh, each
+# a whole PostgreSQL cluster mounted at /var/lib/postgresql/data; the failsafe fork's
+# Compose project failsafe-artex adds its data folder and key volumes, and artex_data,
+# artex_keys and artex_skills are the BaaRai fork's Docker Desktop volumes for the folder
+# ARTEX, mounted at /app/data, /app/keys and /app/skills
+artex|artex*_pgdata
+artex|artex-pg
+artex|artex_data
+artex|artex_keys
+artex|artex_skills
+artex|failsafe-artex_artex_data
+artex|failsafe-artex_artex_key
+artex|failsafe-artex_pgdata
+artex|scopeweaver*_pgdata
+artex|scopeweaver-pg
 # The OpenClaw Docker setup: OPENCLAW_HOME_VOLUME (openclaw_home in its guide), mounted at
 # /home/node, the home of a Claude Code install made in the container
 claude-code|*openclaw_home
@@ -2316,6 +2363,14 @@ aider|AIDER_CHAT_HISTORY_FILE|
 aider|AIDER_INPUT_HISTORY_FILE|
 aider|AIDER_LLM_HISTORY_FILE|
 amp|AMP_HOME|.amp
+artex|ARTEX_CONFIG|
+artex|ARTEX_HOST_DATA_DIR|
+artex|ARTEX_JWT_KEY_DIR|
+artex|ARTEX_PG_DSN|
+artex|ARTEX_SKILL_DIR|
+artex|SCOPEWEAVER_CONFIG|
+artex|SCOPEWEAVER_PG_DSN|
+artex|SCOPEWEAVER_SKILL_DIR|
 atlarix|ATLARIX_CLI_STATE_FILE|.atlarix/cli-state.json
 atlarix|ATLARIX_HEADLESS_OUTPUT_FILE|
 atlarix|ATLARIX_HEADLESS_TRAJECTORY_FILE|

@@ -86,6 +86,7 @@ Notes end with the transcript store, where the agent has one.
 | `aider` | [aider.md](aider.md) | source | yes | history files live in the repository, home copies only as a fallback. Store: markdown and readline-style text in the repository |
 | `amp` | [amp.md](amp.md) | shipped binary strings, docs | no, backlog | threads are server-side; XDG dirs on every OS |
 | `antigravity` | [antigravity.md](antigravity.md) | real installs (CLI 1.2.16 and desktop app 2.23.0, macOS; CLI 1.3.4 and desktop app 2.23.1, Linux; CLI 1.3.5 and desktop app 2.23.1, Windows), binary strings, app bundle, docs | yes | CLI under `.gemini/antigravity-cli`; desktop app under `.gemini/antigravity` plus its `Antigravity` Electron user-data and logs directories; IDE now `.gemini/antigravity-ide` and `Antigravity IDE` app dirs; plugin OAuth token in `plugin_data/<plugin>/token.json`; CLI plugin secret file store `plugin-secrets.json` under the OS configuration directory. Store: SQLite of protobuf blobs per conversation, the same for the CLI (`.gemini/antigravity-cli`) and the desktop app (`.gemini/antigravity`); schema from the descriptors embedded in `agy` and the app's language server; verified on Linux (WSL: CLI; Ubuntu: CLI and app), macOS (CLI and app) and Windows (Windows 11 ARM64: CLI 1.3.5 and desktop app 2.23.1) installs |
+| `artex` | [artex.md](artex.md) | source (seven pinned versions: a mirror of the deleted original and six forks, one renamed ScopeWeaver) | no, backlog | self-hosted AI penetration-testing platform; the install folder `ARTEX*` or `scopeweaver*` in a home, with `config.json`, `jwt.key` and the data folder `data/`; the Docker volumes of its PostgreSQL cluster, and the failsafe and BaaRai forks' data and key volumes. Store: Norma JSONL transcripts under `data/transcripts/`, and display rows in PostgreSQL |
 | `atlarix` | [atlarix.md](atlarix.md) | shipped package strings (npm `atlarix` 15.19.5), docs, vendor statement | no, backlog | closed source; the CLI shares the desktop app's Electron user-data dir (`Library/Application Support/Atlarix`, `AppData/Roaming/Atlarix`, `.config/Atlarix`), plus `~/.atlarix` on every OS; developer-mode data folder `~/.atlarix/dev-data`; project files `.atlarix/` and `.atlarixignore`; no real install yet. Store: SQLite `sqlite.db` |
 | `augment` | [augment.md](augment.md) | shipped bundle, docs | no, backlog | `~/.augment` on every OS |
 | `autogen-studio` | [autogen-studio.md](autogen-studio.md) | source | no, backlog | `~/.autogenstudio` on every OS; run history and model client API keys in one SQLite database |
@@ -168,7 +169,7 @@ HexStrike AI, MCP-Kali-Server, Villager and CyberStrikeAI) has a page under
 [offensive-frameworks.md](offensive-frameworks.md), with no row in the table;
 each tool's page holds the evidence, the reason for no catalog line, and what
 the tool leaves on the operator host that ran it and on the victim host it
-attacked. Each such tool that got a catalog agent (`cai`, `cairn`,
+attacked. Each such tool that got a catalog agent (`artex`, `cai`, `cairn`,
 `decepticon`, `pentagi`, `pentest-swarm-ai`, `strix`, `xalgorix`) has its own
 document like any other agent, with a "Victim host" section for the same
 traces. The scanners the tools drive are on [scanners.md](scanners.md). Where

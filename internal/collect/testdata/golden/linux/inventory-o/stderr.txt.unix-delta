@@ -1,0 +1,33 @@
+# the base file with these changes: each hunk follows the lines it quotes
+@@ after
+   [agent-zero] {WORK}/root/var/lib/docker/volumes/a0_usr/_data
++  [artex] {WORK}/root/var/lib/docker/volumes/artex-pg/_data
++  [artex] {WORK}/root/var/lib/docker/volumes/artex_data/_data
++  [artex] {WORK}/root/var/lib/docker/volumes/artex_keys/_data
++  [artex] {WORK}/root/var/lib/docker/volumes/artex_pgdata/_data
++  [artex] {WORK}/root/var/lib/docker/volumes/artex_skills/_data
+@@ after
+   [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_postgres_data/_data
++  [artex] {WORK}/root/var/lib/docker/volumes/failsafe-artex_artex_data/_data
++  [artex] {WORK}/root/var/lib/docker/volumes/failsafe-artex_artex_key/_data
++  [artex] {WORK}/root/var/lib/docker/volumes/failsafe-artex_pgdata/_data
+@@ after
+   [pentagi] {WORK}/root/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data
++  [artex] {WORK}/root/var/lib/docker/volumes/scopeweaver-pg/_data
++  [artex] {WORK}/root/var/lib/docker/volumes/scopeweaver_pgdata/_data
+@@ after
+   [antigravity] {WORK}/root/home/alice/.gemini/config
++  [artex] {WORK}/root/home/alice/ARTEX/.env
++  [artex] {WORK}/root/home/alice/ARTEX/artex.log
++  [artex] {WORK}/root/home/alice/ARTEX/config.json
++  [artex] {WORK}/root/home/alice/ARTEX/data
++  [artex] {WORK}/root/home/alice/ARTEX/jwt.key
++  [artex] {WORK}/root/home/alice/ARTEX/keys
++  [artex] {WORK}/root/home/alice/ARTEX/secret.key
++  [artex] {WORK}/root/home/alice/ARTEX/skills
++  [artex] {WORK}/root/home/alice/scopeweaver/.env
++  [artex] {WORK}/root/home/alice/scopeweaver/config.json
++  [artex] {WORK}/root/home/alice/scopeweaver/data
++  [artex] {WORK}/root/home/alice/scopeweaver/jwt.key
++  [artex] {WORK}/root/home/alice/scopeweaver/scopeweaver.log
++  [artex] {WORK}/root/home/alice/scopeweaver/skills
