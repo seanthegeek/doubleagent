@@ -13,8 +13,8 @@
 +    "collected": 1219,
 @@ after
      "error_read": 0,
--    "collected_bytes": 30164
-+    "collected_bytes": 30702
+-    "collected_bytes": 30586
++    "collected_bytes": 31124
 @@ after
          "source": "{WORK}/root/home/alice/.bashrc.d/agents",
          "line": 1,

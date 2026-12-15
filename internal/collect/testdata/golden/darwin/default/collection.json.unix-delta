@@ -14,7 +14,7 @@
 @@ after
      "error_read": 0,
 -    "collected_bytes": 26017
-+    "collected_bytes": 30164
++    "collected_bytes": 30586
 @@ after
    "docker": {
 -    "volumes_found": 4,

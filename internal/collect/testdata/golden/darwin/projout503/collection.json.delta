@@ -14,5 +14,5 @@
 +    "collected": 1212,
 @@ after
      "error_read": 0,
--    "collected_bytes": 30164
-+    "collected_bytes": 30170
+-    "collected_bytes": 30586
++    "collected_bytes": 30592

@@ -6,7 +6,7 @@ summary:    {OUT}/{NAME}.collection.json
 log:        {OUT}/{NAME}.log
 users:      12
 projects:   0
-collected:  1021 files, 25728 bytes (25.1 KiB)
+collected:  1021 files, 26150 bytes (25.5 KiB)
 skipped:    435 excluded, 1 too large, 0 secret, 2 special
 errors:     0 (0 error_copy, 0 error_read)
 relocation: 370 hints in 143 files searched, 28 resolved; see docs/relocation.md
