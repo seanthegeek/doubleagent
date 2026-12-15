@@ -873,24 +873,24 @@ None found for named pipes: a search for `mkfifo` and `Mkfifo` in the Go source 
 ### What the operating system records
 
 - Requests to a web target, the upload names and the poisoning payloads appear in the target's
-  [web server access logs](offensive-frameworks.md#web-server-access-logs), with the User-Agents
+  [web server access logs](os-traces.md#web-server-access-logs), with the User-Agents
   and marker above.
-- Callback lookups appear as [DNS queries](offensive-frameworks.md#dns-queries) from the target to
+- Callback lookups appear as [DNS queries](os-traces.md#dns-queries) from the target to
   the callback domains.
-- Uploaded files on a target appear in [file creation](offensive-frameworks.md#file-creation)
+- Uploaded files on a target appear in [file creation](os-traces.md#file-creation)
   records; an `authorized_keys` or cron change in the
-  [persistence locations](offensive-frameworks.md#persistence-locations).
-- On the operator's host, the unit in [service install](offensive-frameworks.md#service-install)
-  and [persistence locations](offensive-frameworks.md#persistence-locations), the commands in
-  [process creation](offensive-frameworks.md#process-creation), and the `/tmp` files under
-  [temp directories](offensive-frameworks.md#temp-directories).
+  [persistence locations](os-traces.md#persistence-locations).
+- On the operator's host, the unit in [service install](os-traces.md#service-install)
+  and [persistence locations](os-traces.md#persistence-locations), the commands in
+  [process creation](os-traces.md#process-creation), and the `/tmp` files under
+  [temp directories](os-traces.md#temp-directories).
 - Scanners the prompt names, with flags the model completes:
-  [nmap](offensive-frameworks.md#nmap), [ffuf](offensive-frameworks.md#ffuf),
-  [nuclei](offensive-frameworks.md#nuclei-and-interactsh) ([`agent_prompt.go:186-192`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/agent_prompt.go#L186-L192)),
-  [sqlmap](offensive-frameworks.md#sqlmap) ([`agent_prompt.go:176`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/agent_prompt.go#L176)),
-  [gobuster](offensive-frameworks.md#gobuster), [nikto](offensive-frameworks.md#nikto)
+  [nmap](scanners.md#nmap), [ffuf](scanners.md#ffuf),
+  [nuclei](scanners.md#nuclei-and-interactsh) ([`agent_prompt.go:186-192`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/agent_prompt.go#L186-L192)),
+  [sqlmap](scanners.md#sqlmap) ([`agent_prompt.go:176`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/agent_prompt.go#L176)),
+  [gobuster](scanners.md#gobuster), [nikto](scanners.md#nikto)
   ([`agent_prompt.go:815`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/agent_prompt.go#L815)) and
-  [wpscan](offensive-frameworks.md#wpscan) ([`agent_prompt.go:873`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/agent_prompt.go#L873)).
+  [wpscan](scanners.md#wpscan) ([`agent_prompt.go:873`](https://github.com/xalgorix/xalgorix/blob/69b2b01df835e4debc9559499ff58d18158924dd/internal/agent/agent_prompt.go#L873)).
 
 What points to Xalgorix on a target is the pair of fixed User-Agents, the `XALG0R1XTEST` marker and
 the shell file names, all of which a person can also send. The records that tie a target's logs to

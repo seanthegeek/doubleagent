@@ -206,8 +206,26 @@ nav:
       - research/windsurf.md
       - research/xalgorix.md
       - research/zed.md
-      - research/frameworks.md
-      - research/offensive-frameworks.md
+      - Agent frameworks:
+          - research/frameworks.md
+          - research/frameworks/atomic-agents.md
+          - research/frameworks/autogen-libraries.md
+          - research/frameworks/intentkit.md
+          - research/frameworks/langgraph.md
+          - research/frameworks/logfire.md
+          - research/frameworks/microsoft-agent-framework.md
+          - research/frameworks/pydantic-ai-library.md
+          - research/frameworks/semantic-kernel.md
+          - research/frameworks/taskweaver.md
+      - AI penetration-testing tools:
+          - research/offensive-frameworks.md
+          - research/offensive-frameworks/artemis.md
+          - research/offensive-frameworks/cyberstrikeai.md
+          - research/offensive-frameworks/hexstrike-ai.md
+          - research/offensive-frameworks/mcp-kali-server.md
+          - research/offensive-frameworks/villager.md
+      - research/scanners.md
+      - research/os-traces.md
       - C2 frameworks:
           - research/c2-frameworks.md
           - research/c2-frameworks/adaptixc2.md

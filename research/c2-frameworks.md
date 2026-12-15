@@ -50,7 +50,7 @@ The cells are short forms of the pages; each page gives the paths, values and ci
 
 What Linux, macOS and Windows record for each kind of trace these frameworks leave (a service
 install, a scheduled task, a named pipe, a DNS query, a web server log line) is described once, in
-[Where the operating system records these traces in `offensive-frameworks.md`](offensive-frameworks.md#where-the-operating-system-records-these-traces);
+[Where the operating system records these traces in `offensive-frameworks.md`](os-traces.md);
 each page links the sections it needs. The scanners that AI penetration-testing tools drive against
 a target, often beside a C2 framework, and the traces each leaves are in
-[Scanners the agents drive in `offensive-frameworks.md`](offensive-frameworks.md#scanners-the-agents-drive).
+[Scanners the agents drive in `offensive-frameworks.md`](scanners.md).

@@ -316,22 +316,22 @@ Agent build defaults, each a `Makefile` variable or a command-line flag of the a
 ### What the operating system records
 
 - Agent and shell starts, spawn-to processes and PowerShell module command lines:
-  [Process creation](../offensive-frameworks.md#process-creation).
-- PowerShell module scripts: [Script execution](../offensive-frameworks.md#script-execution).
-- SMB peer-to-peer pipes: [Named pipes](../offensive-frameworks.md#named-pipes).
+  [Process creation](../os-traces.md#process-creation).
+- PowerShell module scripts: [Script execution](../os-traces.md#script-execution).
+- SMB peer-to-peer pipes: [Named pipes](../os-traces.md#named-pipes).
 - The minidump temporary file and module output files:
-  [File creation](../offensive-frameworks.md#file-creation) and
-  [Temp directories](../offensive-frameworks.md#temp-directories).
+  [File creation](../os-traces.md#file-creation) and
+  [Temp directories](../os-traces.md#temp-directories).
 - Crontab, `~/.bashrc`, `/etc/ld.so.preload` and Run-key persistence:
-  [Persistence locations](../offensive-frameworks.md#persistence-locations).
+  [Persistence locations](../os-traces.md#persistence-locations).
 - A service made through `Invoke-WMILM`:
-  [Service install](../offensive-frameworks.md#service-install).
+  [Service install](../os-traces.md#service-install).
 - Commands run through `/bin/sh -c` are not typed into an interactive shell:
-  [Shells](../offensive-frameworks.md#shells).
+  [Shells](../os-traces.md#shells).
 - Agent check-ins seen by a proxy or web server in the path:
-  [Web server access logs](../offensive-frameworks.md#web-server-access-logs); module script
-  downloads: [DNS queries](../offensive-frameworks.md#dns-queries).
-- The agent binary having run: [Execution records](../offensive-frameworks.md#execution-records).
+  [Web server access logs](../os-traces.md#web-server-access-logs); module script
+  downloads: [DNS queries](../os-traces.md#dns-queries).
+- The agent binary having run: [Execution records](../os-traces.md#execution-records).
 
 ### When the server runs on a compromised host
 

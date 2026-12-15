@@ -719,8 +719,8 @@ or, in local mode, on the operator's host.
   [container/Dockerfile:72-76](https://github.com/oritera/Cairn/blob/8e7e0ea67552383851dfcabfba0c4e9c8d007878/container/Dockerfile#L72-L76)); the instructions name nuclei,
   ffuf, impacket, chisel and proxychains ([container/AGENTS.md:13-29](https://github.com/oritera/Cairn/blob/8e7e0ea67552383851dfcabfba0c4e9c8d007878/container/AGENTS.md#L13-L29)).
   No flag for any of them is fixed, so each leaves its own defaults, described under
-  [nuclei and interactsh](offensive-frameworks.md#nuclei-and-interactsh),
-  [nikto](offensive-frameworks.md#nikto) and [ffuf](offensive-frameworks.md#ffuf).
+  [nuclei and interactsh](scanners.md#nuclei-and-interactsh),
+  [nikto](scanners.md#nikto) and [ffuf](scanners.md#ffuf).
 - Flag submission goes to the competition platform's address, as a `POST` to
   `/api/submit` with an `Agent-Token` header
   ([SKILL.md:14-17](https://github.com/oritera/Cairn/blob/8e7e0ea67552383851dfcabfba0c4e9c8d007878/container/.agents/skills/tsec-actions/SKILL.md#L14-L17)), not to a
@@ -729,19 +729,19 @@ or, in local mode, on the operator's host.
 ### What the operating system records
 
 On a target, only what the model's commands cause: requests in
-[web server access logs](offensive-frameworks.md#web-server-access-logs), logons in
-[authentication logs](offensive-frameworks.md#authentication-logs), and commands in
-[shells](offensive-frameworks.md#shells) and
-[process creation](offensive-frameworks.md#process-creation) records when the model gets a shell.
+[web server access logs](os-traces.md#web-server-access-logs), logons in
+[authentication logs](os-traces.md#authentication-logs), and commands in
+[shells](os-traces.md#shells) and
+[process creation](os-traces.md#process-creation) records when the model gets a shell.
 The worker's `TZ=Asia/Shanghai` can show in a tool's output that prints local time (inference).
 
 On the operator's host, each step is a process whose command line holds the agent's
 permission-bypass flag and the whole prompt, prefixed in container mode by `timeout -k 5s <N>s`
-inside `docker exec` ([process creation](offensive-frameworks.md#process-creation);
+inside `docker exec` ([process creation](os-traces.md#process-creation);
 [containers.py:184-195](https://github.com/oritera/Cairn/blob/8e7e0ea67552383851dfcabfba0c4e9c8d007878/cairn/src/cairn/dispatcher/runtime/containers.py#L184-L195),
 [claudecode.py:38-51](https://github.com/oritera/Cairn/blob/8e7e0ea67552383851dfcabfba0c4e9c8d007878/cairn/src/cairn/dispatcher/workers/adapters/claudecode.py#L38-L51)), and
 the `/tmp/cairn-*` folders in local mode follow the host's
-[temp directory](offensive-frameworks.md#temp-directories) cleanup.
+[temp directory](os-traces.md#temp-directories) cleanup.
 
 ## Confidence
 

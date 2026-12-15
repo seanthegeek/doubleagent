@@ -118,14 +118,14 @@ system/user proxy failures" (9 April 2025), "System proxy support for Linux and 
 
 ### What the operating system records
 
-- The CreateService BOF: [Service install](../offensive-frameworks.md#service-install).
+- The CreateService BOF: [Service install](../os-traces.md#service-install).
 - ShovelNG through a LOLBIN or an uploaded executable:
-  [Process creation](../offensive-frameworks.md#process-creation) and
-  [Execution records](../offensive-frameworks.md#execution-records).
-- PSPipeJack's PowerShell use: [Script execution](../offensive-frameworks.md#script-execution).
-- A dropped driver or shortcut file: [File creation](../offensive-frameworks.md#file-creation).
+  [Process creation](../os-traces.md#process-creation) and
+  [Execution records](../os-traces.md#execution-records).
+- PSPipeJack's PowerShell use: [Script execution](../os-traces.md#script-execution).
+- A dropped driver or shortcut file: [File creation](../os-traces.md#file-creation).
 - Implant HTTP traffic through a proxy:
-  [Web server access logs](../offensive-frameworks.md#web-server-access-logs).
+  [Web server access logs](../os-traces.md#web-server-access-logs).
 
 ### When the server runs on a compromised host
 

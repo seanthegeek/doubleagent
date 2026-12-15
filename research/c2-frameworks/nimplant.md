@@ -263,21 +263,21 @@ to the listener and serves a placeholder page for the rest
 ### What the operating system records
 
 - Running the dropped executable or DLL, and the self-delete's stream rename:
-  [Execution records](../offensive-frameworks.md#execution-records) and
-  [File creation](../offensive-frameworks.md#file-creation).
+  [Execution records](../os-traces.md#execution-records) and
+  [File creation](../os-traces.md#file-creation).
 - `shell`, `run` and the `rundll32.exe` sacrificial process:
-  [Process creation](../offensive-frameworks.md#process-creation).
+  [Process creation](../os-traces.md#process-creation).
 - `powershell` run in the implant's own process:
-  [Script execution](../offensive-frameworks.md#script-execution), keeping in mind that the
+  [Script execution](../os-traces.md#script-execution), keeping in mind that the
   default AMSI and ETW patches act inside that process.
 - A `reg add` under a startup key, or anything the operator sets up by hand:
-  [Persistence locations](../offensive-frameworks.md#persistence-locations),
-  [Scheduled tasks](../offensive-frameworks.md#scheduled-tasks) and
-  [Service install](../offensive-frameworks.md#service-install).
+  [Persistence locations](../os-traces.md#persistence-locations),
+  [Scheduled tasks](../os-traces.md#scheduled-tasks) and
+  [Service install](../os-traces.md#service-install).
 - The callbacks, where they pass a proxy or web server that logs them:
-  [Web server access logs](../offensive-frameworks.md#web-server-access-logs) and, for a
-  `hostname` setting, [DNS queries](../offensive-frameworks.md#dns-queries).
-- Temp folders are untouched: [Temp directories](../offensive-frameworks.md#temp-directories)
+  [Web server access logs](../os-traces.md#web-server-access-logs) and, for a
+  `hostname` setting, [DNS queries](../os-traces.md#dns-queries).
+- Temp folders are untouched: [Temp directories](../os-traces.md#temp-directories)
   applies only to files the operator placed there.
 
 ### When the server runs on a compromised host
@@ -289,7 +289,7 @@ Then the host holds, under the folder the server was started from and the folder
 implants built in `client/bin/` or `client-rs/bin/`. The management interface listens on
 `127.0.0.1:31337` with no login, and the listener on port 80 or 443. With the example Docker
 setup the same files sit in the repository folder on the host. No temp file is left. See
-[Shells](../offensive-frameworks.md#shells) for the shell history that would record the
+[Shells](../os-traces.md#shells) for the shell history that would record the
 `nimplant.py` command lines.
 
 ## Attribution

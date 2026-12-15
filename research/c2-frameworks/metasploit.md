@@ -239,7 +239,7 @@ Temp files on the operator host include `msf-db-nmap-*.xml` under `.msf4/local`
 path would be too long, `/tmp/msfdb-<uid>-<16 hex digits>`
 ([managed_cluster.rb:434-441](https://github.com/rapid7/metasploit-framework/blob/0cb61395ce76dbc5e286b20308cb152b308c4571/lib/msfdb_helpers/managed_cluster.rb#L434-L441)). Whether each is removed when the program
 exits was not traced; a killed process leaves them. See
-[Temp directories](../offensive-frameworks.md#temp-directories) for whether a temp file survives a
+[Temp directories](../os-traces.md#temp-directories) for whether a temp file survives a
 reboot.
 
 ## Victim host
@@ -374,26 +374,26 @@ Every value above is an option the operator can set.
 ### What the operating system records
 
 - Service creation by psexec, `getsystem` and the `service` module:
-  [Service install](../offensive-frameworks.md#service-install).
-- The `task_scheduler` module: [Scheduled tasks](../offensive-frameworks.md#scheduled-tasks).
+  [Service install](../os-traces.md#service-install).
+- The `task_scheduler` module: [Scheduled tasks](../os-traces.md#scheduled-tasks).
 - `rundll32.exe <temp>\<name>.dll,a /p:<name>`, `cmd.exe /c echo ... > \\.\pipe\<name>`,
   `notepad.exe` started to migrate into, and the psexec batch file:
-  [Process creation](../offensive-frameworks.md#process-creation).
-- The `getsystem` and `msf-pipe` pipes: [Named pipes](../offensive-frameworks.md#named-pipes).
+  [Process creation](../os-traces.md#process-creation).
+- The `getsystem` and `msf-pipe` pipes: [Named pipes](../os-traces.md#named-pipes).
 - Files dropped in `%TEMP%`, `\Windows\Temp`, `ADMIN$` and `/tmp`:
-  [File creation](../offensive-frameworks.md#file-creation) and
-  [Temp directories](../offensive-frameworks.md#temp-directories).
+  [File creation](../os-traces.md#file-creation) and
+  [Temp directories](../os-traces.md#temp-directories).
 - PowerShell-based delivery and the registry module's launcher:
-  [Script execution](../offensive-frameworks.md#script-execution).
+  [Script execution](../os-traces.md#script-execution).
 - Run keys, Startup folder, cron, systemd, `rc.local`, `.bashrc`, autostart and launchd entries:
-  [Persistence locations](../offensive-frameworks.md#persistence-locations) and
-  [Shells](../offensive-frameworks.md#shells).
+  [Persistence locations](../os-traces.md#persistence-locations) and
+  [Shells](../os-traces.md#shells).
 - Running the dropped executables:
-  [Execution records](../offensive-frameworks.md#execution-records).
+  [Execution records](../os-traces.md#execution-records).
 - The staging paths and User-Agent in a web or proxy log:
-  [Web server access logs](../offensive-frameworks.md#web-server-access-logs). psexec and
+  [Web server access logs](../os-traces.md#web-server-access-logs). psexec and
   `ssh_key` log in to the target:
-  [Authentication logs](../offensive-frameworks.md#authentication-logs).
+  [Authentication logs](../os-traces.md#authentication-logs).
 
 ### When the server runs on a compromised host
 

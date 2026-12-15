@@ -377,18 +377,18 @@ listens on 7443 with a self-signed certificate whose subject is `O=Mythic`
 ### What the operating system records
 
 - `jump_psexec`'s service creation and start:
-  [Service install](../offensive-frameworks.md#service-install).
+  [Service install](../os-traces.md#service-install).
 - Copies over `ADMIN$`, the MSBuild project and `persist_launchd`'s property list:
-  [File creation](../offensive-frameworks.md#file-creation).
+  [File creation](../os-traces.md#file-creation).
 - The `rundll32.exe` sacrificial process, `cmd.exe /S /c`, MSBuild started through WMI, and
-  Poseidon's `/bin/bash`: [Process creation](../offensive-frameworks.md#process-creation); a bash
+  Poseidon's `/bin/bash`: [Process creation](../os-traces.md#process-creation); a bash
   reading commands on standard input is not an interactive shell, see
-  [Shells](../offensive-frameworks.md#shells).
-- UUID-named pipes: [Named pipes](../offensive-frameworks.md#named-pipes).
+  [Shells](../os-traces.md#shells).
+- UUID-named pipes: [Named pipes](../os-traces.md#named-pipes).
 - Launch agents, launch daemons and services:
-  [Persistence locations](../offensive-frameworks.md#persistence-locations).
+  [Persistence locations](../os-traces.md#persistence-locations).
 - `POST /data` with the default user agent, through a proxy or web server in front of the
-  listener: [Web server access logs](../offensive-frameworks.md#web-server-access-logs).
+  listener: [Web server access logs](../os-traces.md#web-server-access-logs).
 
 ### When the server runs on a compromised host
 

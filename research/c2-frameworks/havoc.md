@@ -212,7 +212,7 @@ The logs are `teamserver.log` and the console logs under the loot folder (see
 
 The build folder is the literal `/tmp`, not the system's temporary-folder setting. Whether a file
 in `/tmp` survives a reboot depends on the host: see
-[Temp directories](../offensive-frameworks.md#temp-directories).
+[Temp directories](../os-traces.md#temp-directories).
 
 ## Victim host
 
@@ -311,20 +311,20 @@ host as its Common Name ([teamserver.go:135](https://github.com/HavocFramework/H
 ### What the operating system records
 
 - `shell`, `powershell` and the spawn-to process are process starts:
-  [Process creation](../offensive-frameworks.md#process-creation); PowerShell run with script
-  logging on: [Script execution](../offensive-frameworks.md#script-execution).
+  [Process creation](../os-traces.md#process-creation); PowerShell run with script
+  logging on: [Script execution](../os-traces.md#script-execution).
 - The SMB pivot pipe and the .NET output pipe:
-  [Named pipes](../offensive-frameworks.md#named-pipes).
+  [Named pipes](../os-traces.md#named-pipes).
 - `CreateProcessWithLogonW` and `CreateProcessWithTokenW`:
-  [Authentication logs](../offensive-frameworks.md#authentication-logs).
+  [Authentication logs](../os-traces.md#authentication-logs).
 - A service executable installed by the operator or a module:
-  [Service install](../offensive-frameworks.md#service-install) and
-  [Persistence locations](../offensive-frameworks.md#persistence-locations).
+  [Service install](../os-traces.md#service-install) and
+  [Persistence locations](../os-traces.md#persistence-locations).
 - A delivered `.exe` or `.dll` that runs:
-  [Execution records](../offensive-frameworks.md#execution-records) and
-  [File creation](../offensive-frameworks.md#file-creation).
+  [Execution records](../os-traces.md#execution-records) and
+  [File creation](../os-traces.md#file-creation).
 - The User-Agent, method and path on a web proxy or redirector in front of the teamserver:
-  [Web server access logs](../offensive-frameworks.md#web-server-access-logs).
+  [Web server access logs](../os-traces.md#web-server-access-logs).
 
 ### When the server runs on a compromised host
 
@@ -336,7 +336,7 @@ listed under [Logs and temp files](#logs-and-temp-files). The build grants the b
 `cap_net_bind_service` capability with `sudo setcap` so it can bind low ports
 ([makefile:13](https://github.com/HavocFramework/Havoc/blob/c84f7755a8b1c0f737576bdd3a0e982a296012f1/makefile#L13)). The start command, from shell history or a service
 definition, shows which folder was the working folder; see
-[Shells](../offensive-frameworks.md#shells).
+[Shells](../os-traces.md#shells).
 
 ## Attribution
 
