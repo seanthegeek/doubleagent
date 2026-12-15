@@ -50,11 +50,15 @@ authorship; the original can no longer be compared. The mirror has one later com
 touches `.env.example`, `README.md`, `docker-compose.yml`, `selfupdate/github.go`,
 `selfupdate/github_test.go` and `selfupdate/stage.go`; its content was not read.
 
-Software Heritage holds an origin record for the original: the API query
-[`origin/https://github.com/Autumn-27/ARTEX/get/`](https://archive.softwareheritage.org/api/1/origin/https://github.com/Autumn-27/ARTEX/get/),
-saved by the maintainer on 2026-12-15, returned the origin `https://github.com/Autumn-27/ARTEX`
-with visit type `git` and SWHID `swh:1:ori:111eda8b81a7f6ed7d0185e695bcb2e7da4ce159`. That shows
-the original was archived, not that U's commit is in the archive.
+Software Heritage archived the original (origin SWHID
+`swh:1:ori:111eda8b81a7f6ed7d0185e695bcb2e7da4ce159`). Its only full visit, visit 1 on
+2026-10-07 at 14:25:51 UTC, saved snapshot `f678847b038f94dc4e3dfccb11bad9db7d3d5775`
+([visit](https://archive.softwareheritage.org/api/1/origin/https://github.com/Autumn-27/ARTEX/visit/latest/?require_snapshot=true)),
+in which `refs/heads/main` is `e6ec56999175509551a1e43a3ee3b053d0941bd9`, U's commit
+([snapshot](https://archive.softwareheritage.org/api/1/snapshot/f678847b038f94dc4e3dfccb11bad9db7d3d5775/)).
+The snapshot's `refs/tags/v0.3.15` is the annotated tag object
+`7d8c1358cfcf73601a00e9edb39184f1eae2f715`, whose target was not read. The maintainer saved both
+API answers on 2026-12-15.
 
 Other forks and mirrors of ARTEX exist on GitHub; they were not read.
 
@@ -176,7 +180,8 @@ name as a string.
 
 #### Docker volumes
 
-Four kinds of volume hold ARTEX state; their names per version are in
+Four kinds of volume hold ARTEX state, listed below by their catalog patterns, `artex*_pgdata`
+first; their names per version are in
 [Where each version keeps its state](#where-each-version-keeps-its-state). Compose prefixes a
 volume that has no `name:` with the project name (Docker's
 [Compose file volumes](https://docs.docker.com/reference/compose-file/volumes/) says a set name
@@ -550,9 +555,8 @@ Alliance
 ([Trojanized Offensive AI Tooling: The ARTEX Docker Backdoor](https://labs.cloudsecurityalliance.org/research/csa-research-note-trojanized-offensive-ai-tooling-20261106-c/),
 2026-11-06) that "Any deployment that used `tomicdd/artex` or `congdonglinux/artex` should be
 treated as fully compromised". The image names a Compose file pulls are in the server image row
-of [Where each version keeps its state](#where-each-version-keeps-its-state); the collected
-`docker-compose.yml` is not part of the catalog, so the name is read from the install folder by
-hand.
+of [Where each version keeps its state](#where-each-version-keeps-its-state); the image an
+install used is named in its install folder's `docker-compose.yml`.
 
 ### Network defaults
 
@@ -597,7 +601,7 @@ reachable on the host".
   and the lower-case project name of a folder named `ARTEX` is inferred from the page's rule.
 - The forks' session ids, delete handling, database tables and secret columns were not re-read;
   they are stated for U.
-- Not determined: whether Software Heritage's archive of the original holds U's commit; who controls each
+- Not determined: which commit the original's `v0.3.15` tag points to; who controls each
   published image name and the `Autumn-27` account now; what the mirror's later commit changes in
   content; the files go-mitmproxy writes under `traffic/_ca/` besides those named; the User-Agent of
   B's prober when no assessment identity is set, which is the Go library's own; whether R, F, B
