@@ -130,7 +130,7 @@
     "error_copy": 0,
     "skipped_unmatched_volume": 1,
     "error_read": 0,
-    "collected_bytes": 27294
+    "collected_bytes": 27325
   },
   "docker": {
     "volumes_found": 4,
@@ -1488,6 +1488,14 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 141,
+        "variable": "PENTAGI_DATA_DIR",
+        "agent": "pentagi",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 142,
         "variable": "PI_CODING_AGENT_SESSION_DIR",
         "agent": "pi",
         "value": ""
@@ -1495,7 +1503,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 142,
+        "line": 143,
         "variable": "QWEN_CODE_MCP_APPROVALS_PATH",
         "agent": "qwen-code",
         "value": ""
@@ -1503,7 +1511,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 143,
+        "line": 144,
         "variable": "QWEN_CODE_TRUSTED_FOLDERS_PATH",
         "agent": "qwen-code",
         "value": ""
@@ -1511,7 +1519,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 144,
+        "line": 145,
         "variable": "QWEN_HOME",
         "agent": "qwen-code",
         "value": ""
@@ -1519,7 +1527,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 145,
+        "line": 146,
         "variable": "QWEN_RUNTIME_DIR",
         "agent": "qwen-code",
         "value": ""
@@ -1527,7 +1535,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 146,
+        "line": 147,
         "variable": "WEIXIN_STATE_DIR",
         "agent": "qwen-code",
         "value": ""
@@ -1535,7 +1543,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 147,
+        "line": 148,
         "variable": "QWEN_LIVE_DATA_DIR",
         "agent": "qwen-live",
         "value": ""
@@ -1543,17 +1551,9 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 148,
+        "line": 149,
         "variable": "QWEN_LIVE_DISCOVERY_DIR",
         "agent": "qwen-live",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 149,
-        "variable": "CACHE_PATH",
-        "agent": "shellgpt",
         "value": ""
       },
       {
@@ -1568,7 +1568,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 150,
-        "variable": "CHAT_CACHE_PATH",
+        "variable": "CACHE_PATH",
         "agent": "shellgpt",
         "value": ""
       },
@@ -1576,7 +1576,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 151,
-        "variable": "OPENAI_FUNCTIONS_PATH",
+        "variable": "CHAT_CACHE_PATH",
         "agent": "shellgpt",
         "value": ""
       },
@@ -1584,7 +1584,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 152,
-        "variable": "ROLE_STORAGE_PATH",
+        "variable": "OPENAI_FUNCTIONS_PATH",
         "agent": "shellgpt",
         "value": ""
       },
@@ -1592,6 +1592,14 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 153,
+        "variable": "ROLE_STORAGE_PATH",
+        "agent": "shellgpt",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 154,
         "variable": "STRIX_MCP_CONFIG",
         "agent": "strix",
         "value": ""
@@ -1599,7 +1607,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 154,
+        "line": 155,
         "variable": "TABBY_MODEL_CACHE_ROOT",
         "agent": "tabby",
         "value": ""
@@ -1607,7 +1615,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 155,
+        "line": 156,
         "variable": "TABBY_ROOT",
         "agent": "tabby",
         "value": ""
@@ -1615,7 +1623,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 156,
+        "line": 157,
         "variable": "TWINNY_NODE_DIR",
         "agent": "twinny",
         "value": ""
@@ -1623,7 +1631,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 157,
+        "line": 158,
         "variable": "VSCODE_AGENT_FOLDER",
         "agent": "vscode",
         "value": ""
@@ -1631,16 +1639,8 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 158,
-        "variable": "BASH_ENV",
-        "agent": "shared",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 159,
-        "variable": "BASH_IT_CUSTOM",
+        "variable": "BASH_ENV",
         "agent": "shared",
         "value": ""
       },
@@ -1656,7 +1656,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 160,
-        "variable": "ENV",
+        "variable": "BASH_IT_CUSTOM",
         "agent": "shared",
         "value": ""
       },
@@ -1664,7 +1664,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 161,
-        "variable": "OMF_CONFIG",
+        "variable": "ENV",
         "agent": "shared",
         "value": ""
       },
@@ -1672,7 +1672,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 162,
-        "variable": "XDG_CACHE_HOME",
+        "variable": "OMF_CONFIG",
         "agent": "shared",
         "value": ""
       },
@@ -1680,7 +1680,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 163,
-        "variable": "XDG_CONFIG_HOME",
+        "variable": "XDG_CACHE_HOME",
         "agent": "shared",
         "value": ""
       },
@@ -1688,7 +1688,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 164,
-        "variable": "XDG_DATA_HOME",
+        "variable": "XDG_CONFIG_HOME",
         "agent": "shared",
         "value": ""
       },
@@ -1696,7 +1696,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 165,
-        "variable": "XDG_STATE_HOME",
+        "variable": "XDG_DATA_HOME",
         "agent": "shared",
         "value": ""
       },
@@ -1704,7 +1704,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 166,
-        "variable": "ZDOTDIR",
+        "variable": "XDG_STATE_HOME",
         "agent": "shared",
         "value": ""
       },
@@ -1712,6 +1712,14 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 167,
+        "variable": "ZDOTDIR",
+        "agent": "shared",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 168,
         "variable": "ZSH_CUSTOM",
         "agent": "shared",
         "value": ""

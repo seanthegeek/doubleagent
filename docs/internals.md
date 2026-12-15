@@ -19,7 +19,7 @@ authority for its details; `go list ./...` lists the packages.
 ### A collection run
 
 `doubleagent collect` reads the seven catalog tables, finds the homes of the host or of
-a mounted image (`-r`), walks every catalog line in every home, then the Docker and
+a mounted image (`-r`), walks every `CATALOG` line in every home, then the Docker and
 Podman volumes and the projects the agents' own state names, searches the startup
 files for variables that move an agent's files, and writes the staging directory, with
 its manifest, log and `collection.json`, into one gzipped tar archive and its SHA-256.

@@ -21,13 +21,14 @@ for.
 
 The walk is the collection walk with the copy step removed, and it honours
 `-r`, `-u`, `-p`, `--full`, `--no-docker` and `--no-projects` as a
-collection does. Homes are found as for a collection. Every catalog line is
-tried against every home, [nested entries](coverage.md#nested-entries)
-claim their subtrees from the entry that encloses them, and the default
-exclusions prune their subtrees (not with `--full`), so the counts cover
-what a collection would take. Regular files are counted with their size and
-modification time from the file itself; symlinks, junctions and special
-files are neither followed nor counted. Docker and Podman volumes are found
+collection does. Homes are found as for a collection. Every home path in
+the catalog is tried against every home,
+[nested entries](coverage.md#nested-entries) claim their subtrees from the
+entry that encloses them, and the default exclusions prune their subtrees
+(not with `--full`), so the counts cover what a collection would take.
+Regular files are counted with their size and modification time from the
+file itself; symlinks, junctions and special files are neither followed nor
+counted. Docker and Podman volumes are found
 as in [Docker volumes](docker.md), and a volume whose name matches an agent
 is walked like a home. The homes are walked last, after the volumes and
 project discovery, so the progress lines come in that order.

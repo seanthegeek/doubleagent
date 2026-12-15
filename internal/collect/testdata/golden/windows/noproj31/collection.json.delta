@@ -80,8 +80,8 @@
 +    "skipped_excluded": 410,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27294
-+    "collected_bytes": 23668
+-    "collected_bytes": 27325
++    "collected_bytes": 23699
 @@ after
          "source": "{WORK}\\root\\Users\\alice\\Documents\\WindowsPowerShell\\Microsoft.PowerShell_profile.ps1",
          "line": 1,

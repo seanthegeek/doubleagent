@@ -126,7 +126,7 @@ func TestMatcherOfTheBundledCatalog(t *testing.T) {
 			t.Fatal("first-segment test wrong for .claude or notes")
 		}
 	})
-	t.Run("agents come in table order, which the loader sorts by name", func(t *testing.T) {
+	t.Run("agents of the bundled catalog start at agent-zero and are sorted by name", func(t *testing.T) {
 		agents := matcher.Agents()
 		if len(agents) == 0 || agents[0] != "agent-zero" || !slices.IsSorted(agents) {
 			t.Fatalf("agents start %v, sorted: %v", agents[:min(3, len(agents))], slices.IsSorted(agents))
@@ -138,5 +138,22 @@ func TestNewMatcherRefusesAGlobWithoutASegment(t *testing.T) {
 	_, err := NewMatcher(&Tables{Catalog: []Entry{{Agent: "x", Glob: "/"}}})
 	if err == nil {
 		t.Fatal("no error for a glob of only a slash")
+	}
+}
+
+func TestAgentsListsEveryAgentAHomeProjectOrVolumeLineNames(t *testing.T) {
+	tables := &Tables{
+		Catalog:        []Entry{{Agent: "home-b", Glob: ".b"}, {Agent: "three", Glob: ".three"}},
+		ProjectCatalog: []Entry{{Agent: "project-only", Glob: ".p"}, {Agent: "three", Glob: ".three-p"}},
+		DockerVolumes:  []Entry{{Agent: "a-volume-only", Glob: "*a_data"}, {Agent: "three", Glob: "*three_data"}},
+		RelocationVars: []RelocationVar{{Agent: "relocation-only", Variable: "RELOCATION_ONLY_HOME"}},
+	}
+	matcher, err := NewMatcher(tables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"a-volume-only", "home-b", "project-only", "three"}
+	if got := matcher.Agents(); !slices.Equal(got, want) {
+		t.Fatalf("agents %v, want %v", got, want)
 	}
 }

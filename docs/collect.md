@@ -10,16 +10,19 @@ analysis commands (`doubleagent timeline` and the others on the
 [Analysing page](analyze.md)) read the archive later, on the analyst's
 workstation.
 
-What to look for comes from the catalog, the list of agents and where
-under a home each keeps its state (`doubleagent collect --list` prints
-it). Every catalog line is tried in every home, so an agent's macOS, Linux
-and Windows locations are all tried on every host, and a Windows image
-mounted on Linux or macOS is collected like a live Windows host. Besides
-the homes, a run also collects the project-level files of the working
-directories the agents' own state names (such as a repository's `.claude/`
-directory or `AGENTS.md`), the Docker and Podman named volumes that belong
-to known agents, and every startup file that names an environment variable
-able to move an agent's files elsewhere.
+What to look for comes from the catalog, the list of agents and the
+places each keeps its state: paths under a home directory or in a
+project, or Docker or Podman volume names (`doubleagent collect --list`
+prints it). Every home path is tried in every home, so an agent's macOS,
+Linux and Windows locations are all tried on every host, and a Windows
+image mounted on Linux or macOS is collected like a live Windows host.
+Besides the homes, a run also collects the project-level files of the
+working directories the agents' own state names (such as a repository's
+`.claude/` directory or `AGENTS.md`), tried in each project; the Docker
+and Podman named volumes whose names the catalog's volume patterns match
+([Matching and collection](docker.md#matching-and-collection)); and every
+startup file that names an environment variable able to move an agent's
+files elsewhere.
 
 Credential files are collected by default and flagged `secret: true` in the
 manifest, because the tokens in them show what an agent could reach;

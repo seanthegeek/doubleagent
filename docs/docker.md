@@ -30,6 +30,7 @@ specific as `*tabby*` and whose name sorts first:
 | `*ldr_data` | `local-deep-research` | `docker-compose.yml` | `/data` |
 | `*n8n-data`, `*n8n_data` | `n8n` | README `docker run`; the `get-n8n.sh` compose file (`n8n_n8n-data`) | `/home/node/.n8n` |
 | `*ollama*`, `*ollama_data`, `ollama` | `ollama` | `docs/docker.mdx`; the Local Deep Research compose file (`ollama_data`) | `/root/.ollama` |
+| `*pentagi-data`, `*pentagi-postgres-data`, `*pentagi-terminal-*-data` | `pentagi` | `docker-compose.yml` for the first two (Compose names them `<project>_...`); the server, through the Docker API, for `pentagi-terminal-<N>-data`, one per engagement (`<tenant>-` in front when a tenant is set) | `/opt/pentagi/data`, the server's data folder; `/var/lib/postgresql/data`, a PostgreSQL cluster; `/work`, the working folder of the engagement's worker container |
 | `*xalgorix-data` | `xalgorix` | README `docker run`; `docker-compose.yml` (Compose names it `<project>_xalgorix-data`) | `/data`, the data folder, which also holds the settings file `.xalgorix.env` |
 | `*hermes*`, `*letta*`, `*local-deep-research*`, `*nanobot*`, `*openhands*`, `*tabby*` | as named | inferred: these tools' documentation bind-mounts the home directory, and a named volume replacing it has the same layout | the tool's state directory |
 
@@ -39,17 +40,32 @@ mounts beside its compose file rather than in named volumes, and Langflow's
 whole PostgreSQL clusters; none of these is matched
 ([Agent frameworks and self-hosted platforms](coverage.md#agent-frameworks-and-self-hosted-platforms)).
 
-Decepticon's `decepticon*_postgres_data` and `decepticon*_neo4j_data` are
-matched, though each is a whole database cluster: a PostgreSQL cluster
-holding the model proxy's keys and spend log (and BloodHound's database with
-its `ad` profile), and a Neo4j data folder holding the engagement graph (the
-same pattern also takes BloodHound's `decepticon_bhce_neo4j_data`). Their
-files are copied one by one from a running database, so the copy is not
-guaranteed consistent; files over 256 MiB are skipped unless
-`--max-file-size 0` is given; and the analysis commands cannot read either
-database. Its `decepticon_neo4j_logs` and `decepticon_bhce_neo4j_logs`
-volumes are not matched
+Some matched volumes are whole database clusters:
+
+- Decepticon's `decepticon*_postgres_data`, a PostgreSQL cluster holding the
+  model proxy's keys and spend log (and BloodHound's database with its `ad`
+  profile), and `decepticon*_neo4j_data`, a Neo4j data folder holding the
+  engagement graph (the same pattern also takes BloodHound's
+  `decepticon_bhce_neo4j_data`);
+- PentAGI's `*pentagi-postgres-data`, a PostgreSQL cluster holding every
+  engagement's model conversations, tool calls and terminal input and
+  output, and the console's users and API tokens.
+
+Their files are copied one by one from a running database, so the copy is
+not guaranteed consistent; files over 256 MiB are skipped unless
+`--max-file-size 0` is given; and the analysis commands cannot read any of
+these databases.
+
+Volumes of these tools that are not matched, each recorded as
+`skipped_unmatched_volume`: Decepticon's `decepticon_neo4j_logs` and
+`decepticon_bhce_neo4j_logs`
 ([Agent frameworks and self-hosted platforms](coverage.md#agent-frameworks-and-self-hosted-platforms)).
+
+A PentAGI worker volume holds whatever the agents wrote in their working
+folder, so a folder there that a catalog exclusion matches, such as a
+top-level `tools`, is recorded as `skipped_excluded` unless `--full` is
+given, as [Matching and collection](#matching-and-collection) says
+([Worker volumes in `research/pentagi.md`](../research/pentagi.md#worker-volumes)).
 
 ## Where volumes are found
 
@@ -88,11 +104,14 @@ ignoring ASCII letter case on every platform. A matched volume is collected
 whole, logged as `  [AGENT] DIR/_data`: its rows have `user` `docker`,
 `home` the volume's `_data` directory and `agent` from the table, and its
 files are archived under `fs/<original path>` like any other. Exclusion and
-credential patterns apply relative to `_data`. The patterns written for a
-volume's root, such as `tmp/playwright` and `secrets.env`, start with
-`volume|` in the catalog and are tried only below a volume's `_data`, never
-under a home or a project; every other pattern is tried below every home,
-project and volume.
+credential patterns apply relative to `_data`. In these patterns `*` also
+matches `/`, so a pattern can match at any depth below `_data`
+([Pattern matching](coverage.md#pattern-matching) describes matching in
+full). The patterns written for a volume's root, such as `tmp/playwright`
+and `secrets.env`, start with `volume|` in the catalog and are tried only
+below a volume's `_data`, never under a home or a project; every other
+exclusion and credential pattern is tried below every home, project and
+volume.
 
 A volume that matches nothing is not collected. It gets one `dir` row with
 the status `skipped_unmatched_volume`, an empty `agent`, its size and the
