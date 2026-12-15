@@ -1509,7 +1509,7 @@ and credential patterns like any volume's
 top-level `tools` folder is skipped unless `--full` is given, and a
 top-level `.env` is flagged `secret: true`. A startup file that sets
 `PENTAGI_DATA_DIR` gives a relocation hint. The install folder, with the
-`.env` that holds every key, is not collected
+`.env` that holds every key, has no catalog line
 ([coverage page](coverage.md#agent-frameworks-and-self-hosted-platforms)).
 
 Validated against: Source.

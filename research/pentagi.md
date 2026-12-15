@@ -126,11 +126,10 @@ and each entry below was traced to its writer:
 A single upload may be up to 300 MB, above the 256 MiB at which `collect` skips a file with a
 `skipped_size` row unless `--max-file-size 0` is given. The catalog's exclusions and credential
 patterns apply here as in any volume
-([Matching and collection](../docs/docker.md#matching-and-collection)); the files of this volume's
-root entries (`installation_id`, `.installation_id-<uuid>.tmp`, `flow-<N>`, `flow-<N>-data`,
-`resources`, `screenshots`) are collected with `secret` false. A credential file uploaded to
-`flow-<N>-data/uploads/` or pulled into `flow-<N>-data/container/`, such as `uploads/.env` or
-`container/root/.ssh/id_rsa`, is collected with `secret` false and listed in [Secrets](#secrets).
+([Matching and collection](../docs/docker.md#matching-and-collection)). For example,
+`installation_id`, `flow-<N>-data/uploads/.env` and `flow-<N>-data/container/root/.ssh/id_rsa`
+each have `secret` false. Credential files uploaded or pulled into the engagement are listed in
+[Secrets](#secrets).
 
 ##### Worker volumes
 
@@ -163,7 +162,7 @@ reached from `Prepare` at
 through `syncMissingFiles` at
 [`tools.go:558`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/tools/tools.go#L558)),
 and again on each upload or resource attach while the worker runs
-([`flow_files.go:1296-1314`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/server/services/flow_files.go#L1296-L1314),
+([`flow_files.go:1296-1321`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/server/services/flow_files.go#L1296-L1321),
 which returns without copying when the worker is not running,
 [`flow_files.go:1302-1305`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/server/services/flow_files.go#L1302-L1305);
 called for uploads at
@@ -187,9 +186,8 @@ The volume's root is the agents' working folder, so its names are whatever the a
 folder or file there that a catalog exclusion or credential pattern matches is skipped or flagged
 as in any volume ([Matching and collection](../docs/docker.md#matching-and-collection)). A
 top-level `tools` folder, for example, is recorded as one `skipped_excluded` row unless `--full`
-is given, and a top-level `.env` is flagged `secret: true`. Credential files the agents make under
-other names, such as `id_rsa` at the top or `loot/id_rsa`, are collected with `secret` false and
-listed in [Secrets](#secrets).
+is given, and a top-level `.env` has `secret` true, while `id_rsa` at the top and `loot/id_rsa`
+each have `secret` false. Credential files the agents make are listed in [Secrets](#secrets).
 
 ##### Database volume
 
@@ -201,7 +199,7 @@ cluster's root as `PG_VERSION` ("A file containing the major version number of P
 `pg_stat_tmp`, `pg_subtrans`, `pg_tblspc`, `pg_twophase`, `pg_wal`, `pg_xact`),
 `postgresql.auto.conf`, `postmaster.opts` and `postmaster.pid`; a data folder commonly also holds
 `postgresql.conf`, `pg_hba.conf` and `pg_ident.conf` (the `vxcontrol/pgvector` image was not
-read). Each of these is collected with `secret` false
+read). `PG_VERSION`, for example, has `secret` false
 ([Matching and collection](../docs/docker.md#matching-and-collection)). The files are copied
 one by one from a running database, so the copy is not guaranteed consistent; files over 256 MiB
 are skipped unless `--max-file-size 0` is given, and the same page says "When a table or index
@@ -251,7 +249,7 @@ so the version is known only from a collected volume.
 The README has the operator make a folder where they stand and work in it
 ([`README.md:611`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/README.md#L611),
 [`README.md:738`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/README.md#L738)).
-Its place is not fixed, so no catalog line reaches it and none of it is collected. It holds:
+Its place is not fixed, so the catalog has no line for it. It holds:
 
 - `.env`, the environment file Compose reads and the installer edits (its `-e` option, default
   `.env`,
@@ -288,8 +286,8 @@ kept in the worker volume ([Worker volumes](#worker-volumes)); it is not a user 
 | --- | --- | --- | --- |
 | `PENTAGI_DATA_DIR` | the server's data folder: a host path makes it a bind mount in place of the volume `<project>_pentagi-data`, and then no worker volume is made ([`docker-compose.yml:227`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/docker-compose.yml#L227), [`client.go:1336-1401`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/docker/client.go#L1336-L1401)) | | `pentagi` |
 
-The value is usually in the install folder's `.env`, which is not a startup file, so `collect`
-gives the hint only when a shell startup file sets it
+The value is usually in the install folder's `.env`; `collect` gives the hint when a startup file
+it collects sets it
 ([Startup and environment files in `research/shared.md`](shared.md#startup-and-environment-files)).
 Not relocation lines, because their names are generic or they move nothing `collect` takes:
 `DATA_DIR` moves the data folder inside the container
@@ -314,9 +312,9 @@ No credential file with a fixed name is written under a home or in a collected v
 
 | File | What it holds | Flagged by |
 | --- | --- | --- |
-| `<install folder>/.env` | Every key the server reads: model provider keys, search keys, OAuth client secrets, the Langfuse secret key, the licence key, the cookie signing salt, and the PostgreSQL, Neo4j, scraper and Langfuse passwords ([`docker-compose.yml:37-221`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/docker-compose.yml#L37-L221)) | not collected ([Install folder](#install-folder)) |
-| `<install folder>/.bak/.env.<YYYYMMDDHHMMSS>` | An earlier `.env` | not collected |
-| `<install folder>/.state/.env.state` | Staged values of the same settings | not collected |
+| `<install folder>/.env` | Every key the server reads: model provider keys, search keys, OAuth client secrets, the Langfuse secret key, the licence key, the cookie signing salt, and the PostgreSQL, Neo4j, scraper and Langfuse passwords ([`docker-compose.yml:37-221`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/docker-compose.yml#L37-L221)) | no catalog line ([Install folder](#install-folder)) |
+| `<install folder>/.bak/.env.<YYYYMMDDHHMMSS>` | An earlier `.env` | no catalog line |
+| `<install folder>/.state/.env.state` | Staged values of the same settings | no catalog line |
 | `/root/.ollama/id_ed25519` in the `pentagi` container, kept in `<project>_pentagi-ollama` | An SSH private key the `pentagi` container's start script makes in `/root/.ollama` when none is there ([`entrypoint.sh:8-14`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/scripts/entrypoint.sh#L8-L14), run as the image's entry point, [`Dockerfile:264`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/Dockerfile#L264)) | the `volume\|` secret glob of that file name, as agent `ollama` |
 | `server.key` in `<project>_pentagi-ssl` | The web server's private key | not collected ([Volumes not collected](#volumes-not-collected)) |
 

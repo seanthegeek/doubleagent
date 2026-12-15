@@ -18,8 +18,8 @@ Linux and Windows locations are all tried on every host, and a Windows
 image mounted on Linux or macOS is collected like a live Windows host.
 Besides the homes, a run also collects the project-level files of the
 working directories the agents' own state names (such as a repository's
-`.claude/` directory or `AGENTS.md`), tried in each such project; the
-Docker and Podman named volumes whose names a volume line matches
+`.claude/` directory or `AGENTS.md`), tried in each project; the Docker
+and Podman named volumes whose names the catalog's volume patterns match
 ([Matching and collection](docker.md#matching-and-collection)); and every
 startup file that names an environment variable able to move an agent's
 files elsewhere.

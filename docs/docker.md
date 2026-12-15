@@ -107,11 +107,14 @@ ignoring ASCII letter case on every platform. A matched volume is collected
 whole, logged as `  [AGENT] DIR/_data`: its rows have `user` `docker`,
 `home` the volume's `_data` directory and `agent` from the table, and its
 files are archived under `fs/<original path>` like any other. Exclusion and
-credential patterns apply relative to `_data`. The patterns written for a
-volume's root, such as `tmp/playwright` and `secrets.env`, start with
-`volume|` in the catalog and are tried only below a volume's `_data`, never
-under a home or a project; every other pattern is tried below every home,
-project and volume.
+credential patterns apply relative to `_data`. In these patterns `*` also
+matches `/`, so a pattern can match at any depth below `_data`
+([Pattern matching](coverage.md#pattern-matching) describes matching in
+full). The patterns written for a volume's root, such as `tmp/playwright`
+and `secrets.env`, start with `volume|` in the catalog and are tried only
+below a volume's `_data`, never under a home or a project; every other
+exclusion and credential pattern is tried below every home, project and
+volume.
 
 A volume that matches nothing is not collected. It gets one `dir` row with
 the status `skipped_unmatched_volume`, an empty `agent`, its size and the
