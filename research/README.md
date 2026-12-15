@@ -150,28 +150,29 @@ documents. Agents that are not coding agents, such as `hermes`,
 `openclaw`, `nanobot` and `local-deep-research`, were added the same way.
 
 Agent frameworks, framework studios and self-hosted agent platforms were
-swept for default per-user paths. The sweep itself, with the evidence for
-every framework that got no catalog line (the AutoGen libraries, Microsoft
-Agent Framework, Semantic Kernel, TaskWeaver, LangGraph, the Pydantic AI
-library, Logfire, Atomic Agents and IntentKit), is one document,
-[frameworks.md](frameworks.md), with no row in the table. Each
-framework that got a catalog agent (`autogen-studio`, `camel-ai`, `crewai`,
-`dify`, `flowise`, `langflow`, `metagpt`, `n8n`, `pydantic-clai`) has its own
-document like any other agent, and the legacy Open Interpreter paths were
-added to [open-interpreter.md](open-interpreter.md).
+swept for default per-user paths. Every framework that got no catalog line
+(the AutoGen libraries, Microsoft Agent Framework, Semantic Kernel,
+TaskWeaver, LangGraph, the Pydantic AI library, Logfire, Atomic Agents and
+IntentKit) has a page with its evidence under `frameworks/`, listed on the
+sweep's landing page [frameworks.md](frameworks.md), with no row in the
+table. Each framework that got a catalog agent (`autogen-studio`,
+`camel-ai`, `crewai`, `dify`, `flowise`, `langflow`, `metagpt`, `n8n`,
+`pydantic-clai`) has its own document like any other agent, and the legacy
+Open Interpreter paths were added to [open-interpreter.md](open-interpreter.md).
 
 AI penetration-testing tools, programs that let a language model run
-attack tools, were swept the same way. The sweep is one document,
+attack tools, were swept the same way. Each tool that got no catalog line
+(ARTEMIS, HexStrike AI, MCP-Kali-Server, Villager and CyberStrikeAI) has a
+page under `offensive-frameworks/`, listed on the sweep's landing page
 [offensive-frameworks.md](offensive-frameworks.md), with no row in the
-table: for each tool (ARTEMIS, HexStrike AI, MCP-Kali-Server, Villager and
-CyberStrikeAI) it holds the evidence, the reason for no catalog line, and
+table; the page holds the evidence, the reason for no catalog line, and
 what the tool leaves on the operator host that ran it and on the victim
 host it attacked. Each such tool that got a catalog agent (`cai`, `cairn`,
 `decepticon`, `pentest-swarm-ai`, `strix`, `xalgorix`) has its own
 document like any other agent, with a "Victim host" section for the same
-traces.
-The sweep closes with shared sections on the scanners the tools drive and
-on where Linux, macOS and Windows record the traces they leave.
+traces. The scanners the tools drive are on [scanners.md](scanners.md),
+and where Linux, macOS and Windows record the traces they leave on
+[os-traces.md](os-traces.md).
 
 C2 (command-and-control) frameworks, the servers and implants attackers
 use to control compromised hosts, have pages written for investigators

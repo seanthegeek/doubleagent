@@ -4,8 +4,9 @@ The sweep of sixteen
 agent frameworks, framework studios and self-hosted agent platforms, checked for a default per-user
 directory that `collect` could gather with catalog lines. It is not an
 agent document. The frameworks that got a catalog agent each have their
-own document, linked from the table; this document holds the evidence for
-the ones that got no catalog line, and the reason.
+own document, linked from the table; the pages under `frameworks/`, also
+linked from the table, hold the evidence for the ones that got no catalog
+line, and the reason.
 
 Three kinds of software were checked:
 
@@ -29,7 +30,7 @@ relative to the working directory, and in-memory stores do not count.
 
 Repositories were shallow-cloned on 2026-10-06 and only read; nothing was
 installed or run. Two PyPI wheels that are not in any repository were
-downloaded and unpacked for reading (section LangGraph).
+downloaded and unpacked for reading ([LangGraph](frameworks/langgraph.md)).
 
 ## Summary
 

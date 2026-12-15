@@ -4,7 +4,7 @@ Where Linux, macOS and Windows keep the records a tool, a scanner or an implant 
 host. Every fact is a sentence read on the vendor's own page, or, for four Apple man pages, on a
 third-party copy that is labeled as such, linked where it is used; the pages were fetched on
 2026-12-13, and quotes are copied from the page text. No tool source was read for
-this section and nothing was run. "Not determined" means the pages named were read and do not say;
+this page and nothing was run. "Not determined" means the pages named were read and do not say;
 no log path is given here that a vendor page does not state. A distribution may patch any default.
 
 What the vendor pages read do not say, so is not determined here:

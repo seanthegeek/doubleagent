@@ -3,21 +3,24 @@
 No real install. This is the sweep of the AI penetration-testing tools below, programs that let a
 language model run attack tools, checked for a default per-user directory that `collect` could
 gather with catalog lines. None has one, apart from ARTEMIS's `~/codex-logs-backup/`, written only
-by a `codex autonomous` mode the supervisor does not run ([ARTEMIS](offensive-frameworks/artemis.md)). Other tools of the
-same kind do keep their state in default per-user paths and are catalog agents, each with an agent
-document that holds its victim-host traces: [CAI](cai.md), [Strix](strix.md), [Cairn](cairn.md),
+by a `codex autonomous` mode the supervisor does not run
+([ARTEMIS](offensive-frameworks/artemis.md)). Other tools of the same kind do keep their state in
+default per-user paths and are catalog agents, each with an agent document that holds its
+victim-host traces: [CAI](cai.md), [Strix](strix.md), [Cairn](cairn.md),
 [Xalgorix](xalgorix.md), [Pentest Swarm AI](pentest-swarm-ai.md) and [Decepticon](decepticon.md);
-the [Summary](#summary) lists them after the tools this document covers. This document is not an
-agent document: it holds the evidence for each tool it covers, the reason it gets no catalog line,
-and what it leaves on the hosts an investigator may be examining:
+the [Summary](#summary) lists them after the tools this sweep covers. This page is not an agent
+document. Each tool the sweep covers has a page under `offensive-frameworks/`, linked from the
+Summary, that holds the evidence for it, the reason it gets no catalog line, and what it leaves on
+the hosts an investigator may be examining:
 
 - the **operator host**, the machine that ran the tool and its model, which DoubleAgent collects
   from;
 - the **victim host**, the target the tool attacked, which DoubleAgent does not collect from but
   an investigator may be imaging.
 
-Each tool section records both at the same depth, then says what points to the tool, and how
-confident the reading is. Two shared sections follow the tools: the scanners the tools drive, and
+Each tool page records both at the same depth, then says what points to the tool, and how
+confident the reading is. The tool pages link [Scanners the agents drive](scanners.md), on the
+scanners the tools drive, and [Where the operating system records these traces](os-traces.md), on
 where Linux, macOS and Windows record the traces those scanners and tools leave.
 
 Every claim rests on source read at a cited commit, or for Villager, which has no public
