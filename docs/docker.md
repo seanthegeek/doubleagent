@@ -58,11 +58,8 @@ these databases.
 
 Volumes of these tools that are not matched, each recorded as
 `skipped_unmatched_volume`: Decepticon's `decepticon_neo4j_logs` and
-`decepticon_bhce_neo4j_logs`; PentAGI's `<project>_pentagi-ssl` and
-`<project>_scraper-ssl`, which hold TLS certificates and keys, and the
-volumes of its optional Langfuse, observability and Graphiti stacks
+`decepticon_bhce_neo4j_logs`
 ([Agent frameworks and self-hosted platforms](coverage.md#agent-frameworks-and-self-hosted-platforms)).
-PentAGI's `<project>_pentagi-ollama` goes to `ollama` by `*ollama*`.
 
 A PentAGI worker volume holds whatever the agents wrote in their working
 folder, so a folder there that a catalog exclusion matches, such as a

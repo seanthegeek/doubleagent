@@ -94,12 +94,10 @@ so the usual names are `pentagi_<key>`. Three kinds of volume are collected, eac
 - `pentagi-terminal-<N>-data`, by `pentagi|*pentagi-terminal-*-data`: one per engagement, the
   `/work` folder of its worker container ([Worker volumes](#worker-volumes)).
 
-`*pentagi-data` takes any project name and never matches a worker volume, whose name ends in
-`-<N>-data`. `<project>_pentagi-ollama`, mounted at `/root/.ollama`
+PentAGI's Compose file also makes `<project>_pentagi-ollama`, mounted at `/root/.ollama`
 ([`docker-compose.yml:229`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/docker-compose.yml#L229)),
-is collected under `ollama` by `ollama|*ollama*`, since its layout is Ollama's own home
-([`research/ollama.md`](ollama.md)); the `pentagi` container's start script writes an SSH private
-key there ([Credentials](#credentials)).
+whose layout is Ollama's own home ([`research/ollama.md`](ollama.md)); the `pentagi` container's
+start script writes an SSH private key there ([Credentials](#credentials)).
 
 ##### Data volume
 
@@ -209,7 +207,9 @@ no build file for `vxcontrol/pgvector`
 ([`docker-compose.yml:242`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/docker-compose.yml#L242)),
 so the version is known only from a collected volume.
 
-##### Volumes not collected
+##### Other volumes PentAGI makes
+
+These volumes have no catalog line of PentAGI's own.
 
 - `<project>_pentagi-ssl`, at `/opt/pentagi/ssl`
   ([`docker-compose.yml:228`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/docker-compose.yml#L228)):
@@ -218,7 +218,7 @@ so the version is known only from a collected volume.
   [`entrypoint.sh:16-54`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/scripts/entrypoint.sh#L16-L54));
   `<project>_scraper-ssl`, the scraper's TLS files
   ([`docker-compose.yml:308`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/docker-compose.yml#L308)).
-  Neither holds a record of use; each gets one `skipped_unmatched_volume` row.
+  Neither holds a record of use.
 - The Langfuse stack's `langfuse-postgres-data`, `langfuse-clickhouse-data`,
   `langfuse-clickhouse-logs` and `langfuse-minio-data`
   ([`docker-compose-langfuse.yml:1-9`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/docker-compose-langfuse.yml#L1-L9)),
@@ -312,11 +312,11 @@ No credential file with a fixed name is written under a home or in a collected v
 
 | File | What it holds | Flagged by |
 | --- | --- | --- |
-| `<install folder>/.env` | Every key the server reads: model provider keys, search keys, OAuth client secrets, the Langfuse secret key, the licence key, the cookie signing salt, and the PostgreSQL, Neo4j, scraper and Langfuse passwords ([`docker-compose.yml:37-221`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/docker-compose.yml#L37-L221)) | no catalog line ([Install folder](#install-folder)) |
+| `<install folder>/.env` | Every key the server reads: model provider keys, search keys, OAuth client secrets, the Langfuse secret key, the licence key, the cookie signing salt, and the PostgreSQL, Neo4j, scraper and Langfuse passwords ([`docker-compose.yml:37-221`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/docker-compose.yml#L37-L221)) | the startup line `project\|.env` takes it, flagged as a secret, when the install folder is collected as a project ([Install folder](#install-folder)) |
 | `<install folder>/.bak/.env.<YYYYMMDDHHMMSS>` | An earlier `.env` | no catalog line |
 | `<install folder>/.state/.env.state` | Staged values of the same settings | no catalog line |
 | `/root/.ollama/id_ed25519` in the `pentagi` container, kept in `<project>_pentagi-ollama` | An SSH private key the `pentagi` container's start script makes in `/root/.ollama` when none is there ([`entrypoint.sh:8-14`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/scripts/entrypoint.sh#L8-L14), run as the image's entry point, [`Dockerfile:264`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/Dockerfile#L264)) | the `volume\|` secret glob of that file name, as agent `ollama` |
-| `server.key` in `<project>_pentagi-ssl` | The web server's private key | not collected ([Volumes not collected](#volumes-not-collected)) |
+| `server.key` in `<project>_pentagi-ssl` | The web server's private key | not collected ([Other volumes PentAGI makes](#other-volumes-pentagi-makes)) |
 
 The credential checklist, for each base the catalog collects:
 
@@ -601,7 +601,8 @@ own.
 #### Container logs
 
 The server logs with logrus to its container's output, kept by Docker's `json-file` driver
-([Volumes not collected](#volumes-not-collected)). At each start it logs `Instance identity` with
+([Other volumes PentAGI makes](#other-volumes-pentagi-makes)). At each start it logs
+`Instance identity` with
 `tenant_id`, `data_dir`, `schema` and `installation_id`
 ([`main.go:78-83`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/cmd/pentagi/main.go#L78-L83)).
 
@@ -615,7 +616,8 @@ When on, Langfuse receives each conversation as the output of its chain observat
 ([`helpers.go:610-613`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/providers/helpers.go#L610-L613)),
 under the session id `flow-<N>`, with the tenant in front when one is set
 ([`flow.go:202`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/controller/flow.go#L202)),
-which the bundled stack keeps in its volumes ([Volumes not collected](#volumes-not-collected)).
+which the bundled stack keeps in its volumes
+([Other volumes PentAGI makes](#other-volumes-pentagi-makes)).
 OpenTelemetry receives log records at debug, info, warn and error level
 ([`main.go:99-104`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/cmd/pentagi/main.go#L99-L104)).
 

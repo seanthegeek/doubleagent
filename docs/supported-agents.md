@@ -1508,8 +1508,9 @@ and credential patterns like any volume's
 ([Matching and collection](docker.md#matching-and-collection)): a
 top-level `tools` folder is skipped unless `--full` is given, and a
 top-level `.env` is flagged `secret: true`. A startup file that sets
-`PENTAGI_DATA_DIR` gives a relocation hint. The install folder, with the
-`.env` that holds every key, has no catalog line
+`PENTAGI_DATA_DIR` gives a relocation hint. The install folder has no line of
+PentAGI's own; its `.env`, which holds every key, is taken by `project|.env`,
+flagged as a secret, only when the folder is collected as a project
 ([coverage page](coverage.md#agent-frameworks-and-self-hosted-platforms)).
 
 Validated against: Source.
