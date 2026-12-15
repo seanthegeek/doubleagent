@@ -1277,8 +1277,8 @@ beside it, `jwt.key`, the server log `artex.log`, the skills folder
 (`ARTEX/data/transcripts/conv-4.jsonl`); and the BaaRai fork's key folder
 `keys/` and its key `secret.key`, and the artex-ko-plus fork's key
 `.local-runtime/jwt.key` (`ARTEX/.local-runtime/jwt.key`). ScopeWeaver, a
-renamed fork collected under this agent, in a home's `scopeweaver*` folder: `config.json`, `.env*`,
-`jwt.key`, `scopeweaver.log`, `skills/` and `data/`
+renamed fork collected under this agent, in a home's `scopeweaver*` folder:
+`config.json`, `.env*`, `jwt.key`, `scopeweaver.log`, `skills/` and `data/`
 (`scopeweaver/data/transcripts/conv-8.jsonl`). Docker volumes, each whole
 ([Matching and collection](docker.md#matching-and-collection)):
 `artex*_pgdata`, `artex-pg`, `failsafe-artex_pgdata`, `scopeweaver*_pgdata`
@@ -1289,10 +1289,11 @@ and `scopeweaver-pg`, a PostgreSQL cluster with the costs
 `failsafe-artex_artex_key` and `artex_keys`, a key folder; and
 `artex_skills`, a skills folder. Flagged `secret: true`: in the install
 folder, `config.json`, `.env*`, `jwt.key`, `secret.key`,
-`.local-runtime/jwt.key` and the recording proxy's certificate authority under `data/traffic/_ca/`
-(`ARTEX/data/traffic/_ca/mitmproxy-ca-cert.pem`); in a volume, `jwt.key`
-and `secret.key` at its root (`artex_keys/_data/secret.key`) and the files
-under `traffic/_ca/` (`artex_data/_data/traffic/_ca/mitmproxy-ca.pem`). A
+`.local-runtime/jwt.key` and the recording proxy's certificate authority
+under `data/traffic/_ca/` (`ARTEX/data/traffic/_ca/mitmproxy-ca-cert.pem`);
+in a volume, `jwt.key` and `secret.key` at its root
+(`artex_keys/_data/secret.key`) and the files under `traffic/_ca/`
+(`artex_data/_data/traffic/_ca/mitmproxy-ca.pem`). A
 startup file that sets `ARTEX_CONFIG`, `ARTEX_HOST_DATA_DIR`,
 `ARTEX_JWT_KEY_DIR`, `ARTEX_PG_DSN`, `ARTEX_SKILL_DIR`, `SCOPEWEAVER_CONFIG`,
 `SCOPEWEAVER_PG_DSN` or `SCOPEWEAVER_SKILL_DIR` gives a relocation hint.
