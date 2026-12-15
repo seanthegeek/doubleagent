@@ -121,7 +121,7 @@
     "{WORK}\\root\\twinproj"
   ],
   "counts": {
-    "collected": 1127,
+    "collected": 1128,
     "symlink": 12,
     "skipped_excluded": 418,
     "skipped_size": 1,
@@ -130,7 +130,7 @@
     "error_copy": 0,
     "skipped_unmatched_volume": 1,
     "error_read": 0,
-    "collected_bytes": 27789
+    "collected_bytes": 27791
   },
   "docker": {
     "volumes_found": 4,

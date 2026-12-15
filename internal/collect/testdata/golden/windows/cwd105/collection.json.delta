@@ -74,8 +74,8 @@
 +  "projects": [],
 @@ after
    "counts": {
--    "collected": 1127,
-+    "collected": 980,
+-    "collected": 1128,
++    "collected": 981,
 @@ after
      "symlink": 12,
 -    "skipped_excluded": 418,
@@ -86,8 +86,8 @@
 +    "skipped_unmatched_volume": 0,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27789
-+    "collected_bytes": 23873
+-    "collected_bytes": 27791
++    "collected_bytes": 23875
 @@ after
    "docker": {
 -    "volumes_found": 4,

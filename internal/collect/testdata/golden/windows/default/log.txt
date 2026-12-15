@@ -105,6 +105,7 @@ User alice ({WORK}\root\Users\alice)
   [antigravity] {WORK}\root\Users\alice\AppData\Roaming\Antigravity
   [antigravity] {WORK}\root\Users\alice\AppData\Roaming\Antigravity\plugin-secrets.json
   [artex] {WORK}\root\Users\alice\artex-0.7.2-windows-amd64\.env
+  [artex] {WORK}\root\Users\alice\artex-0.7.2-windows-amd64\.local-runtime\jwt.key
   [artex] {WORK}\root\Users\alice\artex-0.7.2-windows-amd64\artex.log
   [artex] {WORK}\root\Users\alice\artex-0.7.2-windows-amd64\config.json
   [artex] {WORK}\root\Users\alice\artex-0.7.2-windows-amd64\data

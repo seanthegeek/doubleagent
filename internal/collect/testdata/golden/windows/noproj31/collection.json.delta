@@ -72,16 +72,16 @@
 +  "projects": [],
 @@ after
    "counts": {
--    "collected": 1127,
-+    "collected": 993,
+-    "collected": 1128,
++    "collected": 994,
 @@ after
      "symlink": 12,
 -    "skipped_excluded": 418,
 +    "skipped_excluded": 410,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27789
-+    "collected_bytes": 24163
+-    "collected_bytes": 27791
++    "collected_bytes": 24165
 @@ after
          "source": "{WORK}\\root\\Users\\alice\\Documents\\WindowsPowerShell\\Microsoft.PowerShell_profile.ps1",
          "line": 1,

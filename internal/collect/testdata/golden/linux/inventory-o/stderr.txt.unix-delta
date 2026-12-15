@@ -1,7 +1,0 @@
-# the base file with these changes: each hunk follows the lines it quotes
-@@ after
-   [artex] {WORK}/root/home/alice/ARTEX/.env
-+  [artex] {WORK}/root/home/alice/ARTEX/.env.bak
-+  [artex] {WORK}/root/home/alice/ARTEX/.env.local
-+  [artex] {WORK}/root/home/alice/ARTEX/.env.safe
-+  [artex] {WORK}/root/home/alice/ARTEX/.local-runtime/jwt.key

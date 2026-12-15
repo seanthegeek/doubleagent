@@ -5,12 +5,12 @@
 +    "env_scan_home": true,
 @@ after
    "counts": {
--    "collected": 1127,
-+    "collected": 1134,
+-    "collected": 1128,
++    "collected": 1135,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27789
-+    "collected_bytes": 28300
+-    "collected_bytes": 27791
++    "collected_bytes": 28302
 @@ after
          "line": 1,
          "variable": "GEMINI_CLI_HOME",
