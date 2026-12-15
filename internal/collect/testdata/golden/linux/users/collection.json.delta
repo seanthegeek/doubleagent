@@ -116,26 +116,26 @@
 +    "{WORK}/root/srv/codexarch"
 @@ after
    "counts": {
--    "collected": 1212,
+-    "collected": 1231,
 -    "symlink": 18,
--    "skipped_excluded": 446,
-+    "collected": 221,
+-    "skipped_excluded": 447,
++    "collected": 240,
 +    "symlink": 6,
-+    "skipped_excluded": 59,
++    "skipped_excluded": 60,
 @@ after
      "skipped_secret": 0,
 -    "skipped_special": 2,
 +    "skipped_special": 0,
 @@ after
      "error_read": 0,
--    "collected_bytes": 30694
-+    "collected_bytes": 12510
+-    "collected_bytes": 30864
++    "collected_bytes": 12680
 @@ after
    "docker": {
--    "volumes_found": 9,
--    "volumes_collected": 7,
-+    "volumes_found": 8,
-+    "volumes_collected": 6,
+-    "volumes_found": 13,
+-    "volumes_collected": 10,
++    "volumes_found": 12,
++    "volumes_collected": 9,
 @@ after
          "source": "{WORK}/root/usr/share/nushell/vendor/autoload/agents.nu",
          "line": 1,

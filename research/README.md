@@ -128,6 +128,7 @@ Notes end with the transcript store, where the agent has one.
 | `opencode` | [opencode.md](opencode.md) | source | yes | XDG roots on every OS; the desktop app shares the CLI's server and database; the repository moved to `anomalyco/opencode` (`sst/opencode` redirects). Store: SQLite (WAL) with JSON columns |
 | `openhands` | [openhands.md](openhands.md) | source (OpenHands, software-agent-sdk, OpenHands-CLI) | yes | `agent-canvas/workspaces` and `workspaces` excluded; Docker conversations record container paths. Store: one JSON file per event per conversation, naive local timestamps |
 | `pearai` | [pearai.md](pearai.md) | source (pearai-app, pearai-submodule, PearAI-Roo-Code) | yes | VS Code fork; `~/.pearai` is also its Continue fork home. Store: Continue-fork session JSON, Roo-fork task files |
+| `pentagi` | [pentagi.md](pentagi.md) | source | no, backlog | self-hosted AI penetration-testing platform; nothing under a home; the Docker volumes `*pentagi-data` (the server's data folder), `*pentagi-postgres-data` (a whole PostgreSQL cluster) and `*pentagi-terminal-*-data` (each engagement's worker `/work`). Store: every conversation, tool call and terminal line as rows of the PostgreSQL database |
 | `pentest-swarm-ai` | [pentest-swarm-ai.md](pentest-swarm-ai.md) | source | no, backlog | AI penetration-testing CLI; `~/.pentestswarm` on every OS and `pentestswarm` in the OS configuration folder, its `tools/` excluded, the settings files flagged. Store: `authorization.log` and `memory.json` under the home; each scan's `audit.jsonl` in `./reports`, not collected |
 | `pi` | [pi.md](pi.md) | source | yes | same path on every OS; shared with little-coder. Store: JSONL session tree, header line with `cwd` |
 | `pydantic-clai` | [pydantic-clai.md](pydantic-clai.md) | source, PyPI wheel | no, backlog | `clai` history and the CLAI 2.0 coding agent's `sessions.db`; `/resume` copies Claude Code and Codex sessions in |
@@ -168,10 +169,10 @@ HexStrike AI, MCP-Kali-Server, Villager and CyberStrikeAI) has a page under
 each tool's page holds the evidence, the reason for no catalog line, and what
 the tool leaves on the operator host that ran it and on the victim host it
 attacked. Each such tool that got a catalog agent (`cai`, `cairn`,
-`decepticon`, `pentest-swarm-ai`, `strix`, `xalgorix`) has its own document
-like any other agent, with a "Victim host" section for the same traces. The
-scanners the tools drive are on [scanners.md](scanners.md). Where Linux, macOS
-and Windows record the traces the tools and scanners leave is on
+`decepticon`, `pentagi`, `pentest-swarm-ai`, `strix`, `xalgorix`) has its own
+document like any other agent, with a "Victim host" section for the same
+traces. The scanners the tools drive are on [scanners.md](scanners.md). Where
+Linux, macOS and Windows record the traces the tools and scanners leave is on
 [os-traces.md](os-traces.md).
 
 C2 (command-and-control) frameworks, the servers and implants attackers

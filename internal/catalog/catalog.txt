@@ -2289,6 +2289,13 @@ ollama|ollama
 # Inferred name: the tool's documentation bind-mounts the home directory instead of a
 # named volume; a volume replacing it has the same layout
 openhands|*openhands*
+# PentAGI: pentagi-data (mounted at /opt/pentagi/data) and pentagi-postgres-data (a whole
+# PostgreSQL cluster, mounted at /var/lib/postgresql/data) in its docker-compose.yml, which
+# Compose prefixes with the project name; pentagi-terminal-<flow>-data is the /work volume
+# the server creates for each flow's worker container, after <tenant>- when a tenant is set
+pentagi|*pentagi-data
+pentagi|*pentagi-postgres-data
+pentagi|*pentagi-terminal-*-data
 # Inferred name: the tool's documentation bind-mounts the home directory instead of a
 # named volume; a volume replacing it has the same layout (~/.tabby at /data)
 tabby|*tabby*
@@ -2447,6 +2454,7 @@ pearai|CONTINUE_GLOBAL_DIR|.pearai
 pearai|VSCODE_APPDATA|.config
 pearai|VSCODE_EXTENSIONS|.pearai/extensions
 pearai|VSCODE_PORTABLE|.config/PearAI
+pentagi|PENTAGI_DATA_DIR|
 pi|PI_CODING_AGENT_DIR|.pi/agent
 pi|PI_CODING_AGENT_SESSION_DIR|.pi/agent/sessions
 qwen-code|QWEN_CODE_MCP_APPROVALS_PATH|.qwen/mcpApprovals.json

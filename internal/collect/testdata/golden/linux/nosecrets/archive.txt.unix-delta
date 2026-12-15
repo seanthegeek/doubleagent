@@ -175,6 +175,45 @@
 +"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/postmaster.pid" 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
 @@ after
  "./fs/var/lib/docker/volumes/openclaw_home/_data/.claude/history.jsonl" 3d292d89debfa85f585d37f8f0737d401393919870096df43b826b8e78a50a71
++"./fs/var/lib/docker/volumes/pentagi-terminal-7-data/" type 5
++"./fs/var/lib/docker/volumes/pentagi-terminal-7-data/_data/" type 5
++"./fs/var/lib/docker/volumes/pentagi-terminal-7-data/_data/loot.txt" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentagi-terminal-7-data/_data/resources/" type 5
++"./fs/var/lib/docker/volumes/pentagi-terminal-7-data/_data/resources/notes.md" 4a28fc250c09e1f28c9f37486fca6db3c7a4ee707373216f6f7bd62ade5d9330
++"./fs/var/lib/docker/volumes/pentagi-terminal-7-data/_data/uploads/" type 5
++"./fs/var/lib/docker/volumes/pentagi-terminal-7-data/_data/uploads/scope.txt" 73a6e2e077fe5d9b5c8dd3850a2282d984579e4a541ce6927a5d3a06eceed42b
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/flow-7-data/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/flow-7-data/container/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/flow-7-data/container/work/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/flow-7-data/container/work/loot.txt" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/flow-7-data/resources/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/flow-7-data/resources/notes.md" 4a28fc250c09e1f28c9f37486fca6db3c7a4ee707373216f6f7bd62ade5d9330
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/flow-7-data/uploads/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/flow-7-data/uploads/scope.txt" 73a6e2e077fe5d9b5c8dd3850a2282d984579e4a541ce6927a5d3a06eceed42b
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/installation_id" db8055e0e0307d5a016bec4dc338d69875eb0fb7e614a8b125b08fb082095d98
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/resources/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/resources/7f1955250f3121ecbd4e808bb7d8640e.blob" 09ac47583d2de74e5119f6c1a14100a8fa5ca87875b229f5872f70d47169ea64
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/screenshots/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/screenshots/flow-7/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-data/_data/screenshots/flow-7/screenshot-1765584000.png" 33d8344a7135c42aa3876706b908f95b702d83ff53e05e4aaff17c07bf67a98e
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/PG_VERSION" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/base/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/base/1/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/base/1/1259" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/global/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/global/pg_control" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/pg_hba.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/pg_wal/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/pg_wal/000000010000000000000001" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/pg_xact/" type 5
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/pg_xact/0000" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/postgresql.auto.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/postgresql.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data/postmaster.pid" 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/" type 5
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/" type 5
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/_data/.cache/" type 5

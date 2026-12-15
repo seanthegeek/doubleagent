@@ -797,6 +797,9 @@ unix-only CATALOG zed|Library/Application Support/Zed
 unix-only DOCKER_VOLUMES decepticon|decepticon*_langgraph_data
 unix-only DOCKER_VOLUMES decepticon|decepticon*_neo4j_data
 unix-only DOCKER_VOLUMES decepticon|decepticon*_postgres_data
+unix-only DOCKER_VOLUMES pentagi|*pentagi-data
+unix-only DOCKER_VOLUMES pentagi|*pentagi-postgres-data
+unix-only DOCKER_VOLUMES pentagi|*pentagi-terminal-*-data
 unix-only DOCKER_VOLUMES xalgorix|*xalgorix-data
 unix-only EXCLUDES */Zed/extensions
 unix-only EXCLUDES .claude/image-cache

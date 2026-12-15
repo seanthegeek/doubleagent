@@ -11,6 +11,9 @@
 -  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_neo4j_data/_data
 -  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_postgres_data/_data
 -  [claude-code] {WORK}/root/var/lib/docker/volumes/openclaw_home/_data
+-  [pentagi] {WORK}/root/var/lib/docker/volumes/pentagi-terminal-7-data/_data
+-  [pentagi] {WORK}/root/var/lib/docker/volumes/pentagi_pentagi-data/_data
+-  [pentagi] {WORK}/root/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data
 -  [xalgorix] {WORK}/root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data
 -Docker volumes in {WORK}/root/home/alice/.local/share/docker/volumes
 -  [tabby] {WORK}/root/home/alice/.local/share/docker/volumes/tabby_data/_data

@@ -1,13 +1,13 @@
 # Supported agents
 
 This page lists every agent in the catalog (the table of agents and the
-paths under a home directory where each keeps its state, which
-`doubleagent collect` uses to decide what to take and the analysis
-commands use to say which agent a file belongs to): whether
-`doubleagent timeline` turns its files into rows, which files it reads,
-and what evidence that rests on. Use it to know what a collection of a
-given agent can tell you, and which of its files you will have to read
-yourself.
+places each keeps its state, as paths under a home directory or in a
+project, or as Docker volume names, which `doubleagent collect` uses to
+decide what to take and the analysis commands use to say which agent a
+file belongs to): whether `doubleagent timeline` turns its files into
+rows, which files it reads, and what evidence that rests on. Use it to know
+what a collection of a given agent can tell you, and which of its files you
+will have to read yourself.
 
 The table is in alphabetical order of the catalog name, the name the
 manifest, `detect` and the timeline use, which
@@ -89,6 +89,7 @@ links the research document and the open issues.
 | [`opencode`](#opencode) | parsed | source; fixture only | [research](../research/opencode.md); [issue 194](https://github.com/seanthegeek/doubleagent/issues/194); the desktop app's `drafts.sqlite` and the `shell/` command output are not parsed yet |
 | [`openhands`](#openhands) | parsed | source; fixture only | [research](../research/openhands.md); [issue 205](https://github.com/seanthegeek/doubleagent/issues/205); Agent Canvas browser storage (cloud origin, archive) needs a LevelDB reader |
 | [`pearai`](#pearai) | parsed | source; fixture only | [research](../research/pearai.md) |
+| [`pentagi`](#pentagi) | backlog | Source | [research](../research/pentagi.md); [issue 830](https://github.com/seanthegeek/doubleagent/issues/830); every conversation, tool call and terminal line as rows of the PostgreSQL cluster in the `*pentagi-postgres-data` Docker volume |
 | [`pentest-swarm-ai`](#pentest-swarm-ai) | backlog | Source | [research](../research/pentest-swarm-ai.md); [issue 804](https://github.com/seanthegeek/doubleagent/issues/804); `authorization.log` and `memory.json`; each scan's `audit.jsonl` is in its output folder and not collected |
 | [`pi`](#pi) | parsed | source; fixture only | [research](../research/pi.md) |
 | [`pydantic-clai`](#pydantic-clai) | backlog | Source, PyPI wheel | [research](../research/pydantic-clai.md); [issue 66](https://github.com/seanthegeek/doubleagent/issues/66); CLAI 2.0 `sessions.db` conversations and the prompt histories |
@@ -1485,6 +1486,29 @@ event log and crash journal, `.n8n-local-gateway/log` (every computer-use
 tool call with its arguments; computer-use is n8n's local tool gateway for
 its Assistant), `.n8n-gateway/settings.json`, and the Docker volumes
 `*n8n_data` and `*n8n-data`.
+
+Validated against: Source.
+
+### `pentagi`
+
+Files collected: nothing under any home; three kinds of Docker volume,
+each whole. `*pentagi-data`, the server's data folder: the installation's
+`installation_id`, each engagement's uploaded files, files pulled out of
+its worker container and library copies under `flow-<N>-data/`, the file
+library `resources/<md5>.blob`, and the browser captures
+`screenshots/flow-<N>/screenshot-<Unix seconds>.png`.
+`*pentagi-postgres-data`, the whole PostgreSQL cluster that holds every
+engagement's conversations, tool calls and terminal lines, with the costs
+[docker.md](docker.md) gives for a database volume.
+`*pentagi-terminal-*-data`, the `/work` folder of each engagement's worker
+container: whatever the agents wrote there, with `uploads/` and
+`resources/`. Nothing is flagged `secret: true` by a line of PentAGI's
+own; in a worker volume, a top-level file a `volume|` secret glob names
+(such as `.env`) is flagged, and a top-level folder a `volume|` exclusion
+names (such as `tools`) is excluded unless `--full` is given. A startup
+file that sets `PENTAGI_DATA_DIR` gives a relocation hint. The install
+folder, with the `.env` that holds every key, is not collected
+([coverage page](coverage.md#agent-frameworks-and-self-hosted-platforms)).
 
 Validated against: Source.
 

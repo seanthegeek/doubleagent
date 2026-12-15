@@ -22,8 +22,8 @@ var catalogAgents = []string{"agent-zero", "aider", "amp", "antigravity", "atlar
 	"copilot-desktop", "crewai", "crush", "cursor", "decepticon", "dify", "factory-droid",
 	"flowise", "gemini-cli", "goose", "hermes", "kilo-code", "kiro", "langflow", "letta",
 	"little-coder", "local-deep-research", "metagpt", "muse-code", "n8n", "nanobot",
-	"ollama", "open-interpreter", "openclaw", "opencode", "openhands", "pearai", "pentest-swarm-ai",
-	"pi", "pydantic-clai", "qwen-code", "qwen-live", "roo-code", "shared", "shellgpt", "strix",
+	"ollama", "open-interpreter", "openclaw", "opencode", "openhands", "pearai", "pentagi",
+	"pentest-swarm-ai", "pi", "pydantic-clai", "qwen-code", "qwen-live", "roo-code", "shared", "shellgpt", "strix",
 	"tabby", "twinny", "vscode", "windsurf", "xalgorix", "zed"}
 
 // testEnvironment returns an environment with a fixed clock and a registry

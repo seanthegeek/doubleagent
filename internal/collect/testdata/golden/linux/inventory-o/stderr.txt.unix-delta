@@ -1,0 +1,6 @@
+# the base file with these changes: each hunk follows the lines it quotes
+@@ after
+   [claude-code] {WORK}/root/var/lib/docker/volumes/openclaw_home/_data
++  [pentagi] {WORK}/root/var/lib/docker/volumes/pentagi-terminal-7-data/_data
++  [pentagi] {WORK}/root/var/lib/docker/volumes/pentagi_pentagi-data/_data
++  [pentagi] {WORK}/root/var/lib/docker/volumes/pentagi_pentagi-postgres-data/_data
