@@ -131,8 +131,8 @@
 +"./fs/home/alice/.decepticon/run/" type 5
 +"./fs/home/alice/.decepticon/run/browser-runs/" type 5
 +"./fs/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/" type 5
-+"./fs/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/browser.json" 0d8628fa06c60a6e5fd1282cc6410eb1e36651b4f1afb825b87ae27ad16cfcf1
-+"./fs/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/browser.pending" 0d8628fa06c60a6e5fd1282cc6410eb1e36651b4f1afb825b87ae27ad16cfcf1
++"./fs/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/browser.json" 9a4efabe2e5227cbd70bfa3be5f7947b70b682f61edf0a5405f7cd2f027797e6
++"./fs/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/browser.pending" 9a4efabe2e5227cbd70bfa3be5f7947b70b682f61edf0a5405f7cd2f027797e6
 +"./fs/home/alice/.decepticon/run/opscontrol.pid" 859f0b154fdb2d630f45e1ecae4a862915435e663248bb8461d914696fc047cd
 +"./fs/home/alice/.decepticon/run/opscontrol.pid.log" eff64b343dcb2b1dc113648e7089b9ce9f8a7f6c7808a03a2cffb4ad7302f606
 +"./fs/home/alice/.decepticon/telemetry/" type 5

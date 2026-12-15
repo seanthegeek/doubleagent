@@ -1666,8 +1666,8 @@
 "root/home/alice/.decepticon/run" dir
 "root/home/alice/.decepticon/run/browser-runs" dir
 "root/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d" dir
-"root/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/browser.json" file "{\"protocol\":\"owned-browser-v1\",\"engagement_id\":\"acme-q4\",\"run_id\":\"1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d\",\"transport\":\"unix\",\"endpoint\":\"http://127.0.0.1:1\",\"bootstrap_token\":\"x\",\"expires_at_ms\":1797078600000}\n"
-"root/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/browser.pending" file "{\"protocol\":\"owned-browser-v1\",\"engagement_id\":\"acme-q4\",\"run_id\":\"1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d\",\"transport\":\"unix\",\"endpoint\":\"http://127.0.0.1:1\",\"bootstrap_token\":\"x\",\"expires_at_ms\":1797078600000}\n"
+"root/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/browser.json" file "{\"protocol\": \"owned-browser-v1\", \"engagement_id\": \"acme-q4\", \"run_id\": \"1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d\", \"epoch\": \"a1b2c3d4e5f60718a1b2c3d4e5f60718a1b2c3d4e5f60718a1b2c3d4e5f60718\", \"endpoint\": \"http://127.0.0.1:1\", \"transport\": \"unix\", \"bootstrap_token\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\", \"expires_at_ms\": 1797078600000, \"host_commit\": \"0123456789abcdef0123456789abcdef01234567\"}"
+"root/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/browser.pending" file "{\"protocol\": \"owned-browser-v1\", \"engagement_id\": \"acme-q4\", \"run_id\": \"1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d\", \"epoch\": \"a1b2c3d4e5f60718a1b2c3d4e5f60718a1b2c3d4e5f60718a1b2c3d4e5f60718\", \"endpoint\": \"http://127.0.0.1:1\", \"transport\": \"unix\", \"bootstrap_token\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\", \"expires_at_ms\": 1797078600000, \"host_commit\": \"0123456789abcdef0123456789abcdef01234567\"}"
 "root/home/alice/.decepticon/run/opscontrol.pid" file "4242\n"
 "root/home/alice/.decepticon/run/opscontrol.pid.log" file "started\n"
 "root/home/alice/.decepticon/telemetry" dir
