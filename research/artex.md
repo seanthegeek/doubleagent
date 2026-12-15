@@ -36,8 +36,9 @@ carry release tags on other commits than the heads read here. On 2026-12-15 GitH
 (`gh api repos/<owner>/<repo>/releases/latest`) was `v0.3.41` for `RuoJi6/ARTEX`, `v0.7.2` for
 `BaaRai/ARTEX`, `v0.3.15-global.1` for `jiwoochris/artex-global`, `v0.9.6` for
 `cskwork/scopeweaver` and `v0.3.32-failsafe.3` for `failsafe-security/artex`;
-`bdg9412/artex-ko-plus` has no release. The six forks read were the maintainer's choice on the
-same day.
+`bdg9412/artex-ko-plus` has no release. The six forks read were picked on the same day from the
+[fork list of artex.sh](https://www.artex.sh/forks), an unofficial tracker site, which this page
+uses only for that choice.
 
 **The deleted original.** The repository `Autumn-27/ARTEX` answers `HTTP 404 Not Found` to
 `gh api repos/Autumn-27/ARTEX` (run 2026-12-15); the account `Autumn-27` still exists. U is the
