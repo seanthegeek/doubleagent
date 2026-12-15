@@ -7,9 +7,9 @@ In a collection each file's host, user, home and agent are taken as
 [With a manifest](#with-a-manifest) lists; in a loose tree the commands
 find homes and agents with the catalog (the table of agents and the places
 each keeps its state: paths under a home directory or in a project, or
-Docker volume names) and infer the user from
-the path, and the output says that they did. A file or directory that
-cannot be read is reported, never skipped in silence.
+Docker or Podman volume names) and infer the user from the path, and the
+output says that they did. A file or directory that cannot be read is
+reported, never skipped in silence.
 
 ## Inputs
 

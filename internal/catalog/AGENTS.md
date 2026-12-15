@@ -11,10 +11,13 @@ line is written from in [`research/AGENTS.md`](../../research/AGENTS.md).
 The seven tables (`CATALOG`, `PROJECT_CATALOG`, `EXCLUDES`, `SECRET_GLOBS`,
 `DOCKER_VOLUMES`, `RELOCATION_VARS`, `STARTUP_FILES`) are one embedded text
 file in the format `collect --list` and `doubleagent catalog` print. A new
-tool is new lines, never new code. Every catalog entry is tried against
-every home directory, and every `STARTUP_FILES` line against each base of
-its scope. `internal/catalog/catalog_rules_test.go` checks the mechanical rules
-below; the others are the reviewer's.
+tool is new lines, never new code. Every `CATALOG` line is tried against
+every home directory, every `PROJECT_CATALOG` line in every project, every
+`DOCKER_VOLUMES` line against each volume's name
+([Matching and collection](../../docs/docker.md#matching-and-collection)),
+and every `STARTUP_FILES` line against each base of its scope.
+`internal/catalog/catalog_rules_test.go` checks the mechanical rules below;
+the others are the reviewer's.
 
 - **Relocation and startup lines.** `RELOCATION_VARS` lists
   `agent|VARIABLE|replaces`: an environment variable that moves an agent's

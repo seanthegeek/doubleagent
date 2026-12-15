@@ -87,7 +87,7 @@ file.
 
 **The catalog is data.** Agent paths live in the seven tables of
 `internal/catalog/catalog.txt`, never in code: a new agent is new lines,
-tried against every home
+tried in every home, project or volume as its table says
 ([Catalog rules](internal/catalog/AGENTS.md#catalog-rules)).
 
 **The outputs are interfaces.**

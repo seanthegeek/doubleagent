@@ -2,12 +2,12 @@
 
 This page lists every agent in the catalog (the table of agents and the
 places each keeps its state, as paths under a home directory or in a
-project, or as Docker volume names, which `doubleagent collect` uses to
-decide what to take and the analysis commands use to say which agent a
-file belongs to): whether `doubleagent timeline` turns its files into
-rows, which files it reads, and what evidence that rests on. Use it to know
-what a collection of a given agent can tell you, and which of its files you
-will have to read yourself.
+project, or as Docker or Podman volume names, which `doubleagent collect`
+uses to decide what to take and the analysis commands use to say which
+agent a file belongs to): whether `doubleagent timeline` turns its files
+into rows, which files it reads, and what evidence that rests on. Use it to
+know what a collection of a given agent can tell you, and which of its
+files you will have to read yourself.
 
 The table is in alphabetical order of the catalog name, the name the
 manifest, `detect` and the timeline use, which
@@ -1503,11 +1503,13 @@ engagement's conversations, tool calls and terminal lines, with the costs
 `*pentagi-terminal-*-data`, the `/work` folder of each engagement's worker
 container: whatever the agents wrote there, with `uploads/` and
 `resources/`. Nothing is flagged `secret: true` by a line of PentAGI's
-own; in a worker volume, a top-level file a `volume|` secret glob names
-(such as `.env`) is flagged, and a top-level folder a `volume|` exclusion
-names (such as `tools`) is excluded unless `--full` is given. A startup
-file that sets `PENTAGI_DATA_DIR` gives a relocation hint. The install
-folder, with the `.env` that holds every key, is not collected
+own. A worker volume's files are matched against the catalog's exclusions
+and credential patterns like any volume's
+([Matching and collection](docker.md#matching-and-collection)): a
+top-level `tools` folder is skipped unless `--full` is given, and a
+top-level `.env` is flagged `secret: true`. A startup file that sets
+`PENTAGI_DATA_DIR` gives a relocation hint. The install folder, with the
+`.env` that holds every key, is not collected
 ([coverage page](coverage.md#agent-frameworks-and-self-hosted-platforms)).
 
 Validated against: Source.

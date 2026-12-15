@@ -64,10 +64,10 @@ volumes of its optional Langfuse, observability and Graphiti stacks
 ([Agent frameworks and self-hosted platforms](coverage.md#agent-frameworks-and-self-hosted-platforms)).
 PentAGI's `<project>_pentagi-ollama` goes to `ollama` by `*ollama*`.
 
-A PentAGI worker volume's top level is whatever the agents wrote in their
-working folder, so a folder there named like one of the catalog's volume
-exclusions (`tools`, `bin`, `backups` and others) is recorded as
-`skipped_excluded` unless `--full` is given
+A PentAGI worker volume holds whatever the agents wrote in their working
+folder, so a folder there that a catalog exclusion matches, such as a
+top-level `tools`, is recorded as `skipped_excluded` unless `--full` is
+given, as [Matching and collection](#matching-and-collection) says
 ([Worker volumes in `research/pentagi.md`](../research/pentagi.md#worker-volumes)).
 
 ## Where volumes are found

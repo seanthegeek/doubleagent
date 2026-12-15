@@ -124,12 +124,13 @@ and each entry below was traced to its writer:
 | `screenshots/flow-<N>/screenshot-<Unix seconds>.png` | Each page the browser tool reads, captured by the scraper ([`browser.go:362-380`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/tools/browser.go#L362-L380), reached from the tool's handler through [`browser.go:210`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/tools/browser.go#L210) and [`browser.go:508`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/tools/browser.go#L508)) |
 
 A single upload may be up to 300 MB, above the 256 MiB at which `collect` skips a file with a
-`skipped_size` row unless `--max-file-size 0` is given. No existing `volume|` exclusion or secret
-glob, and no exclusion or secret glob without the prefix, matches a root child of this volume
-(`installation_id`, `.installation_id-<uuid>.tmp`, `flow-<N>`, `flow-<N>-data`, `resources`,
-`screenshots`). The secret globs are anchored at the volume's root, so a credential file uploaded
-to `flow-<N>-data/uploads/` or pulled into `flow-<N>-data/container/` is not matched by any of
-them; such files are listed in [Secrets](#secrets).
+`skipped_size` row unless `--max-file-size 0` is given. The catalog's exclusions and credential
+patterns apply here as in any volume
+([Matching and collection](../docs/docker.md#matching-and-collection)); the files of this volume's
+root entries (`installation_id`, `.installation_id-<uuid>.tmp`, `flow-<N>`, `flow-<N>-data`,
+`resources`, `screenshots`) are collected with `secret` false. A credential file uploaded to
+`flow-<N>-data/uploads/` or pulled into `flow-<N>-data/container/`, such as `uploads/.env` or
+`container/root/.ssh/id_rsa`, is collected with `secret` false and listed in [Secrets](#secrets).
 
 ##### Worker volumes
 
@@ -161,8 +162,14 @@ reached from `Prepare` at
 [`tools.go:483`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/tools/tools.go#L483)
 through `syncMissingFiles` at
 [`tools.go:558`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/tools/tools.go#L558)),
-and again on each upload
-([`flow_files.go:1296-1314`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/server/services/flow_files.go#L1296-L1314)),
+and again on each upload or resource attach while the worker runs
+([`flow_files.go:1296-1314`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/server/services/flow_files.go#L1296-L1314),
+which returns without copying when the worker is not running,
+[`flow_files.go:1302-1305`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/server/services/flow_files.go#L1302-L1305);
+called for uploads at
+[`flow_files.go:316`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/server/services/flow_files.go#L316)
+and for resources by `pushResourcePathsToContainer` at
+[`flow_files.go:1348`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/server/services/flow_files.go#L1348)),
 and whatever the agents wrote in their working folder: scan output, downloaded files, cracked
 hashes, keys and tools. The server removes a worker with the Go client's `RemoveVolumes` option
 ([`client.go:701-704`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/docker/client.go#L701-L704),
@@ -176,18 +183,13 @@ the installer's factory reset and purge
 which take only this installation's names
 ([`docker.go:61-67`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/cmd/installer/processor/docker.go#L61-L67)).
 
-The volume's root is the agents' working folder, so its top-level names are whatever the agents
-chose. Each `volume|` exclusion is tried below every volume's root, and so are the unprefixed
-exclusions (as [docker.md](../docs/docker.md) says), and the catalog cannot exempt one volume from
-them. So a folder the agent makes at `/work` that matches one (a top-level `tools`, `bin`,
-`backups`, `models` or `index`, for example) is skipped, as one `skipped_excluded` row, unless
-`--full` is given, and `--full` is the way to keep it. The complete list is printed by
-`sed -n '/^# excluded unless/,/^# credential files/p' internal/catalog/catalog.txt | grep '^volume|'`.
-In the same way, every `volume|` secret glob marks a matching top-level file `secret: true` (and
-`--no-secrets` skips it), for example a `.env`, `credentials` or anything under `.ssh/`, and
-so do the secret globs without the prefix, such as `.codex/auth.json`; their list is printed by
-`sed -n '/^# credential files/,$p' internal/catalog/catalog.txt`. A credential file under any
-other name, or below the top level, is listed in [Secrets](#secrets).
+The volume's root is the agents' working folder, so its names are whatever the agents chose, and a
+folder or file there that a catalog exclusion or credential pattern matches is skipped or flagged
+as in any volume ([Matching and collection](../docs/docker.md#matching-and-collection)). A
+top-level `tools` folder, for example, is recorded as one `skipped_excluded` row unless `--full`
+is given, and a top-level `.env` is flagged `secret: true`. Credential files the agents make under
+other names, such as `id_rsa` at the top or `loot/id_rsa`, are collected with `secret` false and
+listed in [Secrets](#secrets).
 
 ##### Database volume
 
@@ -199,8 +201,8 @@ cluster's root as `PG_VERSION` ("A file containing the major version number of P
 `pg_stat_tmp`, `pg_subtrans`, `pg_tblspc`, `pg_twophase`, `pg_wal`, `pg_xact`),
 `postgresql.auto.conf`, `postmaster.opts` and `postmaster.pid`; a data folder commonly also holds
 `postgresql.conf`, `pg_hba.conf` and `pg_ident.conf` (the `vxcontrol/pgvector` image was not
-read). No existing `volume|` exclusion or secret glob, and none without the prefix, matches any of
-these names. The files are copied
+read). Each of these is collected with `secret` false
+([Matching and collection](../docs/docker.md#matching-and-collection)). The files are copied
 one by one from a running database, so the copy is not guaranteed consistent; files over 256 MiB
 are skipped unless `--max-file-size 0` is given, and the same page says "When a table or index
 exceeds 1 GB, it is divided into gigabyte-sized segments"; and the analysis commands cannot read
@@ -327,8 +329,8 @@ The credential checklist, for each base the catalog collects:
 - `*pentagi-postgres-data`: a whole cluster that mixes credentials with evidence, listed in
   [Secrets](#secrets); no file in it has a credential's fixed name.
 - `*pentagi-terminal-*-data`: the agents' working folder, whose files have no fixed names; target
-  credentials and keys the agents wrote there are listed in [Secrets](#secrets), and a top-level
-  file that a secret glob matches is flagged ([Worker volumes](#worker-volumes)). No copy of
+  credentials and keys the agents wrote there are listed in [Secrets](#secrets), and a file that a
+  catalog credential pattern matches is flagged ([Worker volumes](#worker-volumes)). No copy of
   `.env` is written here: the server receives its settings as its container's environment.
 
 The same settings reach the Docker engine: Compose puts each into the `pentagi` container's
@@ -343,8 +345,8 @@ No keychain is used. Identity value to redact: `installation_id`
 
 ### Exclusions
 
-None of its own. The inherited `volume|` exclusions reach a worker volume's top level, as
-[Worker volumes](#worker-volumes) says, with `--full` as the way to keep those folders.
+None of its own. A worker volume's folders that a catalog exclusion matches are skipped unless
+`--full` is given ([Worker volumes](#worker-volumes)).
 
 ### Project-local files
 
@@ -392,11 +394,13 @@ Every table's key is `id`, `BIGINT GENERATED ALWAYS AS IDENTITY`.
 
 #### What survives a delete
 
-The delete statement sets `flows.deleted_at` and changes no other column
-([`flows.sql:85-89`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/sqlc/models/flows.sql#L85-L89)).
-The handler first finishes the engagement, and the server then deletes its memory documents from
-`langchain_pg_embedding`
-([`schema.resolvers.go:203-231`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/graph/schema.resolvers.go#L203-L231)).
+One handler deletes an engagement
+([`schema.resolvers.go:203-231`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/graph/schema.resolvers.go#L203-L231)):
+it finishes the engagement, sets `flows.deleted_at` with a statement that changes no other column
+([`flows.sql:85-89`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/sqlc/models/flows.sql#L85-L89)),
+deletes the engagement's memory documents from `langchain_pg_embedding`, and removes it from the
+user's favorites (`DeleteFavoriteFlow`,
+[`schema.resolvers.go:233`](https://github.com/vxcontrol/pentagi/blob/bfe9bf15a5748c71d265cad6c1ef8eab293ce98b/backend/pkg/graph/schema.resolvers.go#L233)).
 Every task, step, conversation, tool call, message, terminal line, search, delegation and
 screenshot row stays, and so do `flow-<N>`, `flow-<N>-data` and `screenshots/flow-<N>` in the data
 volume and the engagement's worker volume ([Worker volumes](#worker-volumes)). Deleting an

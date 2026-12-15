@@ -214,12 +214,12 @@ In image mode (`-r`):
 - Which `-r` values are the live system rather than an image is in the
   `-r` row of [Options](collect-options.md#option-reference).
 
-Every catalog line is tried against every home, so the image of any
-platform can be collected from any other. A Windows image mounted on Linux
-or macOS is collected through its `Users` directory, with the `AppData`
-catalog lines; its rows then carry the numeric owners and modes the mount
-reports, not Windows owners and attributes, and the registry's environment
-values are not read. Every pattern ignores ASCII letter case, so a mount
+Every home path in the catalog is tried against every home, so the image
+of any platform can be collected from any other. A Windows image mounted on
+Linux or macOS is collected through its `Users` directory, with the
+`AppData` catalog lines; its rows then carry the numeric owners and modes
+the mount reports, not Windows owners and attributes, and the registry's
+environment values are not read. Every pattern ignores ASCII letter case, so a mount
 that keeps case still matches a directory spelled otherwise than the
 catalog (`appdata` for `AppData`)
 ([Case variants](coverage.md#case-variants)). A macOS image

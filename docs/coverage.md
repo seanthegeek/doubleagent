@@ -7,14 +7,17 @@ hold, and while reading one, to know why a file is or is not in it.
 
 What is taken comes from the catalog, a table of agents and the places
 each keeps its state (paths under a home directory or in a project, or
-Docker volume names), with the subtrees to
-skip and the files to flag as credentials. `doubleagent collect --list`
-(or `doubleagent catalog`) prints it in full, so you can see before a run
-which files will be taken, excluded or flagged. Every catalog entry is
-tried against every home directory, so one run covers the macOS, Linux and
-Windows paths, and a Windows image mounted on a Linux workstation is
-collected correctly. The evidence for each entry is one document per
-agent, listed in the [research index](../research/README.md); the
+Docker or Podman volume names), with the subtrees to skip and the files to
+flag as credentials. `doubleagent collect --list` (or `doubleagent catalog`)
+prints it in full, so you can see before a run which files will be taken,
+excluded or flagged. Home paths are tried below every home directory, so
+one run covers the macOS, Linux and Windows paths, and a Windows image
+mounted on a Linux workstation is collected correctly; project paths are
+tried in each project, and volume names are matched against the Docker and
+Podman volumes found
+([Matching and collection](docker.md#matching-and-collection)). The
+evidence for each entry is one document per agent, listed in the
+[research index](../research/README.md); the
 [agents page](supported-agents.md) lists every agent with what is done
 with its files. The locations this page tells you to copy by hand are
 listed in, or linked from, [What to copy by hand](#what-to-copy-by-hand).
@@ -610,11 +613,11 @@ evidence is in [`research/cursor.md`](../research/cursor.md).
 ## Home directory discovery
 
 `doubleagent collect` discovers home directories rather than copy them:
-each home found is a base against which every catalog entry is tried, and
-only the files the catalog names under it are collected. Discovery draws
-on several sources, merges them, and de-duplicates by path. Service
-accounts with real homes are included, because agents run as them too,
-for example the `ollama` system user.
+each home found is a base against which every home path in the catalog is
+tried, and only the files the catalog names under it are collected.
+Discovery draws on several sources, merges them, and de-duplicates by path.
+Service accounts with real homes are included, because agents run as them
+too, for example the `ollama` system user.
 
 A live run (no `-r`) looks where the system it runs on keeps its users:
 

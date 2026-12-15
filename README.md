@@ -33,7 +33,7 @@ DoubleAgent is one program, `doubleagent`, with these commands:
   `collect --inventory` runs into one CSV.
 - `doubleagent catalog` prints the bundled catalog: the agents, and the
   places each keeps its state (paths under a home directory or in a
-  project, or Docker volume names).
+  project, or Docker or Podman volume names).
 
 `doubleagent --help` and `doubleagent <command> --help` print each
 command's options.
@@ -109,7 +109,7 @@ they never follow a symbolic link in the evidence.
 Builds are made for macOS, Linux and Windows, each on x86-64 (amd64) and
 arm64. Each build collects its own host, and any build can collect a
 mounted disk image of a macOS, Linux or Windows system, because every
-catalog entry is tried against every home directory.
+home path in the catalog is tried against every home directory.
 
 ## Documentation
 
