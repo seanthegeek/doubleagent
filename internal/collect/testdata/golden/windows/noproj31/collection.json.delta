@@ -80,13 +80,12 @@
 +    "skipped_excluded": 410,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27791
-+    "collected_bytes": 24165
+-    "collected_bytes": 28054
++    "collected_bytes": 24428
 @@ after
-         "source": "{WORK}\\root\\Users\\alice\\Documents\\WindowsPowerShell\\Microsoft.PowerShell_profile.ps1",
-         "line": 1,
-         "variable": "CODEX_HOME",
-         "agent": "codex-cli",
+         "line": 2,
+         "variable": "SCOPEWEAVER_SKILL_DIR",
+         "agent": "artex",
          "value": ""
        },
        {
@@ -204,5 +203,5 @@
 -      {
 @@ after
      },
--    "files_searched": 154,
-+    "files_searched": 140,
+-    "files_searched": 156,
++    "files_searched": 142,

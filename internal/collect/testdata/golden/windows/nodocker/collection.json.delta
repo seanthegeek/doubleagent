@@ -17,8 +17,8 @@
 +    "skipped_unmatched_volume": 0,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27791
-+    "collected_bytes": 27501
+-    "collected_bytes": 28054
++    "collected_bytes": 27764
 @@ after
    "docker": {
 -    "volumes_found": 4,

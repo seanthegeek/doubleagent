@@ -2,7 +2,7 @@
 @@ after
  "./fs/Users/bob/.atlarix/skills/f" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 -"./fs/Users/bob/.bashrc" 03875828dc7618620888194f6b45770ec864c37ab0b879b2470856ed2d3d5399
-+"./fs/Users/bob/.bashrc" 7699cf41b76f062d3192425df0bbd70315d7d0dc0cd3f967d7cfc87197a8ab83
++"./fs/Users/bob/.bashrc" 21eb84a7100582602039c11741522c54d302ff66441e8751ccd77eb979b9ae96
 @@ after
  "./fs/Users/bob/.cache" link "../../opt/linked-cache"
 +"./fs/Users/bob/.cai/" type 5
@@ -222,10 +222,10 @@
 @@ after
  "./fs/home/alice/.zshrc" 81084b642d8a0141acd898c12eca54699fdb8e64af89f015dd712ac5dd33b75f
 +"./fs/home/alice/ARTEX/" type 5
-+"./fs/home/alice/ARTEX/.env" 8e82c053e5c28bdc3159af42fa7aa3d212e7ef69bf1e20e4f3e0f5ad9da5c3ad
++"./fs/home/alice/ARTEX/.env" 9c082bb675897b8fc199a01166393a544efc6463940c1bb1db06fdd47996ad9a
 +"./fs/home/alice/ARTEX/.env.bak" 8e82c053e5c28bdc3159af42fa7aa3d212e7ef69bf1e20e4f3e0f5ad9da5c3ad
-+"./fs/home/alice/ARTEX/.env.local" 8debd4e7bb23804dad7c2cb29ccf726d604617413538ace5c49bf82b3cfd8a6d
-+"./fs/home/alice/ARTEX/.env.safe" 8debd4e7bb23804dad7c2cb29ccf726d604617413538ace5c49bf82b3cfd8a6d
++"./fs/home/alice/ARTEX/.env.local" faeb7595c0d86c1c1723a2caf83ddb5854b3493a72e502e64c8a4f5a3f14404e
++"./fs/home/alice/ARTEX/.env.safe" c9663142a1475e8445c7a2556a0956ec2312a4c79223a1ff8e160008d2543230
 +"./fs/home/alice/ARTEX/.local-runtime/" type 5
 +"./fs/home/alice/ARTEX/.local-runtime/jwt.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/home/alice/ARTEX/artex.log" 4bf38989f7cf7888ac31b9e1b5d9d5b65911d6733d47e1ffe5d044d84d715663
@@ -256,7 +256,7 @@
 +"./fs/home/alice/decepticon-workspace-backup/acme-q3/" type 5
 +"./fs/home/alice/decepticon-workspace-backup/acme-q3/events.jsonl" f4451df78563cbaa131f8f34e573c7035247d39b45cf8c473620b53614b86262
 +"./fs/home/alice/scopeweaver/" type 5
-+"./fs/home/alice/scopeweaver/.env" 8e82c053e5c28bdc3159af42fa7aa3d212e7ef69bf1e20e4f3e0f5ad9da5c3ad
++"./fs/home/alice/scopeweaver/.env" 50344d7818157f231fd4758b4ba36cc3af0c2362760f9efc1aa9f2e5722e3225
 +"./fs/home/alice/scopeweaver/config.json" 202c4a2fdc42b2c3d58815cb89df5885eba7ac1d6c64d841eaeb72187451985f
 +"./fs/home/alice/scopeweaver/data/" type 5
 +"./fs/home/alice/scopeweaver/data/traffic/" type 5

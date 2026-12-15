@@ -9,8 +9,8 @@
 +    "collected": 1135,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27791
-+    "collected_bytes": 28302
+-    "collected_bytes": 28054
++    "collected_bytes": 28565
 @@ after
          "line": 1,
          "variable": "GEMINI_CLI_HOME",
@@ -28,10 +28,7 @@
 +      {
 +        "user": "alice",
 @@ after
-         "source": "{WORK}\\root\\Users\\alice\\Documents\\WindowsPowerShell\\Microsoft.PowerShell_profile.ps1",
-         "line": 1,
-         "variable": "CODEX_HOME",
-         "agent": "codex-cli",
+         "agent": "artex",
          "value": ""
        },
        {
@@ -44,6 +41,8 @@
 +      },
 +      {
 +        "user": "alice",
+@@ after
+         "user": "alice",
 +        "source": "{WORK}\\root\\Users\\alice\\tools\\agent-env.sh",
 +        "line": 1,
 +        "variable": "CODEX_HOME",
@@ -92,7 +91,7 @@
 +      {
 @@ after
      },
--    "files_searched": 154,
+-    "files_searched": 156,
 -    "files_skipped_size": 0
-+    "files_searched": 192,
++    "files_searched": 194,
 +    "files_skipped_size": 1

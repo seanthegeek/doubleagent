@@ -9,8 +9,8 @@
 +    "skipped_excluded": 441,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27791
-+    "collected_bytes": 28194
+-    "collected_bytes": 28054
++    "collected_bytes": 28457
 @@ after
    "docker": {
 -    "volumes_found": 4,

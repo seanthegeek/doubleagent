@@ -22,8 +22,8 @@
 +    "collected": 1316,
 @@ after
      "error_read": 0,
--    "collected_bytes": 31572
-+    "collected_bytes": 32401
+-    "collected_bytes": 31875
++    "collected_bytes": 32704
 @@ after
          "source": "{WORK}/root/etc/zshrc",
          "line": 1,
@@ -50,10 +50,8 @@
 +      {
 +        "user": "",
 @@ after
-         "source": "{WORK}/root/home/alice/.zshrc",
-         "line": 1,
-         "variable": "CODEX_HOME",
-         "agent": "codex-cli",
+         "variable": "ARTEX_CONFIG",
+         "agent": "artex",
          "value": ""
        },
        {
@@ -74,6 +72,8 @@
 +      },
 +      {
 +        "user": "alice",
+@@ after
+         "user": "alice",
 +        "source": "{WORK}/root/home/alice/scripts/agent-env/deep/helper.ps1",
 +        "line": 1,
 +        "variable": "CODEX_HOME",
@@ -132,7 +132,7 @@
 +      {
 @@ after
      },
--    "files_searched": 157,
+-    "files_searched": 161,
 -    "files_skipped_size": 0
-+    "files_searched": 195,
++    "files_searched": 199,
 +    "files_skipped_size": 1

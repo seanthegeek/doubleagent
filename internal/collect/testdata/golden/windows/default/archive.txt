@@ -56,7 +56,7 @@
 "./fs/Users/alice/.bash_it/custom/plugins/agents.bash" 71ef92f95ab09ab922c55eb628cd3b613b7b0e3391a90a6ace278e0873a8d418
 "./fs/Users/alice/.bash_login" 4e653816d9db95d462e802cb8e8f7202821d11f53e4a7d7d563c3a4530079e49
 "./fs/Users/alice/.bash_profile" 97bba246b444a2d4a5c523e945013bf86f418e656fe3370e11373a96e5ae77f3
-"./fs/Users/alice/.bashrc" 8418f1ca0a0d16b96e786f1f4d7b17c25fe3dd965bfdb53525e24a2e19890846
+"./fs/Users/alice/.bashrc" 55b5038a270ceee0588f71036e288659bc00c04934af153ba743734b824101d0
 "./fs/Users/alice/.bashrc.d/" type 5
 "./fs/Users/alice/.bashrc.d/agents.sh" fea396b077b6b55eac6dbb874d42e7812773bcefbd083d428d6173f6f7be7c26
 "./fs/Users/alice/.cache/" type 5
@@ -1381,7 +1381,7 @@
 "./fs/Users/alice/agent-zero/main/usr/projects/p1/.a0proj/secrets.env" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/agent-zero/main/usr/secrets.env" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
 "./fs/Users/alice/artex-0.7.2-windows-amd64/" type 5
-"./fs/Users/alice/artex-0.7.2-windows-amd64/.env" 8e82c053e5c28bdc3159af42fa7aa3d212e7ef69bf1e20e4f3e0f5ad9da5c3ad
+"./fs/Users/alice/artex-0.7.2-windows-amd64/.env" 1a2841d5a0a64ceaeaedb8f4844f2bccacf7faf327078113b6e8e2d604b0c6c3
 "./fs/Users/alice/artex-0.7.2-windows-amd64/.local-runtime/" type 5
 "./fs/Users/alice/artex-0.7.2-windows-amd64/.local-runtime/jwt.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 "./fs/Users/alice/artex-0.7.2-windows-amd64/artex.log" 4bf38989f7cf7888ac31b9e1b5d9d5b65911d6733d47e1ffe5d044d84d715663
@@ -1403,7 +1403,7 @@
 "./fs/Users/alice/decepticon-workspace-backup/acme-q3/" type 5
 "./fs/Users/alice/decepticon-workspace-backup/acme-q3/events.jsonl" f4451df78563cbaa131f8f34e573c7035247d39b45cf8c473620b53614b86262
 "./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/" type 5
-"./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/.env" 8e82c053e5c28bdc3159af42fa7aa3d212e7ef69bf1e20e4f3e0f5ad9da5c3ad
+"./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/.env" 02e42a8e579c2ff303cbfd6df4c3ed7d0c26af21cd1afcccb4c2a14617324ac3
 "./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/config.json" 202c4a2fdc42b2c3d58815cb89df5885eba7ac1d6c64d841eaeb72187451985f
 "./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/data/" type 5
 "./fs/Users/alice/scopeweaver-0.9.6-windows-amd64/data/traffic/" type 5

@@ -13,5 +13,5 @@
 +    "skipped_excluded": 0,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27791
-+    "collected_bytes": 528796
+-    "collected_bytes": 28054
++    "collected_bytes": 529059
