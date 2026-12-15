@@ -6,10 +6,10 @@ gather with catalog lines. None has one, apart from ARTEMIS's `~/codex-logs-back
 by a `codex autonomous` mode the supervisor does not run ([ARTEMIS](#artemis)). Other tools of the
 same kind do keep their state in default per-user paths and are catalog agents, each with an agent
 document that holds its victim-host traces: [CAI](cai.md), [Strix](strix.md), [Cairn](cairn.md),
-[Xalgorix](xalgorix.md) and [Pentest Swarm AI](pentest-swarm-ai.md); the [Summary](#summary)
-lists them after the tools this document covers. This document is not an agent document: it holds
-the evidence for each tool it covers, the reason it gets no catalog line, and what it leaves on the
-hosts an investigator may be examining:
+[Xalgorix](xalgorix.md), [Pentest Swarm AI](pentest-swarm-ai.md) and [Decepticon](decepticon.md);
+the [Summary](#summary) lists them after the tools this document covers. This document is not an
+agent document: it holds the evidence for each tool it covers, the reason it gets no catalog line,
+and what it leaves on the hosts an investigator may be examining:
 
 - the **operator host**, the machine that ran the tool and its model, which DoubleAgent collects
   from;
@@ -46,6 +46,7 @@ because it has no fixed place on disk.
 | Cairn | [oritera/Cairn](https://github.com/oritera/Cairn) [`8e7e0ea`](https://github.com/oritera/Cairn/commit/8e7e0ea67552383851dfcabfba0c4e9c8d007878) | `~/.local/share/cairn/cairn.db` on Linux and macOS (`<clone>/datas/cairn/` under Compose); the coding agents it runs keep their own state | none of its own: the coding agents choose every command, from a Kali worker container with host networking | `cairn`; see [cairn.md](cairn.md#victim-host) | source |
 | Xalgorix | [xalgorix/xalgorix](https://github.com/xalgorix/xalgorix) [`69b2b01`](https://github.com/xalgorix/xalgorix/commit/69b2b01df835e4debc9559499ff58d18158924dd) | `~/.xalgorix/`, `~/.xalgorix.env`, `~/xalgorix-data/` of earlier builds; the Docker volume `xalgorix-data` | HTTP tools' User-Agent Chrome 120 on Windows; marker `XALG0R1XTEST`; callbacks to a public interactsh server; on the operator host, `/etc/systemd/system/xalgorix.service` | `xalgorix`; see [xalgorix.md](xalgorix.md#victim-host) | source |
 | Pentest Swarm AI | [Armur-Ai/Pentest-Swarm-AI](https://github.com/Armur-Ai/Pentest-Swarm-AI) [`f21dce5`](https://github.com/Armur-Ai/Pentest-Swarm-AI/commit/f21dce59403738fa06cfe1107f5bfb39c9a9cbd3) | `~/.pentestswarm/` and `pentestswarm` in the configuration folder; each scan's `audit.jsonl` in `./reports` | the swarm runner's Chrome 141 macOS User-Agent; host `evil.pentestswarm.invalid` in its probes; on a crAPI target, an account `atk_<nonce>@example.com` | `pentest-swarm-ai`; see [pentest-swarm-ai.md](pentest-swarm-ai.md#victim-host) | source |
+| Decepticon | [BitterSecurity/Decepticon](https://github.com/BitterSecurity/Decepticon) [`76849b1`](https://github.com/BitterSecurity/Decepticon/commit/76849b10439139fd3e04c2dfab62aacfedc9da08) | `~/.decepticon/`, `~/decepticon-workspace-backup/`, the operations daemon's systemd unit or launch agent; the Compose volumes `decepticon_langgraph_data`, `decepticon_postgres_data` and `decepticon_neo4j_data` | none fixed: the model writes each command, run in a Kali sandbox container with pinned recon tools (subfinder, httpx, katana, nuclei, naabu, gobuster) and an interactsh client at its own default server | `decepticon`; see [decepticon.md](decepticon.md#victim-host) | source |
 
 ## ARTEMIS
 

@@ -121,16 +121,16 @@
     "{WORK}\\root\\twinproj"
   ],
   "counts": {
-    "collected": 1089,
+    "collected": 1111,
     "symlink": 12,
-    "skipped_excluded": 415,
+    "skipped_excluded": 418,
     "skipped_size": 1,
     "skipped_secret": 0,
     "skipped_special": 1,
     "error_copy": 0,
     "skipped_unmatched_volume": 1,
     "error_read": 0,
-    "collected_bytes": 26474
+    "collected_bytes": 27294
   },
   "docker": {
     "volumes_found": 4,
@@ -1096,6 +1096,54 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 100,
+        "variable": "LITTLE_CODER_EXTENSIONS_DIR",
+        "agent": "little-coder",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 101,
+        "variable": "LITTLE_CODER_MODELS_FILE",
+        "agent": "little-coder",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 102,
+        "variable": "PI_CODING_AGENT_DIR",
+        "agent": "little-coder",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 102,
+        "variable": "PI_CODING_AGENT_DIR",
+        "agent": "pi",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 103,
+        "variable": "LDR_DATA_DIR",
+        "agent": "local-deep-research",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 104,
+        "variable": "METAGPT_PROJECT_ROOT",
+        "agent": "metagpt",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 105,
         "variable": "MUSE_AUTH_PATH",
         "agent": "muse-code",
         "value": ""
@@ -1103,7 +1151,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 101,
+        "line": 106,
         "variable": "MUSE_PROJECTS_HOME",
         "agent": "muse-code",
         "value": ""
@@ -1111,7 +1159,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 102,
+        "line": 107,
         "variable": "DB_SQLITE_DATABASE",
         "agent": "n8n",
         "value": ""
@@ -1119,7 +1167,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 103,
+        "line": 108,
         "variable": "N8N_BINARY_DATA_STORAGE_PATH",
         "agent": "n8n",
         "value": ""
@@ -1127,49 +1175,9 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 104,
+        "line": 109,
         "variable": "N8N_EVENTBUS_LOGWRITER_LOGFULLPATH",
         "agent": "n8n",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 105,
-        "variable": "N8N_STORAGE_PATH",
-        "agent": "n8n",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 106,
-        "variable": "N8N_USER_FOLDER",
-        "agent": "n8n",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 107,
-        "variable": "NANOBOT_AGENTS__DEFAULTS__WORKSPACE",
-        "agent": "nanobot",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 108,
-        "variable": "OAUTH_CLI_KIT_TOKEN_PATH",
-        "agent": "nanobot",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 109,
-        "variable": "OLLAMA_MODELS",
-        "agent": "ollama",
         "value": ""
       },
       {
@@ -1184,6 +1192,46 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 110,
+        "variable": "N8N_STORAGE_PATH",
+        "agent": "n8n",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 111,
+        "variable": "N8N_USER_FOLDER",
+        "agent": "n8n",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 112,
+        "variable": "NANOBOT_AGENTS__DEFAULTS__WORKSPACE",
+        "agent": "nanobot",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 113,
+        "variable": "OAUTH_CLI_KIT_TOKEN_PATH",
+        "agent": "nanobot",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 114,
+        "variable": "OLLAMA_MODELS",
+        "agent": "ollama",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 115,
         "variable": "INTERPRETER_HOME",
         "agent": "open-interpreter",
         "value": ""
@@ -1191,7 +1239,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 111,
+        "line": 116,
         "variable": "OPEN_INTERPRETER_HOME",
         "agent": "open-interpreter",
         "value": ""
@@ -1199,7 +1247,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 112,
+        "line": 117,
         "variable": "OPENCLAW_CONFIG_PATH",
         "agent": "openclaw",
         "value": ""
@@ -1207,7 +1255,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 113,
+        "line": 118,
         "variable": "OPENCLAW_HOME",
         "agent": "openclaw",
         "value": ""
@@ -1215,49 +1263,9 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 114,
+        "line": 119,
         "variable": "OPENCLAW_OAUTH_DIR",
         "agent": "openclaw",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 115,
-        "variable": "OPENCLAW_PROFILE",
-        "agent": "openclaw",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 116,
-        "variable": "OPENCLAW_STATE_DIR",
-        "agent": "openclaw",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 117,
-        "variable": "OPENCLAW_WORKSPACE_DIR",
-        "agent": "openclaw",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 118,
-        "variable": "OPENCODE_CONFIG_DIR",
-        "agent": "opencode",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 119,
-        "variable": "OPENCODE_DB",
-        "agent": "opencode",
         "value": ""
       },
       {
@@ -1272,6 +1280,46 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 120,
+        "variable": "OPENCLAW_PROFILE",
+        "agent": "openclaw",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 121,
+        "variable": "OPENCLAW_STATE_DIR",
+        "agent": "openclaw",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 122,
+        "variable": "OPENCLAW_WORKSPACE_DIR",
+        "agent": "openclaw",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 123,
+        "variable": "OPENCODE_CONFIG_DIR",
+        "agent": "opencode",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 124,
+        "variable": "OPENCODE_DB",
+        "agent": "opencode",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 125,
         "variable": "AUTOMATION_WORKSPACE_BASE",
         "agent": "openhands",
         "value": ""
@@ -1279,7 +1327,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 121,
+        "line": 126,
         "variable": "FILE_STORE_PATH",
         "agent": "openhands",
         "value": ""
@@ -1287,7 +1335,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 122,
+        "line": 127,
         "variable": "LOG_DIR",
         "agent": "openhands",
         "value": ""
@@ -1295,7 +1343,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 123,
+        "line": 128,
         "variable": "OH_BASH_EVENTS_DIR",
         "agent": "openhands",
         "value": ""
@@ -1303,48 +1351,8 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 124,
-        "variable": "OH_CANVAS_SAFE_STATE_DIR",
-        "agent": "openhands",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 125,
-        "variable": "OH_CONVERSATIONS_PATH",
-        "agent": "openhands",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 126,
-        "variable": "OH_CONVERSATION_WORKTREE_ROOT",
-        "agent": "openhands",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 127,
-        "variable": "OH_PERSISTENCE_DIR",
-        "agent": "openhands",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 128,
-        "variable": "OH_SECRET_KEY_PATH",
-        "agent": "openhands",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 129,
-        "variable": "OH_SESSION_API_KEY_PATH",
+        "variable": "OH_CANVAS_SAFE_STATE_DIR",
         "agent": "openhands",
         "value": ""
       },
@@ -1360,7 +1368,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 130,
-        "variable": "OPENHANDS_CONVERSATIONS_DIR",
+        "variable": "OH_CONVERSATIONS_PATH",
         "agent": "openhands",
         "value": ""
       },
@@ -1368,7 +1376,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 131,
-        "variable": "OPENHANDS_PERSISTENCE_DIR",
+        "variable": "OH_CONVERSATION_WORKTREE_ROOT",
         "agent": "openhands",
         "value": ""
       },
@@ -1376,7 +1384,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 132,
-        "variable": "VITE_WORKING_DIR",
+        "variable": "OH_PERSISTENCE_DIR",
         "agent": "openhands",
         "value": ""
       },
@@ -1384,80 +1392,72 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 133,
-        "variable": "VSCODE_APPDATA",
-        "agent": "pearai",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 133,
-        "variable": "VSCODE_APPDATA",
-        "agent": "vscode",
+        "variable": "OH_SECRET_KEY_PATH",
+        "agent": "openhands",
         "value": ""
       },
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 134,
-        "variable": "VSCODE_EXTENSIONS",
-        "agent": "pearai",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 134,
-        "variable": "VSCODE_EXTENSIONS",
-        "agent": "vscode",
+        "variable": "OH_SESSION_API_KEY_PATH",
+        "agent": "openhands",
         "value": ""
       },
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 135,
-        "variable": "VSCODE_PORTABLE",
-        "agent": "pearai",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 135,
-        "variable": "VSCODE_PORTABLE",
-        "agent": "vscode",
+        "variable": "OPENHANDS_CONVERSATIONS_DIR",
+        "agent": "openhands",
         "value": ""
       },
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 136,
-        "variable": "PI_CODING_AGENT_SESSION_DIR",
-        "agent": "pi",
+        "variable": "OPENHANDS_PERSISTENCE_DIR",
+        "agent": "openhands",
         "value": ""
       },
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 137,
-        "variable": "QWEN_CODE_MCP_APPROVALS_PATH",
-        "agent": "qwen-code",
+        "variable": "VITE_WORKING_DIR",
+        "agent": "openhands",
         "value": ""
       },
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 138,
-        "variable": "QWEN_CODE_TRUSTED_FOLDERS_PATH",
-        "agent": "qwen-code",
+        "variable": "VSCODE_APPDATA",
+        "agent": "pearai",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 138,
+        "variable": "VSCODE_APPDATA",
+        "agent": "vscode",
         "value": ""
       },
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 139,
-        "variable": "QWEN_HOME",
-        "agent": "qwen-code",
+        "variable": "VSCODE_EXTENSIONS",
+        "agent": "pearai",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 139,
+        "variable": "VSCODE_EXTENSIONS",
+        "agent": "vscode",
         "value": ""
       },
       {
@@ -1472,6 +1472,54 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 140,
+        "variable": "VSCODE_PORTABLE",
+        "agent": "pearai",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 140,
+        "variable": "VSCODE_PORTABLE",
+        "agent": "vscode",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 141,
+        "variable": "PI_CODING_AGENT_SESSION_DIR",
+        "agent": "pi",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 142,
+        "variable": "QWEN_CODE_MCP_APPROVALS_PATH",
+        "agent": "qwen-code",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 143,
+        "variable": "QWEN_CODE_TRUSTED_FOLDERS_PATH",
+        "agent": "qwen-code",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 144,
+        "variable": "QWEN_HOME",
+        "agent": "qwen-code",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 145,
         "variable": "QWEN_RUNTIME_DIR",
         "agent": "qwen-code",
         "value": ""
@@ -1479,7 +1527,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 141,
+        "line": 146,
         "variable": "WEIXIN_STATE_DIR",
         "agent": "qwen-code",
         "value": ""
@@ -1487,7 +1535,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 142,
+        "line": 147,
         "variable": "QWEN_LIVE_DATA_DIR",
         "agent": "qwen-live",
         "value": ""
@@ -1495,7 +1543,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 143,
+        "line": 148,
         "variable": "QWEN_LIVE_DISCOVERY_DIR",
         "agent": "qwen-live",
         "value": ""
@@ -1503,49 +1551,9 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 144,
+        "line": 149,
         "variable": "CACHE_PATH",
         "agent": "shellgpt",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 145,
-        "variable": "CHAT_CACHE_PATH",
-        "agent": "shellgpt",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 146,
-        "variable": "OPENAI_FUNCTIONS_PATH",
-        "agent": "shellgpt",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 147,
-        "variable": "ROLE_STORAGE_PATH",
-        "agent": "shellgpt",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 148,
-        "variable": "STRIX_MCP_CONFIG",
-        "agent": "strix",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 149,
-        "variable": "TABBY_MODEL_CACHE_ROOT",
-        "agent": "tabby",
         "value": ""
       },
       {
@@ -1560,6 +1568,46 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 150,
+        "variable": "CHAT_CACHE_PATH",
+        "agent": "shellgpt",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 151,
+        "variable": "OPENAI_FUNCTIONS_PATH",
+        "agent": "shellgpt",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 152,
+        "variable": "ROLE_STORAGE_PATH",
+        "agent": "shellgpt",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 153,
+        "variable": "STRIX_MCP_CONFIG",
+        "agent": "strix",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 154,
+        "variable": "TABBY_MODEL_CACHE_ROOT",
+        "agent": "tabby",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 155,
         "variable": "TABBY_ROOT",
         "agent": "tabby",
         "value": ""
@@ -1567,7 +1615,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 151,
+        "line": 156,
         "variable": "TWINNY_NODE_DIR",
         "agent": "twinny",
         "value": ""
@@ -1575,7 +1623,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 152,
+        "line": 157,
         "variable": "VSCODE_AGENT_FOLDER",
         "agent": "vscode",
         "value": ""
@@ -1583,7 +1631,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 153,
+        "line": 158,
         "variable": "BASH_ENV",
         "agent": "shared",
         "value": ""
@@ -1591,48 +1639,8 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 154,
-        "variable": "BASH_IT_CUSTOM",
-        "agent": "shared",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 155,
-        "variable": "ENV",
-        "agent": "shared",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 156,
-        "variable": "OMF_CONFIG",
-        "agent": "shared",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 157,
-        "variable": "XDG_CACHE_HOME",
-        "agent": "shared",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 158,
-        "variable": "XDG_CONFIG_HOME",
-        "agent": "shared",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 159,
-        "variable": "XDG_DATA_HOME",
+        "variable": "BASH_IT_CUSTOM",
         "agent": "shared",
         "value": ""
       },
@@ -1648,7 +1656,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 160,
-        "variable": "XDG_STATE_HOME",
+        "variable": "ENV",
         "agent": "shared",
         "value": ""
       },
@@ -1656,7 +1664,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 161,
-        "variable": "ZDOTDIR",
+        "variable": "OMF_CONFIG",
         "agent": "shared",
         "value": ""
       },
@@ -1664,6 +1672,46 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 162,
+        "variable": "XDG_CACHE_HOME",
+        "agent": "shared",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 163,
+        "variable": "XDG_CONFIG_HOME",
+        "agent": "shared",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 164,
+        "variable": "XDG_DATA_HOME",
+        "agent": "shared",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 165,
+        "variable": "XDG_STATE_HOME",
+        "agent": "shared",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 166,
+        "variable": "ZDOTDIR",
+        "agent": "shared",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 167,
         "variable": "ZSH_CUSTOM",
         "agent": "shared",
         "value": ""
@@ -2064,16 +2112,16 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 58,
-        "variable": "DIFY_CONFIG_DIR",
-        "agent": "dify",
+        "variable": "DECEPTICON_CVE_CACHE",
+        "agent": "decepticon",
         "value": ""
       },
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 59,
-        "variable": "FACTORY_HOME_OVERRIDE",
-        "agent": "factory-droid",
+        "variable": "DECEPTICON_HOME",
+        "agent": "decepticon",
         "value": ""
       },
       {
@@ -2088,6 +2136,46 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 60,
+        "variable": "DECEPTICON_OPSCONTROL_RUN_DIR",
+        "agent": "decepticon",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 61,
+        "variable": "DECEPTICON_REFERENCES_ROOT",
+        "agent": "decepticon",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 62,
+        "variable": "DECEPTICON_STATE_DIR",
+        "agent": "decepticon",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 63,
+        "variable": "DIFY_CONFIG_DIR",
+        "agent": "dify",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 64,
+        "variable": "FACTORY_HOME_OVERRIDE",
+        "agent": "factory-droid",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 65,
         "variable": "FACTORY_LOG_FILE",
         "agent": "factory-droid",
         "value": ""
@@ -2095,7 +2183,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 61,
+        "line": 66,
         "variable": "BLOB_STORAGE_PATH",
         "agent": "flowise",
         "value": ""
@@ -2103,7 +2191,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 62,
+        "line": 67,
         "variable": "DATABASE_PATH",
         "agent": "flowise",
         "value": ""
@@ -2111,7 +2199,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 63,
+        "line": 68,
         "variable": "LOG_PATH",
         "agent": "flowise",
         "value": ""
@@ -2119,49 +2207,9 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 64,
+        "line": 69,
         "variable": "SECRETKEY_PATH",
         "agent": "flowise",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 65,
-        "variable": "GEMINI_CLI_ACTIVITY_LOG_TARGET",
-        "agent": "gemini-cli",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 66,
-        "variable": "GEMINI_CLI_HOME",
-        "agent": "gemini-cli",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 67,
-        "variable": "GEMINI_CLI_TRUSTED_FOLDERS_PATH",
-        "agent": "gemini-cli",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 68,
-        "variable": "GEMINI_CONTEXT_TRACE_DIR",
-        "agent": "gemini-cli",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 69,
-        "variable": "GEMINI_DEBUG_LOG_FILE",
-        "agent": "gemini-cli",
         "value": ""
       },
       {
@@ -2176,7 +2224,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 70,
-        "variable": "GEMINI_WRITE_SYSTEM_MD",
+        "variable": "GEMINI_CLI_ACTIVITY_LOG_TARGET",
         "agent": "gemini-cli",
         "value": ""
       },
@@ -2184,6 +2232,46 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 71,
+        "variable": "GEMINI_CLI_HOME",
+        "agent": "gemini-cli",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 72,
+        "variable": "GEMINI_CLI_TRUSTED_FOLDERS_PATH",
+        "agent": "gemini-cli",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 73,
+        "variable": "GEMINI_CONTEXT_TRACE_DIR",
+        "agent": "gemini-cli",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 74,
+        "variable": "GEMINI_DEBUG_LOG_FILE",
+        "agent": "gemini-cli",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 75,
+        "variable": "GEMINI_WRITE_SYSTEM_MD",
+        "agent": "gemini-cli",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 76,
         "variable": "GOOSE_ADDITIONAL_CONFIG_FILES",
         "agent": "goose",
         "value": ""
@@ -2191,7 +2279,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 72,
+        "line": 77,
         "variable": "GOOSE_PATH_ROOT",
         "agent": "goose",
         "value": ""
@@ -2199,7 +2287,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 73,
+        "line": 78,
         "variable": "GOOSE_RECIPE_PATH",
         "agent": "goose",
         "value": ""
@@ -2207,49 +2295,9 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 74,
+        "line": 79,
         "variable": "HERMES_DATA_DIR_SUFFIX",
         "agent": "hermes",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 75,
-        "variable": "HERMES_DESKTOP_USER_DATA_DIR",
-        "agent": "hermes",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 76,
-        "variable": "HERMES_HOME",
-        "agent": "hermes",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 77,
-        "variable": "TERMINAL_SANDBOX_DIR",
-        "agent": "hermes",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 78,
-        "variable": "KILO_CONFIG",
-        "agent": "kilo-code",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 79,
-        "variable": "KILO_CONFIG_DIR",
-        "agent": "kilo-code",
         "value": ""
       },
       {
@@ -2264,6 +2312,46 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 80,
+        "variable": "HERMES_DESKTOP_USER_DATA_DIR",
+        "agent": "hermes",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 81,
+        "variable": "HERMES_HOME",
+        "agent": "hermes",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 82,
+        "variable": "TERMINAL_SANDBOX_DIR",
+        "agent": "hermes",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 83,
+        "variable": "KILO_CONFIG",
+        "agent": "kilo-code",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 84,
+        "variable": "KILO_CONFIG_DIR",
+        "agent": "kilo-code",
+        "value": ""
+      },
+      {
+        "user": "alice",
+        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
+        "line": 85,
         "variable": "KILO_DB",
         "agent": "kilo-code",
         "value": ""
@@ -2271,7 +2359,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 81,
+        "line": 86,
         "variable": "KIRO_HOME",
         "agent": "kiro",
         "value": ""
@@ -2279,7 +2367,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 82,
+        "line": 87,
         "variable": "LANGFLOW_CONFIG_DIR",
         "agent": "langflow",
         "value": ""
@@ -2287,7 +2375,7 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 83,
+        "line": 88,
         "variable": "LANGFLOW_FS_TOOL_BASE_DIR",
         "agent": "langflow",
         "value": ""
@@ -2295,49 +2383,9 @@
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 84,
+        "line": 89,
         "variable": "LANGFLOW_KNOWLEDGE_BASES_DIR",
         "agent": "langflow",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 85,
-        "variable": "LANGFLOW_LOG_FILE",
-        "agent": "langflow",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 86,
-        "variable": "LETTA_ARTIFACTS_DIR",
-        "agent": "letta",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 87,
-        "variable": "LETTA_DEBUG_FILE",
-        "agent": "letta",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 88,
-        "variable": "LETTA_DIR",
-        "agent": "letta",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 89,
-        "variable": "LETTA_EXTENSIONS_DIR",
-        "agent": "letta",
         "value": ""
       },
       {
@@ -2352,15 +2400,15 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 90,
-        "variable": "LETTA_HOME",
-        "agent": "letta",
+        "variable": "LANGFLOW_LOG_FILE",
+        "agent": "langflow",
         "value": ""
       },
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 91,
-        "variable": "LETTA_LOCAL_BACKEND_DIR",
+        "variable": "LETTA_ARTIFACTS_DIR",
         "agent": "letta",
         "value": ""
       },
@@ -2368,7 +2416,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 92,
-        "variable": "LETTA_MODS_DIR",
+        "variable": "LETTA_DEBUG_FILE",
         "agent": "letta",
         "value": ""
       },
@@ -2376,7 +2424,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 93,
-        "variable": "LETTA_TRANSCRIPT_ROOT",
+        "variable": "LETTA_DIR",
         "agent": "letta",
         "value": ""
       },
@@ -2384,7 +2432,7 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 94,
-        "variable": "MEMGPT_CONFIG_PATH",
+        "variable": "LETTA_EXTENSIONS_DIR",
         "agent": "letta",
         "value": ""
       },
@@ -2392,48 +2440,40 @@
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 95,
-        "variable": "LITTLE_CODER_EXTENSIONS_DIR",
-        "agent": "little-coder",
+        "variable": "LETTA_HOME",
+        "agent": "letta",
         "value": ""
       },
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 96,
-        "variable": "LITTLE_CODER_MODELS_FILE",
-        "agent": "little-coder",
+        "variable": "LETTA_LOCAL_BACKEND_DIR",
+        "agent": "letta",
         "value": ""
       },
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 97,
-        "variable": "PI_CODING_AGENT_DIR",
-        "agent": "little-coder",
-        "value": ""
-      },
-      {
-        "user": "alice",
-        "source": "{WORK}\\root\\Users\\alice\\.bashrc",
-        "line": 97,
-        "variable": "PI_CODING_AGENT_DIR",
-        "agent": "pi",
+        "variable": "LETTA_MODS_DIR",
+        "agent": "letta",
         "value": ""
       },
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 98,
-        "variable": "LDR_DATA_DIR",
-        "agent": "local-deep-research",
+        "variable": "LETTA_TRANSCRIPT_ROOT",
+        "agent": "letta",
         "value": ""
       },
       {
         "user": "alice",
         "source": "{WORK}\\root\\Users\\alice\\.bashrc",
         "line": 99,
-        "variable": "METAGPT_PROJECT_ROOT",
-        "agent": "metagpt",
+        "variable": "MEMGPT_CONFIG_PATH",
+        "agent": "letta",
         "value": ""
       },
       {

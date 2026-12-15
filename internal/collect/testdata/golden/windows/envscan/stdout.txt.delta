@@ -1,9 +1,9 @@
 # the base file with these changes: each hunk follows the lines it quotes
 @@ after
  projects:   59
--collected:  1089 files, 26474 bytes (25.9 KiB)
-+collected:  1094 files, 26935 bytes (26.3 KiB)
+-collected:  1111 files, 27294 bytes (26.7 KiB)
++collected:  1116 files, 27755 bytes (27.1 KiB)
 @@ after
  errors:     0 (0 error_copy, 0 error_read)
--relocation: 367 hints in 154 files searched, 20 resolved; see docs/relocation.md
-+relocation: 372 hints in 190 files searched, 1 skipped for size, 20 resolved; see docs/relocation.md
+-relocation: 372 hints in 154 files searched, 20 resolved; see docs/relocation.md
++relocation: 377 hints in 190 files searched, 1 skipped for size, 20 resolved; see docs/relocation.md

@@ -2,7 +2,7 @@
 @@ after
  "./fs/Users/bob/.atlarix/skills/f" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 -"./fs/Users/bob/.bashrc" 03875828dc7618620888194f6b45770ec864c37ab0b879b2470856ed2d3d5399
-+"./fs/Users/bob/.bashrc" 22f9af55eb59ba8a3795c6d8230fa11eb3e82e6913490fda269a1621a9afe4c2
++"./fs/Users/bob/.bashrc" 17ac0987808627edf672ebcc529959890bcd76205a021e56f6a68a41dfa07136
 @@ after
  "./fs/Users/bob/.cache" link "../../opt/linked-cache"
 +"./fs/Users/bob/.cai/" type 5
@@ -14,6 +14,11 @@
 +"./fs/Users/bob/.config/zed/settings.json.bak" 953a7c590902c1a8464aa311023b07ce365d0539c7f9796a1f9ff38e860f9ac4
 @@ after
  "./fs/Users/bob/.cursor/statsig-cache.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
++"./fs/Users/bob/.decepticon/" type 5
++"./fs/Users/bob/.decepticon/.env" d9399764010c178117f1b6858d158acb299e37c3fe6890a6490fed4c72cf62b9
++"./fs/Users/bob/.decepticon/workspace/" type 5
++"./fs/Users/bob/.decepticon/workspace/acme-q4/" type 5
++"./fs/Users/bob/.decepticon/workspace/acme-q4/events.jsonl" 746e8cac2da154fef5933f04c10a9a73f5036ab3908ff829f0042166291fa74f
 +"./fs/Users/bob/.local/" type 5
 +"./fs/Users/bob/.local/share/" type 5
 +"./fs/Users/bob/.local/share/cairn/" type 5
@@ -37,6 +42,20 @@
 +"./fs/Users/bob/Library/Application Support/pentestswarm/tools/nuclei" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/Users/bob/Library/Application Support/pentestswarm/workspaces/" type 5
 +"./fs/Users/bob/Library/Application Support/pentestswarm/workspaces/default.yaml" a08d4d0b1ebaeb2bbedb8841f57c2e55694b1f2b90bf8567288cbcb66ac4626a
+@@ after
+ "./fs/Users/bob/Library/LaunchAgents/com.example.binary.plist" 65bd3b668d7906cd9a4cf438665ffbf266dd762055b53dc3d6d58d316e1c85f3
++"./fs/Users/bob/Library/LaunchAgents/red.decepticon.opscontrol.plist" 4dc6f8e1e532d78df1a14ed6f40d73bbc2c73faea94b5315450c62a99bbd3e73
+@@ after
+ "./fs/Users/bob/clineproj/.clinerules" a73e36ec19ff2a725608408e2b396eadd2ac6046cfa31e010f8d62daab565165
++"./fs/Users/bob/decepticon-workspace-backup/" type 5
++"./fs/Users/bob/decepticon-workspace-backup/acme-q3/" type 5
++"./fs/Users/bob/decepticon-workspace-backup/acme-q3/events.jsonl" f4451df78563cbaa131f8f34e573c7035247d39b45cf8c473620b53614b86262
+@@ after
+ "./fs/Users/heidi/.atlarix/dev-data/supabase-auth.enc.4242.1700000000000.tmp" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/Users/heidi/.decepticon/" type 5
++"./fs/Users/heidi/.decepticon/.empty-credential" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
++"./fs/Users/heidi/.decepticon/bin/" type 5
++"./fs/Users/heidi/.decepticon/bin/decepticon.exe" 208f777c20b4bc54d985c1da5135fb1b2e6212ba969980d78bffd6b18a5e984f
 @@ after
  "./fs/Users/heidi/AppData/Roaming/nushell/login.nu" ff6eb73eaab239ecbf99326999efca8a79ed3784807597910d19650b08cdef43
 +"./fs/Users/heidi/AppData/Roaming/pentestswarm/" type 5
@@ -84,11 +103,60 @@
  "./fs/home/alice/.config/systemd/user/" type 5
 +"./fs/home/alice/.config/systemd/user/cai-cops-run_0123456789ab.service" 13ed7325c115ea36287374f5e47faa310289daee6257d68d7d289750b9ad9d9d
 @@ after
+ "./fs/home/alice/.config/systemd/user/clawdbot-gateway.service" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/.config/systemd/user/decepticon-opscontrol.service" d2887b7c2802aed3157a89014f6d3b3a0ccff499f916d0a4842ed8235dc8bff2
+@@ after
  "./fs/home/alice/.continue/" type 5
 +"./fs/home/alice/.continue/config.yaml.bak" 699c6fcae5f64d87849ec4c6d6cff7c3741a1cfaa4006653cdaae9084cdec21d
 @@ after
  "./fs/home/alice/.cursor/mcp.json" 04b2d26b33fb9ba43b29569a793518cf4ad20820f198e795ae0c1b4269ffa6d7
 +"./fs/home/alice/.cursor/mcp.json.bak" 04b2d26b33fb9ba43b29569a793518cf4ad20820f198e795ae0c1b4269ffa6d7
+@@ after
+ "./fs/home/alice/.cursor/projects/-srv-proj/mcp-auth.json" 56d7f2a485a2463444d3d8385f72dba0cb3fa8e7da4ae893eec9866aeca6c8be
++"./fs/home/alice/.decepticon/" type 5
++"./fs/home/alice/.decepticon/.credential-migration-0123456789abcdef.complete" 37a40f08d8548dba289b9b0bb35bcf63b359f6d37ee86044ebc6b6da080b9ec1
++"./fs/home/alice/.decepticon/.credential-migration.json" 048c26cbda00c0f6dd4bcfd6c8e5bc15314a67328d495f9e9dcb8f3f014884ac
++"./fs/home/alice/.decepticon/.env" ea5d281f891ba0e82084ef3ea7263c2ca34e88a0a406b92ad6af95f278eb7172
++"./fs/home/alice/.decepticon/.env.bak" d9399764010c178117f1b6858d158acb299e37c3fe6890a6490fed4c72cf62b9
++"./fs/home/alice/.decepticon/.env.before-credential-migration" 8debd4e7bb23804dad7c2cb29ccf726d604617413538ace5c49bf82b3cfd8a6d
++"./fs/home/alice/.decepticon/.env.example" 5918a714392dbdb9ce84042d14daa178ca1026e6cf4c9af8297b44b4b68c1d63
++"./fs/home/alice/.decepticon/.env.tmp-3141592653" d9399764010c178117f1b6858d158acb299e37c3fe6890a6490fed4c72cf62b9
++"./fs/home/alice/.decepticon/.migrations.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
++"./fs/home/alice/.decepticon/.version" 78b591400c56b7b67b8cb3b2b8a8e65e9093897f02ce0878e6b5405c68620fa7
++"./fs/home/alice/.decepticon/cache/" type 5
++"./fs/home/alice/.decepticon/cache/cve.json" ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356
++"./fs/home/alice/.decepticon/composer/" type 5
++"./fs/home/alice/.decepticon/composer/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08.json" b92e0bab0b29b49fb04246df64711a62f0a0d2b24b5e0b62619901629e564a80
++"./fs/home/alice/.decepticon/config/" type 5
++"./fs/home/alice/.decepticon/config/litellm.yaml" 383e57317bf395f53fff20e92f8dd4d8242deca8baf234a85c7d0982f709a91c
++"./fs/home/alice/.decepticon/docker-compose.yml" fa6ccea1ca4e3a031d9e99f25cc05db803aa9bac642c000ddab14f6d9da54b52
++"./fs/home/alice/.decepticon/mcp-servers.json" 32519e4d909bd7efcf52e3d749ace7ee6d1a6d3857f2e8ffce8864dca6f37e7f
++"./fs/home/alice/.decepticon/openshell/" type 5
++"./fs/home/alice/.decepticon/openshell/tls/" type 5
++"./fs/home/alice/.decepticon/openshell/tls/jwt/" type 5
++"./fs/home/alice/.decepticon/openshell/tls/jwt/kid" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/.decepticon/openshell/tls/jwt/public.pem" f1a8ee952e7a27549b65c5405d748cf2b36931686506b3370e4b9508584e07d0
++"./fs/home/alice/.decepticon/openshell/tls/jwt/signing.pem" cd51ef7ec1f3de3b6cee008f0c0f856cc03ff889b6b5f81c3573a543f0e15289
++"./fs/home/alice/.decepticon/openshell-gateway.toml" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/.decepticon/references/" type 5
++"./fs/home/alice/.decepticon/references/payloadsallthethings/" type 5
++"./fs/home/alice/.decepticon/references/payloadsallthethings/README.md" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/.decepticon/run/" type 5
++"./fs/home/alice/.decepticon/run/browser-runs/" type 5
++"./fs/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/" type 5
++"./fs/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/browser.json" 9a4efabe2e5227cbd70bfa3be5f7947b70b682f61edf0a5405f7cd2f027797e6
++"./fs/home/alice/.decepticon/run/browser-runs/1f0b8c2e-5f00-4a10-9c2d-3e4f5a6b7c8d/browser.pending" 9a4efabe2e5227cbd70bfa3be5f7947b70b682f61edf0a5405f7cd2f027797e6
++"./fs/home/alice/.decepticon/run/opscontrol.pid" 859f0b154fdb2d630f45e1ecae4a862915435e663248bb8461d914696fc047cd
++"./fs/home/alice/.decepticon/run/opscontrol.pid.log" eff64b343dcb2b1dc113648e7089b9ce9f8a7f6c7808a03a2cffb4ad7302f606
++"./fs/home/alice/.decepticon/telemetry/" type 5
++"./fs/home/alice/.decepticon/telemetry/install_id" 529fd7be6186b5592eabadca866d5a035db94b3595f0cc4de166861d7e797f94
++"./fs/home/alice/.decepticon/telemetry-deploy.env" e31a6ea6a9348517eeb71d730ccae6da0d6e03a4390c1312f9c9c74a36ee75a3
++"./fs/home/alice/.decepticon/workspace/" type 5
++"./fs/home/alice/.decepticon/workspace/acme-q4/" type 5
++"./fs/home/alice/.decepticon/workspace/acme-q4/events.jsonl" 746e8cac2da154fef5933f04c10a9a73f5036ab3908ff829f0042166291fa74f
++"./fs/home/alice/.decepticon/workspace/acme-q4/plan/" type 5
++"./fs/home/alice/.decepticon/workspace/acme-q4/plan/.started" 2bf07855b8d07f7d38451e1700a8763809ad0dd8c25312043609660869bcac24
++"./fs/home/alice/.decepticon/workspace/acme-q4/plan/roe.json" 30d11416fea03711aebbf0c3ba544fbcb3323926569c3335b72bdf77f03ef157
 @@ after
  "./fs/home/alice/.gemini/settings.json" 04b2d26b33fb9ba43b29569a793518cf4ad20820f198e795ae0c1b4269ffa6d7
 +"./fs/home/alice/.gemini/settings.json.bak" 04b2d26b33fb9ba43b29569a793518cf4ad20820f198e795ae0c1b4269ffa6d7
@@ -153,6 +221,9 @@
 +"./fs/home/alice/.xalgorix.env.tmp-1234567890" 23983af9da23a58f303ab8851f5d8c323dd218c01331b4f0daba936fe6183d4b
 @@ after
  "./fs/home/alice/agent-zero/main/usr/workdir/w1/node_modules/f" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/decepticon-workspace-backup/" type 5
++"./fs/home/alice/decepticon-workspace-backup/acme-q3/" type 5
++"./fs/home/alice/decepticon-workspace-backup/acme-q3/events.jsonl" f4451df78563cbaa131f8f34e573c7035247d39b45cf8c473620b53614b86262
 +"./fs/home/alice/strix_runs/" type 5
 +"./fs/home/alice/strix_runs/example-com_1a2b/" type 5
 +"./fs/home/alice/strix_runs/example-com_1a2b/.state/" type 5
@@ -177,6 +248,54 @@
 +"./fs/srv/proj/strix_runs/example-com_1a2b/.state/" type 5
 +"./fs/srv/proj/strix_runs/example-com_1a2b/.state/agents.db" 698b5de538ef432f94c475e03545eaaee5a55949d72ca159942ef7c3955d4742
 +"./fs/srv/proj/strix_runs/example-com_1a2b/run.json" df74ae5f87b05e1d6b7d1e0348bcbb62584fa1fea1c1cedc54f28007a547b101
+@@ after
+ "./fs/var/lib/docker/volumes/a0_usr/_data/usr/plugins/_telegram_integration/config.json" 4e9a591df03033fd35e173d49046b9a698bbcbb5f8def1059696d043a555d23e
++"./fs/var/lib/docker/volumes/decepticon_langgraph_data/" type 5
++"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/" type 5
++"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_checkpoint.1.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
++"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_checkpoint.2.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
++"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_checkpoint.3.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
++"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_ops.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
++"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_ops.pckl.tmp" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
++"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_retry_counter.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
++"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/store.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
++"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/store.vectors.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
++"./fs/var/lib/docker/volumes/decepticon_neo4j_data/" type 5
++"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/" type 5
++"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/databases/" type 5
++"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/databases/neo4j/" type 5
++"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/databases/neo4j/neostore" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/databases/system/" type 5
++"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/databases/system/neostore" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/server_id" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/transactions/" type 5
++"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/transactions/neo4j/" type 5
++"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/transactions/neo4j/neostore.transaction.db.0" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/" type 5
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/" type 5
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/PG_VERSION" 54183f4323f377b737433a1e98229ead0fdc686f93bab057ecb612daa94002b5
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/base/" type 5
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/base/1/" type 5
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/base/1/1259" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/global/" type 5
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/global/pg_control" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_hba.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_ident.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_logical/" type 5
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_logical/replorigin_checkpoint" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_multixact/" type 5
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_multixact/offsets/" type 5
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_multixact/offsets/0000" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_subtrans/" type 5
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_subtrans/0000" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_wal/" type 5
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_wal/000000010000000000000001" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_xact/" type 5
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_xact/0000" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/postgresql.auto.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/postgresql.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/postmaster.opts" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/postmaster.pid" 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
 @@ after
  "./fs/var/lib/docker/volumes/openclaw_home/_data/.claude.json" 94cf848b1ac40e59078d50dd00b31b34667d04fcac9304735722fa57a8761f8e
 +"./fs/var/lib/docker/volumes/xalgorix_xalgorix-data/" type 5

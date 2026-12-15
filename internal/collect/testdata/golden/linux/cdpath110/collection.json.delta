@@ -77,24 +77,24 @@
 +  "projects": [],
 @@ after
    "counts": {
--    "collected": 1153,
-+    "collected": 989,
+-    "collected": 1212,
++    "collected": 1022,
 @@ after
      "symlink": 18,
--    "skipped_excluded": 443,
-+    "skipped_excluded": 432,
+-    "skipped_excluded": 446,
++    "skipped_excluded": 435,
 @@ after
      "error_copy": 0,
--    "skipped_unmatched_volume": 1,
+-    "skipped_unmatched_volume": 2,
 +    "skipped_unmatched_volume": 0,
 @@ after
      "error_read": 0,
--    "collected_bytes": 28412
-+    "collected_bytes": 24069
+-    "collected_bytes": 30694
++    "collected_bytes": 26258
 @@ after
    "docker": {
--    "volumes_found": 5,
--    "volumes_collected": 4,
+-    "volumes_found": 9,
+-    "volumes_collected": 7,
 +    "volumes_found": 0,
 +    "volumes_collected": 0,
 @@ after
@@ -219,5 +219,5 @@
 -      {
 @@ after
      },
--    "files_searched": 156,
-+    "files_searched": 142,
+-    "files_searched": 157,
++    "files_searched": 143,

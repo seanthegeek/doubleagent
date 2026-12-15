@@ -66,6 +66,7 @@ links the research document and the open issues.
 | [`crewai`](#crewai) | backlog | Source, appdirs source | [research](../research/crewai.md); [issue 140](https://github.com/seanthegeek/doubleagent/issues/140); `latest_kickoff_task_outputs.db` holds every task's output with its messages |
 | [`crush`](#crush) | parsed | source; fixture only | [research](../research/crush.md) |
 | [`cursor`](#cursor) | parsed | real installs: macOS IDE and CLI, Linux and Windows IDE (October 2026) | [research](../research/cursor.md); [issue 235](https://github.com/seanthegeek/doubleagent/issues/235); [issue 236](https://github.com/seanthegeek/doubleagent/issues/236); the Agent CLI's own chat store is not parsed yet |
+| [`decepticon`](#decepticon) | backlog | Source | [research](../research/decepticon.md); [issue 819](https://github.com/seanthegeek/doubleagent/issues/819); every conversation as Python pickle files in the `decepticon*_langgraph_data` Docker volume, and each engagement's `events.jsonl` under `.decepticon/workspace` |
 | [`dify`](#dify) | backlog | Source | [research](../research/dify.md); [issue 142](https://github.com/seanthegeek/doubleagent/issues/142); sandbox `shellctl.db` and job logs hold shell jobs; chats in PostgreSQL |
 | [`factory-droid`](#factory-droid) | backlog | Shipped binary strings, docs | [research](../research/factory-droid.md); [issue 54](https://github.com/seanthegeek/doubleagent/issues/54); JSONL session transcripts under `.factory/sessions` and a prompt history |
 | [`flowise`](#flowise) | backlog | Source | [research](../research/flowise.md); [issue 68](https://github.com/seanthegeek/doubleagent/issues/68); `database.sqlite` with `chat_message` (tool use and agent reasoning) and `execution` |
@@ -1379,6 +1380,38 @@ project that another agent's state or `-p` names, its `.crewai` directory
 service, and the `crewai eval` state).
 
 Validated against: Source, appdirs source.
+
+### `decepticon`
+
+Files collected: `~/.decepticon` whole on every platform: the stack's
+settings `.env` and its copies, the Compose file and model proxy settings
+the launcher installs, the operations daemon's `run/` folder, the terminal
+client's prompt history under `composer/`, `telemetry/`, `mcp-servers.json`
+and one folder per engagement under `workspace/` (the plan, findings,
+reports, approvals and the event log `events.jsonl`);
+`~/decepticon-workspace-backup`, where `decepticon remove` can move the
+engagements; the operations daemon's systemd user unit
+`.config/systemd/user/decepticon-opscontrol*.service` on Linux and launch
+agent `Library/LaunchAgents/red.decepticon.opscontrol*.plist` on macOS; and
+the Docker volumes `decepticon*_langgraph_data` (every conversation, as
+Python pickle files), and `decepticon*_postgres_data` and
+`decepticon*_neo4j_data`, each a whole database cluster
+([docker.md](docker.md)). Flagged `secret: true`: `.decepticon/.env*`,
+`.decepticon/.credential-migration.json`, `.decepticon/mcp-servers.json`,
+the OpenShell gateway's keys under `.decepticon/openshell/tls/`, the
+browser descriptors `browser.json` and `browser.pending` under
+`.decepticon/run/browser-runs/`, and `.decepticon/telemetry-deploy.env`,
+the PostHog key file of the project's telemetry scripts. Excluded: the
+Windows launcher in `.decepticon/bin`, the fetched reference repositories
+in `.decepticon/references` and the CVE cache in `.decepticon/cache`.
+`DECEPTICON_HOME`, `DECEPTICON_STATE_DIR`, `DECEPTICON_OPSCONTROL_RUN_DIR`,
+`DECEPTICON_REFERENCES_ROOT` and `DECEPTICON_CVE_CACHE` move the home and
+its folders. The Claude Code and Codex sign-in files it mounts into its
+containers are collected under those agents. The skill it installs is
+collected under `claude-code` in `.claude/skills/decepticon/` and under
+`shared` in `.agents/skills/decepticon/`.
+
+Validated against: Source.
 
 ### `dify`
 

@@ -3,6 +3,9 @@ max_file_size=256MB full=0 no_secrets=0 no_docker=0 env_scan_home=0 env_scan_max
 NOTE: --inventory writes nothing; -o {OUT}/inv-o ignored
 Docker volumes in {WORK}/root/var/lib/docker/volumes
   [agent-zero] {WORK}/root/var/lib/docker/volumes/a0_usr/_data
+  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_langgraph_data/_data
+  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_neo4j_data/_data
+  [decepticon] {WORK}/root/var/lib/docker/volumes/decepticon_postgres_data/_data
   [claude-code] {WORK}/root/var/lib/docker/volumes/openclaw_home/_data
   [xalgorix] {WORK}/root/var/lib/docker/volumes/xalgorix_xalgorix-data/_data
 Docker volumes in {WORK}/root/home/alice/.local/share/docker/volumes
@@ -85,6 +88,9 @@ User alice ({WORK}/root/home/alice)
   [cursor] {WORK}/root/home/alice/.config/cursor
   [cursor] {WORK}/root/home/alice/.cursor
   [cursor] {WORK}/root/home/alice/.local/state/cursor/agent-stores
+  [decepticon] {WORK}/root/home/alice/.config/systemd/user/decepticon-opscontrol.service
+  [decepticon] {WORK}/root/home/alice/.decepticon
+  [decepticon] {WORK}/root/home/alice/decepticon-workspace-backup
   [dify] {WORK}/root/home/alice/.config/difyctl
   [factory-droid] {WORK}/root/home/alice/.factory
   [flowise] {WORK}/root/home/alice/.flowise
@@ -260,6 +266,9 @@ User bob ({WORK}/root/Users/bob)
   [cursor] {WORK}/root/Users/bob/Library/Application Support/Cursor/AgentStores
   [cursor] {WORK}/root/Users/bob/Library/Application Support/Cursor/User
   [cursor] {WORK}/root/Users/bob/Library/Application Support/Cursor/update-supervisor
+  [decepticon] {WORK}/root/Users/bob/.decepticon
+  [decepticon] {WORK}/root/Users/bob/Library/LaunchAgents/red.decepticon.opscontrol.plist
+  [decepticon] {WORK}/root/Users/bob/decepticon-workspace-backup
   [gemini-cli] {WORK}/root/Users/bob/.gemini
   [goose] {WORK}/root/Users/bob/Library/Application Support/Block/goose
   [goose] {WORK}/root/Users/bob/Library/Application Support/Goose
@@ -311,6 +320,7 @@ User heidi ({WORK}/root/Users/heidi)
   [copilot-desktop] {WORK}/root/Users/heidi/AppData/Local/com.github.githubapp
   [crewai] {WORK}/root/Users/heidi/AppData/Local/CrewAI
   [crush] {WORK}/root/Users/heidi/AppData/Local/crush
+  [decepticon] {WORK}/root/Users/heidi/.decepticon
   [dify] {WORK}/root/Users/heidi/AppData/Local/difyctl
   [dify] {WORK}/root/Users/heidi/AppData/Roaming/difyctl
   [goose] {WORK}/root/Users/heidi/AppData/Local/Block/goose/cache/computer_controller

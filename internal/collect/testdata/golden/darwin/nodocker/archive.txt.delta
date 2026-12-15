@@ -39,6 +39,52 @@
 -"./fs/var/lib/docker/volumes/a0_usr/_data/usr/plugins/_oauth/github_copilot/auth.json" 1a25ed49faea0fdd0413fef8768546b777a195f41b96bed21f8014406e8d8830
 -"./fs/var/lib/docker/volumes/a0_usr/_data/usr/plugins/_telegram_integration/" type 5
 -"./fs/var/lib/docker/volumes/a0_usr/_data/usr/plugins/_telegram_integration/config.json" 4e9a591df03033fd35e173d49046b9a698bbcbb5f8def1059696d043a555d23e
+-"./fs/var/lib/docker/volumes/decepticon_langgraph_data/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_checkpoint.1.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
+-"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_checkpoint.2.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
+-"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_checkpoint.3.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
+-"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_ops.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
+-"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_ops.pckl.tmp" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
+-"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/.langgraph_retry_counter.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
+-"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/store.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
+-"./fs/var/lib/docker/volumes/decepticon_langgraph_data/_data/store.vectors.pckl" d038d05b06162b2a558c76932a742877ca8bf6dd9a713e2d7d2316c9643c89dc
+-"./fs/var/lib/docker/volumes/decepticon_neo4j_data/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/databases/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/databases/neo4j/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/databases/neo4j/neostore" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/databases/system/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/databases/system/neostore" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/server_id" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/transactions/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/transactions/neo4j/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_neo4j_data/_data/transactions/neo4j/neostore.transaction.db.0" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/PG_VERSION" 54183f4323f377b737433a1e98229ead0fdc686f93bab057ecb612daa94002b5
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/base/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/base/1/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/base/1/1259" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/global/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/global/pg_control" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_hba.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_ident.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_logical/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_logical/replorigin_checkpoint" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_multixact/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_multixact/offsets/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_multixact/offsets/0000" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_subtrans/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_subtrans/0000" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_wal/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_wal/000000010000000000000001" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_xact/" type 5
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/pg_xact/0000" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/postgresql.auto.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/postgresql.conf" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/postmaster.opts" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+-"./fs/var/lib/docker/volumes/decepticon_postgres_data/_data/postmaster.pid" 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
 -"./fs/var/lib/docker/volumes/openclaw_home/" type 5
 -"./fs/var/lib/docker/volumes/openclaw_home/_data/" type 5
 -"./fs/var/lib/docker/volumes/openclaw_home/_data/.claude/" type 5
