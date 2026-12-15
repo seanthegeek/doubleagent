@@ -18,10 +18,10 @@ patches; they were not read, so every value describes the upstream tag.
 | wpscan | `v4.2.1` (2026-11-19) | [`173916e12fbfce67bea2b12bb5f50730f8efbf53`](https://github.com/wpscanteam/wpscan/commit/173916e12fbfce67bea2b12bb5f50730f8efbf53) |
 | hydra | `v9.9` (2026-11-27) | [`bcd14dc4b3e0798a52227468a1b4a646475f891a`](https://github.com/vanhauser-thc/thc-hydra/commit/bcd14dc4b3e0798a52227468a1b4a646475f891a) |
 
-Every value below is a default with a documented option that replaces it, and every tool of that
-sweep appends the model's own arguments, so a missing string proves nothing. The tools add no
-User-Agent or marker of their own to these scanners. Not read: dirb, john, enum4linux, masscan,
-rustscan, httpx, katana, feroxbuster and dirsearch.
+Every value below is a default with a documented option that replaces it, and every tool of the AI
+penetration-testing sweep appends the model's own arguments, so a missing string proves nothing.
+The tools add no User-Agent or marker of their own to these scanners. Not read: dirb, john,
+enum4linux, masscan, rustscan, httpx, katana, feroxbuster and dirsearch.
 
 ## nmap
 

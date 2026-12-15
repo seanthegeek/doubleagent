@@ -165,13 +165,13 @@ attack tools, were swept the same way. Each tool that got no catalog line
 (ARTEMIS, HexStrike AI, MCP-Kali-Server, Villager and CyberStrikeAI) has a
 page under `offensive-frameworks/`, listed on the sweep's landing page
 [offensive-frameworks.md](offensive-frameworks.md), with no row in the
-table; the page holds the evidence, the reason for no catalog line, and
+table; each tool's page holds the evidence, the reason for no catalog line, and
 what the tool leaves on the operator host that ran it and on the victim
 host it attacked. Each such tool that got a catalog agent (`cai`, `cairn`,
 `decepticon`, `pentest-swarm-ai`, `strix`, `xalgorix`) has its own
 document like any other agent, with a "Victim host" section for the same
-traces. The scanners the tools drive are on [scanners.md](scanners.md),
-and where Linux, macOS and Windows record the traces they leave on
+traces. The scanners the tools drive are on [scanners.md](scanners.md).
+Where Linux, macOS and Windows record the traces they leave is on
 [os-traces.md](os-traces.md).
 
 C2 (command-and-control) frameworks, the servers and implants attackers

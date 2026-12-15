@@ -3,7 +3,9 @@
 AutoGen Studio is Microsoft AutoGen's web UI (`autogenstudio ui`) for building and running
 multi-agent teams. It came into the catalog from the agent framework sweep; the AutoGen
 libraries and Microsoft Agent Framework, which write nothing under the home by default, are covered
-in [`research/frameworks.md`](frameworks.md). Its parser is in the backlog
+in [`research/frameworks/autogen-libraries.md`](frameworks/autogen-libraries.md) and
+[`research/frameworks/microsoft-agent-framework.md`](frameworks/microsoft-agent-framework.md).
+Its parser is in the backlog
 ([issue 69](https://github.com/seanthegeek/doubleagent/issues/69)).
 
 ## Source and evidence

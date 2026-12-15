@@ -19,9 +19,10 @@ the hosts an investigator may be examining:
   an investigator may be imaging.
 
 Each tool page records both at the same depth, then says what points to the tool, and how
-confident the reading is. The tool pages link [Scanners the agents drive](scanners.md), on the
-scanners the tools drive, and [Where the operating system records these traces](os-traces.md), on
-where Linux, macOS and Windows record the traces those scanners and tools leave.
+confident the reading is. [Scanners the agents drive](scanners.md), on the scanners the tools
+drive, and [Where the operating system records these traces](os-traces.md), on where Linux, macOS
+and Windows record the traces those scanners and tools leave, are shared reference pages that tool
+pages link where they need them.
 
 Every claim rests on source read at a cited commit, or for Villager, which has no public
 repository, on the wheel PyPI serves for its newest release. Repositories were cloned on

@@ -326,18 +326,15 @@ the page has one.
    [`research/os-traces.md`](os-traces.md) on where the operating system
    records traces, and those of [`research/scanners.md`](scanners.md) on
    scanners, rather than copying them. The section describes defaults and
-   what they leave, never how to change a default to avoid detection.
-   Outside fenced blocks, the
-   checker reports each code span that starts with a flag (one or two
-   hyphens, an ASCII letter, then letters, digits, `_` and `-`, up to the
-   span's end, `=`, a space or a comma) unless its first word is a regular
-   file's mode such as `-rw-r--r--`, and, outside link targets and URLs too,
-   each setting name: any underscores, an ASCII capital, then ASCII capitals
-   and digits, joined by one or more single underscores (`S3_BUCKET`,
-   `_JAVA_OPTIONS`), not starting `HKEY_`, with no letter, digit, `_`, `\`,
-   `/`, `.` or `-` before it and none after it but a `.` that no letter,
-   digit or `_` follows, so path parts, file names, dotted names and
-   hyphenated words pass. Everything else passes.
+   what they leave, never how to change a default to avoid detection. Outside fenced blocks, the
+   checker reports each code span that starts with a flag (one or two hyphens, an ASCII letter, then
+   letters, digits, `_` and `-`, up to the span's end, `=`, a space or a comma) unless its first
+   word is a regular file's mode such as `-rw-r--r--`, and, outside link targets and URLs too, each
+   setting name: any underscores, an ASCII capital, then ASCII capitals and digits, joined by one or
+   more single underscores (`S3_BUCKET`, `_JAVA_OPTIONS`), not starting `HKEY_`, with no letter,
+   digit, `_`, `\`, `/`, `.` or `-` before it and none after it but a `.` that no letter, digit or
+   `_` follows, so path parts, file names, dotted names and hyphenated words pass. Everything else
+   passes.
    - A fixed command line is written whole, program first
      (`nmap -sV ...`, `xalgorix --stop`); its flags pass, but a setting name
      in it such as `<SSH_USER>` is reported.
@@ -366,14 +363,14 @@ collector scripts or Python analyzer ("the analyzer", "collector 1.18.0",
 `iter_jsonl`).
 
 `research/README.md` is the index (evidence level and parse status per
-agent, and the survival table); `research/frameworks.md` (frameworks) and
+agent, and the survival table); `research/frameworks.md` (frameworks that have no catalog line) and
 `research/offensive-frameworks.md` (AI pentest tools that have no catalog
 line) are the landing pages of the two sweeps, each with one page per
 framework or tool under `research/frameworks/` or
 `research/offensive-frameworks/`, and each keeps its own shape.
 `research/scanners.md` (the scanners the agents drive) and
 `research/os-traces.md` (where the operating system records these traces)
-are the two reference pages the AI pentest tools share.
+are the two shared reference pages.
 `research/c2-frameworks.md` is the landing page for C2 frameworks. Pages
 under `research/c2-frameworks/` describe C2 frameworks for investigators.
 They follow the C2 page outline, are not catalog agents, and get no

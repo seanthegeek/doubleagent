@@ -50,7 +50,7 @@ CATALOG_TEXT = pathlib.PurePosixPath("internal/catalog/catalog.txt")
 AGENTS_PAGE = pathlib.PurePosixPath("docs/supported-agents.md")
 RESEARCH_INDEX = pathlib.PurePosixPath("research/README.md")
 # Files under research/ that are not one catalog agent's document: the index, the landing pages of
-# the sweeps (frameworks and the offensive tools), the two reference pages of the offensive tools
+# the sweeps (frameworks and the offensive tools), the two shared reference pages
 # (scanners and the operating system's traces), the C2 landing page, the shared lines' document
 # and the rules files for researchers.
 NOT_AGENT_DOCUMENTS = frozenset(
