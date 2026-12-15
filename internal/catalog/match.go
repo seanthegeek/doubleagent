@@ -20,10 +20,14 @@ type Pattern struct {
 }
 
 // Matcher holds the home and project tables of a catalog split for
-// matching paths, in table order: by agent, then glob, as Parse sorts them.
+// matching paths, in table order: by agent, then glob, as Parse sorts them,
+// and the agents that the home, project and volume tables name.
 type Matcher struct {
 	Home    []Pattern
 	Project []Pattern
+	// agents holds each agent a home, project or volume line names once,
+	// in byte order.
+	agents []string
 	// firstSegments holds each distinct first segment of the home table
 	// once, in the order of first appearance.
 	firstSegments []string
@@ -38,8 +42,9 @@ func splitPattern(entry Entry) (Pattern, error) {
 	return pattern, nil
 }
 
-// NewMatcher splits the home and project tables of tables into patterns. A
-// glob with no segment is an error naming the line.
+// NewMatcher splits the home and project tables of tables into patterns and
+// lists the agents of the home, project and volume tables. A glob with no
+// segment is an error naming the line.
 func NewMatcher(tables *Tables) (*Matcher, error) {
 	matcher := &Matcher{}
 	seen := map[string]bool{}
@@ -61,6 +66,13 @@ func NewMatcher(tables *Tables) (*Matcher, error) {
 		}
 		matcher.Project = append(matcher.Project, pattern)
 	}
+	for _, table := range [][]Entry{tables.Catalog, tables.ProjectCatalog, tables.DockerVolumes} {
+		for _, entry := range table {
+			matcher.agents = append(matcher.agents, entry.Agent)
+		}
+	}
+	slices.Sort(matcher.agents)
+	matcher.agents = slices.Compact(matcher.agents)
 	return matcher, nil
 }
 
@@ -126,16 +138,8 @@ func (m *Matcher) ClaimsHomePath(rel, separator string) string {
 	return bestClaim(m.Home, textlines.SplitNonEmpty(rel, separator))
 }
 
-// Agents returns the agent names of the home entries in table order, each
-// once: sorted by name for a table Parse read.
+// Agents returns the agent names that a home, project or volume line names,
+// each once, in byte order. A relocation line does not name an agent here.
 func (m *Matcher) Agents() []string {
-	var agents []string
-	seen := map[string]bool{}
-	for _, pattern := range m.Home {
-		if !seen[pattern.Agent] {
-			seen[pattern.Agent] = true
-			agents = append(agents, pattern.Agent)
-		}
-	}
-	return agents
+	return slices.Clone(m.agents)
 }

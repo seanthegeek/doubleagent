@@ -1228,8 +1228,9 @@ on how the table is read:
 | Relocation variables | `# relocation variables (agent\|VARIABLE\|home-relative path it replaces)` | `agent\|VARIABLE\|path` | agent, variable, then replaced path |
 | Startup files | `# startup files searched for them (scope\|glob; scope home, system or project)` | `scope\|glob` | scope, then glob |
 
-With `--agents` it prints one line per agent of the home table instead, in
-alphabetical order of agent name: the agent name padded to 20 characters,
+With `--agents` it prints one line per agent that a home, project or volume
+line names instead, except `project`, the label of a project's own files, in
+byte order of agent name: the agent name padded to 20 characters,
 a space, then `parser` or `detect only`. The exit code is 0.
 [`docs/coverage.md`](coverage.md) explains the tables' meaning for a
 collection run.

@@ -14,8 +14,8 @@ import (
 	"github.com/seanthegeek/doubleagent/internal/parsers/chatgptdesktop"
 )
 
-// catalogAgents are the home agents of the bundled catalog in table order,
-// which the loader sorts by agent name, each listed once.
+// catalogAgents are the agents of the bundled catalog that a home, project or
+// volume line names, except project, in byte order of the name, each once.
 var catalogAgents = []string{"agent-zero", "aider", "amp", "antigravity", "atlarix", "augment",
 	"autogen-studio", "cai", "cairn", "camel-ai", "chatgpt-desktop", "claude-code",
 	"claude-desktop", "cline", "codex-cli", "cody", "continue", "copilot", "copilot-cli",

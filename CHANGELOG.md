@@ -118,12 +118,14 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 - **Agent Zero:** a chat whose message file (`messages/<n>.txt`) cannot be looked at, as when its `messages` directory cannot be listed, gives `parser: <n>.txt could not be read (<reason>)` after the chat's rows and keeps every other row. A Telegram chat map entry whose chat cannot be looked for gives the same row and no `session deleted:` row ([#746]).
 - **ShellGPT:** a `chat_cache` file that is not a chat file gives its `parser: not a ShellGPT chat file` row and the `parser: unparseable record <N> (not a JSON object): <record>` rows of its elements ([#748]).
 - **Zed:** a thread's `Resume` message is the row text `Resume`, and a legacy (0.1.0 or 0.2.0) message whose role is neither user nor assistant is `<role>: <text>` with the role as written ([#751]).
+- **`catalog`:** with `--agents` it lists every agent that a home, project or volume line names, each once, in byte order of the name, except `project`, the label of a project's own files, so an agent whose only catalog lines are Docker volumes is listed ([#828]).
 
 ### Removed
 
 - The `collection.json` `capabilities` fields `hash_tool`, `archiver` and `grep_text`, which always held `crypto/sha256`, `archive/tar` and `true`, and the `hash=crypto/sha256` word of the log's second start line are removed; `capabilities` keeps `plutil`. This changes the `collection.json` interface ([#638]).
 
 [Unreleased]: https://github.com/seanthegeek/doubleagent/commits/main
+[#828]: https://github.com/seanthegeek/doubleagent/issues/828
 [#813]: https://github.com/seanthegeek/doubleagent/issues/813
 [#797]: https://github.com/seanthegeek/doubleagent/issues/797
 [#795]: https://github.com/seanthegeek/doubleagent/issues/795
