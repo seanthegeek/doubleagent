@@ -3,10 +3,10 @@
  log:        {OUT}/{NAME}.log
 -users:      12
 -projects:   59
--collected:  1208 files, 29498 bytes (28.8 KiB)
+-collected:  1211 files, 30164 bytes (29.5 KiB)
 +users:      13
 +projects:   61
-+collected:  1215 files, 30327 bytes (29.6 KiB)
++collected:  1218 files, 30993 bytes (30.3 KiB)
 @@ after
  errors:     0 (0 error_copy, 0 error_read)
 -relocation: 384 hints in 157 files searched, 28 resolved; see docs/relocation.md

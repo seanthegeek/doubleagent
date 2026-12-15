@@ -2,9 +2,9 @@
 @@ after
  users:      9
 -projects:   59
--collected:  1111 files, 27185 bytes (26.5 KiB)
+-collected:  1110 files, 27186 bytes (26.5 KiB)
 +projects:   60
-+collected:  1112 files, 27190 bytes (26.6 KiB)
++collected:  1111 files, 27191 bytes (26.6 KiB)
 @@ after
  skipped:    418 excluded, 1 too large, 0 secret, 1 special
 -errors:     0 (0 error_copy, 0 error_read)

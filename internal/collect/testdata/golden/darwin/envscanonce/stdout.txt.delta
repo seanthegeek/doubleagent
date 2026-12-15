@@ -5,8 +5,8 @@
 +users:      13
 @@ after
  projects:   59
--collected:  1208 files, 29498 bytes (28.8 KiB)
-+collected:  1216 files, 30036 bytes (29.3 KiB)
+-collected:  1211 files, 30164 bytes (29.5 KiB)
++collected:  1219 files, 30702 bytes (30.0 KiB)
 @@ after
  errors:     0 (0 error_copy, 0 error_read)
 -relocation: 384 hints in 157 files searched, 28 resolved; see docs/relocation.md

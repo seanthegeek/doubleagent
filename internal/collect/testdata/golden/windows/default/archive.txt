@@ -314,7 +314,7 @@
 "./fs/Users/alice/.decepticon/.credential-migration-0123456789abcdef.complete" 37a40f08d8548dba289b9b0bb35bcf63b359f6d37ee86044ebc6b6da080b9ec1
 "./fs/Users/alice/.decepticon/.credential-migration.json" 048c26cbda00c0f6dd4bcfd6c8e5bc15314a67328d495f9e9dcb8f3f014884ac
 "./fs/Users/alice/.decepticon/.empty-credential" e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-"./fs/Users/alice/.decepticon/.env" ea5d281f891ba0e82084ef3ea7263c2ca34e88a0a406b92ad6af95f278eb7172
+"./fs/Users/alice/.decepticon/.env" 77be4bbf85e116d72e21353ea72c6dff885d0b527d13c5b7ba4bdcf62b342799
 "./fs/Users/alice/.decepticon/.env.bak" d9399764010c178117f1b6858d158acb299e37c3fe6890a6490fed4c72cf62b9
 "./fs/Users/alice/.decepticon/.env.before-credential-migration" 8debd4e7bb23804dad7c2cb29ccf726d604617413538ace5c49bf82b3cfd8a6d
 "./fs/Users/alice/.decepticon/.env.example" 5918a714392dbdb9ce84042d14daa178ca1026e6cf4c9af8297b44b4b68c1d63
@@ -332,7 +332,6 @@
 "./fs/Users/alice/.decepticon/run/opscontrol.pid.log" eff64b343dcb2b1dc113648e7089b9ce9f8a7f6c7808a03a2cffb4ad7302f606
 "./fs/Users/alice/.decepticon/telemetry/" type 5
 "./fs/Users/alice/.decepticon/telemetry/install_id" 529fd7be6186b5592eabadca866d5a035db94b3595f0cc4de166861d7e797f94
-"./fs/Users/alice/.decepticon/telemetry-deploy.env" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 "./fs/Users/alice/.decepticon/workspace/" type 5
 "./fs/Users/alice/.decepticon/workspace/acme-q4/" type 5
 "./fs/Users/alice/.decepticon/workspace/acme-q4/events.jsonl" 746e8cac2da154fef5933f04c10a9a73f5036ab3908ff829f0042166291fa74f
