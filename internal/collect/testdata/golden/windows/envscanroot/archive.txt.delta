@@ -1,6 +1,6 @@
 # the base file with these changes: each hunk follows the lines it quotes
 @@ after
- "./fs/Users/alice/agent-zero/main/usr/secrets.env" 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881
+ "./fs/Users/alice/artex-0.7.2-windows-amd64/skills/api-recon/SKILL.md" bda9c27d9818549e0d50dce2618cc2ffef2a628c4d32637515f8f9aa8a0fa878
 +"./fs/Users/alice/backup/" type 5
 +"./fs/Users/alice/backup/Library/" type 5
 +"./fs/Users/alice/backup/Library/LaunchDaemons/" type 5

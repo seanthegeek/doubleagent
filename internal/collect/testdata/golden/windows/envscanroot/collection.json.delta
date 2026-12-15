@@ -16,12 +16,12 @@
 +    "{WORK}\\root\\opt\\daemonproj",
 @@ after
    "counts": {
--    "collected": 1111,
-+    "collected": 1117,
+-    "collected": 1127,
++    "collected": 1133,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27325
-+    "collected_bytes": 28127
+-    "collected_bytes": 27789
++    "collected_bytes": 28591
 @@ after
          "source": "{WORK}\\root\\etc\\zshrc",
          "line": 1,

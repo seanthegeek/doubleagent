@@ -5,12 +5,12 @@
 +    "env_scan_home": true,
 @@ after
    "counts": {
--    "collected": 1111,
-+    "collected": 1116,
+-    "collected": 1127,
++    "collected": 1132,
 @@ after
      "error_read": 0,
--    "collected_bytes": 27325
-+    "collected_bytes": 27786
+-    "collected_bytes": 27789
++    "collected_bytes": 28250
 @@ after
          "source": "{WORK}\\root\\Users\\alice\\Documents\\WindowsPowerShell\\Microsoft.PowerShell_profile.ps1",
          "line": 1,

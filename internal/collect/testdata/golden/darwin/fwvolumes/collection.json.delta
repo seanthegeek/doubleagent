@@ -1,19 +1,19 @@
 # the base file with these changes: each hunk follows the lines it quotes
 @@ after
    "counts": {
--    "collected": 1231,
-+    "collected": 1356,
+-    "collected": 1304,
++    "collected": 1429,
 @@ after
      "symlink": 18,
 -    "skipped_excluded": 447,
 +    "skipped_excluded": 470,
 @@ after
      "error_read": 0,
--    "collected_bytes": 30864
-+    "collected_bytes": 31267
+-    "collected_bytes": 31508
++    "collected_bytes": 31911
 @@ after
    "docker": {
--    "volumes_found": 13,
--    "volumes_collected": 10,
-+    "volumes_found": 22,
-+    "volumes_collected": 19,
+-    "volumes_found": 23,
+-    "volumes_collected": 20,
++    "volumes_found": 32,
++    "volumes_collected": 29,
