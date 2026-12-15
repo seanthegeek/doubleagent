@@ -32,8 +32,12 @@ cited at U in prose and per version in the tables.
 
 The Norma version each one requires is its `go.mod` line 6 ([`go.mod:6`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/go.mod#L6), [`go.mod:6`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/go.mod#L6),
 [`go.mod:6`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/go.mod#L6), [`go.mod:6`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/go.mod#L6), [`go.mod:6`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/go.mod#L6)). The commit dates are in UTC. G and S also
-carry release tags on other commits than the heads read here. F ships RuoJi6's README as
-`README.upstream.md` ([`README.upstream.md:78-79`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/README.upstream.md#L78-L79)), which this page cites as F's source.
+carry release tags on other commits than the heads read here. F keeps the README of its upstream
+in English as `README.upstream.md` ([`README.md:315`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/README.md#L315)), whose clone line
+fetches `RuoJi6/ARTEX` ([`README.upstream.md:78-79`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/README.upstream.md#L78-L79)); the server log row of
+[Where each version keeps its state](#where-each-version-keeps-its-state) cites it for F. On
+2026-12-15 GitHub's latest release (`gh api repos/<owner>/<repo>/releases/latest`) was `v0.3.41`
+for `RuoJi6/ARTEX` and `v0.7.2` for `BaaRai/ARTEX`.
 
 **The deleted original.** The repository `Autumn-27/ARTEX` answers `HTTP 404 Not Found` to
 `gh api repos/Autumn-27/ARTEX` (run 2026-12-15); the account `Autumn-27` still exists. U is the
@@ -51,11 +55,13 @@ touches `.env.example`, `README.md`, `docker-compose.yml`, `selfupdate/github.go
 `selfupdate/github_test.go` and `selfupdate/stage.go`; its content was not read.
 
 Software Heritage archived the original (origin SWHID
-`swh:1:ori:111eda8b81a7f6ed7d0185e695bcb2e7da4ce159`). Its only full visit, visit 1 on
-2026-10-07 at 14:25:51 UTC, saved snapshot `f678847b038f94dc4e3dfccb11bad9db7d3d5775`
-([visit](https://archive.softwareheritage.org/api/1/origin/https://github.com/Autumn-27/ARTEX/visit/latest/?require_snapshot=true)),
-in which `refs/heads/main` is `e6ec56999175509551a1e43a3ee3b053d0941bd9`, U's commit
-([snapshot](https://archive.softwareheritage.org/api/1/snapshot/f678847b038f94dc4e3dfccb11bad9db7d3d5775/)).
+`swh:1:ori:111eda8b81a7f6ed7d0185e695bcb2e7da4ce159`). A full visit, visit 1 on 2026-10-07 at
+14:25:51 UTC, saved snapshot `f678847b038f94dc4e3dfccb11bad9db7d3d5775`
+([Software Heritage visit 1, its latest visit with a snapshot](https://archive.softwareheritage.org/api/1/origin/https://github.com/Autumn-27/ARTEX/visit/latest/?require_snapshot=true)),
+in which `refs/heads/main` is
+[`e6ec56999175509551a1e43a3ee3b053d0941bd9`](https://github.com/Hinln/ARTEX/commit/e6ec56999175509551a1e43a3ee3b053d0941bd9),
+U's commit at the mirror
+([Software Heritage snapshot f678847b](https://archive.softwareheritage.org/api/1/snapshot/f678847b038f94dc4e3dfccb11bad9db7d3d5775/)).
 The snapshot's `refs/tags/v0.3.15` is the annotated tag object
 `7d8c1358cfcf73601a00e9edb39184f1eae2f715`, whose target was not read. The maintainer saved both
 API answers on 2026-12-15.
@@ -102,7 +108,7 @@ Compose names the project after the folder that holds the file.
 
 | Store | U | R | B | G | S | K | F |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Clone folder the README gives | `ARTEX` ([`README.md:72-73`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/README.md#L72-L73)) | `ARTEX` ([`README.md:116-117`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/README.md#L116-L117)) | `ARTEX` ([`README.md:53-54`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/README.md#L53-L54)) | `artex-global` ([`README.md:96-97`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/README.md#L96-L97)) | `scopeweaver` ([`README.md:132-133`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/README.md#L132-L133)) | - | `ARTEX` ([`README.upstream.md:78-79`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/README.upstream.md#L78-L79)) |
+| Clone folder the README gives | `ARTEX` ([`README.md:72-73`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/README.md#L72-L73)) | `ARTEX` ([`README.md:116-117`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/README.md#L116-L117)) | `ARTEX` ([`README.md:53-54`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/README.md#L53-L54)) | `artex-global` ([`README.md:96-97`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/README.md#L96-L97)) | `scopeweaver` ([`README.md:132-133`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/README.md#L132-L133)) | - | - |
 | Folder in the release package | `artex-<version>-<os>-<arch>` ([`build.sh:168-187`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/build.sh#L168-L187)) | `artex-<version>-<os>-<arch>` ([`build.sh:184-203`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/build.sh#L184-L203)) | `artex-<version>-<os>-<arch>` ([`build.sh:182-208`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/build.sh#L182-L208)) | `artex-<version>-<os>-<arch>` ([`build.sh:168-187`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/build.sh#L168-L187)) | `scopeweaver-<version>-<os>-<arch>` ([`build.sh:267-298`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/build.sh#L267-L298)) | `artex-<version>-<os>-<arch>` ([`build.sh:168-187`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/build.sh#L168-L187)) | `artex-<version>-<os>-<arch>` ([`build.sh:168-188`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/build.sh#L168-L188)) |
 | Compose project name | folder | folder | folder | folder | folder | folder; `artex-local` for its local file ([`docker-compose.local.yml:1`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/docker-compose.local.yml#L1)) | `failsafe-artex` ([`docker-compose.safe.yml:1`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/docker-compose.safe.yml#L1)) |
 | Data folder under Compose | bind `./data` ([`docker-compose.yml:36`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/docker-compose.yml#L36)) | bind `./data` ([`docker-compose.yml:196`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/docker-compose.yml#L196)) | bind `./data` ([`docker-compose.yml:118`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/docker-compose.yml#L118)); named volume `data` in the Docker Desktop overlay ([`docker-compose.desktop.yml:39`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/docker-compose.desktop.yml#L39)) | bind `./data` ([`docker-compose.yml:51`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/docker-compose.yml#L51)) | bind `./data` ([`docker-compose.yml:52`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/docker-compose.yml#L52)) | bind `./data` ([`docker-compose.yml:36`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/docker-compose.yml#L36)) | named volume `artex_data` ([`docker-compose.safe.yml:52`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/docker-compose.safe.yml#L52)) |
@@ -143,17 +149,17 @@ home's `ARTEX*` or `scopeweaver*` folder; the paths are the fixture's.
   file the binary is `/app/artex` in the image ([`Dockerfile:32-34`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/Dockerfile#L32-L34)), so the key folder is
   `/app`, which the file does not mount; the file's comment says the data folder holds `jwt.key`
   ([`docker-compose.yml:34`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/docker-compose.yml#L34)).
-- `keys/`, by `ARTEX*/keys` (`ARTEX/keys/jwt.key`), and `secret.key`, by `ARTEX*/secret.key`
-  (`ARTEX/secret.key`): B's key folder and the key that encrypts B's stored secrets with AES-256-GCM
-  ([`config.go:61-91`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/config/config.go#L61-L91), [`secrets.go:24-35`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/db/secrets.go#L24-L35)).
+- `keys/`, by `ARTEX*/keys` (`ARTEX/keys/secret.key`), and `secret.key`, by `ARTEX*/secret.key`
+  (`ARTEX/secret.key`): B's key folder and its key file
+  ([`config.go:61-91`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/config/config.go#L61-L91); [Credentials](#credentials)).
+- `.local-runtime/jwt.key`, by `ARTEX*/.local-runtime/jwt.key` (`ARTEX/.local-runtime/jwt.key`):
+  K's key for its local start ([Credentials](#credentials)).
 - `skills/`, by `ARTEX*/skills` and `scopeweaver*/skills` (`ARTEX/skills/api-recon/SKILL.md`): one
   folder per skill, each with a `SKILL.md` ([`config.go:111-127`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/config/config.go#L111-L127)).
 - `artex.log`, by `ARTEX*/artex.log` (`ARTEX/artex.log`), and `scopeweaver.log`, by
   `scopeweaver*/scopeweaver.log`: the server's standard output and error, when it is started the
   way the README suggests ([`README.md:111`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/README.md#L111); per version in the table above).
 - `data/`, by `ARTEX*/data` and `scopeweaver*/data` ([Data folder](#data-folder)).
-- Self-update files beside the binary: `artex.new`, `artex.new.sha256`, `artex.old` and
-  `artex.upgrade.json` ([`selfupdate.go:66-77`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/selfupdate/selfupdate.go#L66-L77)).
 
 #### Data folder
 
@@ -168,7 +174,7 @@ name as a string.
 | `traffic/_index/index.sqlite` | the recording proxy's index of HTTP exchanges ([Recorded traffic](#recorded-traffic)), at U [`traffic.go:189`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/traffic/traffic.go#L189) | [`traffic.go:189`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/traffic/traffic.go#L189) | [`traffic.go:243`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/traffic/traffic.go#L243) | [`traffic.go:353`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/traffic/traffic.go#L353) | [`traffic.go:189`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/traffic/traffic.go#L189) | [`traffic.go:191`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/traffic/traffic.go#L191) | [`traffic.go:189`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/traffic/traffic.go#L189) | [`traffic.go:193`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/traffic/traffic.go#L193) |
 | `traffic/_blobs/sha256/<2 hex>/<hash>.bin` | large bodies of recorded exchanges, at U [`archive.go:164`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/traffic/archive.go#L164) | [`archive.go:164`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/traffic/archive.go#L164) | [`archive.go:164`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/traffic/archive.go#L164) | [`archive.go:239`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/traffic/archive.go#L239) | [`archive.go:164`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/traffic/archive.go#L164) | [`archive.go:164`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/traffic/archive.go#L164) | [`archive.go:164`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/traffic/archive.go#L164) | [`archive.go:164`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/traffic/archive.go#L164) |
 | `traffic/_ca/` | the recording proxy's certificate authority ([Credentials](#credentials)) | [`traffic.go:207`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/traffic/traffic.go#L207) | [`traffic.go:261`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/traffic/traffic.go#L261) | [`traffic.go:676`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/traffic/traffic.go#L676) | [`traffic.go:207`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/traffic/traffic.go#L207) | [`traffic.go:209`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/traffic/traffic.go#L209) | [`traffic.go:207`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/traffic/traffic.go#L207) | [`traffic.go:211`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/traffic/traffic.go#L211) |
-| `tasks/<task id>/` | a task's working folder, `i<intent id>/` for each worker and `cmd-output/` for long tool output, at U [`worker.go:270-284`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/agent/worker.go#L270-L284) | [`worker.go:277`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/agent/worker.go#L277) | [`worker.go:296`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/agent/worker.go#L296) | [`worker.go:399-410`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/agent/worker.go#L399-L410): `main/` for the planner and main agent, `i<intent id>/` for each worker | [`worker.go:277`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/agent/worker.go#L277) | [`worker.go:272`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/agent/worker.go#L272) | [`worker.go:278`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/agent/worker.go#L278) | [`worker.go:271`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/agent/worker.go#L271) |
+| `tasks/<task id>/` | a task's working folder, `i<intent id>/` for each worker and `cmd-output/` for long tool output, at U [`worker.go:276-283`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/agent/worker.go#L276-L283), [`worker.go:285-286`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/agent/worker.go#L285-L286) | [`worker.go:277`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/agent/worker.go#L277) | [`worker.go:296`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/agent/worker.go#L296) | [`worker.go:399-410`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/agent/worker.go#L399-L410): `main/` for the planner and main agent, `i<intent id>/` for each worker | [`worker.go:277`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/agent/worker.go#L277) | [`worker.go:272`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/agent/worker.go#L272) | [`worker.go:278`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/agent/worker.go#L278) | [`worker.go:271`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/agent/worker.go#L271) |
 | `sessions/<session id>/` | a chat's working folder, at U [`chat.go:114`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/agent/chat.go#L114) | [`chat.go:114`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/agent/chat.go#L114) | [`chat.go:127`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/agent/chat.go#L127) | [`chat.go:192`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/agent/chat.go#L192) | [`chat.go:114`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/agent/chat.go#L114) | [`chat.go:128`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/agent/chat.go#L128) | [`chat.go:114`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/agent/chat.go#L114) | [`chat.go:117`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/agent/chat.go#L117) |
 | `evidence/blobs/<2 hex>/<hash>.bin` | response bodies saved as evidence for findings, at U [`store.go:40`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/evidence/store.go#L40) | [`finding_traffic.go:23`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/server/finding_traffic.go#L23) | [`finding_traffic.go:23`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/server/finding_traffic.go#L23) | [`finding_traffic.go:24`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/server/finding_traffic.go#L24) | [`finding_traffic.go:36`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/server/finding_traffic.go#L36) | [`finding_traffic.go:24`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/server/finding_traffic.go#L24) | [`finding_traffic.go:36`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/server/finding_traffic.go#L36) | [`finding_traffic.go:23`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/server/finding_traffic.go#L23) |
 | `archives/tasks/` | archived tasks as `.tar.zst` files, at U [`task_archive_package.go:84-90`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/server/task_archive_package.go#L84-L90) | [`task_archive_package.go:85`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/server/task_archive_package.go#L85) | [`task_archive_package.go:85`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/server/task_archive_package.go#L85) | [`task_archive_package.go:93`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/server/task_archive_package.go#L93) | [`task_archive_package.go:97`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/server/task_archive_package.go#L97) | [`task_archive_package.go:88`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/server/task_archive_package.go#L88) | [`task_archive_package.go:97`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/server/task_archive_package.go#L97) | [`task_archive_package.go:85`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/server/task_archive_package.go#L85) |
@@ -194,7 +200,9 @@ name is matched and what is collected below it are in
 
 - **A PostgreSQL cluster**: `artex*_pgdata` (`artex_pgdata`, `artex-local_pgdata`), `artex-pg`,
   `failsafe-artex_pgdata`, `scopeweaver*_pgdata` (`scopeweaver_pgdata`) and `scopeweaver-pg`, each
-  mounted at `/var/lib/postgresql/data` ([`docker-compose.yml:9`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/docker-compose.yml#L9), [`install.sh:66`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/install.sh#L66)). Its
+  mounted at `/var/lib/postgresql/data` (U [`docker-compose.yml:9`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/docker-compose.yml#L9), [`install.sh:66`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/install.sh#L66); F
+  [`docker-compose.safe.yml:11`](https://github.com/failsafe-security/artex/blob/e4d45ea518267c63ad6f1bd6b05198280d0ee0c9/docker-compose.safe.yml#L11); S [`docker-compose.yml:9`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/docker-compose.yml#L9),
+  [`install.sh:128`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/install.sh#L128); K [`docker-compose.local.yml:11`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/docker-compose.local.yml#L11)). Its
   layout is PostgreSQL's ([Database File Layout](https://www.postgresql.org/docs/17/storage-file-layout.html));
   the fixture holds `artex_pgdata/_data/PG_VERSION`, "A file containing the major version number
   of PostgreSQL". A cluster copied file by file from a running database is not guaranteed
@@ -244,8 +252,7 @@ for each session that has background tasks on ([`task.go:167-179`](https://githu
 
 The cells come from a `git grep` of each version's non-test Go files for a `Getenv`, `LookupEnv`
 or `envOr` call with one of these names or `ARTEX_HOST_KEYS_ROOT`: 3 hits in U, G, K and F, 7 in
-R, 6 in B and S. The data
-folder is moved by the server's `-data` option ([`main.go:56`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/cmd/artex/main.go#L56)), not a variable. R's
+R, 6 in B and S. The data folder is moved by the server's `-data` option ([`main.go:56`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/cmd/artex/main.go#L56)), not a variable. R's
 deploy script writes the data folder's absolute path into the install folder's `.env`
 ([`deploy-lib.sh:408-414`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/scripts/deploy-lib.sh#L408-L414)). Not relocation lines: B's runner reads the host paths of
 the task and audit folders it binds into workers, by default `./data/tasks` and
@@ -262,13 +269,13 @@ refuse extra binds into it ([`.env.example:66-68`](https://github.com/BaaRai/ART
 | `<install folder>/.env`, K's `.env.local`, F's `.env.safe` and the templates beside them | the database password and model API keys ([`.env.example:1-13`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/.env.example#L1-L13)) | `ARTEX*/.env*`, `scopeweaver*/.env*` |
 | `<install folder>/.env.bak` | the `.env` copy `sed -i.bak` leaves while `install.sh` edits it, removed after the edit ([`install.sh:41-43`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/install.sh#L41-L43)) | `ARTEX*/.env*` |
 | `<install folder>/jwt.key`, B's `keys/jwt.key` | the console's token signing key | `ARTEX*/jwt.key`, `scopeweaver*/jwt.key`; at a volume's root `volume\|jwt.key` |
-| B's `<install folder>/keys/secret.key` or `<install folder>/secret.key` | the key of B's encrypted database columns ([`secrets.go:24-35`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/db/secrets.go#L24-L35)) | `ARTEX*/secret.key`; at a volume's root `volume\|secret.key` |
+| B's `<install folder>/keys/secret.key` or `<install folder>/secret.key` | the key of B's encrypted database columns ([Secrets](#secrets)) | `ARTEX*/secret.key`; at a volume's root `volume\|secret.key` |
 | `<data folder>/traffic/_ca/` | the recording proxy's certificate authority: `mitmproxy-ca-cert.pem` ([`traffic.go:355`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/traffic/traffic.go#L355)), and in B `mitmproxy-ca.pem`, which B treats as the private key and sets to mode 0600 ([`cakey_other.go:15`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/traffic/cakey_other.go#L15)) | `ARTEX*/data/traffic/_ca/*`, `scopeweaver*/data/traffic/_ca/*`; in a data-folder volume `volume\|traffic/_ca/*` |
-| K's `<install folder>/.local-runtime/jwt.key` | the token signing key of K's local start, bound read-only at `/app/jwt.key` ([`local-start.sh:11-13`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/scripts/local-start.sh#L11-L13), [`docker-compose.local.yml:46-51`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/docker-compose.local.yml#L46-L51)) | no catalog line |
+| K's `<install folder>/.local-runtime/jwt.key` | the token signing key of K's local start, bound read-only at `/app/jwt.key` ([`local-start.sh:11-13`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/scripts/local-start.sh#L11-L13), [`docker-compose.local.yml:46-51`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/docker-compose.local.yml#L46-L51)) | `ARTEX*/.local-runtime/jwt.key` |
 
-The credential checklist: an older `data/jwt.key` is copied to the key folder and then removed
-([`auth.go:55-66`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/server/auth.go#L55-L66)); the database's credential columns are in [Secrets](#secrets). B can
-also take its secret key from an environment variable ([`secrets.go:33`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/db/secrets.go#L33)). No
+The credential checklist: an older `data/jwt.key` is moved to the key folder
+([Install folder](#install-folder)); the database's credential columns are in
+[Secrets](#secrets). B can also take its secret key from an environment variable ([`secrets.go:33`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/db/secrets.go#L33)). No
 keychain is used. Identity values: the database user, `artex` by default
 ([`docker-compose.yml:5`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/docker-compose.yml#L5)), and the console's single user `ARTEX`.
 
@@ -285,7 +292,7 @@ working folders are in the data folder.
 ### Where the project path is recorded
 
 There is no project path. A task's working folder is `<data>/tasks/<task id>`, built from the task
-id ([`worker.go:270-284`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/agent/worker.go#L270-L284)).
+id ([`worker.go:276-283`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/agent/worker.go#L276-L283)).
 
 ## Parsing
 
@@ -371,12 +378,14 @@ numbers ([`types.go:102-106`](https://github.com/Autumn-27/Norma/blob/320ae32989
 
 ### Joins and timestamps
 
-- A transcript's `session_id` is its file name. `exp<N>` joins `explorations.id`; `conv-<id>`
-  joins `conversations.id`.
+- A main session's file is `<session_id>.jsonl`; a sub-agent's is
+  `<session id>/subagents/agent-<agent id>.jsonl`
+  ([Transcript stores](#transcript-stores)). `exp<N>` joins `explorations.id`; `conv-<id>` joins
+  `conversations.id`.
 - `parent_uuid` chains the lines of one file.
 - A `tool_use` block's `id` equals a later `tool_result` block's `tool_use_id`.
 - `worker-i<intent id>` is the intent's id, the same number as the working folder
-  `tasks/<task id>/i<intent id>` ([`worker.go:270-284`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/agent/worker.go#L270-L284)).
+  `tasks/<task id>/i<intent id>` ([`worker.go:276-283`](https://github.com/Hinln/ARTEX/blob/e6ec56999175509551a1e43a3ee3b053d0941bd9/agent/worker.go#L276-L283)).
 - Time basis: the transcript's `timestamp` is UTC; the database's columns are `timestamptz`.
 
 ### Other stores
@@ -411,7 +420,7 @@ has `llm/boundary.go`; `llm/types.go`, which holds the block, message and usage 
 | `v0.4.4`, [`70d12d9`](https://github.com/Autumn-27/Norma/commit/70d12d96de11030137b968e7637385fb09529109) | G | a `tool_use` block may hold `thought_signature` ([`types.go:75`](https://github.com/Autumn-27/Norma/blob/70d12d96de11030137b968e7637385fb09529109/llm/types.go#L75)) |
 | BaaRai `v0.4.14`, [`d582d87`](https://github.com/BaaRai/Norma/commit/d582d87d153a9d64ce5a810997317730b1f49561) | B | `thought_signature` ([`types.go:82`](https://github.com/BaaRai/Norma/blob/d582d87d153a9d64ce5a810997317730b1f49561/llm/types.go#L82)); the block type `redacted_thinking` with `data` ([`types.go:30`](https://github.com/BaaRai/Norma/blob/d582d87d153a9d64ce5a810997317730b1f49561/llm/types.go#L30), [`types.go:49`](https://github.com/BaaRai/Norma/blob/d582d87d153a9d64ce5a810997317730b1f49561/llm/types.go#L49)); a `thinking` block always has its `thinking` key, empty or not ([`types.go:90-106`](https://github.com/BaaRai/Norma/blob/d582d87d153a9d64ce5a810997317730b1f49561/llm/types.go#L90-L106)) |
 
-The `Usage` struct is the same text in the three copies compared by `diff`. S also writes a chat's
+The `type Usage struct` block has the same SHA-256 in the four copies. S also writes a chat's
 rewritten history as a new transcript `chat-rev-<32 hex>.jsonl`, whose lines carry that name as
 their `session_id` ([`transcripts.go:45-70`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/chatstate/transcripts.go#L45-L70)), when a chat is compacted, edited or
 recovered ([`chat_compact.go:87`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/server/chat_compact.go#L87), [`chat_history.go:206`](https://github.com/cskwork/scopeweaver/blob/a4815b69f5ccdec57976e174d51b10554faa6894/server/chat_history.go#L206),
@@ -462,7 +471,7 @@ The agent records none in the transcript; the model is in `llm_usage` and `llm_r
 
 #### Past-use rows and secondary sources
 
-A transcript whose session id has no database row shows a deleted chat or task
+A transcript can outlive its chat's or task's database row
 ([What survives a delete](#what-survives-a-delete)).
 
 #### Sync, relay and origin rows
@@ -549,8 +558,9 @@ is checked, and sends the output back", that "From the network, the trigger look
 login", and that "Docker removed both images that carried the backdoor, `tomicdd/artex` and
 `congdonglinux/artex`". The Hacker News
 ([CERT-In Flags AI-Driven Attacks as Backdoored ARTEX Exposes 62 Consoles to Root Access](https://thehackernews.com/2026/11/backdoored-docker-image-for-artex-ai.html),
-Ravie Lakshmanan, 2026-11-05) reports that the image "changed a single line in
-"docker-compose.yml" to pull the "tomicdd/artex" image from Docker Hub", and the Cloud Security
+Ravie Lakshmanan, 2026-11-05) reports, of a GitHub copy of the repository it names
+`trhhubsd/ARTEX`, that "it changed a single line in "docker-compose.yml"" to pull the
+"tomicdd/artex" image from Docker Hub, and the Cloud Security
 Alliance
 ([Trojanized Offensive AI Tooling: The ARTEX Docker Backdoor](https://labs.cloudsecurityalliance.org/research/csa-research-note-trojanized-offensive-ai-tooling-20261106-c/),
 2026-11-06) that "Any deployment that used `tomicdd/artex` or `congdonglinux/artex` should be
@@ -608,5 +618,10 @@ reachable on the host".
   and K register Norma's web fetch tool for their workers; S's OpenCode bridge, K's lab Compose
   files, G's cloud scripts and B's Helm chart, which were not read; and any fork other than these
   six.
-- A real-install round is [issue 829](https://github.com/seanthegeek/doubleagent/issues/829) and
-  the parser [issue 830](https://github.com/seanthegeek/doubleagent/issues/830).
+- Not followed: the files that K's `ARTEX_OFFENSIVE_TOKEN_FILE`
+  ([`offensive_assessments.go:83`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/server/offensive_assessments.go#L83)) and
+  `ARTEX_RANGE_BRIDGE_TOKEN_FILE` ([`closedloop_range.go:62`](https://github.com/bdg9412/artex-ko-plus/blob/556495c52ce724f02858b02d0efd61af93dcac1b/server/closedloop_range.go#L62)) and B's
+  `ARTEX_MCP_PROFILES_FILE` ([`main.go:97`](https://github.com/BaaRai/ARTEX/blob/1418228fc374b9df6bcb2fa1dded695571bf7ceb/cmd/artex-runner/main.go#L97)) name; these
+  variables are outside the relocation search above.
+- A real-install round is [issue 833](https://github.com/seanthegeek/doubleagent/issues/833) and
+  the parser [issue 834](https://github.com/seanthegeek/doubleagent/issues/834).

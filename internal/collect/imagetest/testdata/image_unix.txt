@@ -2913,6 +2913,11 @@
 "root/home/alice/.zshrc" file "export CODEX_HOME=/opt/x\n"
 "root/home/alice/ARTEX" dir
 "root/home/alice/ARTEX/.env" file "ARTEX_PG_PASSWORD=x\n"
+"root/home/alice/ARTEX/.env.bak" file "ARTEX_PG_PASSWORD=x\n"
+"root/home/alice/ARTEX/.env.local" file "POSTGRES_PASSWORD=x\n"
+"root/home/alice/ARTEX/.env.safe" file "POSTGRES_PASSWORD=x\n"
+"root/home/alice/ARTEX/.local-runtime" dir
+"root/home/alice/ARTEX/.local-runtime/jwt.key" file "x\n"
 "root/home/alice/ARTEX/artex.log" file "listening on :8787\n"
 "root/home/alice/ARTEX/config.json" file "{\"database\":{\"password\":\"x\"}}\n"
 "root/home/alice/ARTEX/data" dir
@@ -2930,6 +2935,7 @@
 "root/home/alice/ARTEX/jwt.key" file "x\n"
 "root/home/alice/ARTEX/keys" dir
 "root/home/alice/ARTEX/keys/jwt.key" file "x\n"
+"root/home/alice/ARTEX/keys/secret.key" file "x\n"
 "root/home/alice/ARTEX/secret.key" file "x\n"
 "root/home/alice/ARTEX/skills" dir
 "root/home/alice/ARTEX/skills/api-recon" dir

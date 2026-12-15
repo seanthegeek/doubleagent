@@ -54,11 +54,14 @@ antigravity|Library/Application Support/Antigravity IDE/logs
 antigravity|Library/Application Support/antigravity/plugin-secrets.json
 antigravity|Library/Logs/Antigravity
 # ARTEX (research/artex.md): the install folder, a clone named ARTEX or a release folder
-# artex-<version>-<os>-<arch>, with config.json, the environment file, jwt.key, the skills
-# folder and the data folder that holds the transcripts; scopeweaver* is the same folder
-# of the ScopeWeaver fork. keys and secret.key are the BaaRai fork's key folder and the key
-# of its encrypted database columns
+# artex-<version>-<os>-<arch>, with config.json, the environment file, jwt.key, the server
+# log artex.log, the skills folder and the data folder that holds the transcripts;
+# scopeweaver* is the same folder of the ScopeWeaver fork, whose server log is
+# scopeweaver.log. keys and secret.key are the BaaRai fork's key folder and the key of its
+# encrypted database columns, and .local-runtime/jwt.key is the artex-ko-plus fork's key
+# for its local start
 artex|ARTEX*/.env*
+artex|ARTEX*/.local-runtime/jwt.key
 artex|ARTEX*/artex.log
 artex|ARTEX*/config.json
 artex|ARTEX*/data
@@ -1908,6 +1911,7 @@ volume|workdir/*/node_modules
 .xalgorix/data/auth-profiles.json*
 .xalgorix/data/llm_keys.json*
 ARTEX*/.env*
+ARTEX*/.local-runtime/jwt.key
 ARTEX*/config.json
 ARTEX*/data/traffic/_ca/*
 ARTEX*/jwt.key

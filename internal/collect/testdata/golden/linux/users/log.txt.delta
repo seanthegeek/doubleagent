@@ -16,6 +16,10 @@
 -  [antigravity] {WORK}/root/home/alice/.gemini/antigravity-ide
 -  [antigravity] {WORK}/root/home/alice/.gemini/config
 -  [artex] {WORK}/root/home/alice/ARTEX/.env
+-  [artex] {WORK}/root/home/alice/ARTEX/.env.bak
+-  [artex] {WORK}/root/home/alice/ARTEX/.env.local
+-  [artex] {WORK}/root/home/alice/ARTEX/.env.safe
+-  [artex] {WORK}/root/home/alice/ARTEX/.local-runtime/jwt.key
 -  [artex] {WORK}/root/home/alice/ARTEX/artex.log
 -  [artex] {WORK}/root/home/alice/ARTEX/config.json
 -  [artex] {WORK}/root/home/alice/ARTEX/data

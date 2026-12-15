@@ -2156,6 +2156,8 @@
 "root/Users/alice/agent-zero/main/usr/workdir/w1/node_modules/f" file "x"
 "root/Users/alice/artex-0.7.2-windows-amd64" dir
 "root/Users/alice/artex-0.7.2-windows-amd64/.env" file "ARTEX_PG_PASSWORD=x\n"
+"root/Users/alice/artex-0.7.2-windows-amd64/.local-runtime" dir
+"root/Users/alice/artex-0.7.2-windows-amd64/.local-runtime/jwt.key" file "x\n"
 "root/Users/alice/artex-0.7.2-windows-amd64/artex.log" file "listening on :8787\n"
 "root/Users/alice/artex-0.7.2-windows-amd64/config.json" file "{\"database\":{\"password\":\"x\"}}\n"
 "root/Users/alice/artex-0.7.2-windows-amd64/data" dir

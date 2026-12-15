@@ -195,6 +195,11 @@
  "./fs/home/alice/.zshrc" 81084b642d8a0141acd898c12eca54699fdb8e64af89f015dd712ac5dd33b75f
 +"./fs/home/alice/ARTEX/" type 5
 +"./fs/home/alice/ARTEX/.env" 8e82c053e5c28bdc3159af42fa7aa3d212e7ef69bf1e20e4f3e0f5ad9da5c3ad
++"./fs/home/alice/ARTEX/.env.bak" 8e82c053e5c28bdc3159af42fa7aa3d212e7ef69bf1e20e4f3e0f5ad9da5c3ad
++"./fs/home/alice/ARTEX/.env.local" 8debd4e7bb23804dad7c2cb29ccf726d604617413538ace5c49bf82b3cfd8a6d
++"./fs/home/alice/ARTEX/.env.safe" 8debd4e7bb23804dad7c2cb29ccf726d604617413538ace5c49bf82b3cfd8a6d
++"./fs/home/alice/ARTEX/.local-runtime/" type 5
++"./fs/home/alice/ARTEX/.local-runtime/jwt.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/home/alice/ARTEX/artex.log" 4bf38989f7cf7888ac31b9e1b5d9d5b65911d6733d47e1ffe5d044d84d715663
 +"./fs/home/alice/ARTEX/config.json" 202c4a2fdc42b2c3d58815cb89df5885eba7ac1d6c64d841eaeb72187451985f
 +"./fs/home/alice/ARTEX/data/" type 5
@@ -212,6 +217,7 @@
 +"./fs/home/alice/ARTEX/jwt.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/home/alice/ARTEX/keys/" type 5
 +"./fs/home/alice/ARTEX/keys/jwt.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
++"./fs/home/alice/ARTEX/keys/secret.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/home/alice/ARTEX/secret.key" 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
 +"./fs/home/alice/ARTEX/skills/" type 5
 +"./fs/home/alice/ARTEX/skills/api-recon/" type 5
