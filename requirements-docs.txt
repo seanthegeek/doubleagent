@@ -1,7 +1,7 @@
 # The documentation site's build (mkdocs/mkdocs.yml, .github/workflows/pages.yml).
 # Exact versions so a build is reproducible; Dependabot proposes updates.
 mkdocs==1.6.1
-mkdocs-material==9.8.2
+mkdocs-material==9.8.3
 pymdown-extensions==13.1.2
 markdown==3.11.4
 mdx-truly-sane-lists==1.3
